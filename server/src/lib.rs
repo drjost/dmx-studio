@@ -1,6 +1,7 @@
 //! Logic lives in this library so that tests can link it; `main.rs` stays thin.
 
 pub mod autostart;
+pub mod changes;
 pub mod discovery;
 pub mod effects;
 pub mod engine;
@@ -23,6 +24,7 @@ pub mod stageplan;
 pub mod startup;
 pub mod store;
 pub mod threads;
+mod updates;
 pub mod watchdog;
 pub mod web;
 

@@ -12,11 +12,13 @@
   import NodeList from "./settings/NodeList.svelte";
   import OutputSettings from "./settings/OutputSettings.svelte";
   import SceneSettings from "./settings/SceneSettings.svelte";
+  import Traffic from "./settings/Traffic.svelte";
 
   let { ctx }: { ctx: ScreenContext } = $props();
   let output: HTMLElement | undefined = $state();
   let network: HTMLElement | undefined = $state();
   let mix: HTMLElement | undefined = $state();
+  let masterBox: HTMLElement | undefined = $state();
 
   // @req FR-526
   $effect(() => {
@@ -24,6 +26,8 @@
     if (ctx.section === "Network") network?.scrollIntoView?.({ block: "start" });
     // @req FR-1017
     if (ctx.section === "Mix") mix?.scrollIntoView?.({ block: "start" });
+    // @req FR-1416
+    if (ctx.section === "Master") masterBox?.scrollIntoView?.({ block: "start" });
   });
 </script>
 
@@ -31,12 +35,14 @@
   <OutputSettings show={ctx.show} send={ctx.send} />
 </section>
 <!-- @req FR-073, FR-074, FR-078, FR-081 -->
-<MasterDevice
-  show={ctx.show}
-  send={ctx.send}
-  status={ctx.master.status}
-  previous={ctx.master.previous}
-/>
+<div bind:this={masterBox} id="master">
+  <MasterDevice
+    show={ctx.show}
+    send={ctx.send}
+    status={ctx.master.status}
+    previous={ctx.master.previous}
+  />
+</div>
 <Settings show={ctx.show} send={ctx.send} nodes={ctx.nodes} />
 <!-- @req FR-1037 -->
 <div bind:this={mix} id="mix">
@@ -53,5 +59,7 @@
 {#if ctx.midi}
   <MidiLinks show={ctx.show} send={ctx.send} router={ctx.midi.router} version={ctx.midi.version} />
 {/if}
+<!-- @req FR-1507 -->
+<Traffic connected={ctx.connected} send={ctx.send} devices={ctx.traffic} />
 <!-- @req FR-1309 -->
 <About />

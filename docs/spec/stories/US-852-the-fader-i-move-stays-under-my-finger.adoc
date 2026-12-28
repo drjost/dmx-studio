@@ -1,0 +1,16 @@
+[#US-852]
+= US-852: The fader I move stays under my finger
+Status:: implemented
+Traces to:: <<FR-1506>>
+
+As a lighting operator, I want the fader I drag to stay where my finger is,
+so that it does not jump while the other devices catch up.
+
+== Acceptance criteria
+
+* Given I move a fader quickly up and back down, when echoes of the way up
+arrive, then the fader stays at my last position.
+* Given I let go of the fader, when the server confirms the last position,
+then the fader shows the server's position.
+* Given I let go and no confirmation arrives, when 1 s has passed, then
+the fader shows the server's position.

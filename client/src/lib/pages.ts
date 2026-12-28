@@ -93,6 +93,17 @@ export const PAGE_FUNCTIONS: { function: ControlFunction; name: string; step: 1 
   { function: "PreviousPage", name: "Previous page", step: -1 },
 ];
 
+/**
+ * The functions of the state slot and "No scene": a MIDI control offers them
+ * (FR-1412, FR-1421), a button has them as actions of their own.
+ */
+// @req FR-1412, FR-1421
+export const STATE_FUNCTIONS: { function: ControlFunction; name: string }[] = [
+  { function: "SaveState", name: "Save state" },
+  { function: "RecallState", name: "Recall state" },
+  { function: "NoScene", name: "No scene" },
+];
+
 /** The items of a drawer tab, each with the name it shows (FR-388). */
 // @req FR-388
 export function drawerItems(show: State, tab: DrawerTab): { name: string; item: DrawerItem }[] {
@@ -159,8 +170,9 @@ export function targetName(link: Link, show?: State): string {
       return `${link.group} · ${show ? groupChannelLabel(show, link.group, link.channel) : link.channel}`;
     case "Function":
       return (
-        [...FUNCTIONS, ...PAGE_FUNCTIONS].find((f) => f.function === link.function)?.name ??
-        link.function
+        [...FUNCTIONS, ...PAGE_FUNCTIONS, ...STATE_FUNCTIONS].find(
+          (f) => f.function === link.function,
+        )?.name ?? link.function
       );
     case "Crossfader":
       return `Crossfader ${link.number}`;
@@ -219,6 +231,12 @@ export function actionName(action: Action, show?: State): string {
       return targetName(action.target, show);
     case "GoToPage":
       return action.page ?? "Session page";
+    case "SaveState":
+      return "Save state";
+    case "RecallState":
+      return "Recall state";
+    case "NoScene":
+      return "No scene";
     case "NextPage":
       return "Next page";
     case "PreviousPage":

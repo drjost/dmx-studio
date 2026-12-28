@@ -61,8 +61,8 @@ pub use mixing::RowState;
 pub use mixing::{
     ChannelRoute, ChannelSource, ChannelsReport, FixtureFlow, FlowChannel, FlowMaster,
     FlowProcessing, FlowQuery, FlowReport, FlowSource, GroupChannel, GroupChannelKind,
-    GroupChannelState, GroupChannels, GroupHandSet, HandSet, MixRule, MuteSolo, MuteTarget,
-    OfferedAttribute, PROGRAMMER, Processing, ResponseCurve, SourceKind,
+    GroupChannelState, GroupChannels, GroupHandSet, GroupLevel, HandSet, MixRule, MuteSolo,
+    MuteTarget, OfferedAttribute, PROGRAMMER, Processing, ResponseCurve, SourceKind,
 };
 pub use palettes::{DEFAULT_COLOUR_NAMES, DEFAULT_FADE_MS, PaletteChange};
 use rows::ChannelSettings;
@@ -4289,6 +4289,11 @@ pub enum Command {
     },
     /// Recalls the scene that was current before the last recall (FR-1063).
     RecallPreviousScene,
+    /// Saves into or recalls the state slot (FR-1407, FR-1408).
+    SaveState,
+    RecallState,
+    /// Makes no scene current (FR-1509).
+    LeaveScene,
     /// The show setting "Buttons may save scenes" (Q-563).
     SetButtonsSave {
         on: bool,
@@ -4768,6 +4773,10 @@ pub struct State {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     #[ts(optional, as = "Option<bool>")]
     pub scene_modified: bool,
+    /// Whether the state slot holds a state (FR-1409).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub state_saved: bool,
     /// The parts changed since the current scene was recalled (FR-1130).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<ScenePart>>")]
@@ -4918,6 +4927,15 @@ impl EngineHandle {
     /// Queues a command for the next frame.
     pub fn send(&self, command: Command) {
         let _ = self.messages.send(Message::Command(command, None));
+    }
+
+    /// Queues a command and returns where the engine answers, so that the
+    /// next one can be queued for the same frame.
+    pub(crate) fn submit(&self, command: Command) -> oneshot::Receiver<Result<(), EngineError>> {
+        let (reply, result) = oneshot::channel();
+        // A stopped engine drops the reply, which the receiver reports.
+        let _ = self.messages.send(Message::Command(command, Some(reply)));
+        result
     }
 
     /// Queues a command and waits until the engine has applied or refused it.
@@ -5586,6 +5604,19 @@ impl Worker {
             }
             // @req FR-1063
             Command::RecallPreviousScene => self.engine.recall_previous_scene(Instant::now()),
+            // @req FR-1407, FR-1408, FR-1509
+            Command::SaveState => {
+                self.engine.save_state(Instant::now());
+                Ok(())
+            }
+            Command::RecallState => {
+                self.engine.recall_state(Instant::now());
+                Ok(())
+            }
+            Command::LeaveScene => {
+                self.engine.leave_scene();
+                Ok(())
+            }
             // @req FR-1065
             Command::SetButtonsSave { on } => {
                 self.engine.set_buttons_save(on);
@@ -5917,6 +5948,7 @@ impl Worker {
             status_scene: self.engine.status_scene().map(str::to_string),
             scene_modified,
             changed_parts,
+            state_saved: self.engine.state_saved(),
             scene_fading_ms: self
                 .engine
                 .scene_fading(Instant::now())

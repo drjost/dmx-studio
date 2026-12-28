@@ -1,7 +1,7 @@
 //! Delivers the client and exchanges commands and state with devices
 //! (architecture: building block `web`).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::io;
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -23,6 +23,7 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
+use crate::changes::Change;
 use crate::discovery::{DiscoveryHandle, NodeId, NodeList};
 use crate::effects::preview::{EffectPreviewQuery, EffectPreviewReport, Follow, Followed, Preview};
 use crate::effects::{
@@ -48,6 +49,7 @@ use crate::projects::{self, Folder, MAX_FILE_BYTES, OnClash, Outputs, ProjectErr
 use crate::stageplan::Placement;
 use crate::store::ProjectStore;
 use crate::threads;
+use crate::updates::{DeviceTraffic, Feed, Publisher, Traffic};
 
 /// The built client, compiled into the program.
 #[derive(RustEmbed)]
@@ -377,6 +379,11 @@ pub enum ClientMessage {
     },
     /// Recalls the scene that was current before (FR-1063).
     RecallPreviousScene,
+    /// Saves into or recalls the state slot (FR-1407, FR-1408).
+    SaveState,
+    RecallState,
+    /// Makes no scene current (FR-1509).
+    LeaveScene,
     /// The show setting "Buttons may save scenes" (FR-1065).
     SetButtonsSave {
         on: bool,
@@ -856,6 +863,13 @@ pub enum ClientMessage {
     },
     /// The device is still there; it sends this every second (FR-210).
     Ping,
+    /// Asks for the full state, after changes that did not fit (FR-1502).
+    SendState,
+    /// Watches what the server sends to each device, or stops; the device
+    /// gets `Traffic` once per second (FR-1507).
+    WatchTraffic {
+        on: bool,
+    },
     /// Adds a node by its IPv4 address (FR-086).
     AddNode {
         address: String,
@@ -1094,6 +1108,9 @@ impl TryFrom<ClientMessage> for Command {
                 Command::KeepOnlyFixtures { scene, fixtures }
             }
             ClientMessage::RecallPreviousScene => Command::RecallPreviousScene,
+            ClientMessage::SaveState => Command::SaveState,
+            ClientMessage::RecallState => Command::RecallState,
+            ClientMessage::LeaveScene => Command::LeaveScene,
             ClientMessage::SetButtonsSave { on } => Command::SetButtonsSave { on },
             // @req FR-051, FR-055, FR-930, FR-940
             ClientMessage::SaveGroup { name, fixtures } => Command::SaveGroup { name, fixtures },
@@ -1435,7 +1452,9 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::WatchFlow { .. }
             | ClientMessage::WatchChannels { .. }
             | ClientMessage::WatchValues { .. }
-            | ClientMessage::WatchEffect { .. } => {
+            | ClientMessage::WatchEffect { .. }
+            | ClientMessage::WatchTraffic { .. }
+            | ClientMessage::SendState => {
                 return Err(EngineError("watching is not an engine command".into()));
             }
             ClientMessage::AddNode { .. }
@@ -1453,8 +1472,28 @@ impl TryFrom<ClientMessage> for Command {
 #[serde(tag = "type")]
 #[ts(export)]
 pub enum ServerMessage {
+    /// The complete state, with the run of the server and the number of
+    /// the state (FR-1501).
     State {
         state: Box<State>,
+        run: u32,
+        #[ts(type = "number")]
+        seq: u64,
+    },
+    /// What differs between state `from` and state `to` (FR-1500), for a
+    /// device that asked for the subprotocol `dmx-changes` (ADR-0170).
+    StateChanges {
+        run: u32,
+        #[ts(type = "number")]
+        from: u64,
+        #[ts(type = "number")]
+        to: u64,
+        #[ts(type = "Array<[Array<string | number>, unknown] | [Array<string | number>]>")]
+        changes: Vec<Change>,
+    },
+    /// What the server sends to each device (FR-1507).
+    Traffic {
+        devices: Vec<DeviceTraffic>,
     },
     Error {
         message: String,
@@ -1522,6 +1561,30 @@ pub enum ServerMessage {
 }
 
 impl ClientMessage {
+    /// Whether the message is a position of a control that moves; such
+    /// messages follow one another faster than the engine answers them.
+    // @req FR-1505, NFR-131
+    fn is_move(&self) -> bool {
+        match self {
+            ClientMessage::Set { .. }
+            | ClientMessage::SetChannel { .. }
+            | ClientMessage::SetGroup { .. }
+            | ClientMessage::SetGrandMaster { .. }
+            | ClientMessage::SetSpeedMaster { .. }
+            | ClientMessage::SetGroupMaster { .. }
+            | ClientMessage::SetControlLevel { .. }
+            | ClientMessage::SetChannelValue { .. }
+            | ClientMessage::SetByHand { .. }
+            | ClientMessage::SetGroupChannelByHand { .. }
+            | ClientMessage::SetPaletteColour { .. }
+            | ClientMessage::SetEffectRate { .. }
+            | ClientMessage::MoveCrossfader { .. }
+            | ClientMessage::MovePositions { .. } => true,
+            ClientMessage::Batch { messages } => messages.iter().all(ClientMessage::is_move),
+            _ => false,
+        }
+    }
+
     /// Whether the message asks the fixture library (ADR-0045).
     fn is_library_message(&self) -> bool {
         matches!(
@@ -1624,6 +1687,10 @@ struct App {
     nodes: Option<DiscoveryHandle>,
     /// The web port and the output interface (FR-045, FR-046).
     network: Option<Arc<NetworkControl>>,
+    /// The numbered states of this run (ADR-0170).
+    publisher: Arc<Publisher>,
+    /// What went to each device (FR-1507).
+    traffic: Arc<Traffic>,
 }
 
 impl App {
@@ -1734,6 +1801,8 @@ impl WebServer {
                 master: Arc::new(master),
                 nodes: parts.nodes,
                 network,
+                publisher: Arc::default(),
+                traffic: Arc::default(),
             },
         )
     }
@@ -1891,7 +1960,10 @@ async fn connect(
         return StatusCode::FORBIDDEN.into_response();
     }
     let port = port.map(|p| p.0.0);
-    upgrade.on_upgrade(move |socket| session(socket, app, port))
+    // @req FR-1500
+    upgrade
+        .protocols([CHANGES_PROTOCOL])
+        .on_upgrade(move |socket| session(socket, app, port))
 }
 
 /// The value of a `Content-Disposition` header that saves `project_name` as
@@ -2292,6 +2364,12 @@ fn accepted_host(host: &str) -> bool {
     name.parse::<std::net::Ipv4Addr>().is_ok() || name == "localhost" || name.ends_with(".local")
 }
 
+/// The subprotocol of a device that applies changes of the state (ADR-0170).
+const CHANGES_PROTOCOL: &str = "dmx-changes";
+
+/// How often a device that watches the traffic gets it (FR-1507).
+const TRAFFIC_EVERY: Duration = Duration::from_secs(1);
+
 /// How often a device that watches Signal flow gets its report, at most.
 const REPORT_EVERY: Duration = Duration::from_millis(100);
 /// The frames of a test run of an effect (FR-999).
@@ -2319,7 +2397,10 @@ async fn session(socket: WebSocket, app: App, port: Option<u16>) {
     let device = NEXT_DEVICE.fetch_add(1, Ordering::Relaxed);
     let engine = app.engine.clone();
     let master = app.master.clone();
+    let traffic = app.traffic.clone();
+    traffic.join(device);
     serve(socket, app, device).await;
+    traffic.leave(device);
     engine.send(Command::ReleaseFlashes { holder: device });
     master.leave(device);
 }
@@ -2365,23 +2446,47 @@ async fn finished<T>(pending: &mut Pending<T>) -> Result<T, EngineError> {
     }
 }
 
+/// Where the engine answers a move.
+type MoveReply = oneshot::Receiver<Result<(), EngineError>>;
+
+/// How many moves of a device wait for the engine at most.
+const MOVES_WAITING: usize = 64;
+
+/// The answer to the oldest of `moves`; never finishes while there is none.
+async fn first_reply(moves: &mut VecDeque<MoveReply>) -> Result<(), String> {
+    match moves.front_mut() {
+        Some(reply) => match reply.await {
+            Ok(result) => result.map_err(|e| e.0),
+            Err(_) => Err("the engine has stopped".into()),
+        },
+        None => std::future::pending().await,
+    }
+}
+
 /// Sends the state on every change and forwards the device's commands.
 // @req FR-001, FR-004, FR-009, FR-048, FR-065, NFR-004
-async fn serve(mut socket: WebSocket, app: App, device: u64) {
+async fn serve(socket: WebSocket, app: App, device: u64) {
+    // @req FR-1500: only a device that asks for it gets changes.
+    let applies = socket.protocol().is_some();
+    let mut socket = DeviceSocket {
+        socket,
+        traffic: app.traffic.clone(),
+        device,
+    };
     let mut state = app.engine.state();
+    state.borrow_and_update();
     // The state goes out first, before any answer to the device's messages.
-    let current = state.borrow_and_update().as_ref().clone();
-    if send(
-        &mut socket,
-        &ServerMessage::State {
-            state: Box::new(current),
-        },
-    )
-    .await
-    .is_err()
-    {
+    // @req FR-1501
+    let (mut feed, first) = Feed::new(app.publisher.clone(), &state, applies);
+    if socket.text(&first, true).await.is_err() {
         return;
     }
+    // Whether the device watches the traffic (FR-1507).
+    // The moves the engine has not answered yet, oldest first. They are not
+    // waited for one by one, so that one frame takes all that arrived.
+    let mut moves: VecDeque<MoveReply> = VecDeque::new();
+    let mut traffic_watched = false;
+    let mut traffic_reports = tokio::time::interval(TRAFFIC_EVERY);
     let mut lists = app.projects.as_ref().map(|p| p.list.subscribe());
     // @req FR-085, FR-087, FR-088, FR-090, NFR-014
     let mut node_lists = app.nodes.as_ref().map(DiscoveryHandle::nodes);
@@ -2531,6 +2636,21 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                     }
                 }
             }
+            done = first_reply(&mut moves), if !moves.is_empty() => {
+                moves.pop_front();
+                if let Err(message) = done
+                    && send(&mut socket, &ServerMessage::Error { message }).await.is_err()
+                {
+                    return;
+                }
+            }
+            // @req FR-1507
+            _ = traffic_reports.tick(), if traffic_watched => {
+                let devices = app.traffic.report(device);
+                if send(&mut socket, &ServerMessage::Traffic { devices }).await.is_err() {
+                    return;
+                }
+            }
             changed = roles.changed() => {
                 if changed.is_err() {
                     return;
@@ -2550,7 +2670,8 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                 if changed.is_err() {
                     return;
                 }
-                let current = state.borrow_and_update().as_ref().clone();
+                let current = state.borrow_and_update().clone();
+                feed.changed();
                 // Told before the state, so that the editor can follow.
                 // @req FR-999
                 if let Some(query) = &mut tested {
@@ -2567,9 +2688,13 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                         }
                     }
                 }
-                if send(&mut socket, &ServerMessage::State {
-                    state: Box::new(current),
-                }).await.is_err() {
+            }
+            // At most one update in 50 ms, and the full state every 10 s.
+            // @req FR-1503, FR-1504
+            _ = tokio::time::sleep_until(feed.due()) => {
+                if let Some((text, full)) = feed.take(&state)
+                    && socket.text(&text, full).await.is_err()
+                {
                     return;
                 }
                 // The master timeout or the fallback look may have changed.
@@ -2629,15 +2754,43 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                     return;
                 }
             }
-            incoming = socket.recv() => {
+            incoming = socket.socket.recv() => {
                 let Some(Ok(message)) = incoming else { return };
                 heard = tokio::time::Instant::now();
                 released = false;
                 // @req FR-075
                 app.master.heard(device);
                 let Message::Text(text) = message else { continue };
-                let result = match serde_json::from_str::<ClientMessage>(&text) {
+                let parsed = serde_json::from_str::<ClientMessage>(&text);
+                // Anything else is handled after the moves before it, and
+                // only so many of those wait for the engine.
+                let follows_moves = match &parsed {
+                    Ok(ClientMessage::Ping) => false,
+                    Ok(message) => !message.is_move() || moves.len() >= MOVES_WAITING,
+                    Err(_) => true,
+                };
+                while follows_moves && !moves.is_empty() {
+                    let done = first_reply(&mut moves).await;
+                    moves.pop_front();
+                    if let Err(message) = done
+                        && send(&mut socket, &ServerMessage::Error { message }).await.is_err()
+                    {
+                        return;
+                    }
+                }
+                let result = match parsed {
                     Ok(ClientMessage::Ping) => continue,
+                    // @req FR-1501, FR-1502
+                    Ok(ClientMessage::SendState) => {
+                        feed.want_full();
+                        continue;
+                    }
+                    // @req FR-1507
+                    Ok(ClientMessage::WatchTraffic { on }) => {
+                        traffic_watched = on;
+                        traffic_reports.reset_immediately();
+                        continue;
+                    }
                     // @req FR-374
                     Ok(ClientMessage::WatchFlow { query }) => {
                         watching = query;
@@ -2687,6 +2840,7 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                     Ok(ClientMessage::Hello { device_id }) => {
                         match master_message(&app, device, ClientMessage::Hello { device_id }).await {
                             Ok(id) => {
+                                app.traffic.name(device, &id);
                                 named = Some(id);
                                 if show_master(&mut socket, &app, named.as_deref(), &mut shown)
                                     .await
@@ -2727,6 +2881,15 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                     Ok(message) if message.is_library_message() => {
                         library_message(&app, message).await.map(Some)
                     }
+                    Ok(message) if message.is_move() => match Command::try_from(message) {
+                        Ok(mut command) => {
+                            // @req FR-210
+                            command.held_by(device);
+                            moves.push_back(app.engine.submit(command));
+                            continue;
+                        }
+                        Err(error) => Err(error.0),
+                    },
                     Ok(message) => match Command::try_from(message) {
                         Ok(mut command) => {
                             // @req FR-210
@@ -2930,7 +3093,7 @@ const MAX_DEVICE_ID: usize = 100;
 /// Sends the named device its master status if it changed since `shown`.
 // @req FR-073, FR-076
 async fn show_master(
-    socket: &mut WebSocket,
+    socket: &mut DeviceSocket,
     app: &App,
     named: Option<&str>,
     shown: &mut Option<Shown>,
@@ -3004,9 +3167,23 @@ async fn watch_master(app: App) {
     }
 }
 
-async fn send(socket: &mut WebSocket, message: &ServerMessage) -> Result<(), axum::Error> {
+/// The connection to one device, whose bytes are counted (FR-1507).
+struct DeviceSocket {
+    socket: WebSocket,
+    traffic: Arc<Traffic>,
+    device: u64,
+}
+
+impl DeviceSocket {
+    async fn text(&mut self, text: &str, full_state: bool) -> Result<(), axum::Error> {
+        self.traffic.sent(self.device, text.len(), full_state);
+        self.socket.send(Message::Text(text.into())).await
+    }
+}
+
+async fn send(socket: &mut DeviceSocket, message: &ServerMessage) -> Result<(), axum::Error> {
     let text = serde_json::to_string(message).expect("messages serialise");
-    socket.send(Message::Text(text.into())).await
+    socket.text(&text, false).await
 }
 
 /// The parts a server may run with besides the engine.

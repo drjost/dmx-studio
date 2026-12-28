@@ -16,9 +16,9 @@ use ts_rs::TS;
 
 use crate::effects::Effects;
 use crate::engine::{
-    Attribute, Cell, ChannelDetail, ChannelMixSetting, Fixture, FixtureId, FixtureType, Group,
-    MixDefaults, Mode, Palette, PaletteChange, PaletteColour, Rgb, Scene, SceneColour, SceneEffect,
-    SceneTiming, SceneValue, Session, Source, State, ValueRange,
+    Attribute, Cell, ChannelDetail, ChannelMixSetting, DEFAULT_COLOUR_NAMES, Fixture, FixtureId,
+    FixtureType, Group, MixDefaults, Mode, Palette, PaletteChange, PaletteColour, Rgb, Scene,
+    SceneColour, SceneEffect, SceneTiming, SceneValue, Session, Source, State, ValueRange,
 };
 use crate::layouts::{Control, Layout, Page};
 use crate::midi::MidiLink;
@@ -145,6 +145,38 @@ impl Default for Project {
 const DEFAULT_MASTER_TIMEOUT_S: u32 = 30;
 
 impl Project {
+    /// A show the operator creates: the palette "Standard" is its master on
+    /// the default colour names (FR-1414).
+    // @req FR-1414
+    pub fn new_show(name: &str) -> Project {
+        const STANDARD: [(f32, f32, f32); 6] = [
+            (100.0, 0.0, 0.0),
+            (0.0, 0.0, 100.0),
+            (100.0, 63.0, 0.0),
+            (100.0, 0.0, 100.0),
+            (100.0, 100.0, 100.0),
+            (0.0, 0.0, 40.0),
+        ];
+        let colours = DEFAULT_COLOUR_NAMES
+            .iter()
+            .zip(STANDARD)
+            .map(|(name, (red, green, blue))| PaletteColour {
+                name: (*name).to_string(),
+                colour: Rgb { red, green, blue },
+            })
+            .collect();
+        Project {
+            name: name.into(),
+            colour_names: DEFAULT_COLOUR_NAMES.map(str::to_string).to_vec(),
+            palettes: vec![Palette {
+                name: "Standard".into(),
+                colours,
+            }],
+            master_palette: Some("Standard".into()),
+            ..Project::default()
+        }
+    }
+
     /// The project `name` as the published state shows it: the fixtures with
     /// their levels, the fixture types they use, the scenes, the output
     /// assignments and the fallback look.

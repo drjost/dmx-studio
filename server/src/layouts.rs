@@ -194,6 +194,12 @@ pub enum Function {
     // @req FR-1272
     NextPage,
     PreviousPage,
+    /// Saves into or recalls the state slot (FR-1412).
+    // @req FR-1412, FR-1421
+    SaveState,
+    RecallState,
+    /// Makes no scene current (FR-1421).
+    NoScene,
 }
 
 /// Pan and tilt of one fixture in percent, stored in a position preset.
@@ -343,6 +349,12 @@ pub enum Action {
     DefaultScene,
     /// Save of the current scene, where the show allows it (FR-1065).
     SaveScene,
+    /// Saves into or recalls the state slot (FR-1411).
+    // @req FR-1411, FR-1509
+    SaveState,
+    RecallState,
+    /// Makes no scene current (FR-1509).
+    NoScene,
     FlashScene {
         name: String,
     },

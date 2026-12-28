@@ -1,5 +1,6 @@
 // Live displays (FR-906 to FR-915): read-only controls that show what the
 // lights send. Free of the DOM, so that it can be tested.
+import { NO_SCENE } from "./scenes";
 import { targetsText } from "./effects";
 import type { Control } from "../protocol/Control";
 import type { ControlKind } from "../protocol/ControlKind";
@@ -313,7 +314,8 @@ export interface StatusView {
 
 function statusScene(show: State): string {
   const name = show.status_scene;
-  if (!name) return "None";
+  // @req FR-1420
+  if (!name) return show.current_scene === undefined ? NO_SCENE : "None";
   return show.scene_modified && name === show.current_scene ? `${name} modified` : name;
 }
 

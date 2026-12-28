@@ -98,6 +98,8 @@ pub(super) struct SceneState {
     fade_until: Option<Instant>,
     /// The show setting "Buttons may save scenes" (Q-563).
     pub(super) buttons_save: bool,
+    /// The one state slot, for the running session only (FR-1407).
+    slot: Option<Scene>,
 }
 
 /// The level of fixture `index` of `count` at the position `level` of a
@@ -976,13 +978,35 @@ impl Engine {
         now: Instant,
         at_once: bool,
     ) -> Result<(), EngineError> {
-        let index = self.scene_index(name)?;
-        for (effect, setting) in self.scenes[index].effects.clone() {
+        let scene = self.scenes[self.scene_index(name)?].clone();
+        let moving = self.apply_parts(&scene, now, at_once);
+        // @req FR-400
+        self.make_current(&scene.name);
+        self.scene_state.baseline = Some(self.snapshot());
+        let look = if at_once || scene.values.is_empty() {
+            Duration::ZERO
+        } else {
+            self.recall_override()
+                .unwrap_or_else(|| scene_length(&scene))
+        };
+        self.fade_for(now, look.max(moving));
+        Ok(())
+    }
+
+    fn fade_for(&mut self, now: Instant, time: Duration) {
+        self.scene_state.fade_until = (!time.is_zero()).then(|| now + time);
+    }
+
+    /// Sets every part `scene` holds to its stored setting; the time the
+    /// faders take.
+    // @req FR-1121, FR-1122, FR-1148
+    fn apply_parts(&mut self, scene: &Scene, now: Instant, at_once: bool) -> Duration {
+        for (effect, setting) in scene.effects.clone() {
             if self.instance_index(&effect).is_ok() {
                 self.apply_scene_effect(&effect, setting, now, at_once);
             }
         }
-        if let Some(palette) = self.scenes[index].palette.clone() {
+        if let Some(palette) = scene.palette.clone() {
             let cut = PaletteChange {
                 fade: false,
                 ..PaletteChange::default()
@@ -990,10 +1014,9 @@ impl Engine {
             // A palette that is gone leaves the master as it is.
             let _ = self.switch_master(&palette, at_once.then_some(cut), now);
         }
-        let scene = self.scenes[index].clone();
-        self.release_holds(&scene);
-        self.apply_values(&scene, |_| true, now, at_once);
-        self.recall_clips(&scene, now);
+        self.release_holds(scene);
+        self.apply_values(scene, |_| true, now, at_once);
+        self.recall_clips(scene, now);
         let fade = self
             .recall_override()
             .unwrap_or(Duration::from_millis(u64::from(scene.fade_ms)));
@@ -1026,18 +1049,58 @@ impl Engine {
                 moving = fade;
             }
         }
-        // @req FR-400
-        self.make_current(&scene.name);
-        self.scene_state.baseline = Some(self.snapshot());
-        let look = if at_once || scene.values.is_empty() {
-            Duration::ZERO
-        } else {
-            self.recall_override()
-                .unwrap_or_else(|| scene_length(&scene))
+        moving
+    }
+
+    // ---- the state slot and leaving a scene ------------------------------
+
+    /// Stores the present setting of every part in the state slot, in place
+    /// of what it held (FR-1407).
+    // @req FR-1407
+    pub fn save_state(&mut self, _now: Instant) {
+        let mut slot = Scene::default();
+        let present = self.snapshot();
+        let owned = self.owned_channels();
+        for part in self.all_parts() {
+            self.store_part(&mut slot, &part, &present, &owned);
+        }
+        self.scene_state.slot = Some(slot);
+    }
+
+    /// Whether the state slot holds a state.
+    pub fn state_saved(&self) -> bool {
+        self.scene_state.slot.is_some()
+    }
+
+    /// Sets every part to what the state slot holds, at once or over the
+    /// "Fade time"; the current scene stays. Nothing changes while the slot
+    /// is empty.
+    // @req FR-1408, FR-1409
+    pub fn recall_state(&mut self, now: Instant) {
+        let Some(slot) = self.scene_state.slot.clone() else {
+            return;
         };
-        let longest = look.max(moving);
-        self.scene_state.fade_until = (!longest.is_zero()).then(|| now + longest);
-        Ok(())
+        let moving = self.apply_parts(&slot, now, false);
+        // The values count for the current scene, not for a scene of their own.
+        let current = self.current_scene.clone();
+        for value in &slot.values {
+            let key = (value.fixture, value.attribute);
+            match &current {
+                Some(name) => self.origins.insert(key, name.clone()),
+                None => self.origins.remove(&key),
+            };
+        }
+        let look = self.recall_override().unwrap_or_default();
+        self.fade_for(now, look.max(moving));
+    }
+
+    /// Makes no scene current, so that none can be saved or overwritten; no
+    /// value, fade or source changes (FR-1509).
+    // @req FR-1509, FR-1420
+    pub fn leave_scene(&mut self) {
+        self.current_scene = None;
+        self.status_recall = None;
+        self.scene_state.baseline = None;
     }
 
     /// Recalls the scene that was current before the last recall (FR-1063).
@@ -1110,7 +1173,7 @@ impl Engine {
 
     /// Keeps the parts of a renamed effect instance.
     pub(super) fn rename_effect_parts(&mut self, from: &str, to: &str) {
-        for scene in &mut self.scenes {
+        for scene in self.scenes.iter_mut().chain(&mut self.scene_state.slot) {
             if let Some(setting) = scene.effects.remove(from) {
                 scene.effects.insert(to.to_string(), setting);
             }
@@ -1124,7 +1187,7 @@ impl Engine {
 
     /// Keeps the palette part of a renamed or deleted palette.
     pub(super) fn rename_palette_parts(&mut self, from: &str, to: Option<&str>) {
-        for scene in &mut self.scenes {
+        for scene in self.scenes.iter_mut().chain(&mut self.scene_state.slot) {
             if scene.palette.as_deref() == Some(from) {
                 scene.palette = to.map(str::to_string);
             }
