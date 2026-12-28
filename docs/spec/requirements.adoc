@@ -14561,7 +14561,8 @@ format.
 
 [#FR-1520]
 === FR-1520: Scene parts of an XY pad, a colour mixer and a colour picker
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-081>>, <<NEED-082>>, <<NEED-003>>
 Priority:: should
 
@@ -14582,7 +14583,8 @@ Source:: drjost, 2026-12-28 (decision 1 on PR #163: "Add as scene parts", in cha
 
 [#FR-1521]
 === FR-1521: Recall the outputs of an XY pad, a colour mixer and a colour picker
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-081>>, <<NEED-082>>, <<NEED-003>>
 Priority:: should
 
@@ -14601,7 +14603,8 @@ Source:: drjost, 2026-12-28 (decision 1 on PR #163); fade and crossfade as for f
 
 [#FR-1522]
 === FR-1522: An XY pad or colour mixer feeds inputs of an effect
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-082>>, <<NEED-070>>, <<NEED-014>>
 Priority:: should
 
