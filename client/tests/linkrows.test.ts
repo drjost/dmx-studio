@@ -1,22 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { levelMessages, rememberedLevel, travelOf } from "../src/lib/controls";
 import { sentLayout, shownLayout } from "../src/lib/linkrows";
 import type { Control } from "../src/protocol/Control";
 import type { Layout } from "../src/protocol/Layout";
-import type { State } from "../src/protocol/State";
 
-const fader: Control = {
-  name: "F",
-  kind: "Fader",
+const mixer: Control = {
+  name: "M",
+  kind: "ColourMixer",
   x: 1,
   y: 1,
-  w: 1,
-  h: 3,
+  w: 3,
+  h: 2,
   rows: [
-    { target: { type: "Group", name: "Front" }, drive: { to: "Attribute", attribute: "Red" } },
     {
       target: { type: "Group", name: "Front" },
-      drive: { to: "Attribute", attribute: "Blue" },
+      drive: { to: "Output", output: "Red", attribute: "Red" },
+    },
+    {
+      target: { type: "Group", name: "Front" },
+      drive: { to: "Output", output: "Blue", attribute: "Blue" },
       send: 50,
     },
   ],
@@ -35,37 +36,28 @@ const control = (from: Layout): Control => {
   return found;
 };
 
-describe("link rows in the panel of before them", () => {
-  // @req FR-1224, FR-1228
+describe("link rows of pads and mixers in the panel of before them", () => {
+  // @req FR-1224, FR-1239
   it("keeps every row when the panel edits something else", () => {
-    const shown = control(shownLayout(layout(fader)));
+    const shown = control(shownLayout(layout(mixer)));
     expect(shown.targets).toEqual([{ type: "Group", name: "Front" }]);
     const sent = control(sentLayout(layout({ ...shown, label: "Magenta" })));
-    expect(sent).toEqual({ ...fader, label: "Magenta", targets: [] });
+    expect(sent).toEqual({ ...mixer, label: "Magenta", targets: [] });
   });
 
   // @req FR-1226
   it("drops the rows of a removed target and leaves a new one to the server", () => {
-    const shown = control(shownLayout(layout(fader)));
+    const shown = control(shownLayout(layout(mixer)));
     const other = { type: "Group", name: "Back" } as const;
     const sent = control(sentLayout(layout({ ...shown, targets: [other] })));
     expect(sent.rows).toEqual([]);
     expect(sent.targets).toEqual([other]);
   });
 
-  // @req FR-1228, FR-1231
-  it("leaves it to the server what a fader with rows sends", () => {
-    const show = {} as State;
-    expect(levelMessages(fader, show, [], 40)).toEqual([]);
-    const speed = control(
-      shownLayout(
-        layout({
-          ...fader,
-          rows: [{ target: { type: "Effect", name: "Wave" }, drive: { to: "Speed" } }],
-        }),
-      ),
-    );
-    expect(travelOf(speed)).toBe(100);
-    expect(rememberedLevel(speed, show)).toBe(50);
+  // @req FR-1220
+  it("leaves faders and knobs as they are: their panel shows the rows", () => {
+    const fader: Control = { ...mixer, kind: "Fader" };
+    expect(control(shownLayout(layout(fader)))).toEqual(fader);
+    expect(control(sentLayout(layout(fader)))).toEqual(fader);
   });
 });

@@ -210,7 +210,7 @@ impl Engine {
     }
 
     /// Sends what the fader or knob `name` at `level` sends to its targets,
-    /// as a move of it on a device does (FR-401, FR-1122).
+    /// as a move of it on a device does (FR-1228, FR-1122).
     // @req FR-1122
     fn drive_control(&mut self, name: &str, level: f32, now: Instant) {
         let controls: Vec<Control> = self
@@ -231,7 +231,7 @@ impl Engine {
 
     /// Remembers the position `level` of the fader or knob `control`, which
     /// the operator moved: a fade of it ends there (FR-1122).
-    // @req FR-401, FR-009, FR-916, FR-1122
+    // @req FR-1228, FR-009, FR-916, FR-1122
     // @req FR-1228
     pub fn set_control_level(&mut self, control: &str, level: f32) {
         self.scene_state.glides.remove(control);

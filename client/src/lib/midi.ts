@@ -18,7 +18,7 @@ import {
   pressMessages,
   releaseMessages,
 } from "./controls";
-import { drivenByRows } from "./linkrows";
+import { drivenByRows } from "./rows";
 import { requestPage } from "./navigate";
 import { DEFAULT_CHANGE } from "./palettes";
 import { labelOf, targetsOf } from "./pages";

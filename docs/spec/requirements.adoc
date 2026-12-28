@@ -4358,7 +4358,7 @@ Source:: Q-224, prototype board Live (Link panel, "Fixtures & channels")
 
 [#FR-411]
 === FR-411: Offer only the attributes the linked fixtures have
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-018>>
 Priority:: must
@@ -4390,7 +4390,7 @@ Source:: Q-224, prototype board Live (Link panel table)
 
 [#FR-413]
 === FR-413: Leave fixtures without the attribute alone
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-001>>, <<NEED-018>>
 Priority:: must
@@ -12003,7 +12003,7 @@ EZ6nSGZAHGWTVfotpNutb5).
 
 [#FR-1220]
 === FR-1220: Link rows of a fader or knob
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-015>>, <<NEED-018>>
 Priority:: must
@@ -12023,7 +12023,7 @@ Source:: drjost, 2026-12-27 (interview: "Where first, then what"; "One per targe
 
 [#FR-1221]
 === FR-1221: A new row of a group or fixture drives Intensity
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-018>>
 Priority:: must
@@ -12039,7 +12039,7 @@ Source:: drjost, 2026-12-27 (interview: "Intensity (Recommended)"; "Intensity, c
 
 [#FR-1222]
 === FR-1222: Choose the attribute on the row
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-018>>
 Priority:: must
@@ -12060,7 +12060,7 @@ Source:: drjost, 2026-12-27 (interview: "All, mark partial ones"); prototype "Ne
 
 [#FR-1223]
 === FR-1223: Leave fixtures without the row's attribute alone
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-001>>, <<NEED-018>>
 Priority:: must
@@ -12094,7 +12094,7 @@ Source:: drjost, 2026-12-27 (interview: "Yes, allowed")
 
 [#FR-1225]
 === FR-1225: Duplicate a row with the next unused attribute
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-015>>
 Priority:: should
@@ -12115,7 +12115,7 @@ Source:: drjost, 2026-12-27 ("add possibility to duplicate an entry but then cho
 
 [#FR-1226]
 === FR-1226: Remove one row
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-015>>
 Priority:: must
@@ -12169,7 +12169,7 @@ Source:: drjost, 2026-12-27 (bug: "how does it know to connect intensity with th
 
 [#FR-1229]
 === FR-1229: Rows in Signal flow and the connection matrix
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-048>>, <<NEED-044>>
 Priority:: must
@@ -12186,7 +12186,7 @@ Source:: drjost, 2026-12-27 (bug: the group fader does not appear in Signal flow
 
 [#FR-1230]
 === FR-1230: Rows of a DMX channel or a group channel
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-020>>, <<NEED-018>>
 Priority:: should
@@ -12204,7 +12204,7 @@ Source:: drjost, 2026-12-27 (interview: channel value faders keep their meaning)
 
 [#FR-1231]
 === FR-1231: Speed and Size rows of an effect
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-070>>, <<NEED-015>>
 Priority:: must
@@ -12222,7 +12222,7 @@ Source:: drjost, 2026-12-27 (interview: Speed and Size "On the effect/scene row"
 
 [#FR-1232]
 === FR-1232: A row that feeds an input of an effect
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-070>>
 Priority:: should
@@ -12275,7 +12275,7 @@ Source:: drjost, 2026-12-27 (interview: "Keep picker + drag only")
 
 [#FR-1235]
 === FR-1235: Choose effects in the target picker
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-015>>, <<NEED-070>>
 Priority:: should
@@ -12289,7 +12289,7 @@ Source:: drjost, 2026-12-27 (interview; Q-631: effects only); prototype button "
 
 [#FR-1236]
 === FR-1236: Apply the picker to the rows
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-015>>, <<NEED-018>>
 Priority:: must
@@ -12307,7 +12307,7 @@ Source:: drjost, 2026-12-27 (interview)
 
 [#FR-1237]
 === FR-1237: No behaviour switch on faders and knobs
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-015>>
 Priority:: must
@@ -12323,7 +12323,7 @@ Source:: drjost, 2026-12-27 (interview: the global switch disappears for faders 
 
 [#FR-1238]
 === FR-1238: What a fader shows with several rows
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-015>>
 Priority:: could

@@ -2,6 +2,7 @@
 // pages, the drawer, dropping items, moving, resizing and styling controls.
 // Free of the DOM so that it can be tested; every function returns the new
 // layout, which the page sends with SetLayout while in edit mode.
+import { drivenByRows, rowTargets } from "./rows";
 import type { Control } from "../protocol/Control";
 import type { ControlColour } from "../protocol/ControlColour";
 import type { ControlKind } from "../protocol/ControlKind";
@@ -112,6 +113,10 @@ export function drawerItems(show: State, tab: DrawerTab): { name: string; item: 
 export function targetsOf(control: Control): Link[] {
   // @req FR-1050: the targets that the press list of a button names.
   if (hasActions(control)) return actionTargets(control);
+  // @req FR-1220: a fader or knob names its targets on its rows.
+  if (drivenByRows(control)) {
+    return [...rowTargets(control.rows ?? []), ...(control.targets ?? [])];
+  }
   if (control.targets && control.targets.length > 0) return control.targets;
   return control.link ? [control.link] : [];
 }
@@ -552,7 +557,7 @@ export function dropItem(
     if (targets.some((t) => sameLink(t, link))) {
       return { layout, error: null, page: index, selected: hit };
     }
-    const changed = withLinks(control, [...targets, link]);
+    const changed = withDropped(control, link);
     const controls = page.controls.map((c, i) => (i === hit ? changed : c));
     return {
       layout: withPage(layout, index, { ...page, controls }),
@@ -582,6 +587,27 @@ export function dropItem(
     page: index,
     selected: controls.length - 1,
   };
+}
+
+/** The targets of a control without those its rows name. */
+const ownTargets = (control: Control) =>
+  drivenByRows(control) ? (control.targets ?? []) : targetsOf(control);
+
+/**
+ * The control with the dropped target added. On a fader or knob a group,
+ * fixture or effect gets its first row from the server, which must find no
+ * behaviour of before the rows: a group drives Intensity (FR-1221).
+ */
+// @req FR-1221, FR-1234
+function withDropped(control: Control, link: Link): Control {
+  const changed = withLinks(control, [...ownTargets(control), link]);
+  const level = control.kind === "Fader" || control.kind === "Knob";
+  if (!level || !["Group", "Fixture", "Effect"].includes(link.type)) return changed;
+  const { behaviour: _behaviour, attribute: _attribute, sends: _sends, ...rest } = changed;
+  void _behaviour;
+  void _attribute;
+  void _sends;
+  return rest;
 }
 
 /** Replaces control `at` of the page by `control` if it fits whole on free cells. */
@@ -700,7 +726,7 @@ export function setColour(
 export function removeTarget(layout: Layout, index: number, at: number, t: number): Edit {
   const control = layout.pages[index]?.controls[at];
   if (!control) return refuse(layout, "There is no such control.");
-  const targets = targetsOf(control).filter((_, i) => i !== t);
+  const targets = ownTargets(control).filter((_, i) => i !== t);
   return replaceControl(layout, index, at, withLinks(control, targets));
 }
 

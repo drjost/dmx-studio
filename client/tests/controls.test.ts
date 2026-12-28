@@ -193,7 +193,7 @@ describe("faders and knobs", () => {
     ]);
   });
 
-  // @req US-161, FR-401, FR-412, FR-413
+  // @req US-161, FR-401, FR-412, FR-1223
   it("sets the chosen attribute on every fixture of its targets with Attribute", () => {
     const zoom = control(
       "Fader",
@@ -231,7 +231,7 @@ describe("faders and knobs", () => {
     expect(levelOf(speed, moved, [])).toBe(150);
   });
 
-  // @req US-164, FR-411, FR-402
+  // @req US-164, FR-1222, FR-402
   it("offers only the attributes the linked fixtures have, with their count", () => {
     const fader = control("Fader", [
       { type: "Group", name: "Pars" },

@@ -1003,7 +1003,7 @@ pub struct Engine {
     controls: BTreeMap<String, HashMap<(FixtureId, Attribute), Value>>,
     /// Values sent to group channels by controls or by hand (FR-360).
     sends: Vec<GroupSend>,
-    /// The last position of each fader and knob, by control name (FR-401, FR-009).
+    /// The last position of each fader and knob, by control name (FR-1228, FR-009).
     control_levels: BTreeMap<String, f32>,
     /// The values of the faders with the behaviour Channel value (FR-721).
     channel_values: BTreeMap<ValueChannel, f32>,
@@ -4287,7 +4287,7 @@ pub enum Command {
     SetGrandMaster {
         level: Percent,
     },
-    /// Remembers the position of a fader or knob for every device (FR-401, FR-009).
+    /// Remembers the position of a fader or knob for every device (FR-1228, FR-009).
     SetControlLevel {
         control: String,
         level: f32,
@@ -4786,7 +4786,7 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<GroupHandSet>>")]
     pub group_hand: Vec<GroupHandSet>,
-    /// The last position of each fader and knob, by control name (FR-401, FR-009).
+    /// The last position of each fader and knob, by control name (FR-1228, FR-009).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<ControlLevel>>")]
     pub control_levels: Vec<ControlLevel>,
@@ -4851,7 +4851,7 @@ pub struct State {
     pub channel_mix: Vec<ChannelMixSetting>,
 }
 
-/// The position of a fader or knob, as devices show it (FR-401, FR-009).
+/// The position of a fader or knob, as devices show it (FR-1228, FR-009).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct ControlLevel {
@@ -5580,7 +5580,7 @@ impl Worker {
                 self.engine.set_grand_master(level);
                 Ok(())
             }
-            // @req FR-401, FR-009
+            // @req FR-1228, FR-009
             Command::SetControlLevel { control, level } => {
                 self.engine.set_control_level(&control, level);
                 Ok(())

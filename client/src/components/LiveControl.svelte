@@ -416,7 +416,7 @@
           style:--knob-stripe={stripe.colour}
         />
         <output class="value mono">
-          {missing ? "Scene missing" : idle ? "Not linked" : valueText(control, level)}
+          {missing ? "Scene missing" : idle ? "Not linked" : valueText(control, level, true, show)}
           {#if mark !== undefined}<span class="sub">out {Math.round(mark)} %</span>{/if}
         </output>
         <span class="sub">{sub}</span>
@@ -427,7 +427,7 @@
         <span class="name">
           {label}
           <span class="mono value">
-            {missing ? "Scene missing" : idle ? "" : valueText(control, level, false)}
+            {missing ? "Scene missing" : idle ? "" : valueText(control, level, false, show)}
           </span>
         </span>
         <svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true">
@@ -723,6 +723,10 @@
     max-width: 100%;
   }
   .value {
+    max-width: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
     font-weight: 700;
     color: var(--kind);
     font-size: 15px;

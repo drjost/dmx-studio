@@ -1,0 +1,275 @@
+<script lang="ts">
+  // The rows of one list of the Link panel of a fader or knob (FR-1220 to
+  // FR-1234): per target what the control drives on it, each row with its send
+  // amount, Duplicate and Remove. The server changes the rows.
+  import type { ClientMessage } from "../protocol/ClientMessage";
+  import type { Control } from "../protocol/Control";
+  import type { Layout } from "../protocol/Layout";
+  import type { LinkRow } from "../protocol/LinkRow";
+  import type { RowDrive } from "../protocol/RowDrive";
+  import type { State } from "../protocol/State";
+  import { connectionText } from "../lib/effects";
+  import { targetColour, typeName } from "../lib/livecard";
+  import {
+    channelFunction,
+    leftAloneText,
+    nextDrive,
+    rowChoices,
+    targetGroups,
+    type TargetList,
+  } from "../lib/linkpanel";
+
+  let {
+    layout,
+    control,
+    show,
+    list,
+    send,
+  }: {
+    layout: Layout;
+    control: Control;
+    show: State;
+    list: TargetList;
+    send: (message: ClientMessage) => void;
+  } = $props();
+
+  const groups = $derived(targetGroups(control, show, list));
+  const at = (index: number) => ({ layout: layout.name, control: control.name, index });
+
+  /** The source an input had before a row here took it, by control and input (FR-1232). */
+  let replaced: Record<string, string> = $state({});
+  const inputKey = (instance: string, input: string) => `${control.name}|${instance}|${input}`;
+
+  // @req FR-1232
+  function remember(row: LinkRow, drive: RowDrive | undefined) {
+    if (row.target.type !== "Effect" || drive?.to !== "Input") return;
+    const name = row.target.name;
+    const instance = show.effects?.instances?.find((i) => i.name === name);
+    const connection = instance?.inputs?.[drive.name];
+    if (connection?.from === "Control" && connection.control === control.name) return;
+    const unset = show.effects?.definitions
+      ?.find((d) => d.name === instance?.definition)
+      ?.inputs.find((i) => i.name === drive.name)?.default;
+    replaced[inputKey(name, drive.name)] = connectionText(connection, unset ?? 0);
+  }
+  const before = (row: LinkRow) =>
+    row.target.type === "Effect" && row.drive.to === "Input"
+      ? replaced[inputKey(row.target.name, row.drive.name)]
+      : undefined;
+
+  /** The channel rows that had Channel value while this panel is open (Q-633). */
+  const hadChannelValue: Record<string, boolean> = $state({});
+  const channelKey = (row: LinkRow) => `${control.name}|${JSON.stringify(row.target)}`;
+  $effect(() => {
+    for (const row of control.rows ?? []) {
+      if (row.drive.to === "ChannelValue") hadChannelValue[channelKey(row)] = true;
+    }
+  });
+  // @req FR-1230
+  const turnedBack = (row: LinkRow) =>
+    row.drive.to === "Value" && (control.rows?.length ?? 0) > 1 && hadChannelValue[channelKey(row)];
+
+  function choose(event: Event, index: number, row: LinkRow, current: number) {
+    const select = event.target as HTMLSelectElement;
+    const drive = rowChoices(show, control, row)[Number(select.value)]?.drive;
+    // The server may refuse; the choice follows what it sends back.
+    select.value = String(current);
+    if (!drive) return;
+    remember(row, drive);
+    send({ type: "SetRow", ...at(index), row: { ...row, drive } });
+  }
+
+  function amount(event: Event, index: number, row: LinkRow) {
+    const input = event.target as HTMLInputElement;
+    const value = Math.min(100, Math.max(0, Number(input.value) || 0));
+    input.value = String(value);
+    send({ type: "SetRow", ...at(index), row: { ...row, send: value } });
+  }
+
+  function duplicate(index: number, row: LinkRow) {
+    remember(row, nextDrive(show, control, row));
+    send({ type: "DuplicateRow", ...at(index) });
+  }
+</script>
+
+<!-- @req FR-1220, FR-1224, FR-1234 -->
+{#each groups as g (JSON.stringify(g.target))}
+  <div class="target" role="group" aria-label={g.name}>
+    <div class="head">
+      <span class="mark" style:background={targetColour(g.target)}></span>
+      <strong>{g.name}</strong>
+      <small>{g.target.type === "Group" ? "Group" : typeName(g.target)}</small>
+    </div>
+    {#each g.rows as { row, index } (index)}
+      {const choices = $derived(rowChoices(show, control, row))}
+      {const current = $derived(
+        choices.findIndex((c) => JSON.stringify(c.drive) === JSON.stringify(row.drive)),
+      )}
+      {const reduced = $derived((row.send ?? 100) < 100)}
+      {const channel = $derived(row.drive.to === "Value" || row.drive.to === "ChannelValue")}
+      {const name = $derived(`${g.name} · ${choices[current]?.text ?? ""}`)}
+      <div class="line">
+        <!-- @req FR-1230: the function of a channel stands where an attribute is chosen. -->
+        {#if channel}
+          <span class="function">{channelFunction(show, row.target)}</span>
+        {/if}
+        <!-- @req FR-1222, FR-1231, FR-1232 -->
+        <select
+          class="drive"
+          aria-label={`Drives of ${name}`}
+          value={String(current)}
+          onchange={(e) => choose(e, index, row, current)}
+        >
+          {#each choices as c, i (i)}
+            {#if c.drive.to === "GroupMaster"}
+              <option disabled value="">──────────</option>
+            {/if}
+            <option value={String(i)}>{c.text}</option>
+          {/each}
+        </select>
+        <!-- @req FR-1227 -->
+        {#if row.drive.to !== "ChannelValue"}
+          <label class={["send", { reduced }]} title="Send: how much of this control reaches here">
+            send
+            <input
+              type="number"
+              class="mono"
+              min="0"
+              max="100"
+              step="5"
+              value={row.send ?? 100}
+              aria-label={`Send amount of ${name}`}
+              onchange={(e) => amount(e, index, row)}
+            />
+            %
+          </label>
+        {/if}
+        <!-- @req FR-1225 -->
+        <button
+          type="button"
+          class="plain act"
+          aria-label={`Duplicate ${name}`}
+          title="Duplicate with the next unused setting"
+          disabled={nextDrive(show, control, row) === undefined}
+          onclick={() => duplicate(index, row)}
+        >
+          ⧉
+        </button>
+        <!-- @req FR-1226 -->
+        <button
+          type="button"
+          class="plain act"
+          aria-label={`Remove ${name}`}
+          title="Remove this row"
+          onclick={() => send({ type: "RemoveRow", ...at(index) })}
+        >
+          ×
+        </button>
+      </div>
+      <!-- @req FR-1223 -->
+      {#if leftAloneText(show, control, row)}
+        <p class="warnline">{leftAloneText(show, control, row)}</p>
+      {/if}
+      {#if before(row)}
+        <p class="note">Takes the place of: {before(row)}</p>
+      {/if}
+      {#if turnedBack(row)}
+        <p class="note">Turned back to Value: a channel value needs to be the only row.</p>
+      {/if}
+    {/each}
+  </div>
+{/each}
+
+<style>
+  .target {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--surface-2);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .head strong {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  small {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: var(--fs-small);
+  }
+  .mark {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex: none;
+  }
+  .line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .function {
+    flex-basis: 100%;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .drive {
+    flex: 1;
+    min-width: 0;
+    min-height: 36px;
+    font-size: 13px;
+  }
+  .send {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .send input {
+    width: 48px;
+    min-height: 36px;
+    box-sizing: border-box;
+    padding: 0 4px;
+    font-size: 12px;
+    text-align: right;
+  }
+  .send.reduced,
+  .send.reduced input {
+    color: var(--warn);
+  }
+  .send.reduced input {
+    border-color: var(--warn);
+  }
+  .act {
+    width: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .warnline,
+  .note {
+    margin: 0;
+    font-size: var(--fs-small);
+    line-height: 1.4;
+  }
+  .warnline {
+    color: var(--warn-text);
+  }
+  .note {
+    color: var(--muted);
+  }
+</style>

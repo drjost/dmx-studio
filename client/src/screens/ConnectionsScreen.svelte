@@ -179,6 +179,14 @@
     {/if}
   {:else if matrix && chosenRow}
     <!-- @req FR-439 -->
+    <!-- @req FR-1229 -->
+    {#if chosenRow.lines.length > 0}
+      <ul class="detail" aria-label="Rows">
+        {#each chosenRow.lines as line, i (i)}
+          <li class="line">{line}</li>
+        {/each}
+      </ul>
+    {/if}
     <ul class="detail">
       {#each controlDetail(chosenRow, matrix) as d (d.fixture)}
         <li class="card">
@@ -309,6 +317,10 @@
                     >
                       <strong>{r.name}</strong>
                       <small>{r.kind} · {r.page}</small>
+                      <!-- @req FR-1229 -->
+                      {#each r.lines as line, i (i)}
+                        <small class="linkrow">{line}</small>
+                      {/each}
                     </button>
                   </th>
                   {@render cells(r)}
@@ -404,6 +416,11 @@
     flex: 1;
     min-height: 0;
     display: flex;
+  }
+  .linkrow {
+    display: block;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .scroll {
     flex: 1;

@@ -1,6 +1,6 @@
 // Operating the controls of a page (FR-393, FR-399 to FR-413): what each
 // kind and behaviour sends for all of its targets. Free of the DOM.
-import { drivenByRows } from "./linkrows";
+import { attributeOf, drivenByRows, rowBehaviour } from "./rows";
 import { DEFAULT_SCENE } from "./scenes";
 import type { Attribute } from "../protocol/Attribute";
 import type { Behaviour } from "../protocol/Behaviour";
@@ -30,6 +30,8 @@ import type { Action } from "../protocol/Action";
 /** The behaviour of a control: the one set, else the one its kind and first target suggest. */
 // @req FR-393, FR-399, FR-401
 export function behaviourOf(control: Control): Behaviour {
+  // @req FR-1237: on a fader or knob the rows say what it does.
+  if (drivenByRows(control)) return rowBehaviour(control);
   // @req FR-721: Channel value needs a fader linked to one channel.
   if (control.behaviour === "ChannelValue") {
     return control.kind === "Fader" && channelLink(control) ? "ChannelValue" : "Level";
@@ -673,11 +675,11 @@ export function travelOf(control: Control): number {
  * (FR-401, FR-402, FR-410, FR-412): Level scales scenes and sets the
  * intensity of groups and fixtures, Attribute sets the chosen attribute on
  * every fixture of its targets (the engine leaves fixtures without it alone,
- * FR-413, and writes both channels of 16-bit attributes, FR-412); single DMX
+ * FR-1223, and writes both channels of 16-bit attributes, FR-412); single DMX
  * channels take the level as 0 to 255. Speed and Size send only their
  * position, which the server applies to the effect instances (FR-916).
  */
-// @req FR-401, FR-402, FR-410, FR-412, FR-413
+// @req FR-401, FR-402, FR-410, FR-412, FR-1223
 export function levelMessages(
   control: Control,
   show: State,
@@ -849,7 +851,8 @@ export function derivedLevel(
     return plain && found ? (found.master ?? 100) : undefined;
   }
   if (hasNewFixtureTargets(control)) {
-    const attribute = behaviour === "Attribute" ? (control.attribute ?? "Intensity") : "Intensity";
+    const attribute =
+      behaviour === "Attribute" ? (attributeOf(control) ?? "Intensity") : "Intensity";
     for (const f of fixtureStates(show, fixturesOf(control, show, selection))) {
       if (f.channels.includes(attribute)) return f.levels[attribute] ?? 0;
     }
@@ -891,16 +894,25 @@ const KNOB_ATTRIBUTES: Attribute[] = ["Zoom", "Focus", "Iris", "GoboRotation", "
 
 /**
  * The attributes the fader or knob can drive: only those at least one of its
- * fixtures has, each with the count "3 of 4 fixtures" (FR-411).
+ * fixtures has, each with the count "3 of 4 fixtures". A row offers every
+ * attribute (`all`), raw channels included, on knobs as on faders.
  */
-// @req FR-411
+// @req FR-1222
 export function attributeChoices(
   control: Control,
   show: State,
   selection: number[],
+  all = false,
 ): { attribute: Attribute; text: string }[] {
   const fixtures = fixtureStates(show, fixturesOf(control, show, selection));
-  const offered = control.kind === "Knob" ? KNOB_ATTRIBUTES : ATTRIBUTE_ORDER;
+  const raw = [...new Set(fixtures.flatMap((f) => f.channels))]
+    .filter((a) => a.startsWith("Raw:"))
+    .sort((a, b) => Number(a.slice(4)) - Number(b.slice(4)));
+  const offered = all
+    ? [...ATTRIBUTE_ORDER, ...raw]
+    : control.kind === "Knob"
+      ? KNOB_ATTRIBUTES
+      : ATTRIBUTE_ORDER;
   return offered.flatMap((attribute) => {
     const count = fixtures.filter((f) => f.channels.includes(attribute)).length;
     if (count === 0) return [];
@@ -913,8 +925,8 @@ export function attributeChoices(
   });
 }
 
-/** The fixtures of a control that have no channel for its attribute and are left alone (FR-413). */
-// @req FR-413
+/** The fixtures of a control that have no channel for an attribute and are left alone. */
+// @req FR-1223
 export function leftAlone(
   control: Control,
   show: State,

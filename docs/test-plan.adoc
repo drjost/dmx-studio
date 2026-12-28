@@ -752,16 +752,13 @@ the fader in the order of the intensity channel. With Red and Blue at 60 %
 the fixtures show magenta, blue at 60 % of red.
 
 [#TC-133]
-=== TC-133: The Link panel of rows
-Traces to:: <<FR-1234>>, <<FR-1235>>, <<FR-1236>>, <<FR-1237>>, <<FR-1238>>, <<FR-1242>>, <<FR-1244>>, <<US-690>>, <<US-694>>, <<US-697>>
+=== TC-133: The Link panel of positions and the colour picker
+Traces to:: <<FR-1234>>, <<FR-1242>>, <<FR-1244>>, <<US-694>>, <<US-697>>
 
 Steps:: Open the example show in the preview build and edit a Live page. Open
-the Link panel of a fader, add targets with "Choose groups, fixtures,
-channels…", with "Choose effects…" and by a drop, apply the picker again with
-one target unticked, then open the panels of a positions control and of a
-colour picker with the colour channels RGBAW+UV.
-Expected:: The fader has the two lists and no choice "How it behaves"; Apply
-keeps the rows of ticked targets and removes those of the unticked one; the
-fader shows the setting of its first row and "+n". Positions and the colour
-picker list one line per target; the picker shows sliders for white, amber
-and UV under the wheel, and each sets its part alone.
+the panels of a positions control and of a colour picker with the colour
+channels RGBAW+UV.
+Expected:: Positions and the colour picker list one line per target under
+"Fixtures & channels" only; the picker shows sliders for white, amber and UV
+under the wheel, and each sets its part alone. The panel of a fader is covered
+by client tests (client/tests/linkpanel.test.ts).

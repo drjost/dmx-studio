@@ -1,8 +1,7 @@
 <script lang="ts">
   // The properties of the control selected in edit mode (FR-389): label,
-  // targets or the actions of a button, behaviour, colour and size, and the
-  // settings of its kind.
-  import type { Attribute } from "../protocol/Attribute";
+  // link rows of a fader or knob, the targets or the actions of other
+  // controls, colour and size, and the settings of each kind.
   import type { ClientMessage } from "../protocol/ClientMessage";
   import type { Control } from "../protocol/Control";
   import type { ControlColour } from "../protocol/ControlColour";
@@ -12,12 +11,9 @@
   import type { State } from "../protocol/State";
   import {
     addPreset,
-    attributeChoices,
     behaviourOf,
-    behavioursOf,
     deletePreset,
     editRow,
-    leftAlone,
     presetTable,
     presetsOf,
     renamePreset,
@@ -47,7 +43,10 @@
     type DrawerTab,
     type Edit,
   } from "../lib/pages";
-  import { BEHAVIOUR_HELP, targetColour, typeName } from "../lib/livecard";
+  import { targetColour, typeName } from "../lib/livecard";
+  import { applyRows, tickedTargets, type TargetList } from "../lib/linkpanel";
+  import { drivenByRows } from "../lib/rows";
+  import LinkRows from "./LinkRows.svelte";
   import {
     currentLevel,
     fixedAttribute,
@@ -100,14 +99,14 @@
   const control: Control = $derived(layout.pages[page]!.controls[index]!);
   const targets = $derived(targetsOf(control));
   const behaviour = $derived(behaviourOf(control));
-  const behaviours = $derived(behavioursOf(control));
-  const choices = $derived(attributeChoices(control, show, selection));
-  const alone = $derived(behaviour === "Attribute" ? leftAlone(control, show, selection) : []);
+  /** A fader or knob says on rows what it drives (FR-1220). */
+  const level = $derived(control.kind === "Fader" || control.kind === "Knob");
   const MIXER_MODES: MixerMode[] = ["Rgb", "Rgbw", "Rgba", "Rgbaw", "RgbawUv"];
   const COLOUR_NAMES = Object.keys(COLOURS) as ControlColour[];
 
   const PICKED: Link["type"][] = ["Group", "GroupChannel", "Fixture", "Channel"];
-  let picking = $state(false);
+  /** The list whose picker is open. */
+  let picking: TargetList | undefined = $state();
   let pickingIndicator = $state(false);
   /** Automatic is stored as no indicator (FR-915). */
   function setIndicator(indicator: Control["indicator"]) {
@@ -125,8 +124,13 @@
   }
 
   /** The picker sets the groups, fixtures and channels; other targets stay, send amounts stay with their targets (FR-433). */
-  // @req FR-410, FR-433
+  // @req FR-410, FR-433, FR-1236
   function applyPicked(links: Link[]) {
+    if (level) {
+      onedit(updateControl(layout, page, index, applyRows(control, picking ?? "fixtures", links)));
+      picking = undefined;
+      return;
+    }
     const others = targets.filter((t) => !PICKED.includes(t.type));
     const all = [...others, ...links];
     const kept = keepSendsFor(control, all);
@@ -137,7 +141,7 @@
         sends: kept.sends,
       }),
     );
-    picking = false;
+    picking = undefined;
   }
 
   /** Writes the shaping and send amounts of a changed control (ADR-0074). */
@@ -191,7 +195,12 @@
   }
 
   /** The targets that are not groups, fixtures or channels: "What it operates" (FR-393). */
-  const operated = $derived(targets.flatMap((t, i) => (PICKED.includes(t.type) ? [] : [{ t, i }])));
+  const operated = $derived(
+    level
+      ? // Those that stand on no row, such as a palette dropped on a fader.
+        (drivenByRows(control) ? (control.targets ?? []) : targets).map((t, i) => ({ t, i }))
+      : targets.flatMap((t, i) => (PICKED.includes(t.type) ? [] : [{ t, i }])),
+  );
   const picked = $derived(targets.flatMap((t, i) => (PICKED.includes(t.type) ? [{ t, i }] : [])));
   /** Controls that show the box of fixtures and channels. */
   const reaching = $derived(
@@ -257,7 +266,7 @@
         {send}
         onset={(change) => onedit(setDisplay(layout, page, index, change))}
       />
-    {:else if control.kind !== "Label"}
+    {:else if control.kind !== "Label" && (!level || operated.length > 0)}
       <!-- @req FR-392, FR-393, FR-458 -->
       <div class="field">
         {#if hasLists}
@@ -338,7 +347,8 @@
             {/each}
           </select>
         {/if}
-        {#if !hasLists}
+        <!-- @req FR-1234: a fader or knob takes its targets by picker or drop only. -->
+        {#if !hasLists && !level}
           <select
             class="add"
             aria-label="Add a target"
@@ -372,9 +382,12 @@
             Connection matrix
           </button>
         </div>
+        {#if level}
+          <LinkRows {layout} {control} {show} {send} list="fixtures" />
+        {/if}
         <!-- @req FR-410, FR-424, FR-425 -->
         <div class="chips">
-          {#each picked as { t, i } (i)}
+          {#each level ? [] : picked as { t, i } (i)}
             <span class="chip">
               <span class="mark small" style:background={targetColour(t)}></span>
               {targetName(t, show)}
@@ -409,7 +422,7 @@
             </span>
           {/each}
         </div>
-        <button type="button" class="dashed" onclick={() => (picking = true)}>
+        <button type="button" class="dashed" onclick={() => (picking = "fixtures")}>
           <svg
             width="16"
             height="16"
@@ -424,37 +437,9 @@
           Choose groups, fixtures, channels…
         </button>
 
-        {#if (control.kind === "Fader" || control.kind === "Knob") && behaviour === "Attribute"}
-          <!-- @req FR-411 -->
-          <label class="field">
-            Attribute · only those the fixtures have
-            <select
-              value={control.attribute ?? ""}
-              onchange={(e) =>
-                onedit(
-                  updateControl(layout, page, index, {
-                    attribute: (e.target as HTMLSelectElement).value as Attribute,
-                  }),
-                )}
-            >
-              <option value="" disabled>choose …</option>
-              {#each choices as c (c.attribute)}
-                <option value={c.attribute}>{c.attribute} · {c.text}</option>
-              {/each}
-            </select>
-          </label>
-        {/if}
-        {#if fixed && !(behaviour === "Attribute" && (control.kind === "Fader" || control.kind === "Knob"))}
+        {#if fixed && !level}
           <!-- @req FR-415 -->
           <span class="fixed">Attribute: <strong>{fixed}</strong></span>
-        {/if}
-        {#if alone.length > 0}
-          <!-- @req FR-413 -->
-          <p class="warnline">
-            Left alone: {alone.join(", ")}
-            {alone.length === 1 ? "has" : "have"} no {control.attribute}
-            channel.
-          </p>
         {/if}
 
         {#if rows.length > 0}
@@ -579,46 +564,37 @@
       </div>
     {/if}
 
-    {#if behaviours.length > 0 || control.kind === "ColourMixer"}
-      <div class="field">
-        <span>How it behaves</span>
-        {#if behaviours.length > 0}
-          <!-- @req FR-399, FR-401, FR-402 -->
-          <div class="segment" role="group" aria-label="Behaviour">
-            {#each behaviours as b (b)}
-              <button
-                type="button"
-                class={{ on: behaviour === b }}
-                aria-pressed={behaviour === b}
-                title={BEHAVIOUR_HELP[b]}
-                onclick={() => onedit(updateControl(layout, page, index, { behaviour: b }))}
-              >
-                {b === "ChannelValue" ? "Channel value" : b}
-              </button>
-            {/each}
-          </div>
-          <span class="help">{BEHAVIOUR_HELP[behaviour]}</span>
-        {/if}
-        {#if control.kind === "ColourMixer"}
-          <!-- @req FR-407 -->
-          <label class="field">
-            Colour channels
-            <select
-              value={control.mixer ?? "Rgb"}
-              onchange={(e) =>
-                onedit(
-                  updateControl(layout, page, index, {
-                    mixer: (e.target as HTMLSelectElement).value as MixerMode,
-                  }),
-                )}
-            >
-              {#each MIXER_MODES as m (m)}
-                <option value={m}>{m.replace("Uv", "+UV").toUpperCase()}</option>
-              {/each}
-            </select>
-          </label>
-        {/if}
+    {#if level}
+      <!-- @req FR-1234, FR-1235 -->
+      <div class="box">
+        <div class="boxhead">
+          <span class="caption">Effects</span>
+        </div>
+        <LinkRows {layout} {control} {show} {send} list="effects" />
+        <button type="button" class="dashed" onclick={() => (picking = "effects")}>
+          Choose effects…
+        </button>
       </div>
+    {/if}
+
+    {#if control.kind === "ColourMixer"}
+      <!-- @req FR-407 -->
+      <label class="field">
+        Colour channels
+        <select
+          value={control.mixer ?? "Rgb"}
+          onchange={(e) =>
+            onedit(
+              updateControl(layout, page, index, {
+                mixer: (e.target as HTMLSelectElement).value as MixerMode,
+              }),
+            )}
+        >
+          {#each MIXER_MODES as m (m)}
+            <option value={m}>{m.replace("Uv", "+UV").toUpperCase()}</option>
+          {/each}
+        </select>
+      </label>
     {/if}
 
     {#if control.kind === "SceneList"}
@@ -1010,11 +986,14 @@
 {#if picking}
   <TargetPicker
     {show}
-    chosen={targets.filter((t) => PICKED.includes(t.type))}
+    chosen={level
+      ? tickedTargets(control, picking)
+      : targets.filter((t) => PICKED.includes(t.type))}
     title={`What “${labelOf(control, show)}” operates`}
     onapply={applyPicked}
     colour={control.kind === "ColourPicker"}
-    onclose={() => (picking = false)}
+    effects={picking === "effects"}
+    onclose={() => (picking = undefined)}
   />
 {/if}
 

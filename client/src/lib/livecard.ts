@@ -8,6 +8,8 @@ import type { Control } from "../protocol/Control";
 import type { Link } from "../protocol/Link";
 import type { State } from "../protocol/State";
 import { behaviourOf, type MixerChannel } from "./controls";
+import { faceText } from "./linkpanel";
+import { drivenByRows } from "./rows";
 import { fedSwitches } from "./effects";
 import { COLOURS, colourOf, targetName, targetsOf, type DrawerTab } from "./pages";
 import { hasActions } from "./actions";
@@ -59,9 +61,16 @@ export function subText(control: Control, show?: State): string {
 }
 
 /** The value a fader shows: the attribute in front for the behaviour Attribute (FR-401). */
-// @req FR-401
-export function valueText(control: Control, level: number, withAttribute = true): string {
+// @req FR-401, FR-1238
+export function valueText(
+  control: Control,
+  level: number,
+  withAttribute = true,
+  show?: State,
+): string {
   const n = Math.round(level);
+  // With rows: the setting of the first one, on faders and knobs alike.
+  if (show && drivenByRows(control)) return faceText(show, control, `${String(n)} %`);
   if (withAttribute && behaviourOf(control) === "Attribute" && control.attribute) {
     return `${control.attribute} ${String(n)} %`;
   }
