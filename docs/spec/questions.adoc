@@ -4239,7 +4239,10 @@ Applied in:: <<FR-1553>>
 
 [#Q-834]
 == Q-834: May the operator set "dmx-studio" as hotspot password again?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1551>>
 Asked:: 2026-12-28, agent (spec of drjost's decisions on PR #164)
 Recommended:: No: Settings refuses it with "Choose another password: this one was the same on every device", because FR-1551 would replace it with a random one at the next start anyway.
+Answer:: "No": Settings accepts "dmx-studio"; it counts as not set and is replaced at the next start (FR-1551).
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1551>>

@@ -13749,8 +13749,8 @@ of every device, then the system shall treat the password as not set,
 generate a random password as FR-1318 says, keep it in place of the old one
 and show it as FR-1319 says.
 
-The check runs whenever the server reads the password, at every start. That
-the operator sets "dmx-studio" again in Settings: Q-834. Refines FR-1318.
+The check runs whenever the server reads the password, at every start. Settings
+accepts "dmx-studio"; it is replaced at the next start (Q-834). Refines FR-1318.
 
 Source:: drjost, 2026-12-28 (PR #164: "Old default = unset", in chat with the coordinator); Q-831
 

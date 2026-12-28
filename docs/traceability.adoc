@@ -3498,5 +3498,5 @@
 |<<Q-831,Q-831>> |Does a device that saved "dmx-studio" as its hotspot password keep it? |answered |<<FR-1318,FR-1318>>, <<FR-1551,FR-1551>> |<<FR-1551,FR-1551>> |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-832,Q-832>> |Do the phone Tempo sheet and bar and beat only on a Status display stay as built? |answered |<<FR-1263,FR-1263>>, <<FR-1552,FR-1552>> |<<FR-1552,FR-1552>> |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-833,Q-833>> |What does an old button with "Go to page: Session page" do now? |answered |<<FR-1262,FR-1262>>, <<FR-1553,FR-1553>> |<<FR-1553,FR-1553>> |drjost, 2026-12-28 (in chat with the coordinator)
-|<<Q-834,Q-834>> |May the operator set "dmx-studio" as hotspot password again? |open |<<FR-1551,FR-1551>> |– |–
+|<<Q-834,Q-834>> |May the operator set "dmx-studio" as hotspot password again? |answered |<<FR-1551,FR-1551>> |<<FR-1551,FR-1551>> |drjost, 2026-12-28 (in chat with the coordinator)
 |===
