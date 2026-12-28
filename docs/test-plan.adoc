@@ -772,6 +772,10 @@ the same scenario on main and keep its byte counts as the baseline.
 Expected:: Each device receives at most 64 KB per second on average and at
 most 5 % of the baseline bytes; 95 % of the positions reach the other
 devices within 150 ms; no device gets more than one update per 50 ms.
+Result:: passed on 2026-12-28 on the dev PC: about 427 KB per device in
+30.6 s (14 KB per second), 0.95 % of the baseline of 45 068 535 bytes (the
+least of any device with the same batches on main, 479dbea); 95th
+percentile 110 ms. Timing depends on the load of the machine.
 
 [#TC-351]
 === TC-351: State updates on a Raspberry Pi 4 with a phone on Wi-Fi
@@ -800,3 +804,5 @@ says so.
 Expected:: After the last change and the 200 ms of NFR-132 the client's
 state equals the server's state field by field in every run; a dropped
 update always leads to a full-state request and never to an applied change.
+Result:: passed on 2026-12-28 (server/tests/it/state_changes.rs and
+client/tests/state-changes.test.ts).

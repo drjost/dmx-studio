@@ -26,6 +26,7 @@
   } from "./lib/mixing";
   import { routeOptions } from "./lib/channelnames";
   import ColourSwatch from "./components/ColourSwatch.svelte";
+  import { createHold } from "./lib/hold.svelte";
   import {
     COLOUR_CHANNEL,
     groupColourMessages,
@@ -40,6 +41,21 @@
   let open: string | null = $state(null);
   let channel: string | null = $state(null);
   let ownName = $state("");
+
+  // @req FR-1506
+  const hold = createHold();
+
+  function moveMaster(group: string, event: Event) {
+    const level = value(event);
+    hold.move(`master/${group}`, level, () => groupMaster(show, group));
+    send(groupMasterMessage(group, level));
+  }
+
+  function moveByHand(group: string, name: string, event: Event) {
+    const level = value(event);
+    hold.move(`hand/${group}/${name}`, level, () => handLevel(group, name) ?? 0);
+    send(groupChannelFaderMessage(group, name, level));
+  }
 
   const channels = $derived(show.group_channels?.find((g) => g.group === open));
   const current = $derived(channels?.channels.find((c) => c.name === channel));
@@ -151,10 +167,12 @@
               min="0"
               max="100"
               step="1"
-              value={groupMaster(show, group.name)}
-              oninput={(e) => send(groupMasterMessage(group.name, value(e)))}
+              value={hold.show(`master/${group.name}`, groupMaster(show, group.name))}
+              oninput={(e) => moveMaster(group.name, e)}
             />
-            <output>{Math.round(groupMaster(show, group.name))} %</output>
+            <output>
+              {Math.round(hold.show(`master/${group.name}`, groupMaster(show, group.name)))} %
+            </output>
           </label>
           <!-- @req FR-356 -->
           <button
@@ -218,8 +236,8 @@
             min="0"
             max="100"
             step="1"
-            value={handLevel(open, current.name) ?? 0}
-            oninput={(e) => send(groupChannelFaderMessage(open!, current.name, value(e)))}
+            value={hold.show(`hand/${open}/${current.name}`, handLevel(open, current.name) ?? 0)}
+            oninput={(e) => moveByHand(open!, current.name, e)}
           />
           <output>{handText(open, current.name)}</output>
           <button

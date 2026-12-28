@@ -51,6 +51,7 @@ const control = (level: number): ClientMessage => ({
   level,
 });
 const group = (level: number): ClientMessage => ({ type: "SetGroupMaster", group: "G", level });
+const batch = (...messages: ClientMessage[]): ClientMessage => ({ type: "Batch", messages });
 
 describe("control moves", () => {
   // @req FR-1505
@@ -77,11 +78,11 @@ describe("control moves", () => {
       connection.send(control(level));
       connection.send(group(level));
     }
-    expect(socket.sent).toEqual([control(1), group(1)]);
+    expect(socket.sent).toEqual([control(1)]);
 
     vi.advanceTimersByTime(25);
 
-    expect(socket.sent).toEqual([control(1), group(1), control(3), group(3)]);
+    expect(socket.sent).toEqual([control(1), batch(control(3), group(3))]);
   });
 
   // @req FR-1505
@@ -132,17 +133,15 @@ describe("control moves", () => {
     connection.send(set([1], 1));
     connection.send(set([1], 2));
     connection.send(set([2], 3));
+    vi.advanceTimersByTime(25);
 
-    expect(socket.sent).toEqual([set([1], 1), set([1], 2), set([2], 3)]);
+    expect(socket.sent).toEqual([set([1], 1), batch(set([1], 2), set([2], 3))]);
   });
 
   // @req FR-1505
   it("batches a batch of moves and drops nothing of a batch of presses", () => {
     const { connection, socket } = connect();
-    const moves = (level: number): ClientMessage => ({
-      type: "Batch",
-      messages: [control(level), group(level)],
-    });
+    const moves = (level: number) => batch(control(level), group(level));
     const presses: ClientMessage = { type: "Batch", messages: [{ type: "StopAll" }] };
     connection.send(moves(1));
     connection.send(moves(2));

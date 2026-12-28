@@ -73,7 +73,7 @@ describe("held position", () => {
       target: document.body,
       props: { show: show({ grand_master: 100 }), send: () => {}, place: "top" },
     });
-    const fader = document.querySelector<HTMLInputElement>('input[type="range"]')!;
+    const fader = document.querySelector('input[type="range"]') as HTMLInputElement;
     fader.value = "30";
     fader.dispatchEvent(new Event("input", { bubbles: true }));
     flushSync();

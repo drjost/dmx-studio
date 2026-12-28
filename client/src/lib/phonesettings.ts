@@ -17,6 +17,7 @@ export const SETTINGS_SECTIONS = [
   { id: "Nodes", name: "Nodes" },
   { id: "Network", name: "Network" },
   { id: "Midi", name: "MIDI" },
+  { id: "Performance", name: "Performance" },
   { id: "About", name: "About" },
 ] as const;
 
@@ -74,6 +75,9 @@ export function settingsState(section: SettingsSection, ctx: ScreenContext): str
       const port = `port ${status.settings.web_port}`;
       return status.host_name === null ? port : `${status.host_name}.local · ${port}`;
     }
+    // @req FR-1507
+    case "Performance":
+      return "Bytes sent to each device";
     case "About":
       return "Version and licences";
     case "Midi":

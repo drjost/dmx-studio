@@ -156,6 +156,16 @@ impl Device {
         }
     }
 
+    /// Reads for `time`, also while messages keep coming.
+    async fn listen(&mut self, time: Duration) {
+        let end = tokio::time::Instant::now() + time;
+        while let Ok(Some(Ok(message))) = tokio::time::timeout_at(end, self.socket.next()).await {
+            if let Message::Text(text) = message {
+                self.take(&text);
+            }
+        }
+    }
+
     /// Asks for the full state and returns it.
     async fn full(&mut self) -> Value {
         self.send(json!({"type": "SendState"})).await;
@@ -233,7 +243,7 @@ async fn the_full_state_comes_again_after_10_seconds() {
     let mut device = Device::connect(&server, true).await;
     let start = Instant::now();
 
-    device.settle(Duration::from_millis(11_000)).await;
+    device.listen(Duration::from_millis(11_000)).await;
 
     assert!(device.fulls >= 2, "{} full states", device.fulls);
     assert!(start.elapsed() >= Duration::from_secs(10));
@@ -274,7 +284,9 @@ async fn a_device_that_watches_the_traffic_gets_it_once_per_second() {
     let (server, running) = demo();
     let mut watcher = Device::connect(&server, true).await;
     let mut other = Device::connect(&server, true).await;
-    other.send(json!({"type": "Hello", "device_id": "abc"})).await;
+    other
+        .send(json!({"type": "Hello", "device_id": "abc"}))
+        .await;
 
     watcher
         .send(json!({"type": "WatchTraffic", "on": true}))
@@ -300,13 +312,13 @@ async fn a_device_that_watches_the_traffic_gets_it_once_per_second() {
     watcher
         .send(json!({"type": "WatchTraffic", "on": false}))
         .await;
-    watcher.settle(Duration::from_millis(1500)).await;
+    watcher.listen(Duration::from_millis(1500)).await;
     running.stop();
 }
 
 /// TC-350: the bytes each device of the sweep received before FR-1500, measured
 /// with this test on main (commit 479dbea) on the dev PC.
-const BASELINE_BYTES: usize = 47_231_246;
+const BASELINE_BYTES: usize = 45_068_535;
 
 // @req NFR-130, NFR-131, FR-1500, FR-1504
 #[tokio::test(flavor = "multi_thread")]
@@ -327,9 +339,8 @@ async fn a_fader_sweep_costs_little_and_reaches_the_other_devices_quickly() {
         let up = phase.min(PER_SECOND - phase);
         (up as f64 / half as f64) * 98.0 + i as f64 * 0.001
     };
-    let index_of = move |level: f64| {
-        (0..SECONDS * PER_SECOND).find(|&i| (position(i) - level).abs() < 0.0004)
-    };
+    let index_of =
+        move |level: f64| (0..SECONDS * PER_SECOND).find(|&i| (position(i) - level).abs() < 0.0004);
     let start = Instant::now();
     let end = start + Duration::from_secs(SECONDS as u64);
 
@@ -373,11 +384,12 @@ async fn a_fader_sweep_costs_little_and_reaches_the_other_devices_quickly() {
         }
         let level = position(i);
         sent.push(Instant::now());
+        // One batch per frame period, as the client of FR-1505 sends it.
         mover
-            .send(json!({"type": "SetControlLevel", "control": "Front PARs", "level": level}))
-            .await;
-        mover
-            .send(json!({"type": "SetGroupMaster", "group": "Front PARs", "level": level}))
+            .send(json!({"type": "Batch", "messages": [
+                {"type": "SetControlLevel", "control": "Front PARs", "level": level},
+                {"type": "SetGroupMaster", "group": "Front PARs", "level": level},
+            ]}))
             .await;
     }
     mover.settle(Duration::from_millis(500)).await;
@@ -479,7 +491,11 @@ impl Random {
 }
 
 fn wire(changes: &[Change]) -> Vec<Value> {
-    serde_json::to_value(changes).unwrap().as_array().unwrap().clone()
+    serde_json::to_value(changes)
+        .unwrap()
+        .as_array()
+        .unwrap()
+        .clone()
 }
 
 fn fixture_path() -> PathBuf {
@@ -520,8 +536,7 @@ fn building_and_applying_changes_gives_the_new_state() {
     if std::env::var_os("UPDATE_FIXTURES").is_some() {
         std::fs::write(fixture_path(), format!("{cases}\n")).unwrap();
     }
-    let committed: Value =
-        serde_json::from_slice(&std::fs::read(fixture_path()).unwrap()).unwrap();
+    let committed: Value = serde_json::from_slice(&std::fs::read(fixture_path()).unwrap()).unwrap();
     assert_eq!(committed, cases, "run with UPDATE_FIXTURES=1");
 }
 
@@ -534,10 +549,7 @@ fn a_path_names_fields_and_list_positions() {
 
     let changes = changes::changes(&old, &new).unwrap();
 
-    assert_eq!(
-        wire(&changes),
-        [json!([["a", 1], 3]), json!([["gone"]])]
-    );
+    assert_eq!(wire(&changes), [json!([["a", 1], 3]), json!([["gone"]])]);
     assert!(matches!(
         &changes[0],
         Change::Set(path, _) if path == &[Seg::Key("a".into()), Seg::Index(1)]
@@ -601,11 +613,15 @@ async fn devices_end_at_the_server_state_after_random_commands() {
             slow.full().await;
         }
     }
-    sender.settle(Duration::from_millis(200)).await;
-    let server_state = sender.full().await;
-    for device in [&mut slow, &mut late] {
+    for device in [&mut sender, &mut slow, &mut late] {
         device.settle(Duration::from_millis(200)).await;
-        assert_eq!(device.state, server_state);
+    }
+    for device in [&mut sender, &mut slow, &mut late] {
+        let held = device.state.clone();
+        let mut server_state = device.full().await;
+        // The wall clock of the Session page, which every state reads anew.
+        server_state["session"]["at_ms"] = held["session"]["at_ms"].clone();
+        assert_eq!(held, server_state);
     }
     running.stop();
 }

@@ -1,6 +1,6 @@
 [#US-851]
 = US-851: Every device shows the true state after a gap
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1500>>, <<FR-1501>>, <<FR-1502>>, <<FR-1503>>, <<FR-1508>>, <<NFR-132>>
 
 As a lighting operator, I want each device to show what the server really
