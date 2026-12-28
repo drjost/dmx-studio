@@ -175,3 +175,7 @@ include::0138-releases-ship-no-converted-fixture-library-it-stays-on-the-maintai
 include::0139-third-party-notices-from-an-own-standard-library-tool-committed-and-checked.adoc[leveloffset=+1]
 
 include::0140-a-random-hotspot-password-per-device-replaces-the-shared-default.adoc[leveloffset=+1]
+
+include::0151-one-card-layout-for-every-live-control.adoc[leveloffset=+1]
+
+include::0152-filled-buttons-with-own-symbols-in-show-format-4.adoc[leveloffset=+1]

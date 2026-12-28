@@ -4127,6 +4127,8 @@ first target.
 
 A control of the kind label shows its text only and operates nothing.
 
+Refined by:: FR-1430, FR-1436, FR-1437 and FR-1452 (one card layout for every kind; a label shows only its title; a description of its own; any colour for a button; ADR-0151, ADR-0152) (review 2026-12-28)
+
 Source:: Q-220, prototype board Live
 
 [#FR-397]
@@ -4184,6 +4186,8 @@ and otherwise "Off" for a Toggle button and "Go" for a Go button.
 
 Refined by:: FR-1137 (a scene button blinks while its scene is current and modified)
 
+To be replaced by:: FR-1451 (the state is the value at the bottom right of the card, with the words "Off", "On", "Held" and "Current"; Q-733, ADR-0151); becomes obsolete when FR-1451 is implemented (decided by drjost, 2026-12-28)
+
 Source:: prototype board Live
 
 [#FR-401]
@@ -4200,6 +4204,8 @@ says.
 
 To be replaced by:: FR-1220, FR-1221, FR-1222, FR-1228, FR-1231 and FR-1237 (rows per target, no behaviour switch; ADR-0136); becomes obsolete when they are implemented
 
+Refined by:: FR-1430, FR-1442 and FR-1460 (card layout; value in percent; slim track with a cap that fits the card) (review 2026-12-28)
+
 Source:: prototype board Live
 
 [#FR-402]
@@ -4207,7 +4213,7 @@ Source:: prototype board Live
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-014>>, <<NEED-004>>
-Refined by:: FR-1287 to FR-1290 (no fader below the dial; vertical drag; keys) (review 2026-12-27)
+Refined by:: FR-1287 to FR-1290 (no fader below the dial; vertical drag; keys) (review 2026-12-27); FR-1430 and FR-1442 (card layout; a value above 100% shown as it is) (review 2026-12-28)
 
 When the operator turns a knob control, the system shall apply its position to
 its targets by the behaviour of the knob as for a fader (FR-401): Attribute
@@ -4228,7 +4234,7 @@ When the operator moves the point of an XY pad control, the system shall set pan
 from the horizontal and tilt from the vertical position of the point on every
 fixture of its targets that has pan and tilt.
 
-Refined by:: FR-1239, FR-1240 and FR-1241 (X → Pan and Y → Tilt are rows that can be changed)
+Refined by:: FR-1239, FR-1240 and FR-1241 (X → Pan and Y → Tilt are rows that can be changed); FR-1443 (its value, such as "Pan 40% · Tilt 62%") (review 2026-12-28)
 
 Source:: prototype board Live
 
@@ -4242,7 +4248,7 @@ When the operator picks a point on the colour wheel of a colour picker control,
 the system shall set the hue and saturation of that point on every fixture of
 its targets, mixed into the colour channels each fixture has.
 
-Refined by:: FR-1242, FR-1243, FR-1244 and FR-1245 (targets only; colour channels with sliders for white, amber and UV)
+Refined by:: FR-1242, FR-1243, FR-1244 and FR-1245 (targets only; colour channels with sliders for white, amber and UV); FR-1444, FR-1446 and FR-1448 (its value; strips beside the wheel; only the parts the fixtures have) (review 2026-12-28)
 
 Source:: prototype board Live
 
@@ -4288,7 +4294,7 @@ RGBA, RGBAW or RGBAW+UV, the system shall set that colour channel from 0 to 255
 on every fixture of its targets, and mix white and amber from red, green and
 blue on fixtures that have no white or amber channel.
 
-Refined by:: FR-1239, FR-1240 and FR-1241 (the parts of the mixer reach the fixtures through output rows)
+Refined by:: FR-1239, FR-1240 and FR-1241 (the parts of the mixer reach the fixtures through output rows); FR-1445, FR-1447 and FR-1448 (its value; one strip per part; only the parts the fixtures have) (review 2026-12-28)
 
 Source:: prototype board Live
 
@@ -6055,6 +6061,8 @@ Traces to:: <<NEED-015>>, <<NEED-002>>
 When the phone layout shows a control page, the system shall place the
 controls of that page in a grid of 4 columns in the page order of the wide
 layout, with every control at least 2 cells high.
+
+Refined by:: FR-1458 (a button one cell high on the wide grid is one row high on the phone; Q-736) (review 2026-12-28)
 
 Source:: Q-236, prototype board Phone, Q-252
 
@@ -7824,6 +7832,8 @@ that shows their intensity only.
 
 The knob gets no further meter beside its track (Q-527).
 
+To be replaced by:: FR-1462 and FR-1468 (Automatic shows the colour of the track; the light of the first fixture becomes the indicator choice "Light of the first fixture"; ADR-0151, Q-738); becomes obsolete when FR-1462 is implemented (decided by drjost, 2026-12-28)
+
 Source:: drjost, 2026-12-26 (chat: "I like the faders with colour indication in the knob"; decisions: output after masters, white stripe for intensity); prototype docs/prototypes/live-displays/Main.dc.html; Q-520
 
 [#FR-903]
@@ -7837,6 +7847,8 @@ If a fader control whose indicator is Automatic reaches no fixture channel,
 such as a fader without targets, a fader of a raw DMX channel or a fader
 with the behaviour Speed or Size, then the system shall show its knob
 without a stripe, as before this change.
+
+To be replaced by:: FR-1462 (Automatic always shows the colour of the track; ADR-0151, Q-738); becomes obsolete when FR-1462 is implemented and the @req markers of FR-903 are moved (decided by drjost, 2026-12-28)
 
 Source:: prototype docs/prototypes/live-displays/Main.dc.html (faders "FX size" and "Speed" without colour)
 
@@ -7938,6 +7950,8 @@ display in the layout Row, or in rows of 6 tiles in the layout Grid, with a
 bar of its intensity under each tile and its name where these options are
 on.
 
+Refined by:: FR-1435 (the readout is the value; the bottom row shows only the description) (review 2026-12-28)
+
 Source:: prototype docs/prototypes/live-displays/Main.dc.html, Properties.dc.html (Row 12 wide, Grid 6 wide)
 
 [#FR-910]
@@ -7973,6 +7987,8 @@ The places are those set in the Stage plan view of Setup (FR-527); no
 further position of a fixture is needed. The same places give the order
 "stage left to right, front to back" of the Spread step (FR-830).
 
+Refined by:: FR-1435 (the readout is the value; the bottom row shows only the description) (review 2026-12-28)
+
 Source:: drjost, 2026-12-26 (request: Fixture plan, "the same tiles placed by stage position"); prototype docs/prototypes/live-displays/Main.dc.html; Q-523
 
 [#FR-912]
@@ -7987,6 +8003,8 @@ fixture channels, group channels and effect instance outputs of a level
 a vertical bar with its name and its value in percent, without a handle,
 where the value of a group channel is the highest value among the fixture
 channels it reaches (Q-524).
+
+Refined by:: FR-1435 (the readout is the value; the bottom row shows only the description) (review 2026-12-28)
 
 Source:: prototype docs/prototypes/live-displays/Properties.dc.html (Wash Dimmer, Spots Dimmer, Haze); Q-524
 
@@ -8008,7 +8026,7 @@ the Scenes panel, while its recall is still on, with "+2" after its name
 when two more scenes are up on scene faders, and "None" after a release or
 Stop all (Q-525).
 
-Refined by:: FR-1146 (current scene with modified; the raised scene faders go with the scene faders)
+Refined by:: FR-1146 (current scene with modified; the raised scene faders go with the scene faders); FR-1435 (the readout is the value; the bottom row shows only the description) (review 2026-12-28)
 
 Source:: prototype docs/prototypes/live-displays/Main.dc.html (Status); Q-525
 
@@ -8398,6 +8416,8 @@ While a colour row control without own colours is shown on a control page,
 the system shall show one button per colour name in the colour of the
 master palette and apply that colour name to every current fixture of the
 group linked to the row (FR-936).
+
+Refined by:: FR-1449 (the colour name last applied is the value of the card) (review 2026-12-28)
 
 Source:: drjost, 2026-12-26 (answer to Q-534); takes the place of FR-059
 
@@ -10332,6 +10352,8 @@ Priority:: should
 
 While a colour grid is shown, the system shall fill each cell with a screen colour that approximates its Red, Green, Blue, Amber, White and UV values, and mark as lit the cell of the colour last sent from this device.
 
+Refined by:: FR-1449 (the name of the lit cell is the value of the card) (review 2026-12-28)
+
 Source:: drjost, 2026-12-27 ("new control for live view: colored buttons for fast setting of outputs (rgb/a/w). like the button control butt it autom. makes a matrix and colors the buttons with the color it would send")
 
 [#FR-1164]
@@ -10691,6 +10713,8 @@ scene, on every device.
 
 The blinking stops where the device asks for reduced motion. This refines
 "Active" of FR-400.
+
+Refined by:: FR-1439 and FR-1451 (number of parts and fade time as the default description; the state as the value, Q-733) (review 2026-12-28)
 
 Source:: drjost, 2026-12-27, agreed suggestion (c) ("Scene button (lit while active, blinking while modified)")
 
@@ -11705,6 +11729,8 @@ button in the top right corner of every Live control that is a source
 A long press is not used: on touch it opens the menu of an item (FR-515) and
 it would clash with moving a fader. The control properties offer no mute.
 
+Refined by:: FR-1432 (the "M" on every kind but displays and labels; Q-730) (review 2026-12-28)
+
 Source:: drjost, 2026-12-27 (review remark 7: "on the Live control itself (e.g. a corner button or long-press)", "NOT in control properties"); Q-647
 
 [#FR-1283]
@@ -11733,6 +11759,8 @@ its Live card, its source rows and card in the Signal flow, its instance row
 and its entry in the effects tree dimmed with an "M" badge, list it in its
 place in By fixture with the state "muted", and still show the moves and the
 value of the control.
+
+Refined by:: FR-1463 (the muted Live card: "M" lit amber, title, body and value dimmed) (review 2026-12-28)
 
 Source:: drjost, 2026-12-27 (review remark 7: "dimmed plus an 'M' badge on the Live card, the Signal flow row and the effect row; the control still moves"); refines FR-1016
 
@@ -11777,6 +11805,8 @@ Priority:: should
 
 The system shall show a knob control as its dial with its name and its value,
 without a fader below the dial.
+
+Refined by:: FR-1430 and FR-1442 (card layout; value) (review 2026-12-28)
 
 Source:: drjost, 2026-12-27 (review remark 10: "knob control does not need a fader below"); refines FR-402
 
@@ -12358,6 +12388,8 @@ by "+" and the number of further rows when it has more than one.
 Example: "Red +1 · 60 %". The label stays as the operator wrote it; on a
 phone the control shows only its label and value (Q-635).
 
+To be replaced by:: FR-1438, FR-1441 and FR-1459 (the attribute moves into the default description, the value shows the number only, the phone shows the description too; ADR-0151); becomes obsolete when they are implemented (decided by drjost, 2026-12-28, prototype answer Q2)
+
 Source:: agent, 2026-12-27 (follows from FR-1237: the caption of FR-401 named the one attribute)
 
 [#FR-1239]
@@ -12460,6 +12492,8 @@ While the slider of a part is shown, the wheel leaves that part to the
 slider and mixes only the parts without one; with RGB alone the wheel mixes
 as FR-404 says (Q-636).
 
+To be replaced by:: FR-1446 (vertical strips to the right of the wheel instead of sliders under it; what a strip sets stays; ADR-0151); becomes obsolete when FR-1446 is implemented (decided by drjost, 2026-12-28)
+
 Source:: drjost, 2026-12-27 (as FR-1243)
 
 [#FR-1245]
@@ -12498,6 +12532,8 @@ server/src/projects.rs); the attribute, behaviour and send amounts move from
 the control onto each row (ADR-0136). Nothing is converted. Only the example
 show examples/demo-venue.dmxstudio.json and its builder are rewritten in the
 new format when this is built. FR-1075 and FR-1142 refuse the same way.
+
+Refined by:: FR-1465 (the description and the colours and symbols of a button join format 4; ADR-0152) (review 2026-12-28)
 
 Source:: drjost, 2026-12-27 (interview: "Yes, v4, refuse older"; standing rule: no conversion, update the example project only)
 
@@ -12727,3 +12763,614 @@ When the server generates or changes the hotspot password on a Raspberry Pi
 with a boot partition, the system shall write the current password to the
 file `dmx-studio-hotspot.txt` on the boot partition, readable from the SD
 card on any computer.
+
+== Live control cards: one layout, description line, filled buttons and symbols
+
+[#FR-1430]
+=== FR-1430: One card layout for every Live control
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-015>>
+Priority:: should
+
+The system shall draw every Live control except a label as one card with
+four fixed places, on the wide and on the phone layout: the title at the left
+and the mute button "M" at the right of the top row, the body in the middle,
+and the description at the left and the value at the right of the bottom row.
+
+Only the body differs by kind: fader (track and cap), knob (dial), button
+(fill and symbol), XY pad (pad and point), colour picker (wheel and strips),
+colour mixer (one strip per part), colour grid and colour row (cells),
+crossfader (A and B and track), positions, gobo wheel and scene list (their
+buttons), displays (their readout). This refines FR-396 (ADR-0151).
+
+Source:: drjost, 2026-12-28 (review remark 6: "one shared card layout for ALL Live controls"); prototype "Live controls unified card" (artifact LL9YpDDa3XTR7gCEX1ff6L, board "Anatomy: one card for all kinds"), Q1 answer "value bottom right"
+
+[#FR-1431]
+=== FR-1431: The title on one line
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-015>>
+Priority:: should
+
+The system shall show the title of a Live control, its label (FR-396) or
+without one the name it shows today (such as FR-1073), on one line at the left of the top row of
+its card and cut it at the end with "…" where it does not fit, on every kind,
+also on a button that shows a symbol.
+
+Source:: drjost, 2026-12-28 (prototype answer Q7: "Always show title")
+
+[#FR-1432]
+=== FR-1432: "M" on every kind but displays and labels
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-045>>
+Priority:: should
+
+While a control page is not in edit mode, the system shall show the mute
+button "M" at the right of the top row of every Live control except displays
+and labels, in the same place on every kind.
+
+This refines FR-1282, which places the "M" only on controls that are a
+source (FR-1278). A muted control that is not a source ignores presses
+(FR-1466). On a kind that FR-1278 does not mute yet the "M" is greyed out
+with the tooltip "Mute is not available for this control yet" until it
+does (Q-730).
+
+Source:: drjost, 2026-12-28 (prototype answer Q3: "All but display/label"); Q-730
+
+[#FR-1433]
+=== FR-1433: The value is never cut
+Status:: draft
+Traces to:: <<NEED-090>>
+Priority:: should
+
+The system shall show the value of a Live control at the right of the bottom
+row of its card in a monospaced font in the control colour, never cut, and
+shorten the description at its end with "…" so that the value fits, down to
+no description at all.
+
+The bottom row stays one line on every card, also on a one-column phone card
+85 CSS pixels wide ("Inten… 72%"). A button shows its value in the ink of
+FR-1455. While a control has no target or its scene is missing, the value
+place shows that state.
+
+Source:: drjost, 2026-12-28 (prototype board "Anatomy": "Never cut: the description gives way"; answer N1: "Cut the description")
+
+[#FR-1434]
+=== FR-1434: Short values on narrow cards
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-002>>
+Priority:: should
+
+If the full form of the value of a Live control does not fit in the bottom
+row of its card, then the system shall show its short form: the numbers
+without the percent sign and the names of the parts cut to their first
+letter, such as "P 40 · T 62" for "Pan 40% · Tilt 62%".
+
+The short form is used when the full form is wider than the bottom row,
+measured on the card. Fader, knob and crossfader: "72". XY pad:
+"P 40 · T 62". Colour picker: "H 210 S 80", without W, A and UV, whose
+levels stand under their strips. Colour mixer: the levels only,
+"100 38 0 12 16 0". A button state, a colour name and a scene name have no
+short form. If even the short form does not fit, the value takes the whole
+bottom row and the description is not shown (Q-731).
+
+Source:: drjost, 2026-12-28 (prototype answer Q4: "Short form"); Q-731
+
+[#FR-1435]
+=== FR-1435: The value of a display is its readout
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-075>>
+Priority:: should
+
+While a display is shown on a Live page, the system shall show its readout in
+the body of its card as its value and only its description in the bottom
+row, without a value there.
+
+This refines FR-909, FR-911, FR-912 and FR-913: what each display shows stays.
+
+Source:: drjost, 2026-12-28 (prototype answer Q9: "Yes")
+
+[#FR-1436]
+=== FR-1436: A label shows only its title
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-015>>
+Priority:: should
+
+The system shall show a Live control of the kind label with its title only,
+without a description, a value or an "M".
+
+Source:: drjost, 2026-12-28 (prototype board "Anatomy", row Label: none, none, none, no); refines FR-396
+
+[#FR-1437]
+=== FR-1437: A description of its own for each control
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-015>>
+Priority:: should
+
+When the operator types a description for a Live control in its properties,
+the system shall show that text at the left of the bottom row of the control,
+upright and in the colour of the title, on every device.
+
+The description is a second free text beside the label (FR-396), kept in the
+field `caption` of the control (FR-1465).
+
+Source:: drjost, 2026-12-28 (review remark 4: "make this line freely editable"); prototype board "Remark 4: description line"
+
+[#FR-1438]
+=== FR-1438: Default description of a fader or knob
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-082>>
+Priority:: should
+
+While a fader or knob has no description of its own, the system shall show
+in its place, in grey italics, the name of the group channel that its first
+row drives, or otherwise the attribute or effect setting of its first row,
+followed by "+" and the number of further rows when it has more than one.
+
+Examples: "Intensity", "Red +1", "Glow · Speed", "LED Pars · Intensity". A
+fader or knob without rows shows no description. Together with FR-1441 this
+takes the place of FR-1238.
+
+Source:: drjost, 2026-12-28 (review remark 4: "When nothing is set, show the first linked attribute name, or the group channel name if the first row drives a group channel"); prototype board "Remark 4"
+
+[#FR-1439]
+=== FR-1439: Default description of the other kinds
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-015>>
+Priority:: should
+
+While a Live control other than a fader, a knob or a label has no description
+of its own, the system shall show in its place, in grey italics, the default
+of its kind: the attributes of its rows for an XY pad ("Pan / Tilt"), "Colour"
+for a colour picker and a colour grid, the attribute of its first part for a
+colour mixer ("Red"), the name of its palette or "Master palette" for a
+colour row, "Scenes" for a crossfader and a scene list, "Position" for
+positions, "Gobo" for a gobo wheel, the name of its kind for a display
+("Level meter"), the number of parts and the fade time of the scene for a
+button that recalls a scene (FR-1137), and the name of the first action of
+its press list for any other button ("Flash").
+
+Source:: agent proposal, 2026-12-28 (prototype board "Anatomy", column "Description when empty"), agreed by drjost in Q-732
+
+[#FR-1440]
+=== FR-1440: Edit the description next to the label
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-015>>
+Priority:: should
+
+When the operator opens the properties of a Live control other than a label,
+the system shall offer a field "Description" right below the field "Label"
+that shows the default of FR-1438 or FR-1439 as its placeholder, and show the
+default again when the operator empties the field.
+
+Source:: drjost, 2026-12-28 (review remark 4: "Properties panel next to Label (placeholder = the default text)")
+
+[#FR-1441]
+=== FR-1441: The value does not repeat the description
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-082>>
+Priority:: should
+
+The system shall show in the value of a Live control only its numbers, its
+colour name or its state, never the attribute or effect setting in front of
+them, so that the attribute shows once, in the description.
+
+Example: today's "Intensity · 50%" becomes the description "Intensity" and
+the value "50%"; "Red +1 · 60%" becomes "Red +1" and "60%". A description of
+the operator's own takes the place of the attribute name; the Link panel
+still shows the attribute of each row. Together with FR-1438 this takes the
+place of FR-1238.
+
+Source:: drjost, 2026-12-28 (prototype answer Q2: variant C, "description and number on one line, attribute never twice")
+
+[#FR-1442]
+=== FR-1442: Value of a fader, knob or crossfader
+Status:: draft
+Traces to:: <<NEED-090>>
+Priority:: should
+
+The system shall show the value of a fader, a knob or a crossfader as its
+position in whole percent with no space before the percent sign, such as
+"72%", and a value above 100% as it is, such as "120%".
+
+Source:: drjost, 2026-12-28 (prototype answer Q8: "Show as is"; UI wording audit Q-5: "80%")
+
+[#FR-1443]
+=== FR-1443: Value of an XY pad
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-014>>
+Priority:: should
+
+While an XY pad is shown, the system shall show as its value the attribute of
+each of its two rows (FR-1239) with the position of its axis in whole
+percent, such as "Pan 40% · Tilt 62%", and the short form "P 40 · T 62"
+where the full form does not fit.
+
+Source:: drjost, 2026-12-28 (review remark 6: "the XY pad shows none today (should show e.g. X 40 % · Y 62 %, or Pan/Tilt)"); prototype boards "Wide" and "Phone"
+
+[#FR-1444]
+=== FR-1444: Value of a colour picker
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-001>>
+Priority:: should
+
+While a colour picker is shown, the system shall show as its value a swatch
+of the colour it sends, the hue in degrees and the saturation of the point on
+its wheel, and the level of each of its White, Amber and UV parts that is
+shown (FR-1448), such as "H 210° S 80 · W 40 A 0 UV 0".
+
+The levels are in percent without the sign, as under the strips (Q-734).
+
+Source:: drjost, 2026-12-28 (review remark 6: "colour controls show their parts"); prototype board "Wide"; Q-734
+
+[#FR-1445]
+=== FR-1445: Value of a colour mixer
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-001>>
+Priority:: should
+
+While a colour mixer is shown, the system shall show as its value a swatch of
+the mixed colour and the letter and level of each of its parts that is shown
+(FR-1448) in percent without the sign, such as "R 100 G 38 B 0 A 12 W 16
+UV 0", and only the levels where that does not fit.
+
+Source:: drjost, 2026-12-28 (review remark 6); prototype boards "Wide" and "Phone"; Q-734
+
+[#FR-1446]
+=== FR-1446: Strips of a colour picker beside the wheel
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-001>>
+Priority:: should
+
+While the colour channels of a colour picker include White, Amber or UV, the
+system shall show each of these parts as a vertical strip to the right of the
+colour wheel, with its letter and its level in percent without the sign
+below it, and make the wheel as large as the rest of the body allows.
+
+Moving a strip sets its part as FR-1244 says; only the place and the
+direction of the slider change.
+
+Source:: drjost, 2026-12-28 (prototype feedback 2: "A and W sliders vertical to save space, add UV")
+
+[#FR-1447]
+=== FR-1447: One strip per part of a colour mixer
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-001>>
+Priority:: should
+
+The system shall show each part of a colour mixer that is shown (FR-1448) as a
+vertical strip filled to its level in the colour of the part, with its letter
+and its level in percent without the sign below it, and share the width of the body evenly among the
+strips.
+
+Source:: drjost, 2026-12-28 (prototype feedback 2: "LED bar (colour mixer) has much empty space; fit UV and other parts there")
+
+[#FR-1448]
+=== FR-1448: Only the parts the fixtures have
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-001>>
+Priority:: should
+
+The system shall show a strip and a level in the value of a colour picker or
+a colour mixer only for each part that its choice "Colour channels"
+(FR-1243, FR-407) holds and that at least one fixture reached by the
+control has, and for every part of that choice while the control reaches no
+fixture.
+
+The choice "Colour channels" stays; the fixtures filter it (Q-735). A
+control without targets is so set up before the fixtures are linked.
+
+Source:: drjost, 2026-12-28 (prototype answer N3: "Only parts the fixtures have"); Q-735
+
+[#FR-1449]
+=== FR-1449: Value of a colour grid and a colour row
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-019>>
+Priority:: should
+
+While a colour grid or a colour row is shown, the system shall show as its
+value the name of the colour last sent from this device, the lit cell of
+FR-1163 or the colour name last applied from the row (FR-951), with a swatch
+of that colour before it, and no value before the first press.
+
+Source:: drjost, 2026-12-28 (review remark 6); prototype board "Anatomy" (colour grid "Amber", colour row "Deep blue")
+
+[#FR-1450]
+=== FR-1450: Value of positions, a gobo wheel and a scene list
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-015>>
+Priority:: should
+
+While a positions control, a gobo wheel or a scene list is shown, the system
+shall show as its value the name of the item it last chose: the preset last
+recalled from it, the gobo it set, or the current scene where the list holds
+it.
+
+Source:: prototype board "Anatomy" ("Scene list, positions and gobo wheel follow the same frame: buttons in the body, the chosen item as value")
+
+[#FR-1451]
+=== FR-1451: Value of a button: its state
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-079>>
+Priority:: should
+
+The system shall show as the value of a button "Held" while it is held as a
+flash, "Current" while the scene it recalls is the current scene, "On" while
+it is otherwise lit (FR-1068) or latched on (FR-1053), "Off" while a button
+with an on state is not on, and no value on a button without an on state.
+
+The words take the place of those of FR-400 ("Running", "Active",
+"Flashing", "Off", "Go"): they fit the 86-pixel phone card (Q-733).
+
+Source:: prototype boards "Buttons" and "Wide" ("On", "Off", "Held", "Current"); drjost, 2026-12-28 (Q-733)
+
+[#FR-1452]
+=== FR-1452: Any colour for a button
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-015>>
+Priority:: should
+
+When the operator chooses the colour of a button in its properties, the
+system shall offer the six control colours, a field for a colour "#RRGGBB"
+and a colour wheel, and fill the whole card of the button with the chosen
+colour in the looks of FR-1453 and FR-1454.
+
+The other kinds keep the six control colours of FR-396. This refines FR-396
+for buttons (ADR-0152).
+
+Source:: drjost, 2026-12-28 (review remark 5: "can be fully coloured"; prototype answer Q5: "Any colour"; answer N4: "Add a colour wheel")
+
+[#FR-1453]
+=== FR-1453: A button that is off looks dimmed and hatched
+Status:: draft
+Traces to:: <<NEED-090>>
+Priority:: should
+
+While a button is off, the system shall fill its card with its colour dimmed
+into the ground of the card and hatched with stripes at 135°, light stripes
+on a dark fill and dark stripes on a light fill.
+
+Source:: drjost, 2026-12-28 (prototype answer Q6: "dimmed and schraffiert"; answer N2: "Keep as shown")
+
+[#FR-1454]
+=== FR-1454: A button that is on looks full
+Status:: draft
+Traces to:: <<NEED-090>>
+Priority:: should
+
+While a button is on, the system shall fill its card with its on colour in
+full, with a white ring inside its border and a glow in that colour, and
+while a flash button is held, show it pushed in with the white ring.
+
+Source:: drjost, 2026-12-28 (prototype answer Q6: on = full colour); prototype board "Buttons" ("at rest, and held: pushed in, ring")
+
+[#FR-1455]
+=== FR-1455: Text and symbol in contrast to the fill
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-002>>
+Priority:: should
+
+The system shall draw the title, the symbol, the description, the value and
+the "M" of a button in white or in near-black, whichever has the higher
+contrast ratio (WCAG 2) to the colour it fills the button with in its present
+state.
+
+Source:: drjost, 2026-12-28 (review remark 5: "text/symbol contrast picked automatically")
+
+[#FR-1456]
+=== FR-1456: Own colour and symbol for the on state
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-079>>
+Priority:: should
+
+Where a button has an on state (FR-1451), the system shall offer in its properties
+an on colour, "Automatic" or one chosen as in FR-1452, and an on symbol,
+"Same as off" or one of FR-1457, and show the button while it is on with
+them, where "Automatic" is its colour in full and "Same as off" its symbol.
+
+Example: a Chase button shows play while off and stop while on; a Blackout
+button is dark red while off and bright red while on.
+
+Source:: drjost, 2026-12-28 (review remark 5: "Each state is set on its own: off colour + off symbol, on colour + on symbol; the on state defaults to a brighter off colour and the same symbol")
+
+[#FR-1457]
+=== FR-1457: Symbols on a button
+Status:: draft
+Traces to:: <<NEED-090>>
+Priority:: should
+
+When the operator chooses a symbol for a button in its properties, the system
+shall show it in the middle of the body of the button, as large as the body
+allows, with the title kept in the top row: play, stop, pause, blackout,
+strobe, star, fog, light bulb, arrow left, arrow right, or a number badge
+with a number from 1 to 99 that the operator types.
+
+The symbols are an own set of inline SVG drawings on a 24-pixel grid with a
+2-pixel stroke, without a new dependency (ADR-0152). Without a symbol the
+body stays empty.
+
+Source:: drjost, 2026-12-28 (review remark 5: own SVG set chosen; prototype board "Buttons": "Own symbol set, inline SVG, no library")
+
+[#FR-1458]
+=== FR-1458: Buttons one row high on the phone
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-002>>
+Priority:: should
+
+While the phone layout shows a button that is one cell high on the wide
+grid, the system shall show it one phone row high (54 CSS pixels), with its
+symbol and its "M" in the top row and its title and its state in the bottom
+row, without a description and without a body.
+
+Two such buttons stand in the height of one fader cell. All other controls
+keep at least two rows (FR-504, Q-736).
+
+Source:: drjost, 2026-12-28 (prototype answer Q10: "Symbol+M top, title below"); Q-736
+
+[#FR-1459]
+=== FR-1459: The phone shows the same card
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-002>>
+Priority:: should
+
+While the phone layout shows a control page, the system shall show each
+control in the card layout of FR-1430 with its title, "M", description and
+value, also on a one-column card.
+
+This takes the place of the phone sentence of FR-1238 ("on a phone the
+control shows only its label and value").
+
+Source:: drjost, 2026-12-28 (review remark 6: "Check the phone cards (PhoneControl.svelte) too"); prototype board "Phone"
+
+[#FR-1460]
+=== FR-1460: A slim fader with a cap that fits the card
+Status:: draft
+Traces to:: <<NEED-090>>
+Priority:: should
+
+The system shall draw the body of a fader as a slim track in the middle of
+the body, filled from the bottom to its level in the control colour, and a
+cap as wide as the body allows up to 56 CSS pixels, with the track and the
+cap inside the body at every level.
+
+The density rules of the live-density prototype of 2026-12-27 are set aside
+for now.
+
+Source:: drjost, 2026-12-28 (feedback on the first prototype: "ignore the wide fader rules for now and make everything fit together nicely"; answer Q11: "OK as a start")
+
+[#FR-1461]
+=== FR-1461: Every part inside its card
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-015>>
+Priority:: should
+
+The system shall draw every part of a Live card inside the border of the card
+and without covering another part, at the default size of each kind and every
+larger size on the grid of FR-382 (cells of 162 × 114 CSS pixels with a gap
+of 8 on a window of 1440 × 900) and on the phone grid of FR-504 (rows of 54
+CSS pixels), where the body gives way before the title, the "M", the
+description and the value.
+
+Source:: drjost, 2026-12-28 ("the wide faders and controls overlap the control borders ... make everything fit together nicely. use the current grid size for example controls")
+
+[#FR-1462]
+=== FR-1462: The cap stripe in the colour of the track
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-076>>
+Priority:: should
+
+While the indicator of a fader is Automatic, the system shall show the stripe
+across its cap in the colour of the fill of its track.
+
+This takes the place of the light of the first fixture in FR-902 and of
+FR-903 (ADR-0151). An indicator chosen as in FR-904 and None (FR-905) stay,
+and the light of the first fixture stays as a choice (FR-1468, Q-738).
+
+Source:: drjost, 2026-12-28 (prototype feedback 2: "intensity faders are red on the fader knob, shouldnt that be the color of the driving line?")
+
+[#FR-1463]
+=== FR-1463: A muted card
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-045>>
+Priority:: should
+
+While a Live control is muted, the system shall show its "M" lit in amber and
+its title, body and value dimmed, and keep the frame of the card and the "M"
+at full strength.
+
+This refines FR-1284 (dimmed with an "M" badge) for the Live card. Amber
+means attention, as the UI wording audit decided (Q-6).
+
+Source:: drjost, 2026-12-28 (prototype board "Anatomy": "Lit amber when muted; title, body and value drop to 45%"); UI wording audit Q-6: "Amber = attention"
+
+[#FR-1464]
+=== FR-1464: Example project with descriptions, colours and symbols
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-030>>
+Priority:: could
+
+The system shall ship the example project examples/demo-venue.dmxstudio.json
+with a description on controls where the default says too little, and with
+coloured buttons with symbols and on looks where they show what a button
+does.
+
+Source:: drjost, 2026-12-28 (standing rule: no conversion, update the example project only)
+
+[#FR-1465]
+=== FR-1465: The new fields join show format 4
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-030>>
+Priority:: must
+
+The system shall keep the description of a control and the colour, on colour,
+symbol, on symbol and badge number of a button in the project as optional
+fields of the control in show format 4, so that a control without them shows
+the defaults of FR-1438, FR-1439 and FR-1452 to FR-1457.
+
+No format 5: the fields join format 4 of the Link panel (FR-1246) before it
+is merged. Older files are refused as FR-1246 says, nothing is converted.
+Field names: ADR-0152.
+
+Source:: drjost, 2026-12-28 (prototype answer Q12: "Format 4 before #163")
+
+[#FR-1466]
+=== FR-1466: A muted control that is not a source ignores presses
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-045>>
+Priority:: should
+
+While a button, a scene list or a colour row is muted, the system shall
+ignore its presses on every device and from MIDI (FR-1069) and run none of
+its press and release lists, and keep running what it started before, with
+a latched button keeping its state.
+
+Unmuting changes nothing by itself; the next press acts again. This takes
+these kinds into mute beside the sources of FR-1278 (Q-648 left buttons out).
+
+Source:: drjost, 2026-12-28 (answer to Q-730: "Ignore presses")
+
+[#FR-1467]
+=== FR-1467: The scenes of a scene list in the button look
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-081>>
+Priority:: should
+
+The system shall show each scene of a scene list control as a filled button
+in the control colour, dimmed and hatched as FR-1453 while its scene is not
+current, full with the white ring as FR-1454 while it is current, and
+blinking as FR-1137 while it is current and modified, without symbols.
+
+Colour rows and colour grids keep their cells in their own colours with the
+white ring on the chosen one.
+
+Source:: drjost, 2026-12-28 (answer to Q-737: "Scene list yes, colour row no")
+
+[#FR-1468]
+=== FR-1468: The light of the first fixture as an indicator choice
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-076>>
+Priority:: should
+
+When the operator sets the indicator of a fader to "Light of the first
+fixture", the system shall show in the stripe across its cap the light
+(FR-900) that the first fixture, in patch order, of its first target that
+reaches a fixture sends after the mix and the masters, and no stripe while
+the fader reaches no fixture.
+
+This keeps the behaviour of FR-902 and FR-903 as a choice next to the
+sources of FR-904, while Automatic shows the colour of the track (FR-1462).
+
+Source:: drjost, 2026-12-28 (answer to Q-738: "Yes, as an option")
+
+[#FR-1469]
+=== FR-1469: The output of a Channel value fader in place of the description
+Status:: draft
+Traces to:: <<NEED-090>>, <<NEED-020>>
+Priority:: should
+
+While the output of the channel of a fader with the behaviour Channel value
+differs from the fader because another source wins (FR-722), the system
+shall show "out" and that output in whole percent, such as "out 61%", in the
+place of the description, keep the mark on the track, and show the
+description again when they match.
+
+Source:: drjost, 2026-12-28 (answer to Q-739: "Replaces the description")

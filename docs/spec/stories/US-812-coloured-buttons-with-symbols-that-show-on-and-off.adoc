@@ -1,0 +1,20 @@
+[#US-812]
+= US-812: Coloured buttons with symbols that show on and off
+Status:: draft
+Traces to:: <<FR-1451>>, <<FR-1452>>, <<FR-1453>>, <<FR-1454>>, <<FR-1455>>, <<FR-1456>>, <<FR-1457>>, <<FR-1458>>, <<FR-1464>>, <<FR-1467>>, <<FR-1465>>
+
+As a lighting operator, I want buttons filled with a colour of my choice and
+marked with a symbol, with off and on clearly apart, so that I hit the right
+button in the dark and see at once what is on.
+
+== Acceptance criteria
+
+* Given the Properties of a button, then the colour offers the six control colours, a hex field and a colour wheel.
+* Given a button coloured #FF2A1F that is off, then its card is filled dimmed and hatched at 135°; when it is pressed on, then it is full red with a white inner ring and a glow.
+* Given a light yellow button that is off, then its hatching is dark and its text is near-black.
+* Given a latch button with the symbol play, the on symbol stop and the on colour Automatic, then it shows play while off and stop in its full colour while on.
+* Given a flash button, while it is held, then it looks pushed in with the ring and shows "Held".
+* Given a button with the symbol fog, then its title still shows at the top left.
+* Given a scene button with the number badge 3, then the badge shows in the middle of the body.
+* Given a scene list, when one of its scenes is recalled, then that scene's button is full with the white ring and the others are dimmed and hatched.
+* Given a button one cell high on the wide grid, when the page is shown on a phone, then its symbol and "M" stand on top and its title and state below.

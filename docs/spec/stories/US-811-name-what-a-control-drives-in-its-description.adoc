@@ -1,0 +1,17 @@
+[#US-811]
+= US-811: Name what a control drives in its description
+Status:: draft
+Traces to:: <<FR-1437>>, <<FR-1438>>, <<FR-1439>>, <<FR-1440>>, <<FR-1441>>, <<FR-1464>>, <<FR-1465>>
+
+As a lighting operator, I want to write a short description under the title
+of a control, with a sensible default when I write none, so that a glance
+tells me what the control drives.
+
+== Acceptance criteria
+
+* Given a fader whose first row drives Intensity of the group LED Pars and no description, then it shows "Intensity" in grey italics.
+* Given a fader whose first row drives the group channel Intensity of LED Pars, then it shows "LED Pars · Intensity" in grey italics.
+* Given a fader with two rows, Red and Green, then it shows "Red +1".
+* Given the Properties of the fader, then the field "Description" is right below "Label" and shows the default as its placeholder.
+* When the operator types "Audience blinders", then the card shows it upright in the colour of the title on every device; when the operator empties the field, then the default shows again.
+* Given a project saved with a description, when it is opened again, then the description is kept; the project file stays format 4.

@@ -731,3 +731,17 @@ fixture types and every fixture file they imported once, found by
 manufacturer, name and version and with all modes, also where there is no
 internet access, so that a fixture imported once is ready for every project
 on that server.
+
+[#NEED-090]
+=== NEED-090: Read every Live control at a glance
+Status:: approved
+Approved by:: drjost, 2026-12-28
+Traces to:: <<STK-001>>
+Priority:: should
+Source:: drjost, 2026-12-28 (review remarks 4, 5 and 6; prototype "Live controls unified card", answers Q1 to Q12 and N1 to N4)
+
+The lighting operator needs every control on a Live page to show its name,
+what it drives, whether it is muted and its present values in the same
+places on every kind of control, and buttons that show by colour and symbol
+what they do and whether they are on, so that they find and read the right
+control at once, in a dark venue, on the wide screen and on a phone.
