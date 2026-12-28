@@ -535,3 +535,7 @@ include::US-850-a-phone-on-wi-fi-follows-a-fader-sweep-without-lag.adoc[leveloff
 include::US-851-every-device-shows-the-true-state-after-a-gap.adoc[leveloffset=+1]
 
 include::US-852-the-fader-i-move-stays-under-my-finger.adoc[leveloffset=+1]
+
+include::US-875-the-hotspot-password-stays-on-the-device.adoc[leveloffset=+1]
+
+include::US-876-tempo-on-the-phone-and-old-session-buttons.adoc[leveloffset=+1]

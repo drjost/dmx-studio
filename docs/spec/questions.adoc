@@ -4196,3 +4196,50 @@ Recommended:: Yes, as a "could" (FR-1507): bytes per second per device over the 
 Answer:: Yes, as could, as recommended.
 Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
 Applied in:: <<FR-1507>>
+
+[#Q-830]
+== Q-830: How is the hotspot password written to the boot partition, which needs root on a Pi?
+Status:: answered
+Traces to:: <<FR-1320>>, <<FR-1550>>
+Asked:: 2026-12-28, agent (review of PR #164)
+Recommended:: Options: run the server as root, add a permission rule for the file, or drop the boot partition file.
+Answer:: Drop it.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1550>>
+
+[#Q-831]
+== Q-831: Does a device that saved "dmx-studio" as its hotspot password keep it?
+Status:: answered
+Traces to:: <<FR-1551>>, <<FR-1318>>
+Asked:: 2026-12-28, agent (review of PR #164)
+Recommended:: Treat the old default as not set, so the device makes a random password.
+Answer:: Old default = unset.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1551>>
+
+[#Q-832]
+== Q-832: Do the phone Tempo sheet and bar and beat only on a Status display stay as built?
+Status:: answered
+Traces to:: <<FR-1263>>, <<FR-1552>>
+Asked:: 2026-12-28, agent (review of PR #162)
+Recommended:: Approve as built: the Tempo sheet extends FR-1263 to the phone; bar and beat show only on a placed Status display.
+Answer:: Approve as built.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1552>>
+
+[#Q-833]
+== Q-833: What does an old button with "Go to page: Session page" do now?
+Status:: answered
+Traces to:: <<FR-1262>>, <<FR-1553>>
+Asked:: 2026-12-28, agent (review of PR #162)
+Recommended:: Do nothing, marked "Session" in the properties; opening the hidden page would contradict FR-1260.
+Answer:: Do nothing, marked.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1553>>
+
+[#Q-834]
+== Q-834: May the operator set "dmx-studio" as hotspot password again?
+Status:: open
+Traces to:: <<FR-1551>>
+Asked:: 2026-12-28, agent (spec of drjost's decisions on PR #164)
+Recommended:: No: Settings refuses it with "Choose another password: this one was the same on every device", because FR-1551 would replace it with a random one at the next start anyway.
