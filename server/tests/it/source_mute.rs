@@ -8,7 +8,9 @@ use crate::common;
 use common::effects::{drives, group as effect_group, steady};
 use common::fixture_type;
 use dmx_studio::effects::{EffectConnection, EffectInstance};
-use dmx_studio::engine::{Attribute, Engine, FixtureId, FlowQuery, Percent, RowState, SourceKind};
+use dmx_studio::engine::{
+    Attribute, ChannelRule, Engine, FixtureId, FlowQuery, Percent, RowState, SourceKind,
+};
 use dmx_studio::layouts::{
     Behaviour, COLUMNS, Control, ControlKind, Layout, Link, LinkRow, Page, ROWS, RowDrive,
 };
@@ -80,6 +82,32 @@ fn a_muted_fader_leaves_the_channel_to_the_next_source_and_keeps_its_position() 
 
     assert_eq!(dmx(&engine), 77);
     assert_eq!(engine.control_level("Front"), Some(80.0));
+}
+
+// A level of zero would still win under Lowest wins and Last changed wins
+// and pull Add up and Average down; a muted fader takes no part at all.
+// @req US-705, FR-1278
+#[test]
+fn a_muted_fader_drops_out_of_the_mix_under_every_rule() {
+    let rules = [
+        ChannelRule::Highest,
+        ChannelRule::Lowest,
+        ChannelRule::Latest,
+        ChannelRule::Top,
+        ChannelRule::Add,
+        ChannelRule::Average,
+    ];
+    for rule in rules {
+        let (mut engine, ids) = front_over_scene();
+        engine
+            .set_channel_rule(ids[0], Attribute::Intensity, Some(rule))
+            .unwrap();
+        engine.set_control_level("Front", 10.0);
+
+        engine.set_control_mute("Front", true).unwrap();
+
+        assert_eq!(dmx(&engine), 77, "{rule:?}: the scene value alone");
+    }
 }
 
 // @req US-705, FR-1279, FR-1280
