@@ -13868,7 +13868,7 @@ Priority:: should
 
 The container image shall contain only Debian 13 slim (`debian:trixie-slim`),
 the init program `tini` from Debian, the server program and the files of
-FR-1574, and the image of each platform shall be at most 60 MB compressed.
+FR-1574, with the image of each platform at most 60 MB compressed.
 
 Debian 13 is a platform of NFR-007 and has the glibc 2.39 or newer that the
 Linux programs need (ADR-0021). Why not Alpine or distroless: ADR-0180.
@@ -13901,10 +13901,11 @@ Traces to:: <<NFR-140>>, <<NEED-002>>
 Priority:: should
 
 The container image shall declare port 8080/tcp, the web port of the user
-interface, as exposed, and the documentation of FR-1576 shall list every port
-the server uses: 8080/tcp for the user interface (changeable as FR-045 says),
-6454/udp for Art-Net and node discovery, 5568/udp for sACN and 5353/udp for
-the mDNS announcement of FR-050.
+interface, as exposed.
+
+The README section of FR-1576 lists every port the server uses: 8080/tcp for
+the user interface (changeable as FR-045 says), 6454/udp for Art-Net and node
+discovery, 5568/udp for sACN and 5353/udp for the mDNS announcement of FR-050.
 
 Source:: agent, 2026-12-28 (spec of the Docker target)
 
@@ -13959,7 +13960,8 @@ translation of a bridged Docker network.
 The section also says: Linux hosts with a 64-bit system only (NFR-140); the
 restart policy takes the place of `--install-autostart`, which does nothing
 useful in a container; the fallback Wi-Fi is not available in a container
-(FR-1578); the user interface opens at `http://<host>:8080`.
+(FR-1578); the user interface opens at `http://<host>:8080`; the ports are
+those of FR-1573.
 
 Source:: drjost, 2026-12-28 (in chat with the coordinator); ADR-0180
 
@@ -13994,8 +13996,8 @@ NetworkManager counts as available when `nmcli networking connectivity check`
 runs and exits with 0 at start. Today the server finds out only 2 minutes
 after start and then gives up silently (FR-138), and in a container with the
 host network it still sees the host's Wi-Fi adapter, so it prints a hotspot
-password (FR-1319) for a hotspot that never opens. The password stays shown
-and can still be set, for when the show file moves to a computer with
+password (FR-1319) for a hotspot that never opens. Settings still shows the
+password and lets the operator set it, for when the show file moves to a computer with
 NetworkManager. The same applies to a Debian computer without
 NetworkManager. Refines FR-138 and FR-1319.
 
@@ -14007,13 +14009,12 @@ Status:: draft
 Traces to:: <<NFR-140>>, <<NEED-002>>
 Priority:: should
 
-Before the release workflow pushes the container image, the release workflow
-shall start the image of each platform with the host network and an empty
-`/data` volume and fetch the start page from port 8080, and if a platform does
-not serve the start page within 60 seconds, then the release workflow shall
-push no image and fail.
+If the image of a platform, started by the release workflow with the host
+network and an empty `/data` volume before the push, does not serve the start
+page on port 8080 within 60 seconds, then the release workflow shall fail
+without pushing the container image.
 
-Like `.github/scripts/smoke-server.sh` for the programs (ADR-0021). The arm64
+Every platform image is started before the push. Like `.github/scripts/smoke-server.sh` for the programs (ADR-0021). The arm64
 image runs under emulation if the job runs on an x86-64 runner (ADR-0180).
 
 Source:: agent, 2026-12-28 (spec of the Docker target); TC-360
