@@ -280,8 +280,10 @@
     background: var(--accent-bg);
     border-color: var(--accent-line);
   }
+  /* Names start at the left, so the instances stand indented (FR-1291). */
   .pick {
     flex: 1;
+    justify-content: flex-start;
     min-width: 0;
     min-height: 30px;
     overflow: hidden;
@@ -293,6 +295,7 @@
   }
   .every {
     flex: none;
+    justify-content: center;
     padding: 2px 8px;
     font-size: 13px;
     font-weight: 600;
