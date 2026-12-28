@@ -12850,7 +12850,8 @@ Source:: drjost, 2026-12-28 (review remark 2, decision "ghost mark"; GroupMixer.
 
 [#FR-1407]
 === FR-1407: Save the state into the state slot
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-081>>, <<NEED-079>>
 Priority:: should
 
@@ -12870,7 +12871,8 @@ Source:: drjost, 2026-12-28 (review remark 7: "state save and recall ... keyboar
 
 [#FR-1408]
 === FR-1408: Recall the state slot
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-081>>, <<NEED-012>>
 Priority:: should
 
@@ -12885,7 +12887,8 @@ Source:: drjost, 2026-12-28 (review remark 7; answers to Q-707 and Q-709); Q-707
 
 [#FR-1409]
 === FR-1409: Short notice on save and on an empty slot
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-081>>
 Priority:: could
 
@@ -12915,7 +12918,8 @@ Source:: drjost, 2026-12-28 (review remark 7: "keyboard"; answer to Q-710: "late
 
 [#FR-1411]
 === FR-1411: State slot actions for buttons
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-079>>, <<NEED-081>>
 Priority:: should
 
@@ -12928,7 +12932,8 @@ Source:: drjost, 2026-12-28 (review remark 7: "probably a Live button action")
 
 [#FR-1412]
 === FR-1412: State slot from a MIDI controller
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-012>>, <<NEED-081>>
 Priority:: should
 
@@ -12957,7 +12962,8 @@ Source:: drjost, 2026-12-28 (review remark 7); Q-706, Q-712
 
 [#FR-1414]
 === FR-1414: A new show starts with the Standard palette
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
 
@@ -12995,7 +13001,8 @@ Source:: drjost, 2026-12-28 (review remark 8); Q-715, Q-716, Q-717; refines FR-9
 
 [#FR-1416]
 === FR-1416: Master icon in the top bar of the master device
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-023>>
 Priority:: should
 
@@ -13010,7 +13017,8 @@ Source:: drjost, 2026-12-28 (review remark 10: "when a client is master, show it
 
 [#FR-1417]
 === FR-1417: Master icon in the phone header
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-023>>, <<NEED-002>>
 Priority:: could
 
@@ -13024,7 +13032,8 @@ Source:: drjost, 2026-12-28 (review remark 10; answers to Q-718 and Q-719); Q-71
 
 [#FR-1418]
 === FR-1418: The action "No scene"
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-081>>, <<NEED-079>>
 Priority:: should
 
@@ -13040,7 +13049,8 @@ Source:: drjost, 2026-12-28 (review remark 11: "make a control to switch to \"no
 
 [#FR-1419]
 === FR-1419: "No scene" in the Scenes panel and the SCENE block
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-081>>, <<NEED-015>>
 Priority:: should
 
@@ -13053,7 +13063,8 @@ Source:: drjost, 2026-12-28 (review remark 11); refines FR-1128, FR-1133
 
 [#FR-1420]
 === FR-1420: Showing that no scene is current
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-081>>
 Priority:: should
 
@@ -13067,7 +13078,8 @@ Source:: drjost, 2026-12-28 (review remark 11); refines FR-1125, FR-1132, FR-114
 
 [#FR-1421]
 === FR-1421: "No scene" from a MIDI controller
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-012>>, <<NEED-081>>
 Priority:: could
 
