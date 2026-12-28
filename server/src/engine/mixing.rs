@@ -1569,6 +1569,7 @@ impl Engine {
     /// The share of light each fixture keeps after mute, solo, its group
     /// master and the grand master (ADR-0060, masters).
     // @req FR-366, FR-367, FR-368, FR-541, FR-200
+    // @req FR-1286: after the mix, whatever the mute of the sources.
     pub(super) fn master_factor(&self, fixture: FixtureId) -> f32 {
         let (muted, not_soloed, _) = self.darkness(fixture);
         if muted || not_soloed {

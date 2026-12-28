@@ -2883,7 +2883,7 @@
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/source_mute.rs+` +
 `+server/src/layouts.rs+`
-|<<FR-1286,FR-1286>> |Source mute and fixture mute together |implemented |<<NEED-045,NEED-045>> |<<US-706,US-706>> |– |`+server/tests/it/source_mute_show.rs+` |–
+|<<FR-1286,FR-1286>> |Source mute and fixture mute together |implemented |<<NEED-045,NEED-045>> |<<US-706,US-706>> |– |`+server/tests/it/source_mute_show.rs+` |`+server/src/engine/mixing.rs+`
 |<<FR-1287,FR-1287>> |A knob without a fader |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-707,US-707>> |– |– |–
 |<<FR-1288,FR-1288>> |Drag a knob up and down |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-707,US-707>> |– |– |–
 |<<FR-1289,FR-1289>> |A knob drag holds the pointer |draft |<<NEED-002,NEED-002>> |<<US-707,US-707>> |– |– |–
