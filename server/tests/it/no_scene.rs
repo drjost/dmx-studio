@@ -63,7 +63,7 @@ fn leaving_the_scene_changes_no_value() {
     let (mut engine, spot, t0) = rig();
     assert_eq!(dimmer(&engine, t0), 204);
 
-    engine.leave_scene(t0);
+    engine.leave_scene();
 
     assert_eq!(engine.current_scene(), None);
     assert_eq!(engine.status_scene(), None);
@@ -84,7 +84,7 @@ fn leaving_the_scene_changes_no_value() {
 fn leaving_ignores_the_time_of_a_fade_time_action() {
     let (mut engine, _, t0) = rig();
     engine.set_recall_fade(Some(Duration::ZERO));
-    engine.leave_scene(t0);
+    engine.leave_scene();
     engine.tick(t0 + SEC);
     assert_eq!(dimmer(&engine, t0 + SEC), 204);
 }
@@ -98,7 +98,7 @@ fn a_running_recall_fade_goes_on() {
     engine.tick(t0 + SEC);
     assert_eq!(dimmer(&engine, t0 + SEC), 102, "half way");
 
-    engine.leave_scene(t0 + SEC);
+    engine.leave_scene();
 
     assert_eq!(dimmer(&engine, t0 + SEC), 102);
     engine.tick(t0 + 3 * SEC);
@@ -112,7 +112,7 @@ fn leaving_does_not_end_the_fallback_look() {
     engine.set_fallback(Some("Scene 1")).unwrap();
     engine.activate_fallback(t0).unwrap();
 
-    engine.leave_scene(t0);
+    engine.leave_scene();
 
     assert!(engine.fallback_active());
 }
@@ -121,14 +121,14 @@ fn leaving_does_not_end_the_fallback_look() {
 #[test]
 fn changes_while_no_scene_is_current_mark_nothing() {
     let (mut engine, spot, t0) = rig();
-    engine.leave_scene(t0);
+    engine.leave_scene();
     engine.set_control_level("Haze", 90.0);
     engine.set(&[spot], Attribute::Intensity, Percent(20.0));
     assert!(!engine.scene_modified());
     assert!(engine.changed_parts().is_empty());
     assert!(engine.save_current_scene(&[], t0).is_err());
     // A second time there is nothing to leave.
-    engine.leave_scene(t0);
+    engine.leave_scene();
     assert_eq!(
         engine.level(spot, Attribute::Intensity),
         Some(Percent(20.0))

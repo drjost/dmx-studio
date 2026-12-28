@@ -13119,7 +13119,7 @@ Source:: drjost, 2026-12-28 (review remark 11); Q-711; refines FR-031, FR-032
 
 [#FR-1509]
 === FR-1509: The action "No scene" (only clears the current scene)
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-081>>, <<NEED-079>>
 Priority:: should

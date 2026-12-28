@@ -4236,7 +4236,7 @@ pub enum Command {
     /// Saves into or recalls the state slot (FR-1407, FR-1408).
     SaveState,
     RecallState,
-    /// Makes no scene current (FR-1418).
+    /// Makes no scene current (FR-1509).
     LeaveScene,
     /// The show setting "Buttons may save scenes" (Q-563).
     SetButtonsSave {
@@ -5508,7 +5508,7 @@ impl Worker {
             }
             // @req FR-1063
             Command::RecallPreviousScene => self.engine.recall_previous_scene(Instant::now()),
-            // @req FR-1407, FR-1408, FR-1418
+            // @req FR-1407, FR-1408, FR-1509
             Command::SaveState => {
                 self.engine.save_state(Instant::now());
                 Ok(())
@@ -5518,7 +5518,7 @@ impl Worker {
                 Ok(())
             }
             Command::LeaveScene => {
-                self.engine.leave_scene(Instant::now());
+                self.engine.leave_scene();
                 Ok(())
             }
             // @req FR-1065

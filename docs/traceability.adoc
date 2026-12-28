@@ -2871,12 +2871,7 @@
 `+client/src/screens/SettingsScreen.svelte+`
 |<<FR-1417,FR-1417>> |Master icon in the phone header |implemented |<<NEED-002,NEED-002>>, <<NEED-023,NEED-023>> |<<US-804,US-804>> |– |`+client/tests/state-slot.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/components/MasterMark.svelte+`
-|<<FR-1418,FR-1418>> |The action "No scene" |obsolete |<<NEED-079,NEED-079>>, <<NEED-081,NEED-081>> |– |– |– |`+client/src/lib/buttonactions.ts+` +
-`+client/src/lib/controls.ts+` +
-`+client/src/lib/scenes.ts+` +
-`+server/src/engine.rs+` +
-`+server/src/engine/scenes.rs+` +
-`+server/src/layouts.rs+`
+|<<FR-1418,FR-1418>> |The action "No scene" |obsolete |<<NEED-079,NEED-079>>, <<NEED-081,NEED-081>> |– |– |– |–
 |<<FR-1419,FR-1419>> |"No scene" in the Scenes panel and the SCENE block |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-805,US-805>> |– |`+client/tests/scenes-live.test.ts+` +
 `+client/tests/state-slot.test.ts+` |`+client/src/Scenes.svelte+` +
 `+client/src/components/SceneBlock.svelte+` +
@@ -2916,8 +2911,13 @@
 |<<FR-1506,FR-1506>> |The moving control follows the operator |draft |<<NEED-002,NEED-002>> |<<US-852,US-852>> |<<ADR-0170,ADR-0170>> |– |–
 |<<FR-1507,FR-1507>> |Bytes to devices in the performance display |draft |<<NEED-017,NEED-017>> |<<US-850,US-850>> |– |– |–
 |<<FR-1508,FR-1508>> |Outdated while the full state is missing |draft |<<NEED-002,NEED-002>> |<<US-851,US-851>> |<<ADR-0170,ADR-0170>> |<<TC-352,TC-352>> |–
-|<<FR-1509,FR-1509>> |The action "No scene" (only clears the current scene) |approved |<<NEED-079,NEED-079>>, <<NEED-081,NEED-081>> |<<US-805,US-805>> |– |`+client/tests/state-slot.test.ts+` +
-`+server/tests/it/no_scene.rs+` |–
+|<<FR-1509,FR-1509>> |The action "No scene" (only clears the current scene) |implemented |<<NEED-079,NEED-079>>, <<NEED-081,NEED-081>> |<<US-805,US-805>> |– |`+client/tests/state-slot.test.ts+` +
+`+server/tests/it/no_scene.rs+` |`+client/src/lib/buttonactions.ts+` +
+`+client/src/lib/controls.ts+` +
+`+client/src/lib/scenes.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/scenes.rs+` +
+`+server/src/layouts.rs+`
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/it/large_patch.rs+` +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
