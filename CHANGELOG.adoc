@@ -9,6 +9,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
+* Signal flow, the "Why this value?" sheet and the phone Channels view show a channel in percent with the DMX value small below, and the By fixture column is headed OUTPUT; the group channel faders of Channels and the group mixer show a ghost mark where their fixtures are (US-800, US-801: FR-1400, FR-1401, FR-1402, FR-1403, FR-1404, FR-1405, FR-1406; ADR-0150).
 * Third-party notices: `THIRD_PARTY_LICENSES.txt` lists every Rust crate, npm package and font in the program with copyright lines and licence texts; CI and the release check it with `tools/third_party_licences.py --check`, every release archive holds it, and Settings > About shows it with the version and the licence (US-709: FR-1303, FR-1304, FR-1305, FR-1306, FR-1307, FR-1309; ADR-0139).
 * Setup: a double click or double tap on the name of a group, or F2 or Enter on its header, renames it in place; Enter or clicking elsewhere takes the name, Escape keeps the old one (US-701: FR-1264, FR-1265, FR-1266).
 * Live has Previous page and Next page buttons beside the page tabs, on the phone too; they go round in a circle and change the page of this device only. A button has the actions "Next page" and "Previous page", and MIDI can be assigned to both (US-703: FR-1269, FR-1270, FR-1271, FR-1272).

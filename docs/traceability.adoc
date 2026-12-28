@@ -2824,13 +2824,26 @@
 `+server/tests/it/hotspot.rs+` |`+server/src/hotspot.rs+` +
 `+server/src/main.rs+` +
 `+server/src/web.rs+`
-|<<FR-1400,FR-1400>> |Output in percent with the DMX value below in By fixture |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-800,US-800>> |<<ADR-0150,ADR-0150>> |– |–
-|<<FR-1401,FR-1401>> |Output in percent with the DMX value below in By control |draft |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-800,US-800>> |<<ADR-0150,ADR-0150>> |– |–
-|<<FR-1402,FR-1402>> |Output column heading of By fixture |draft |<<NEED-044,NEED-044>> |<<US-800,US-800>> |<<ADR-0150,ADR-0150>> |– |–
-|<<FR-1403,FR-1403>> |Output in percent in the "Why this value?" sheet |draft |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-800,US-800>> |<<ADR-0150,ADR-0150>> |– |–
-|<<FR-1404,FR-1404>> |Percent and DMX value beside the phone channel sliders |draft |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-800,US-800>> |<<ADR-0150,ADR-0150>> |– |–
-|<<FR-1405,FR-1405>> |Ghost mark of the output on group channel faders in the Channels view |draft |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-801,US-801>> |<<ADR-0150,ADR-0150>> |– |–
-|<<FR-1406,FR-1406>> |Ghost mark of the output on the group channel fader of the Groups page |draft |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-801,US-801>> |<<ADR-0150,ADR-0150>> |– |–
+|<<FR-1400,FR-1400>> |Output in percent with the DMX value below in By fixture |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-800,US-800>> |<<ADR-0150,ADR-0150>> |`+client/tests/output-percent.test.ts+` |`+client/src/components/FlowChannelCard.svelte+` +
+`+client/src/lib/flowboard.ts+`
+|<<FR-1401,FR-1401>> |Output in percent with the DMX value below in By control |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-800,US-800>> |<<ADR-0150,ADR-0150>> |`+client/tests/output-percent.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
+`+client/src/lib/flowboard.ts+`
+|<<FR-1402,FR-1402>> |Output column heading of By fixture |implemented |<<NEED-044,NEED-044>> |<<US-800,US-800>> |<<ADR-0150,ADR-0150>> |`+client/tests/output-percent.test.ts+` |`+client/src/SignalFlowByFixture.svelte+`
+|<<FR-1403,FR-1403>> |Output in percent in the "Why this value?" sheet |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-800,US-800>> |<<ADR-0150,ADR-0150>> |`+client/tests/output-percent.test.ts+` |`+client/src/WhySheet.svelte+` +
+`+client/src/lib/channelsview.ts+` +
+`+client/src/lib/flowboard.ts+` +
+`+client/src/phone/PhoneChannels.svelte+`
+|<<FR-1404,FR-1404>> |Percent and DMX value beside the phone channel sliders |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-800,US-800>> |<<ADR-0150,ADR-0150>> |`+client/tests/output-percent.test.ts+` |`+client/src/phone/PhoneChannels.svelte+`
+|<<FR-1405,FR-1405>> |Ghost mark of the output on group channel faders in the Channels view |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-801,US-801>> |<<ADR-0150,ADR-0150>> |`+client/tests/output-percent.test.ts+` +
+`+server/tests/it/channels_view.rs+` |`+client/src/components/GhostMark.svelte+` +
+`+client/src/lib/channelsview.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-1406,FR-1406>> |Ghost mark of the output on the group channel fader of the Groups page |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-801,US-801>> |<<ADR-0150,ADR-0150>> |`+client/tests/output-percent.test.ts+` +
+`+server/tests/it/channels_view.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/components/GhostMark.svelte+` +
+`+client/src/lib/channelsview.ts+` +
+`+server/src/engine/mixing.rs+`
 |<<FR-1407,FR-1407>> |Save the state into the state slot |draft |<<NEED-079,NEED-079>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |– |–
 |<<FR-1408,FR-1408>> |Recall the state slot |draft |<<NEED-012,NEED-012>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |– |–
 |<<FR-1409,FR-1409>> |Short notice on save and on an empty slot |draft |<<NEED-081,NEED-081>> |<<US-802,US-802>> |– |– |–

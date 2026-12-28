@@ -221,7 +221,11 @@ fn the_report_gives_the_level_of_a_group_channel_as_its_fixtures_send_it() {
     assert_eq!(group_level(&engine), Some((20.0, 80.0)));
 
     engine.set_grand_master(Percent(50.0));
-    assert_eq!(group_level(&engine), Some((20.0, 80.0)), "before the masters");
+    assert_eq!(
+        group_level(&engine),
+        Some((20.0, 80.0)),
+        "before the masters"
+    );
 }
 
 // @req US-801, FR-1405

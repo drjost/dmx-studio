@@ -12,8 +12,11 @@ import { groupGhost } from "../src/lib/channelsview";
 import { flowOutput } from "../src/lib/flowboard";
 import { forgetSearches } from "../src/lib/viewbar";
 import type { ChannelsReport } from "../src/protocol/ChannelsReport";
+import type { FlowChannel } from "../src/protocol/FlowChannel";
+import type { FlowReport } from "../src/protocol/FlowReport";
 import type { State } from "../src/protocol/State";
 import { desk, flows } from "./fixtures/bycontrol";
+import { must } from "./fixtures/dom";
 import { channel, flowReport, flowShow, source } from "./fixtures/flow";
 import { liveProps } from "./fixtures/props.svelte";
 import { fixture, show } from "./fixtures/show";
@@ -34,6 +37,12 @@ function render<P extends Record<string, unknown>>(component: Component<P>, init
   return props;
 }
 
+/** The first channel of Wash 2 in the report. */
+function washChannel(report: FlowReport): FlowChannel {
+  const found = report.fixtures[1]?.channels[0];
+  if (!found) throw new Error("no channel");
+  return found;
+}
 const text = (e: Element | null | undefined) => (e?.textContent ?? "").replace(/\s+/g, " ").trim();
 const one = (selector: string, within: ParentNode = document.body): HTMLElement => {
   const found = within.querySelector<HTMLElement>(selector);
@@ -45,7 +54,7 @@ describe("the output of a fixture channel", () => {
   // @req US-800, FR-1400
   it("is a whole percent of full with the DMX value beside it", () => {
     const out = (dmx: number[]) =>
-      flowOutput(channel("Intensity", dmx.length > 1 ? 1 : 1, 0, [], { dmx, addresses: dmx }));
+      flowOutput(channel("Intensity", 1, 0, [], { dmx, addresses: dmx }));
     expect(out([156])).toMatchObject({ value: "61%", dmx: "156", meter: 61 });
     expect(out([128, 0])).toMatchObject({ value: "50%", dmx: "128/0", meter: 50 });
   });
@@ -53,8 +62,8 @@ describe("the output of a fixture channel", () => {
   // @req US-800, FR-1400, FR-1402
   it("shows in By fixture under the heading OUTPUT and follows the report", () => {
     const report = flowReport();
-    const first = report.fixtures[0]!.channels[0]!;
-    first.dmx = [156];
+    // Wash 2: Wash 1 has no sources, so that its channels are hidden.
+    washChannel(report).dmx = [156];
     const props = render(SignalFlow, {
       show: flowShow(),
       send: () => {},
@@ -71,7 +80,7 @@ describe("the output of a fixture channel", () => {
     expect(head).not.toContain("DMX OUTPUT");
 
     const next = flowReport();
-    next.fixtures[0]!.channels[0]!.dmx = [255];
+    washChannel(next).dmx = [255];
     props.report = next;
     flushSync();
     expect(text(one(".out .value", card()))).toBe("100%");
@@ -174,7 +183,7 @@ describe("Channels on the phone", () => {
     render(PhoneChannels as unknown as Component<Record<string, unknown>>, {
       ctx: phoneContext(),
     });
-    const row = one('input[aria-label="Wash 1 Intensity"]').parentElement!;
+    const row = must(one('input[aria-label="Wash 1 Intensity"]').parentElement);
     expect(text(one(".val .pctvalue", row))).toBe("27%");
     expect(text(one(".val small", row))).toBe("69");
   });
@@ -315,7 +324,7 @@ describe("the ghost mark of a group channel", () => {
       levels: levels(20, 80).group_levels,
     });
     const press = (name: RegExp) => {
-      [...document.querySelectorAll("button")].find((b) => name.test(text(b)))!.click();
+      must([...document.querySelectorAll("button")].find((b) => name.test(text(b)))).click();
       flushSync();
     };
     press(/channels?$/);

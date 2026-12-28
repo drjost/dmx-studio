@@ -1,6 +1,6 @@
 [#US-801]
 = US-801: See what a group channel really sends
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1405>>, <<FR-1406>>
 
 As a lighting operator, I want a group channel fader to show a ghost mark
