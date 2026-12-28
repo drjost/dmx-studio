@@ -51,8 +51,9 @@ export interface Output {
   reason: string;
   /** The value the source sends here. */
   sends: string;
-  /** The value sent on the DMX address, with its bar. */
+  /** The value sent in percent, with its bar, and as DMX value (FR-1401). */
   value: string;
+  dmx: string;
   meter: number;
   colour: string;
   /** The mix rule of the channel. */
@@ -363,6 +364,7 @@ function output(
     ...judged,
     sends: other || !sending(mine) ? "—" : percent(mine.sent),
     value: out.value,
+    dmx: out.dmx,
     meter: out.meter,
     colour: out.colour,
     rule: RULES[channel.mix_rule ?? "Highest"],

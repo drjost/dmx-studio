@@ -131,7 +131,8 @@ describe("Signal flow rows (prototype board Flow)", () => {
   it("words the DMX output, 16 bit as a percentage", () => {
     expect(flowOutput(channel({ addresses: [22], dmx: [255] }))).toMatchObject({
       address: "U1 · 22",
-      value: "255",
+      value: "100%",
+      dmx: "255",
       meter: 100,
       wide: false,
       colour: "#ff453a",

@@ -174,9 +174,15 @@ fn open(path: &Path) -> Result<Connection, ProjectError> {
         return Ok(connection);
     }
     let transaction = connection.transaction().map_err(db)?;
-    let mut first = Project {
-        name: FIRST_PROJECT.into(),
-        ..Project::default()
+    // A new show file starts with a new show; the show of a file of layout 1
+    // keeps what it had (FR-1414).
+    let mut first = if version == 0 {
+        Project::new_show(FIRST_PROJECT)
+    } else {
+        Project {
+            name: FIRST_PROJECT.into(),
+            ..Project::default()
+        }
     };
     if version == 1 {
         let mut statement = transaction
@@ -408,10 +414,8 @@ impl ProjectStore {
         if self.exists(&name)? {
             return Err(ProjectError::NameExists { name });
         }
-        self.write(&Project {
-            name,
-            ..Project::default()
-        })
+        // @req FR-1414
+        self.write(&Project::new_show(&name))
     }
 
     /// Gives the project `from` the name `to`; the active project stays

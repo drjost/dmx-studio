@@ -300,9 +300,12 @@ describe("the Link panel and the Live card", () => {
       targets: [pars],
       rows: [pair(pars, "Uv", "UV")],
     });
+    // FR-1448: a part has a slider only where a reached fixture has it.
+    const all = show();
+    for (const fixture of all.fixtures) fixture.channels.push("White", "Amber", "UV");
     mounted = mount(LiveControl, {
       target: document.body,
-      props: { control: c, show: show(), selection: [], send: (m: ClientMessage) => sent.push(m) },
+      props: { control: c, show: all, selection: [], send: (m: ClientMessage) => sent.push(m) },
     });
     flushSync();
     expect([...document.querySelectorAll(".part input")].map((i) => i.ariaLabel)).toEqual([

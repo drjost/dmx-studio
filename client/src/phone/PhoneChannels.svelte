@@ -9,11 +9,13 @@
     channelsWatchMessage,
     explain,
     faderMessages,
+    faderOutput,
     faderValue,
     filterBands,
     handCount,
     isByHand,
     parseFilter,
+    percent,
     pickColourMessages,
     pickerHex,
     releaseAllMessages,
@@ -29,6 +31,7 @@
   import { channelRange, functionColour } from "../lib/phone";
   import type { ScreenContext } from "../screens/context";
   import PhoneSheet from "./PhoneSheet.svelte";
+  import { createHold } from "../lib/hold.svelte";
 
   let { ctx }: { ctx: ScreenContext } = $props();
 
@@ -98,8 +101,14 @@
 
   // @req FR-339
   function move(universe: number, fader: Fader, event: Event) {
-    sendAll(faderMessages(universe, fader, Number((event.target as HTMLInputElement).value)));
+    const value = Number((event.target as HTMLInputElement).value);
+    // @req FR-1506
+    hold.move(faderKey(universe, fader), value, () => faderValue(valuesOf(universe), fader));
+    sendAll(faderMessages(universe, fader, value));
   }
+
+  const hold = createHold();
+  const faderKey = (universe: number, fader: Fader) => `${universe}/${fader.addresses.join("/")}`;
 
   // The sheet: the Signal flow report of the fixture of the channel (FR-347).
   $effect(() => {
@@ -116,7 +125,11 @@
       : undefined,
   );
   const explained = $derived(channel ? explain(channel) : undefined);
-  const output = $derived(why && report ? faderValue(report.output, why.fader) : undefined);
+  // @req FR-1403
+  const output = $derived(
+    why && report ? faderOutput(faderValue(report.output, why.fader), why.fader) : undefined,
+  );
+  const sent = $derived(explained ?? output);
 
   // @req FR-348
   function setByHand() {
@@ -180,7 +193,8 @@
         </span>
       {/if}
     </div>
-    {#each rows as { fader, kind, value, hand, colour: fn } (fader.addresses.join("/"))}
+    {#each rows as { fader, kind, value: live, hand, colour: fn } (fader.addresses.join("/"))}
+      {const value = $derived(hold.show(faderKey(universe, fader), live))}
       <div class="row">
         <span class="mono addr">{fader.addresses[0]}</span>
         <span class="fn" style:color={fn}>{kind.name}</span>
@@ -196,7 +210,11 @@
           style:--fader-fill={hand ? "var(--warn-text)" : fn}
           oninput={(e) => move(universe, fader, e)}
         />
-        <span class={["mono", "val", { hand }]}>{value}</span>
+        <!-- @req FR-1404 -->
+        <span class={["mono", "val", { hand }]}>
+          <span class="pctvalue">{percent(value, fader.max)}%</span>
+          <small>{value}</small>
+        </span>
         {#if hand}
           <!-- @req FR-341 -->
           <button
@@ -227,7 +245,7 @@
 {#if why}
   <!-- @req FR-347, FR-348 -->
   <PhoneSheet
-    title={`Why ${explained?.dmx ?? output ?? ""}?`}
+    title={`Why ${sent ? `${sent.percent}%` : ""}?`}
     sub={`${fixture?.name ?? "Free channel"} · ${channelKind(why.fader.attribute, why.fader.name ?? null).name} · address ${why.fader.addresses.join("/")}`}
     onclose={() => (why = undefined)}
   >
@@ -246,7 +264,9 @@
             ? explained.masters.join(" · ").replace(/^./, (c) => c.toUpperCase())
             : "Masters do not change it"}
         </span>
-        <span class="mono dmx">DMX {explained.dmx}</span>
+        <span class="mono dmx">
+          {explained.percent}% <small>DMX {explained.dmx}</small>
+        </span>
       </div>
     {:else}
       <p class="empty">Loading …</p>
@@ -346,9 +366,16 @@
     margin: 0;
   }
   .val {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
     font-size: 12px;
     font-weight: 700;
-    text-align: right;
+  }
+  .val small {
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--muted);
   }
   .val.hand {
     color: var(--warn-text);
@@ -387,6 +414,11 @@
     font-size: 16px;
     font-weight: 700;
     color: var(--warn);
+  }
+  .dmx small {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
   }
   .actions {
     display: flex;

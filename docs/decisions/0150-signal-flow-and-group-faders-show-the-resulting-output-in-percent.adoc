@@ -1,0 +1,53 @@
+[#ADR-0150]
+= ADR-0150: Signal flow and group faders show the resulting output in percent
+:status: accepted
+:date: 2026-12-28
+:decision-makers: drjost (accepted 2026-12-28)
+
+Status:: {status}
+Traces to:: <<FR-1400>>, <<FR-1401>>, <<FR-1402>>, <<FR-1403>>, <<FR-1404>>, <<FR-1405>>, <<FR-1406>>, <<NEED-044>>, <<NEED-020>>, <<NEED-018>>
+Affects existing items:: <<FR-377>>, <<FR-1026>>, <<FR-1104>>, <<FR-347>>, <<FR-330>>, <<FR-345>>, <<FR-379>> (implemented; marked "Refined by", they stay valid)
+
+== Context and problem statement
+
+In the review of 2026-12-28 drjost read "69" in the DMX OUTPUT column of
+Signal flow as "no change" while the Live fader showed 61 %; the cause was
+an intended by-hand value (FR-371), but the DMX number next to percent
+values everywhere else hid it. In the same review a group channel fader
+showed 0 / "not set" while a Live fader drove the group's fixtures to
+100 %: the fader shows only its own input, not the resulting output.
+Both are the same kind of confusion: a display that does not speak the
+unit or the quantity the operator looks for.
+
+== Decision drivers
+
+* The operator works in percent on every fader and knob (FR-401).
+* The DMX value is still needed for debugging nodes and fixtures (NEED-020).
+* A group channel fader must keep showing its own value, because moving it
+sets that value by hand (FR-379).
+
+== Considered options
+
+. Keep the DMX value and add the percent in small type.
+. Percent in the main type, DMX value small below it, in every output display (By fixture, By control, Why sheet, phone rows), heading "OUTPUT"; and a ghost mark of the resulting output on group channel faders.
+. Percent only, DMX value in a tooltip.
+. For group faders: let the Live fader drive the group channel itself instead of the fixtures.
+
+== Decision outcome
+
+Proposed: option 2, as drjost asked for remarks 1 and 3 ("Show the output in
+%, with the DMX value small underneath"; SENDS stays) and decided for
+remark 2 ("ghost mark"). Option 4 would change what a Live fader link means
+(ADR-0136) and the mix of every show.
+
+=== Consequences
+
+* Good, because every value the operator compares is in the same unit, and the DMX value stays visible.
+* Good, because a group fader shows both what it sets and what comes out, like the FR-722 mark on Live faders.
+* Bad, because the output cells grow by one small line; the Signal flow cards get a little taller.
+
+=== Confirmation
+
+Client tests for the new FRs (format of the output cell, heading text,
+ghost mark level); the open questions Q-700 to Q-704 answered before the
+FRs are approved.

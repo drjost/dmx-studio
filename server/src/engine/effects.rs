@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use super::effect_targets::{attributes, drives_channel, numbers, owner, settle};
+use super::link_rows::InputRow;
 use super::mixing::{ChannelMix, Routing};
 use super::shaped_level;
 use super::{
@@ -27,7 +28,7 @@ use crate::effects::{
     EffectTarget, Effects, LaneType, MAX_RUNNING, Plan, StepKind, spelling,
 };
 use crate::fade::Ramp;
-use crate::layouts::{ControlKind, Link, RowDrive, Shaping};
+use crate::layouts::{ControlKind, Link, RowDrive};
 
 /// A running instance.
 #[derive(Clone, Debug)]
@@ -125,7 +126,7 @@ struct Input {
     before: bool,
     from: Option<From>,
     /// The shaping and send amount of the link row that feeds it (FR-1232).
-    row: Option<(Option<Shaping>, f32)>,
+    row: Option<InputRow>,
 }
 
 /// Where an input gets its value.
@@ -1638,7 +1639,7 @@ impl Engine {
         &self,
         connection: &EffectConnection,
         kind: LaneType,
-        row: Option<&(Option<Shaping>, f32)>,
+        row: Option<&InputRow>,
     ) -> Option<f32> {
         match connection {
             EffectConnection::Fixed { value } => Some(*value),
@@ -1648,9 +1649,14 @@ impl Engine {
                 {
                     return Some(f32::from(u8::from(on)));
                 }
+                // @req FR-1522
+                if let Some((output, send)) = row.and_then(|r| Some((r.output?, r.send))) {
+                    let level = *self.control_outputs.get(control)?.get(&output)?;
+                    return Some(kind.denormalise(level * send / 10_000.0));
+                }
                 self.control_levels.get(control).map(|&level| {
-                    let level = row.map_or(level, |(shape, send)| {
-                        shaped_level(shape.as_ref(), level, 0, 1) * send / 100.0
+                    let level = row.map_or(level, |r| {
+                        shaped_level(r.shape.as_ref(), level, 0, 1) * r.send / 100.0
                     });
                     kind.denormalise(level / 100.0)
                 })

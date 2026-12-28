@@ -3,6 +3,7 @@
 // the linked function as the normal command, as an on-screen control with
 // the same target does. The links live in the show on the server. Free of the
 // DOM; the browser's MIDI access object is passed in.
+import { slotNotices } from "./notice";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { Control } from "../protocol/Control";
 import type { Link } from "../protocol/Link";
@@ -21,7 +22,7 @@ import {
 import { drivenByRows } from "./rows";
 import { requestPage } from "./navigate";
 import { DEFAULT_CHANGE } from "./palettes";
-import { labelOf, PAGE_FUNCTIONS, targetsOf } from "./pages";
+import { labelOf, PAGE_FUNCTIONS, STATE_FUNCTIONS, targetsOf } from "./pages";
 
 /** A message of a button or fader: value 0 to 127; note off has 0. */
 export interface MidiEvent {
@@ -385,9 +386,10 @@ export class MidiRouter {
       liveButton(link.link, show) ??
       (link.link.type === "Function" ? controlFor(link.link, event, input) : undefined);
     const pages = button && down !== wasDown ? pagesOf(button, show, down) : [];
-    for (const message of midiMessages(link, event, wasDown, show, this.selection)) {
-      this.send(message);
-    }
+    const messages = midiMessages(link, event, wasDown, show, this.selection);
+    for (const message of messages) this.send(message);
+    // @req FR-1409
+    slotNotices(messages, show);
     pages.forEach(requestPage);
   }
 }
@@ -429,6 +431,12 @@ export function midiFunctions(show: State): MidiFunction[] {
     // @req FR-1272
     ...PAGE_FUNCTIONS.map((f): MidiFunction => ({
       group: "Pages",
+      label: f.name,
+      link: { type: "Function", function: f.function },
+    })),
+    // @req FR-1412, FR-1421
+    ...STATE_FUNCTIONS.map((f): MidiFunction => ({
+      group: "Scenes",
       label: f.name,
       link: { type: "Function", function: f.function },
     })),

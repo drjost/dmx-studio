@@ -3786,3 +3786,694 @@ Recommended:: At 340 px "Remove ×" wraps to its own line and "Group master" is 
 Answer:: Compact rows; the removals are OK; a swipe on a knob turns it, like faders.
 Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
 Applied in:: <<FR-1530>>
+[#Q-730]
+== Q-730: What does the "M" do on a control that is not a source?
+Status:: answered
+Traces to:: <<FR-1432>>
+Asked:: 2026-12-28, agent (spec of the Live control cards)
+Recommended:: Q-648 kept buttons out of mute, and FR-1278 cannot mute a crossfader without effect inputs, positions or the gobo wheel yet, but drjost wants the "M" on every kind but displays and labels (Q3). Proposal: a muted button, scene list or colour row ignores presses, from the screen and from MIDI (FR-1069), and runs no press or release list; what it started keeps running and a latched button keeps its state, so unmuting changes nothing by itself. The kinds FR-1278 cannot mute yet show the "M" greyed out with the tooltip "Mute is not available for this control yet" until they can.
+Answer:: As recommended: a muted button, scene list or colour row ignores presses from the screen and from MIDI and runs no press or release list; what it started keeps running; the kinds FR-1278 cannot mute yet show the "M" greyed out with a tooltip.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1432>>, <<FR-1466>>
+
+[#Q-731]
+== Q-731: Which short form does each kind use, and what if even that does not fit?
+Status:: answered
+Traces to:: <<FR-1434>>
+Asked:: 2026-12-28, agent (spec of the Live control cards)
+Recommended:: The short form is used when the full form is wider than the bottom row, measured on the card. Fader, knob and crossfader: "72" (no "%"). XY pad: "P 40 · T 62". Colour picker: "H 210 S 80", leaving out W, A and UV, whose levels stand under their strips. Colour mixer: the levels only, "255 96 0 30 40 0". Button state, colour names and scene names have no short form. If even the short form does not fit, the value takes the whole bottom row and the description is not shown.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1434>>
+
+[#Q-732]
+== Q-732: Are the default descriptions of the other kinds right?
+Status:: answered
+Traces to:: <<FR-1439>>
+Asked:: 2026-12-28, agent (spec of the Live control cards)
+Recommended:: Yes, as FR-1439 lists them (from the "Description when empty" column of the prototype): XY pad "Pan / Tilt", colour picker and colour grid "Colour", colour mixer its first part ("Red"), colour row its palette or "Master palette", crossfader and scene list "Scenes", positions "Position", gobo wheel "Gobo", a display its kind ("Level meter"), a scene button the number of parts and the fade time (FR-1137), any other button the name of its first action ("Flash").
+Answer:: As recommended (the defaults as FR-1439 lists them).
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1439>>
+
+[#Q-733]
+== Q-733: Which words show the state of a button?
+Status:: answered
+Traces to:: <<FR-1451>>
+Asked:: 2026-12-28, agent (spec of the Live control cards)
+Recommended:: The prototype words: "Off", "On", "Held" and "Current", and no word on a button that cannot be on (such as Next). They are short enough for the 86-pixel phone card, where "Flashing" or "Running" would push out the description. FR-400 ("Running", "Active", "Flashing", "Off", "Go") then gets "To be replaced by" FR-1451 and becomes obsolete when FR-1451 is built.
+Answer:: As recommended: "Off", "On", "Held" and "Current"; the words of FR-400 are to be replaced by FR-1451.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1451>>, <<FR-400>>
+
+[#Q-734]
+== Q-734: Are the levels of colour parts shown in percent or from 0 to 255?
+Status:: answered
+Traces to:: <<FR-1444>>, <<FR-1445>>
+Asked:: 2026-12-28, agent (spec of the Live control cards)
+Recommended:: In percent without the sign, under the strips and in the value ("R 100 G 38 B 0"), as every other Live value and as Signal flow will show its output in percent (remark 1). The prototype mixed both: the picker strip showed "W 102" (0 to 255) and the value "W 40" (percent).
+Answer:: As recommended: percent without the sign, everywhere.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1434>>, <<FR-1444>>, <<FR-1445>>, <<FR-1446>>, <<FR-1447>>
+
+[#Q-735]
+== Q-735: Does "only the parts the fixtures have" replace the choice "Colour channels"?
+Status:: answered
+Traces to:: <<FR-1448>>
+Asked:: 2026-12-28, agent (spec of the Live control cards)
+Recommended:: No, it filters the choice "Colour channels" of FR-1243 and FR-407: a strip shows for a part that the choice "Colour channels" of the picker or the mixer holds and that at least one fixture reached by the control has. A control without targets shows every part of its choice, so that it can be set up before the fixtures are linked.
+Answer:: As recommended: filter the choice "Colour channels", do not replace it.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1448>>
+
+[#Q-736]
+== Q-736: Which buttons are one row high on the phone?
+Status:: answered
+Traces to:: <<FR-1458>>
+Asked:: 2026-12-28, agent (spec of the Live control cards)
+Recommended:: Every button that is one cell high on the wide grid takes one phone row (54 pixels), so that two buttons stand in the height of one fader cell, as on the prototype board "Phone"; all other controls keep at least two rows (FR-504, which gets "Refined by" FR-1458).
+Answer:: As recommended: every button one cell high on the wide grid is one row high on the phone; FR-504 is refined.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1458>>, <<FR-504>>
+
+[#Q-737]
+== Q-737: Do the scene list and the colour row get the button look?
+Status:: answered
+Traces to:: <<FR-1452>>, <<FR-1457>>
+Asked:: 2026-12-28, agent (spec of the Live control cards)
+Recommended:: The scene list (FR-1138) yes: each scene is a filled button in the control colour, dimmed and hatched while off, full with the ring while current, blinking as FR-1137, without symbols. Colour row (FR-951) and colour grid no: their cells already show their own colour and the chosen one gets the white ring. The number badge of a scene button is typed by the operator, not the scene's place in the list.
+Answer:: As recommended: scene list yes, colour row and colour grid no; the number badge is typed by the operator.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1467>>, <<FR-1457>>
+
+[#Q-738]
+== Q-738: Does the light of the fixture stay available as a stripe?
+Status:: answered
+Traces to:: <<FR-1462>>
+Asked:: 2026-12-28, agent (spec of the Live control cards)
+Recommended:: Yes, as an indicator choice "Light of the first fixture" next to the sources of FR-904, so that the live colour of FR-902 that drjost liked on 2026-12-26 is one click away; Automatic shows the track colour. FR-903 becomes obsolete: every track has a colour, so Automatic always shows a stripe.
+Answer:: As recommended: keep the fixture light as the indicator choice "Light of the first fixture"; Automatic shows the track colour; FR-903 is to be replaced (its @req markers are still in the code).
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1462>>, <<FR-1468>>, <<FR-902>>, <<FR-903>>
+
+[#Q-739]
+== Q-739: Where does the output of a Channel value fader go?
+Status:: answered
+Traces to:: <<FR-1433>>
+Asked:: 2026-12-28, agent (spec of the Live control cards)
+Recommended:: A fader of the behaviour Channel value shows "out 61%" today next to its value while another source wins (FR-722). Proposal: the mark on the track stays; the text "out 61%" takes the place of the description while the output differs from the fader, and the description comes back when they match.
+Answer:: As recommended: "out N%" takes the place of the description while the output differs; the mark on the track stays.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1469>>
+
+[#Q-800]
+== Q-800: Are the values of XY pads, colour mixers and colour picker sliders scene parts?
+Status:: answered
+Traces to:: <<FR-1520>>, <<FR-1521>>
+Asked:: 2026-12-28, agent (review of PR #163, decision 1)
+Recommended:: With link rows (PR #163) these values have the control as their source and no longer go into the look, so a scene loses them. Add them as scene parts before show format 4 ships, so no new format is needed.
+Answer:: Add them as scene parts.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1520>>, <<FR-1521>>
+
+[#Q-801]
+== Q-801: Does a scene such as Blackout pull down a raised fader that it does not hold?
+Status:: answered
+Traces to:: <<FR-1121>>
+Asked:: 2026-12-28, agent (review of PR #163, decision 2)
+Recommended:: Options: (a) faders as scene parts at 0 in Blackout, (b) Intensity "latest change wins", (c) scenes ranked above controls, (d) group faders drive the group master.
+Answer:: "A scene just sets the controls it has saved. So a blackout scene needs to include all lights manually." Earlier part-answer: "Scenes should set the inputs in a desired way." Nothing else changes on a recall, as FR-1121 says.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1121>>
+
+[#Q-802]
+== Q-802: What does the Effects list of an XY pad or colour mixer drive?
+Status:: answered
+Traces to:: <<FR-1522>>, <<FR-1234>>
+Asked:: 2026-12-28, agent (review of PR #163, decision 3)
+Recommended:: FR-1234 gives these controls an Effects list, but nothing is defined for it and a linked effect does nothing. Drop the list, or define a meaning.
+Answer:: "Controls may set the input value of an effect."
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1522>>
+
+[#Q-803]
+== Q-803: Should a fader with rows also drive a crossfader or palette linked to it?
+Status:: answered
+Traces to:: <<FR-1220>>
+Asked:: 2026-12-28, agent (review of PR #163, decision 4)
+Recommended:: Today only the rows act; a crossfader or palette target of the same fader is ignored.
+Answer:: "Let's not do the Crossfader. We'll rework crossfaders later." It stays as it is.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1220>>
+
+[#Q-804]
+== Q-804: Are palettes and functions linked to a fader only by drag and drop?
+Status:: answered
+Traces to:: <<FR-1523>>, <<FR-1234>>
+Asked:: 2026-12-28, agent (review of PR #163, decision 5)
+Recommended:: "+ Add a target" is gone (FR-1234); palettes and functions reach a fader only by a drop. Also confirm: the fader face shows "Intensity · 60%" and a Channel value row has no send amount.
+Answer:: "Add a chooser too." The fader face and the Channel value row without send amount: OK.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1523>>
+
+[#Q-805]
+== Q-805: How does a Speed row map the fader travel?
+Status:: answered
+Traces to:: <<FR-1231>>
+Asked:: 2026-12-28, agent (review of PR #163, decision 5c)
+Recommended:: As built: travel 0 to 100 % maps to 0 to 200 % speed, so normal speed reads 50 %.
+Answer:: "All faders show 0 to 100%. So 50 percent maps to the speed of 100. That's fine."
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1231>>
+
+[#Q-806]
+== Q-806: Do pad, mixer and picker parts fade on a recall and follow a crossfader?
+Status:: answered
+Traces to:: <<FR-1521>>
+Asked:: 2026-12-28, agent (spec of drjost's decisions on PR #163)
+Recommended:: Yes, as fader parts do: each held output fades over the fade time of the scene (FR-1122) and moves with the position of a crossfader (FR-1145). FR-1521 is written this way; crossfaders get reworked later anyway (Q-803).
+Answer:: "Accept all (Recommended)": as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1521>>
+
+[#Q-807]
+== Q-807: Which input does each output of a pad or mixer feed when an effect is linked?
+Status:: answered
+Traces to:: <<FR-1522>>
+Asked:: 2026-12-28, agent (spec of drjost's decisions on PR #163)
+Recommended:: In order: the first output feeds the first input that is not a Switch input, the second the second, and so on; the operator changes the input on the row. Pairing by name (X to an input called "pan") is not reliable with names the operator chooses. FR-1522 is written this way.
+Answer:: "Accept all (Recommended)": as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1522>>
+
+[#Q-808]
+== Q-808: Does a colour picker get an Effects list, and where does its wheel colour go in a scene?
+Status:: answered
+Traces to:: <<FR-1520>>, <<FR-1522>>
+Asked:: 2026-12-28, agent (spec of drjost's decisions on PR #163)
+Recommended:: Not now. The picker shows "Fixtures & channels" only (FR-1234) and its wheel has no output rows (FR-1242), so an effect has nothing defined to take from it. Its wheel colour stays in the look of the fixtures as today; the white, amber and UV sliders are parts (FR-1520). A picker linked to the Colour group channel sends that channel as a source, so its wheel colour is in no scene; make the wheel a part when that case matters.
+Answer:: "Accept all (Recommended)": as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1520>>, <<FR-1522>>
+
+[#Q-809]
+== Q-809: What does a palette or function target do on a fader, knob, pad or mixer?
+Status:: answered
+Traces to:: <<FR-1523>>
+Asked:: 2026-12-28, agent (spec of drjost's decisions on PR #163)
+Recommended:: Today nothing: the functions of the drawer (Next scene, Release all channels, Stop all effects) and a palette act on a press, and a fader with rows drives only its rows (Q-803). Keep the chooser as decided, list such targets under "What it operates" with the note "Not driven by this control", and define a meaning together with the crossfader rework.
+Answer:: "Postpone the chooser": build the chooser together with the crossfader and palette rework; FR-1523 stays draft until then.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1523>> (postponed)
+
+[#Q-700]
+== Q-700: Should the phone Channels rows also show percent with the DMX value small below?
+Status:: answered
+Traces to:: <<FR-1404>>
+Asked:: 2026-12-28, agent (review remark 1)
+Recommended:: Yes. The phone row beside each slider shows only 0–255 today, while FR-330 already asks for both values; the same "61 % large, 156 small" look as Signal flow keeps all layouts alike. Options: (a) yes, as FR-1404; (b) leave the phone rows as they are and change only Signal flow and the Why sheet.
+Answer:: Yes, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1404>>
+
+[#Q-701]
+== Q-701: Group channel ghost mark: what does it show when the member fixtures send different levels?
+Status:: answered
+Traces to:: <<FR-1405>>, <<FR-1406>>
+Asked:: 2026-12-28, agent (review remark 2)
+Recommended:: A band from the lowest to the highest level of the members, a single line when all are equal. Options: (a) band lowest–highest; (b) one line at the highest level; (c) one line at the level of the first member fixture (what the FR-722 mark does today).
+Answer:: Band from the lowest to the highest level, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1405>>, <<FR-1406>>
+
+[#Q-702]
+== Q-702: Group channel ghost mark: level before or after the masters?
+Status:: answered
+Traces to:: <<FR-1405>>, <<FR-1406>>
+Asked:: 2026-12-28, agent (review remark 2)
+Recommended:: After the mix, before the masters (group master and grand master), converted into the group channel's range by its route; that is what the FR-722 mark on a fader on a group channel shows and what the Channels faders show (FR-330, "before the masters"). Options: (a) before the masters; (b) after the masters, i.e. what actually goes out on DMX.
+Answer:: Before the masters, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1405>>, <<FR-1406>>
+
+[#Q-703]
+== Q-703: Group channel ghost mark on the phone?
+Status:: answered
+Traces to:: <<FR-1405>>
+Asked:: 2026-12-28, agent (review remark 2)
+Recommended:: Nothing on the phone for now: the phone Channels view shows fixture rows only, no group channel faders. If group faders come to the phone later, they get the same mark. Options: (a) nothing now; (b) add group channel faders with the mark to the phone Channels view (a new feature).
+Answer:: Nothing on the phone for now, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1405>>
+
+[#Q-704]
+== Q-704: Group channel ghost mark: always, or only while it differs from the fader's own value?
+Status:: answered
+Traces to:: <<FR-1405>>, <<FR-1406>>
+Asked:: 2026-12-28, agent (review remark 2)
+Recommended:: Only while it differs from the fader's own value or the fader is "not set", like the FR-722 mark appears only while another source wins; a mark sitting on the knob adds nothing. Options: (a) only while different; (b) always.
+Answer:: Only while it differs from the fader's own value, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1405>>, <<FR-1406>>
+
+[#Q-705]
+== Q-705: State slots: what does a slot capture?
+Status:: answered
+Traces to:: <<FR-1407>>
+Asked:: 2026-12-28, agent (review remark 7)
+Recommended:: Everything a scene can hold, all parts ticked: every fader and knob level, effect instances running with speed and size, the master palette and the values set by hand (the look). A recall then works like a scene recall and the controls follow. Options: (a) all scene parts; (b) the full DMX output as a frozen snapshot (controls would not follow and would jump on the next move); (c) only the Live control positions, no hand values.
+Answer:: All scene parts, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1407>>
+
+[#Q-706]
+== Q-706: State slots: how many, and kept in the show or only until restart?
+Status:: answered
+Traces to:: <<FR-1407>>, <<FR-1413>>
+Asked:: 2026-12-28, agent (review remark 7)
+Recommended:: 9 slots (one per digit key), kept in the show file so they survive a restart and travel with an export. Options: (a) 9, in the show; (b) 9, only for the running session (lost on restart, no file format change); (c) another number, e.g. 10 with key 0 or 16 for a MIDI pad grid.
+Answer:: Only one slot ("just one. for the other use cases we have scenes which do the same"), kept for the running session only, not in the show file.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1407>>, <<FR-1408>>, <<FR-1409>>, <<FR-1410>>, <<FR-1411>>, <<FR-1412>>, <<FR-1413>>
+
+[#Q-707]
+== Q-707: State slots: recall at once or with a fade; do controls move?
+Status:: answered
+Traces to:: <<FR-1408>>
+Asked:: 2026-12-28, agent (review remark 7)
+Recommended:: At once, unless a "Fade time" action (FR-1060) is set, then over that time; Live controls on every device and MIDI motor faders move to the recalled levels, faders without a motor pick up (FR-1124). Options: (a) as recommended; (b) one show-wide state slot fade time in Settings; (c) at once and controls do not move.
+Answer:: At once or over the time of a Fade time action; Live controls and motor faders move, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1408>>
+
+[#Q-708]
+== Q-708: State slots: overwrite without asking, and a short notice?
+Status:: answered
+Traces to:: <<FR-1407>>, <<FR-1409>>
+Asked:: 2026-12-28, agent (review remark 7)
+Recommended:: Overwrite without asking; show "Saved to slot 3" / "Slot 3 recalled" for 2 seconds on the device that did it; recalling an empty slot shows "Slot 3 is empty" and changes nothing. Options: (a) as recommended; (b) no notice at all; (c) ask before overwriting a filled slot.
+Answer:: Yes: overwrite without asking, 2-second notice, an empty slot says so and changes nothing.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1407>>, <<FR-1409>>
+
+[#Q-709]
+== Q-709: State slots: what happens to the current scene, and a "save slot as scene"?
+Status:: answered
+Traces to:: <<FR-1408>>
+Asked:: 2026-12-28, agent (review remark 7)
+Recommended:: A recall keeps the current scene and marks it modified where its parts now differ, as if the operator had moved the controls; no extra "save slot as scene" action, since Save as new after a recall does the same. Options: (a) as recommended; (b) a recall makes no scene current ("No scene", remark 11); (c) add a "Save slot as scene" action.
+Answer:: The scene stays current and is marked modified, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1408>>
+
+[#Q-710]
+== Q-710: State slots: which keys, and where do they work?
+Status:: answered
+Traces to:: <<FR-1410>>
+Asked:: 2026-12-28, agent (review remark 7)
+Recommended:: 1–9 recall, Shift+1–9 save, read from the physical key (works on every keyboard layout), on every screen of the wide layout, but not while typing in a text field or with a dialog open. Ctrl+1–9 is not usable: browsers switch tabs with it before the page sees the key. Options: (a) as recommended; (b) only on the Live screen; (c) Alt+1–9 save (but Alt is taken by menus on some systems).
+Answer:: "later": the keys are decided later; FR-1410 stays draft and deferred, the slot works from Live buttons and MIDI meanwhile.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1410>>
+
+[#Q-711]
+== Q-711: State slots and "No scene" on MIDI: as MIDI functions, via a Live button, or both?
+Status:: answered
+Traces to:: <<FR-1412>>, <<FR-1421>>
+Asked:: 2026-12-28, agent (review remarks 7 and 11)
+Recommended:: Both: the MIDI assignment (FR-031) offers "Recall state slot 1–9", "Save state slot 1–9" and "No scene" as functions, like Next page (FR-1272), so a controller needs no Live button; a MIDI button linked to a Live button with these actions works anyway (FR-1069). Options: (a) both; (b) only via Live buttons (no new MIDI functions).
+Answer:: Yes, both: MIDI functions and via Live buttons.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1412>>, <<FR-1421>>
+
+[#Q-712]
+== Q-712: Can the state slots join show format 4 before PR #163 ships?
+Status:: answered
+Traces to:: <<FR-1413>>
+Asked:: 2026-12-28, agent (review remark 7)
+Recommended:: Yes, if #163 (format 4) is not merged yet: add the slots to format 4, so there is one format bump instead of two; if #163 has shipped by then, format 5. Old show files are refused, never converted (FR-1142). The Standard palette (FR-1414) needs no format change: it is an ordinary palette in a new show. Options: (a) join format 4 before #163 ships; (b) always a format of their own (5); (c) no storage (Q-706 b), no format change.
+Answer:: Moot: the state slot is kept for the session only (Q-706), so no show format change is needed.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1413>>
+
+[#Q-713]
+== Q-713: Which colours has the Standard palette?
+Status:: answered
+Traces to:: <<FR-1414>>
+Asked:: 2026-12-28, agent (review remark 8)
+Recommended:: Primary 1 red, Primary 2 blue, Secondary amber, Accent magenta, Highlight white, Background deep blue (the exact RGB values fixed in the implementation and shown in the pull request). Options: (a) as recommended; (b) other colours drjost names; (c) agree them on a small prototype first.
+Answer:: Red, blue, amber, magenta, white, deep blue, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1414>>
+
+[#Q-714]
+== Q-714: One Standard palette, or a small set (Standard, Warm, Cool, Party)?
+Status:: answered
+Traces to:: <<FR-1414>>
+Asked:: 2026-12-28, agent (review remark 8)
+Recommended:: One Standard palette now; the operator duplicates it (FR-947) for variants. A set can follow later. Options: (a) one; (b) a set of four, Standard as master, to switch between with Next palette (FR-1067).
+Answer:: One Standard palette, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1414>>
+
+[#Q-715]
+== Q-715: Standard palette in every new show, on demand, or both? And the example project?
+Status:: answered
+Traces to:: <<FR-1414>>, <<FR-1415>>
+Asked:: 2026-12-28, agent (review remark 8)
+Recommended:: Both: every new show starts with it as master palette (editable and deletable), and Edit offers "+ Standard palette" for shows that have none or changed it; the example project file gets it too (no conversion of other files). Options: (a) both; (b) only in new shows; (c) only on demand.
+Answer:: New shows only; no "+ Standard palette" button, the example project is not changed.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1414>>, <<FR-1415>>
+
+[#Q-716]
+== Q-716: A "reset to standard" action?
+Status:: answered
+Traces to:: <<FR-1415>>
+Asked:: 2026-12-28, agent (review remark 8)
+Recommended:: No: "+ Standard palette" (FR-1415) adds a fresh copy, which covers it without overwriting the operator's work. Options: (a) no; (b) a "Reset to standard colours" item on the Standard palette.
+Answer:: No reset action, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1414>>
+
+[#Q-717]
+== Q-717: Adding the Standard palette to a show whose colour names were renamed or reordered
+Status:: answered
+Traces to:: <<FR-1415>>
+Asked:: 2026-12-28, agent (review remark 8)
+Recommended:: Match by name: a colour name that still has its standard name gets the standard colour, every other colour name gets none; missing standard names are not added. Options: (a) by name; (b) by position (first name gets red, second blue, …); (c) by name and add the missing standard names to all palettes.
+Answer:: Moot: there is no "+ Standard palette" button (Q-715).
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1415>>
+
+[#Q-718]
+== Q-718: Master mark also on the phone, tap opens Settings > Master device?
+Status:: answered
+Traces to:: <<FR-1417>>
+Asked:: 2026-12-28, agent (review remark 10)
+Recommended:: Yes, a small mark in the phone header on the master device only; a tap opens Settings > Master device. Options: (a) yes; (b) wide layout only.
+Answer:: Yes, on the phone too; a tap opens Settings > Master device.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1417>>
+
+[#Q-719]
+== Q-719: How does the master mark look?
+Status:: answered
+Traces to:: <<FR-1416>>
+Asked:: 2026-12-28, agent (review remark 10)
+Recommended:: A small text chip "Master" at the right of the top bar, near the output state, with a tooltip; a click opens Settings > Master device. Text needs no new symbol set (remark 5 decides about symbols). Options: (a) text chip; (b) a crown or dot symbol with tooltip; (c) chip without click action.
+Answer:: An icon instead of a text chip, with the tooltip "This device is the master device"; a click or tap opens Settings > Master device; other devices show nothing.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1416>>, <<FR-1417>>
+
+[#Q-720]
+== Q-720: "No scene": release what the scene held, or only clear the "current" mark?
+Status:: answered
+Traces to:: <<FR-1418>>
+Asked:: 2026-12-28, agent (review remark 11)
+Recommended:: Release the look of the scene (the fixture channel values stored with it, FR-1141), so those channels fall back to their other sources or defaults; clear the current mark. Options: (a) release the look and clear the mark; (b) only clear the mark, the output stays exactly as it is.
+Answer:: Release the look, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Revised:: Option (b), only clear the mark, no value changes: "No scene just clears the scene mark and therefore the buttons to save or overwrite the scene. No values should change. Basically a precaution". drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1418>>, <<FR-1509>>
+
+[#Q-721]
+== Q-721: "No scene": with a fade or at once?
+Status:: answered
+Traces to:: <<FR-1418>>
+Asked:: 2026-12-28, agent (review remark 11)
+Recommended:: Over the fade time of the scene that was current, or the time of a "Fade time" action (FR-1060) when set; at once when that time is 0. Options: (a) as recommended; (b) always at once.
+Answer:: Over the scene's fade time (or a Fade time action), as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Revised:: Moot: with Q-720 revised "No scene" changes no value, so there is nothing to fade. drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1418>>
+
+[#Q-722]
+== Q-722: "No scene": what happens to Live controls, effects and the palette the scene set?
+Status:: answered
+Traces to:: <<FR-1418>>
+Asked:: 2026-12-28, agent (review remark 11)
+Recommended:: They stay where they are: they are the operator's controls now and keep driving their targets. Options: (a) stay; (b) faders and knobs the scene held go to 0 and its effect instances stop; (c) go back to where they were before the scene was recalled (needs a history of each recall).
+Answer:: Controls, effects and the palette stay where they are, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1418>>, <<FR-1509>>
+
+[#Q-760]
+== Q-760: What does "effect" mean in the UI?
+Status:: answered
+Traces to:: <<FR-1473>>, <<FR-1470>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-1)
+Recommended:: Effect = the definition, instance = the running copy ("+ Instance", "No instance yet"), because the Effects view already has the tree "Effects and instances".
+Answer:: Definition + effect: "definition" is the recipe, "effect" is the running copy; the Definitions list keeps "definition", "+ Effect" makes a running effect, "+ New effect" in the definitions area becomes "+ New definition" (not the recommendation).
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1473>>, <<FR-1470>>
+
+[#Q-761]
+== Q-761: Intensity or Dimmer?
+Status:: answered
+Traces to:: <<FR-1474>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-2)
+Recommended:: Intensity, the attribute name of the model, used by the Link rows (FR-1221), group channels and scenes; ETC Eos, ChamSys MagicQ, QLC+ and the Open Fixture Library say Intensity, grandMA and GDTF say Dimmer.
+Answer:: Intensity (after asking "what's industry standard?").
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1474>>
+
+[#Q-762]
+== Q-762: What is the Live "Position" panel called, given the planned position library?
+Status:: answered
+Traces to:: <<FR-1470>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-3)
+Recommended:: Decide together with the position library: once it exists, call the panel "Positions" (as "Palettes") with the wheels under a heading of their own; until then keep "Position".
+Answer:: Decide with the position library (review remark 9); until then the panel keeps the name "Position".
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1470>>
+
+[#Q-763]
+== Q-763: "Project" or "show" in the UI?
+Status:: answered
+Traces to:: <<FR-1475>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-4)
+Recommended:: Project, for the stored thing the operator opens, imports and exports.
+Answer:: Project.
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1475>>
+
+[#Q-764]
+== Q-764: Percent format in the UI: "80 %" or "80%"?
+Status:: answered
+Traces to:: <<FR-1472>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-5)
+Recommended:: "80 %" with a no-break space, as the spec writes it.
+Answer:: "80%" without a space (not the recommendation).
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1472>>
+
+[#Q-765]
+== Q-765: What does amber mean?
+Status:: answered
+Traces to:: <<FR-1482>>, <<ADR-0160>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-6)
+Recommended:: A new ADR: amber (`--warn`) means attention: the output differs from the programming or something needs attention (a master below 100 %, muted, not soloed, fallback look, Locate, warnings); Blackout stays red and Freeze blue, as ADR-0090 says.
+Answer:: Amber = attention, as recommended; Blackout red, Freeze blue.
+Answered by:: drjost, 2026-12-28
+Applied in:: <<ADR-0160>>, <<FR-1482>>, <<FR-1484>>
+
+[#Q-766]
+== Q-766: Which colour do effects have, and which the group targets of Live?
+Status:: answered
+Traces to:: <<FR-1483>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-7)
+Recommended:: Effect teal in Live and Session as in the FR-1104 legend; group, fixture and attribute targets mint like group channels.
+Answer:: Teal everywhere, as recommended; targets mint.
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1483>>, <<FR-1482>>, <<ADR-0160>>
+
+[#Q-767]
+== Q-767: One letter for two mutes?
+Status:: answered
+Traces to:: <<FR-1478>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-8)
+Recommended:: Keep "M" for the mute of a source and of a fixture or group, and tell them apart by tooltip, aria-label and the Signal flow help.
+Answer:: Keep M for both, with precise tooltips.
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1478>>, <<FR-1479>>
+
+[#Q-768]
+== Q-768: What replaces "Not linked"?
+Status:: answered
+Traces to:: <<FR-1476>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-9)
+Recommended:: "No target" ("No target or action" for a button with neither), in the wide and the phone layout.
+Answer:: "No target".
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1476>>
+
+[#Q-769]
+== Q-769: What replaces the Palettes mode "Apply"?
+Status:: answered
+Traces to:: <<FR-1477>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-10)
+Recommended:: "Use" / "Edit"; "Apply" stays for committing a form.
+Answer:: "Use".
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1477>>
+
+[#Q-770]
+== Q-770: How do Scene amber and the attention amber stay apart?
+Status:: answered
+Traces to:: <<FR-1482>>, <<ADR-0160>>
+Asked:: 2026-12-28, agent (UI terms spec)
+Recommended:: Keep the agreed FR-1104 legend hues (Scene #e8a33d, By hand #f5c26b) and give By hand its own variable instead of `--warn-text`; show attention only as a shape -- a filled mark with dark ink (lit M, "Muted" chip), a notice band or the ⚠ sign -- never as plain text colour, so a scene name in amber text and an attention mark differ by form. Alternative: move Scene to another hue, which changes the agreed legend of FR-1104.
+Answer:: As recommended: keep the FR-1104 legend hues, By hand gets its own variable, attention is shown only as a shape (filled mark with dark ink, notice band or ⚠), never as plain text colour.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1482>>, <<ADR-0160>>
+
+[#Q-771]
+== Q-771: Does the "Effect library" keep its name, now that its entries are definitions?
+Status:: answered
+Traces to:: <<FR-1470>>, <<FR-1473>>
+Asked:: 2026-12-28, agent (UI terms spec)
+Recommended:: Keep "Effect library", and "From library" and "Store in library" inside Effects (FR-1295, FR-1296): it is the common name for a collection of effects, and the empty state can say "Definitions stored on this server for every project". Alternative: "Definition library", which is precise but unusual.
+Answer:: As recommended: keep "Effect library", "From library" and "Store in library".
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1470>>, <<FR-1473>>
+
+[#Q-780]
+== Q-780: Which way should the server send state changes (ADR-0170)?
+Status:: answered
+Traces to:: <<FR-1500>>, <<ADR-0170>>
+Asked:: 2026-12-28, agent (state updates)
+Recommended:: Own numbered path changes (ADR-0170 option 5): set and remove entries by path, numbered per server run, built once per state and shared by devices; no new dependency. Other options: (a) changed top-level fields whole, simpler but a fader step still sends all universes (about 8 KB); (b) JSON Patch RFC 6902, standard but needs a Rust crate and an npm package and is longer; (c) keep full states, only coalesce and compress; (d) do nothing.
+Answer:: ADR-0170 option 5, own numbered path changes, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1500>>, <<ADR-0170>>
+
+[#Q-781]
+== Q-781: How often should the server send the full state besides on connect and on request?
+Status:: answered
+Traces to:: <<FR-1503>>
+Asked:: 2026-12-28, agent (state updates)
+Recommended:: Every 30 s per device (counted from the last full state it got). With numbered changes a missed change is noticed anyway (FR-1502); the interval only guards against faults in building or applying changes, and costs the size of one full state per 30 s (a few KB per second for the demo show). Options: every 10 s, every 30 s, every 60 s, never (only on connect, request and gaps).
+Answer:: Every 10 s (not 30 s as recommended).
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1503>>, <<ADR-0170>>
+
+[#Q-782]
+== Q-782: At most one state update per device in how many milliseconds?
+Status:: answered
+Traces to:: <<FR-1504>>, <<NFR-131>>
+Asked:: 2026-12-28, agent (state updates)
+Recommended:: 50 ms (20 updates per second): half the updates of today's bound of one frame period, still smooth to watch, and well inside NFR-004 (200 ms). The newest state always goes out at the end of the window. Options: one frame period (25 ms at 40 frames per second, as today), 50 ms, 100 ms (the report cycle).
+Answer:: 50 ms, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1504>>
+
+[#Q-783]
+== Q-783: How often should a device send the moves of one fader, knob, pad or colour wheel?
+Status:: answered
+Traces to:: <<FR-1505>>
+Asked:: 2026-12-28, agent (state updates)
+Recommended:: Once per frame period of the show (25 ms at 40 frames per second, 22.7 ms at 44), as one batch per control, the newest position always and the release position at once. The engine applies commands once per frame, so more often never reaches the output. Options: once per frame period, once per screen refresh (about 16 ms, depends on the device), every 50 ms.
+Answer:: Once per frame period of the show, one batch per control, release position at once, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1505>>
+
+[#Q-784]
+== Q-784: Should messages to devices also be compressed?
+Status:: answered
+Traces to:: <<NFR-130>>, <<ADR-0170>>
+Asked:: 2026-12-28, agent (state updates)
+Recommended:: Not now; measure after FR-1500 with TC-350. With changes only, the remaining big messages are the rare full states. If wanted later: permessage-deflate of the websocket (browsers do it themselves) only if the websocket library offers it without a new crate; otherwise a new dependency, which needs drjost's approval. A third way needs no new crate: deflate only full states with `flate2` (already a dependency) and unpack them in the browser with `DecompressionStream`; it costs CPU on a Raspberry Pi. Options: not now, permessage-deflate (possibly a new dependency), own deflate of full states.
+Answer:: Not now, measure first, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<ADR-0170>>
+
+[#Q-785]
+== Q-785: Are the targets of NFR-130, NFR-131 and NFR-133 right?
+Status:: answered
+Traces to:: <<NFR-130>>, <<NFR-131>>, <<NFR-133>>
+Asked:: 2026-12-28, agent (state updates)
+Recommended:: Yes: during a fader sweep on the demo show with 5 devices at most 64 KB per second per device and at most 5 % of today's bytes (NFR-130); another device holds each position within 150 ms at the 95th percentile (NFR-131); building and sending updates at most 10 % of one Raspberry Pi 4 core (NFR-133). Today's bytes are measured first (TC-350); if today is already far lower than expected, the 5 % becomes the relevant figure.
+Answer:: Yes, the targets as drafted.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<NFR-130>>, <<NFR-131>>, <<NFR-133>>
+
+[#Q-786]
+== Q-786: Should Settings > Performance show the bytes sent to each device?
+Status:: answered
+Traces to:: <<FR-1507>>, <<FR-1191>>
+Asked:: 2026-12-28, agent (state updates)
+Recommended:: Yes, as a "could" (FR-1507): bytes per second per device over the last 10 s and the count of full states, beside the frame numbers of FR-1191. It lets NFR-130 be checked on a Raspberry Pi without a network tool. Options: yes, no (measure with tools only).
+Answer:: Yes, as could, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1507>>
+
+[#Q-830]
+== Q-830: How is the hotspot password written to the boot partition, which needs root on a Pi?
+Status:: answered
+Traces to:: <<FR-1320>>, <<FR-1550>>
+Asked:: 2026-12-28, agent (review of PR #164)
+Recommended:: Options: run the server as root, add a permission rule for the file, or drop the boot partition file.
+Answer:: Drop it.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1550>>
+
+[#Q-831]
+== Q-831: Does a device that saved "dmx-studio" as its hotspot password keep it?
+Status:: answered
+Traces to:: <<FR-1551>>, <<FR-1318>>
+Asked:: 2026-12-28, agent (review of PR #164)
+Recommended:: Treat the old default as not set, so the device makes a random password.
+Answer:: Old default = unset.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1551>>
+
+[#Q-832]
+== Q-832: Do the phone Tempo sheet and bar and beat only on a Status display stay as built?
+Status:: answered
+Traces to:: <<FR-1263>>, <<FR-1552>>
+Asked:: 2026-12-28, agent (review of PR #162)
+Recommended:: Approve as built: the Tempo sheet extends FR-1263 to the phone; bar and beat show only on a placed Status display.
+Answer:: Approve as built.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1552>>
+
+[#Q-833]
+== Q-833: What does an old button with "Go to page: Session page" do now?
+Status:: answered
+Traces to:: <<FR-1262>>, <<FR-1553>>
+Asked:: 2026-12-28, agent (review of PR #162)
+Recommended:: Do nothing, marked "Session" in the properties; opening the hidden page would contradict FR-1260.
+Answer:: Do nothing, marked.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1553>>
+
+[#Q-834]
+== Q-834: May the operator set "dmx-studio" as hotspot password again?
+Status:: answered
+Traces to:: <<FR-1551>>
+Asked:: 2026-12-28, agent (spec of drjost's decisions on PR #164)
+Recommended:: No: Settings refuses it with "Choose another password: this one was the same on every device", because FR-1551 would replace it with a random one at the next start anyway.
+Answer:: "No": Settings accepts "dmx-studio"; it counts as not set and is replaced at the next start (FR-1551).
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1551>>
+
+[#Q-840]
+== Q-840: Which user runs the server in the container?
+Status:: answered
+Traces to:: <<FR-1572>>, <<ADR-0180>>
+Asked:: 2026-12-28, agent (spec of the Docker target)
+Recommended:: An unprivileged user with user and group ID 1000 who owns `/data`. The server needs no root: it binds port 8080 and UDP ports above 1024 and has no ping yet (ADR-0032); with the host network a root process in the container would be root on the host's network. ID 1000 is the first user of Raspberry Pi OS, so a bind mount in `/home/<user>` works without `chown`; other hosts can override it with `--user`. Options: unprivileged user 1000 (recommended); root (no permission problems with bind mounts, but root on the host network).
+Answer:: "Unprivileged uid 1000 (Recommended)".
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1572>>
+
+[#Q-841]
+== Q-841: Does the GitHub release wait for the container image?
+Status:: answered
+Traces to:: <<FR-1570>>, <<FR-1579>>, <<ADR-0180>>
+Asked:: 2026-12-28, agent (spec of the Docker target)
+Recommended:: Yes: the image job needs the program jobs, and the release job needs the image job, so a version tag never has a GitHub release without its image; a failing image job leaves no release and is rerun. Options: release waits for the image (recommended); image after the release (the archives are out even when the image fails, but `latest` may lag behind the release).
+Answer:: "Release waits for image (Recommended)".
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1570>>

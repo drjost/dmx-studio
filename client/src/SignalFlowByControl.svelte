@@ -4,6 +4,7 @@
   // SignalFlow.svelte places it and passes what it shows.
   import { untrack, type Snippet } from "svelte";
   import FlowHelp from "./components/FlowHelp.svelte";
+  import { createHold } from "./lib/hold.svelte";
   import ViewBar, { type PanelToggle, type ViewTabs } from "./components/ViewBar.svelte";
   import { keepSearch, searchText } from "./lib/viewbar";
   import type { ClientMessage } from "./protocol/ClientMessage";
@@ -109,8 +110,8 @@
     else open?.("Signal flow", String(fixture));
   }
 
-  // Faders and knobs: the position moved here until it is let go.
-  let moved: Record<string, number> = $state({});
+  // Faders and knobs: the position moved here is held (FR-1506).
+  const positions = createHold();
 
   const playing = (card: Card) =>
     card.kind === "effect"
@@ -121,16 +122,17 @@
   const slides = (card: Card) =>
     card.control !== undefined && ["Fader", "Knob"].includes(card.control.kind);
 
+  const reported = (card: Card) => Math.round(levelOf(card.control!, show, []) ?? 0);
+
   function level(card: Card): number {
-    const here = moved[card.id];
-    if (here !== undefined) return here;
-    return Math.round(levelOf(card.control!, show, []) ?? 0);
+    return positions.show(card.id, reported(card));
   }
 
   // @req FR-1045: the messages of the Live page.
   function slide(card: Card, event: Event) {
     const value = Number((event.target as HTMLInputElement).value);
-    moved[card.id] = value;
+    // The card of this moment answers for the server's position.
+    positions.move(card.id, value, () => reported(cards.find((c) => c.id === card.id) ?? card));
     send(positionMessage(card.control!, value));
     levelMessages(card.control!, show, [], value).forEach(send);
   }
@@ -283,7 +285,6 @@
                   aria-label={`Level of ${card.name}`}
                   style={`accent-color: ${card.colour}`}
                   oninput={(e) => slide(card, e)}
-                  onchange={() => delete moved[card.id]}
                 />
                 <span class="mono level">{at}%</span>
               {/if}
@@ -342,7 +343,11 @@
                       <span class="bar">
                         <span style={`width: ${o.meter}%; background: ${o.colour}`}></span>
                       </span>
-                      <span class="mono value">{o.value}</span>
+                      <!-- @req FR-1401 -->
+                      <span class="mono figures">
+                        <span class="value">{o.value}</span>
+                        <span class="dmxsub">{o.dmx}</span>
+                      </span>
                     </span>
                   </div>
                   {#if stacked}
@@ -614,6 +619,16 @@
     border-radius: 3px;
     background: var(--b-line);
     overflow: hidden;
+  }
+  .figures {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    min-width: 40px;
+  }
+  .dmxsub {
+    font-size: 11px;
+    color: var(--b-muted);
   }
   .bar span {
     display: block;

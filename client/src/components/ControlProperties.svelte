@@ -44,7 +44,8 @@
     type DrawerTab,
     type Edit,
   } from "../lib/pages";
-  import { targetColour, typeName } from "../lib/livecard";
+  import { description, targetColour, typeName } from "../lib/livecard";
+  import ButtonLookProperties from "./ButtonLookProperties.svelte";
   import { applyRows, tickedTargets, type TargetList } from "../lib/linkpanel";
   import { isOutputControl, sameTarget } from "../lib/rows";
   import LinkRows from "./LinkRows.svelte";
@@ -120,6 +121,8 @@
   }
   // A source that is gone shows as Automatic (FR-904).
   const shown = $derived(indicatorText(control.indicator, show));
+  const LIGHT = "Light of the first fixture";
+  const picked_source = $derived(!["Automatic", "None", LIGHT].includes(shown));
   let preset = $state(0);
   const presets = $derived(presetsOf(control));
   const chosen = $derived(Math.min(preset, presets.length - 1));
@@ -270,6 +273,27 @@
       />
     </label>
 
+    {#if control.kind !== "Label"}
+      <!-- @req FR-1437, FR-1440 -->
+      <label class="field">
+        Description
+        <input
+          type="text"
+          aria-label="Description"
+          value={control.caption ?? ""}
+          placeholder={description({ ...control, caption: undefined }, show).text}
+          onchange={(e) => {
+            const text = (e.target as HTMLInputElement).value;
+            onedit(
+              updateControl(layout, page, index, {
+                caption: text.trim() === "" ? undefined : text,
+              }),
+            );
+          }}
+        />
+      </label>
+    {/if}
+
     {#if isDisplay(control)}
       <!-- @req FR-907, FR-908 -->
       <DisplayProperties
@@ -405,7 +429,7 @@
             onremove={removeListed}
           />
         {:else}
-          <!-- @req FR-410, FR-424, FR-425 -->
+          <!-- @req FR-410, FR-1227 -->
           <div class="chips">
             {#each picked as { t, i } (i)}
               <span class="chip">
@@ -459,7 +483,7 @@
         </button>
 
         {#if fixed && !rowed && !targetsOnly}
-          <!-- @req FR-415 -->
+          <!-- @req FR-1242 -->
           <span class="fixed">Attribute: <strong>{fixed}</strong></span>
         {/if}
 
@@ -663,21 +687,32 @@
           >
             None
           </button>
+          <!-- @req FR-1468 -->
           <button
             type="button"
-            class={{ on: shown !== "Automatic" && shown !== "None" }}
-            aria-pressed={shown !== "Automatic" && shown !== "None"}
+            class={{ on: shown === LIGHT }}
+            aria-pressed={shown === LIGHT}
+            onclick={() => setIndicator({ type: "FirstFixture" })}
+          >
+            {LIGHT}
+          </button>
+          <button
+            type="button"
+            class={{ on: picked_source }}
+            aria-pressed={picked_source}
             onclick={() => (pickingIndicator = true)}
           >
-            {shown !== "Automatic" && shown !== "None" ? shown : "Source…"}
+            {picked_source ? shown : "Source…"}
           </button>
         </div>
         <span class="help">
           {shown === "Automatic"
-            ? "Shows the light of the first fixture the fader reaches."
+            ? "Shows the colour of the track."
             : shown === "None"
               ? "The knob has no stripe."
-              : "Shows this source; the fader does not operate it."}
+              : shown === LIGHT
+                ? "Shows the light of the first fixture the fader reaches."
+                : "Shows this source; the fader does not operate it."}
         </span>
       </div>
     {/if}
@@ -895,30 +930,38 @@
       </div>
     {/if}
 
-    <!-- @req FR-396 -->
-    <div class="field" role="group" aria-label="Colour">
-      <span>Colour</span>
-      <div class="swatches">
-        {#each COLOUR_NAMES as c (c)}
+    {#if hasLists}
+      <!-- @req FR-1452, FR-1456, FR-1457 -->
+      <ButtonLookProperties
+        {control}
+        onchange={(change) => onedit(updateControl(layout, page, index, change))}
+      />
+    {:else}
+      <!-- @req FR-396 -->
+      <div class="field" role="group" aria-label="Colour">
+        <span>Colour</span>
+        <div class="swatches">
+          {#each COLOUR_NAMES as c (c)}
+            <button
+              type="button"
+              class="swatch"
+              style:--swatch={COLOURS[c]}
+              aria-label={c}
+              aria-pressed={control.colour === c}
+              onclick={() => onedit(setColour(layout, page, index, c))}
+            ></button>
+          {/each}
           <button
             type="button"
-            class="swatch"
-            style:--swatch={COLOURS[c]}
-            aria-label={c}
-            aria-pressed={control.colour === c}
-            onclick={() => onedit(setColour(layout, page, index, c))}
-          ></button>
-        {/each}
-        <button
-          type="button"
-          class="auto"
-          aria-pressed={!control.colour}
-          onclick={() => onedit(setColour(layout, page, index, null))}
-        >
-          Auto
-        </button>
+            class="auto"
+            aria-pressed={!control.colour}
+            onclick={() => onedit(setColour(layout, page, index, null))}
+          >
+            Auto
+          </button>
+        </div>
       </div>
-    </div>
+    {/if}
 
     <!-- @req FR-395 -->
     <div class="two sizes">
@@ -1305,7 +1348,7 @@
   }
   .segment {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
   }
   .segment button {

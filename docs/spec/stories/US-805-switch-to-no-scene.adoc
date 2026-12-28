@@ -1,0 +1,22 @@
+[#US-805]
+= US-805: Switch to no scene
+Status:: implemented
+Traces to:: <<FR-1509>>, <<FR-1419>>, <<FR-1420>>, <<FR-1421>>
+
+As a lighting operator, I want one action that leaves the current scene, so
+that no scene can be overwritten by accident.
+
+== Acceptance criteria
+
+* Given scene "Warm" with a look and a fade time of 2 s is current, when I
+press a Live button with the action "No scene", then no value changes, no
+fade starts and the SCENE block shows "No scene".
+* Given a recall of "Warm" is still fading, when I press the button, then
+the fade runs on to its end.
+* Given no scene is current, when I move a fader, then nothing is marked
+modified, Save is disabled and Save as new is offered.
+* Given the Scenes panel is open, when I look at the list, then "No scene"
+is the first entry, above Default, and choosing it does what the action
+does.
+* Given a MIDI pad linked to the function "No scene", when I press it,
+then the same happens.

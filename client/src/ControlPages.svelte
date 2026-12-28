@@ -534,7 +534,7 @@
                     {#if editing}
                       <!-- @req FR-389, FR-394 -->
                       <div class="preview" inert aria-hidden="true">
-                        <LiveControl {control} {show} {selection} {send} />
+                        <LiveControl {control} {show} {selection} {send} phone={compact} editing />
                       </div>
                       <button
                         type="button"
@@ -565,7 +565,7 @@
                         }}
                       ></span>
                     {:else}
-                      <LiveControl {control} {show} {selection} {send} />
+                      <LiveControl {control} {show} {selection} {send} phone={compact} />
                     {/if}
                     <PlacementMark count={placementCount(show.layouts, control)} />
                   </div>

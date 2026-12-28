@@ -1,0 +1,64 @@
+[#ADR-0152]
+= ADR-0152: Filled buttons with own symbols, kept in show format 4
+:status: accepted
+:date: 2026-12-28
+:decision-makers: drjost (accepted 2026-12-28)
+
+Status:: {status}
+Traces to:: <<FR-1437>>, <<FR-1452>>, <<FR-1453>>, <<FR-1454>>, <<FR-1455>>, <<FR-1456>>, <<FR-1457>>, <<FR-1465>>, <<NEED-090>>
+Affects existing items:: <<FR-396>> (refined for buttons: any colour), <<FR-1246>> (refined: the new fields join format 4), <<FR-400>> (implemented; "To be replaced by" FR-1451, Q-733)
+
+== Context and problem statement
+
+A button today shows a label and tints its card with one of six control
+colours; it has no symbol, and on and off differ only by a small dot and a
+word (FR-396, FR-400). drjost wants fully coloured buttons in any colour,
+symbols, and for buttons that can be on an own colour and symbol per state
+(review remark 5). The new texts and looks must be stored, and #163 is about
+to introduce show format 4.
+
+== Considered options
+
+. *Symbols*: an own small SVG set, or an icon library (a new dependency
+  that needs approval).
+. *Colours*: the six control colours only, or any colour with the off look
+  computed from it.
+. *Off and on*: brighter fill only; outline; dimmed and hatched off with full
+  colour, ring and glow on.
+. *Storage*: a new show format 5, or optional fields in format 4 before
+  #163 merges.
+
+== Decision outcome
+
+An own set of inline SVG symbols on a 24-pixel grid with a 2-pixel stroke
+(play, stop, pause, blackout, strobe, star, fog, light bulb, arrow left,
+arrow right, number badge 1 to 99), no dependency. Any colour (six presets,
+a hex field and a colour wheel). Off is the colour dimmed into the card
+ground and hatched at 135°, on is the full colour with a white inner ring
+and a glow; text and symbol switch between white and near-black by contrast.
+The new fields are optional fields of the control in format 4 (answer Q12),
+so no format 5 is needed; files older than format 4 are refused as before
+(FR-1246), and only the example project is rewritten.
+
+Proposed field names (the architect may refine them before the tests):
+`caption` (string, the description of FR-1437, on every kind but a label);
+on a button `fill` (a control colour name or `#RRGGBB`, taking the place of
+`colour` for the button), `on_fill` (the same, absent = Automatic),
+`symbol` and `on_symbol` (one of `Play`, `Stop`, `Pause`, `Blackout`,
+`Strobe`, `Star`, `Fog`, `Bulb`, `Left`, `Right`, `Number`; `on_symbol`
+absent = Same as off) and `badge` (1 to 99, for `Number`).
+
+=== Consequences
+
+* Good, because buttons say what they do by colour and symbol, and off and
+  on differ in fill, pattern, ring and lightness, not only in hue.
+* Good, because no dependency and no format version are added.
+* Bad, because the symbol set is small; more symbols need their own
+  drawings by the same rules.
+* Bad, because #163 waits for this change before it merges.
+
+=== Confirmation
+
+TC-311 on the preview build; server tests that a format 4 file with and
+without the new fields loads and saves unchanged; client tests of the
+contrast choice (FR-1455).
