@@ -10,16 +10,16 @@ so that I compare it with my faders at a glance and do not mistake 156 for
 
 == Acceptance criteria
 
-* Given a Live fader at 61 % drives the Intensity of a par alone, when I
-open the par in By fixture, then its output column shows "61 %" large and
+* Given a Live fader at 61% drives the Intensity of a par alone, when I
+open the par in By fixture, then its output column shows "61%" large and
 "156" small below it, under the heading OUTPUT.
 * Given a 16-bit Pan channel at 32768, when I open it in By fixture, then
-it shows "50 %" large and "128/0" small.
+it shows "50%" large and "128/0" small.
 * Given a control card open in By control, when I look at a row, then
 SENDS shows what the control sends as today and OUTPUT shows the percent
 with the DMX value small below.
 * Given the Why sheet of a channel sending 69, when it opens on a wide
-screen, then it shows "27 %" with "DMX 69" small; on a phone its title
-reads "Why 27 %?".
-* Given Q-700 is answered yes, when I open Channels on a phone, then every
+screen, then it shows "27%" with "DMX 69" small; on a phone its title
+reads "Why 27%?".
+* Given the phone layout, when I open Channels on a phone, then every
 row shows the percent with the 0–255 value small below.

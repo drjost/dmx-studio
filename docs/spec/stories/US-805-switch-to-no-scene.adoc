@@ -14,11 +14,11 @@ press a Live button with the action "No scene", then the look of "Warm"
 fades out over 2 s, its channels fall back to their other sources, and the
 SCENE block shows "No scene".
 * Given the same, when the fade has ended, then the Live faders stand where
-they were before the action (Q-722).
+they were before the action.
 * Given no scene is current, when I move a fader, then nothing is marked
 modified, Save is disabled and Save as new is offered.
 * Given the Scenes panel is open, when I look at the list, then "No scene"
 is the first entry, above Default, and choosing it does what the action
 does.
 * Given a MIDI pad linked to the function "No scene", when I press it,
-then the same happens (Q-711).
+then the same happens.

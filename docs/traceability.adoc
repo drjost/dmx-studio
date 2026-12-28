@@ -2827,17 +2827,17 @@
 |<<FR-1404,FR-1404>> |Percent and DMX value beside the phone channel sliders |draft |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-800,US-800>> |<<ADR-0150,ADR-0150>> |– |–
 |<<FR-1405,FR-1405>> |Ghost mark of the output on group channel faders in the Channels view |draft |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-801,US-801>> |<<ADR-0150,ADR-0150>> |– |–
 |<<FR-1406,FR-1406>> |Ghost mark of the output on the group channel fader of the Groups page |draft |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-801,US-801>> |<<ADR-0150,ADR-0150>> |– |–
-|<<FR-1407,FR-1407>> |Save the state into a state slot |draft |<<NEED-079,NEED-079>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |– |–
-|<<FR-1408,FR-1408>> |Recall a state slot |draft |<<NEED-012,NEED-012>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |– |–
+|<<FR-1407,FR-1407>> |Save the state into the state slot |draft |<<NEED-079,NEED-079>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |– |–
+|<<FR-1408,FR-1408>> |Recall the state slot |draft |<<NEED-012,NEED-012>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |– |–
 |<<FR-1409,FR-1409>> |Short notice on save and on an empty slot |draft |<<NEED-081,NEED-081>> |<<US-802,US-802>> |– |– |–
 |<<FR-1410,FR-1410>> |State slot keys |draft |<<NEED-002,NEED-002>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |– |–
 |<<FR-1411,FR-1411>> |State slot actions for buttons |draft |<<NEED-079,NEED-079>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |– |–
-|<<FR-1412,FR-1412>> |State slots from a MIDI controller |draft |<<NEED-012,NEED-012>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |– |–
-|<<FR-1413,FR-1413>> |Keep the state slots in the show |draft |<<NEED-030,NEED-030>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |– |–
+|<<FR-1412,FR-1412>> |State slot from a MIDI controller |draft |<<NEED-012,NEED-012>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |– |–
+|<<FR-1413,FR-1413>> |Keep the state slots in the show |obsolete |<<NEED-030,NEED-030>>, <<NEED-081,NEED-081>> |– |– |– |–
 |<<FR-1414,FR-1414>> |A new show starts with the Standard palette |draft |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-803,US-803>> |– |– |–
-|<<FR-1415,FR-1415>> |Add the Standard palette to a show |draft |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-803,US-803>> |– |– |–
-|<<FR-1416,FR-1416>> |Master mark in the top bar of the master device |draft |<<NEED-023,NEED-023>> |<<US-804,US-804>> |– |– |–
-|<<FR-1417,FR-1417>> |Master mark in the phone header |draft |<<NEED-002,NEED-002>>, <<NEED-023,NEED-023>> |<<US-804,US-804>> |– |– |–
+|<<FR-1415,FR-1415>> |Add the Standard palette to a show |obsolete |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |– |– |– |–
+|<<FR-1416,FR-1416>> |Master icon in the top bar of the master device |draft |<<NEED-023,NEED-023>> |<<US-804,US-804>> |– |– |–
+|<<FR-1417,FR-1417>> |Master icon in the phone header |draft |<<NEED-002,NEED-002>>, <<NEED-023,NEED-023>> |<<US-804,US-804>> |– |– |–
 |<<FR-1418,FR-1418>> |The action "No scene" |draft |<<NEED-079,NEED-079>>, <<NEED-081,NEED-081>> |<<US-805,US-805>> |– |– |–
 |<<FR-1419,FR-1419>> |"No scene" in the Scenes panel and the SCENE block |draft |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-805,US-805>> |– |– |–
 |<<FR-1420,FR-1420>> |Showing that no scene is current |draft |<<NEED-081,NEED-081>> |<<US-805,US-805>> |– |– |–
@@ -3366,27 +3366,27 @@
 |<<Q-660,Q-660>> |Does NEED-032 have to be rewritten now that releases ship no public fixtures? |answered |<<FR-1310,FR-1310>> |<<NEED-032,NEED-032>>, <<NEED-084,NEED-084>> |drjost, 2026-12-27 ("yes accept all recommendations for q-658 to q-662")
 |<<Q-661,Q-661>> |Where is the random hotspot password shown and stored, and how is it made? |answered |<<FR-1318,FR-1318>>, <<FR-1319,FR-1319>> |<<FR-1318,FR-1318>>, <<FR-1319,FR-1319>>, <<FR-1320,FR-1320>>, <<ADR-0140,ADR-0140>> |drjost, 2026-12-27 ("yes accept all recommendations for q-658 to q-662")
 |<<Q-662,Q-662>> |Should CI also run cargo-deny for the licences of the Rust crates? |answered |<<FR-1306,FR-1306>>, <<FR-1308,FR-1308>> |<<FR-1308,FR-1308>>, <<ADR-0139,ADR-0139>> |drjost, 2026-12-27 ("yes accept all recommendations for q-658 to q-662")
-|<<Q-700,Q-700>> |Should the phone Channels rows also show percent with the DMX value small below? |open |<<FR-1404,FR-1404>> |– |–
-|<<Q-701,Q-701>> |Group channel ghost mark: what does it show when the member fixtures send different levels? |open |<<FR-1405,FR-1405>>, <<FR-1406,FR-1406>> |– |–
-|<<Q-702,Q-702>> |Group channel ghost mark: level before or after the masters? |open |<<FR-1405,FR-1405>>, <<FR-1406,FR-1406>> |– |–
-|<<Q-703,Q-703>> |Group channel ghost mark on the phone? |open |<<FR-1405,FR-1405>> |– |–
-|<<Q-704,Q-704>> |Group channel ghost mark: always, or only while it differs from the fader's own value? |open |<<FR-1405,FR-1405>>, <<FR-1406,FR-1406>> |– |–
-|<<Q-705,Q-705>> |State slots: what does a slot capture? |open |<<FR-1407,FR-1407>> |– |–
-|<<Q-706,Q-706>> |State slots: how many, and kept in the show or only until restart? |open |<<FR-1407,FR-1407>>, <<FR-1413,FR-1413>> |– |–
-|<<Q-707,Q-707>> |State slots: recall at once or with a fade; do controls move? |open |<<FR-1408,FR-1408>> |– |–
-|<<Q-708,Q-708>> |State slots: overwrite without asking, and a short notice? |open |<<FR-1407,FR-1407>>, <<FR-1409,FR-1409>> |– |–
-|<<Q-709,Q-709>> |State slots: what happens to the current scene, and a "save slot as scene"? |open |<<FR-1408,FR-1408>> |– |–
-|<<Q-710,Q-710>> |State slots: which keys, and where do they work? |open |<<FR-1410,FR-1410>> |– |–
-|<<Q-711,Q-711>> |State slots and "No scene" on MIDI: as MIDI functions, via a Live button, or both? |open |<<FR-1412,FR-1412>>, <<FR-1421,FR-1421>> |– |–
-|<<Q-712,Q-712>> |Can the state slots join show format 4 before PR #163 ships? |open |<<FR-1413,FR-1413>> |– |–
-|<<Q-713,Q-713>> |Which colours has the Standard palette? |open |<<FR-1414,FR-1414>> |– |–
-|<<Q-714,Q-714>> |One Standard palette, or a small set (Standard, Warm, Cool, Party)? |open |<<FR-1414,FR-1414>> |– |–
-|<<Q-715,Q-715>> |Standard palette in every new show, on demand, or both? And the example project? |open |<<FR-1414,FR-1414>>, <<FR-1415,FR-1415>> |– |–
-|<<Q-716,Q-716>> |A "reset to standard" action? |open |<<FR-1415,FR-1415>> |– |–
-|<<Q-717,Q-717>> |Adding the Standard palette to a show whose colour names were renamed or reordered |open |<<FR-1415,FR-1415>> |– |–
-|<<Q-718,Q-718>> |Master mark also on the phone, tap opens Settings > Master device? |open |<<FR-1417,FR-1417>> |– |–
-|<<Q-719,Q-719>> |How does the master mark look? |open |<<FR-1416,FR-1416>> |– |–
-|<<Q-720,Q-720>> |"No scene": release what the scene held, or only clear the "current" mark? |open |<<FR-1418,FR-1418>> |– |–
-|<<Q-721,Q-721>> |"No scene": with a fade or at once? |open |<<FR-1418,FR-1418>> |– |–
-|<<Q-722,Q-722>> |"No scene": what happens to Live controls, effects and the palette the scene set? |open |<<FR-1418,FR-1418>> |– |–
+|<<Q-700,Q-700>> |Should the phone Channels rows also show percent with the DMX value small below? |answered |<<FR-1404,FR-1404>> |<<FR-1404,FR-1404>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-701,Q-701>> |Group channel ghost mark: what does it show when the member fixtures send different levels? |answered |<<FR-1405,FR-1405>>, <<FR-1406,FR-1406>> |<<FR-1405,FR-1405>>, <<FR-1406,FR-1406>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-702,Q-702>> |Group channel ghost mark: level before or after the masters? |answered |<<FR-1405,FR-1405>>, <<FR-1406,FR-1406>> |<<FR-1405,FR-1405>>, <<FR-1406,FR-1406>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-703,Q-703>> |Group channel ghost mark on the phone? |answered |<<FR-1405,FR-1405>> |<<FR-1405,FR-1405>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-704,Q-704>> |Group channel ghost mark: always, or only while it differs from the fader's own value? |answered |<<FR-1405,FR-1405>>, <<FR-1406,FR-1406>> |<<FR-1405,FR-1405>>, <<FR-1406,FR-1406>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-705,Q-705>> |State slots: what does a slot capture? |answered |<<FR-1407,FR-1407>> |<<FR-1407,FR-1407>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-706,Q-706>> |State slots: how many, and kept in the show or only until restart? |answered |<<FR-1407,FR-1407>>, <<FR-1413,FR-1413>> |<<FR-1407,FR-1407>>, <<FR-1408,FR-1408>>, <<FR-1409,FR-1409>>, <<FR-1410,FR-1410>>, <<FR-1411,FR-1411>>, <<FR-1412,FR-1412>>, <<FR-1413,FR-1413>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-707,Q-707>> |State slots: recall at once or with a fade; do controls move? |answered |<<FR-1408,FR-1408>> |<<FR-1408,FR-1408>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-708,Q-708>> |State slots: overwrite without asking, and a short notice? |answered |<<FR-1407,FR-1407>>, <<FR-1409,FR-1409>> |<<FR-1407,FR-1407>>, <<FR-1409,FR-1409>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-709,Q-709>> |State slots: what happens to the current scene, and a "save slot as scene"? |answered |<<FR-1408,FR-1408>> |<<FR-1408,FR-1408>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-710,Q-710>> |State slots: which keys, and where do they work? |answered |<<FR-1410,FR-1410>> |<<FR-1410,FR-1410>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-711,Q-711>> |State slots and "No scene" on MIDI: as MIDI functions, via a Live button, or both? |answered |<<FR-1412,FR-1412>>, <<FR-1421,FR-1421>> |<<FR-1412,FR-1412>>, <<FR-1421,FR-1421>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-712,Q-712>> |Can the state slots join show format 4 before PR #163 ships? |answered |<<FR-1413,FR-1413>> |<<FR-1413,FR-1413>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-713,Q-713>> |Which colours has the Standard palette? |answered |<<FR-1414,FR-1414>> |<<FR-1414,FR-1414>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-714,Q-714>> |One Standard palette, or a small set (Standard, Warm, Cool, Party)? |answered |<<FR-1414,FR-1414>> |<<FR-1414,FR-1414>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-715,Q-715>> |Standard palette in every new show, on demand, or both? And the example project? |answered |<<FR-1414,FR-1414>>, <<FR-1415,FR-1415>> |<<FR-1414,FR-1414>>, <<FR-1415,FR-1415>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-716,Q-716>> |A "reset to standard" action? |answered |<<FR-1415,FR-1415>> |<<FR-1414,FR-1414>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-717,Q-717>> |Adding the Standard palette to a show whose colour names were renamed or reordered |answered |<<FR-1415,FR-1415>> |<<FR-1415,FR-1415>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-718,Q-718>> |Master mark also on the phone, tap opens Settings > Master device? |answered |<<FR-1417,FR-1417>> |<<FR-1417,FR-1417>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-719,Q-719>> |How does the master mark look? |answered |<<FR-1416,FR-1416>> |<<FR-1416,FR-1416>>, <<FR-1417,FR-1417>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-720,Q-720>> |"No scene": release what the scene held, or only clear the "current" mark? |answered |<<FR-1418,FR-1418>> |<<FR-1418,FR-1418>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-721,Q-721>> |"No scene": with a fade or at once? |answered |<<FR-1418,FR-1418>> |<<FR-1418,FR-1418>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-722,Q-722>> |"No scene": what happens to Live controls, effects and the palette the scene set? |answered |<<FR-1418,FR-1418>> |<<FR-1418,FR-1418>> |drjost, 2026-12-28 (in chat with the coordinator)
 |===

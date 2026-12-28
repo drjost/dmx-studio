@@ -9,12 +9,12 @@ so that I know which screen must stay connected without opening Settings.
 == Acceptance criteria
 
 * Given this laptop is the master device, when any screen of the wide
-layout is shown, then the top bar shows a small "Master" mark with the
-tooltip "This device is the master device".
+layout is shown, then the top bar shows a small master icon with the
+tooltip "This device is the master device", and clicking it opens Settings
+> Master device.
 * Given a tablet is connected and is not the master device, when it shows
-any screen, then its top bar shows no mark.
+any screen, then its top bar shows no icon.
 * Given I make the tablet the master device, when the role moves, then the
-mark appears on the tablet and disappears on the laptop.
+icon appears on the tablet and disappears on the laptop.
 * Given a phone is the master device, when it shows the phone layout, then
-its header shows the mark, and tapping it opens Settings > Master device
-(Q-718).
+its header shows the icon, and tapping it opens Settings > Master device.
