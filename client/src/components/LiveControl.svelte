@@ -744,7 +744,10 @@
   .live.muted > :not(.corner) {
     opacity: 0.45;
   }
-  .live.mutable .ab {
+  /* The corner "M" leaves the end of a title and the mixer swatch free. */
+  .live.mutable .ab,
+  .live.mutable .card > .title,
+  .live.mutable .knob > .name {
     padding-right: 24px;
   }
   .strip {
