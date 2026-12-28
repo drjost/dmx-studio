@@ -12733,3 +12733,32 @@ When the server generates or changes the hotspot password on a Raspberry Pi
 with a boot partition, the system shall write the current password to the
 file `dmx-studio-hotspot.txt` on the boot partition, readable from the SD
 card on any computer.
+
+== Decisions of 2026-12-28 on the Live right panel: compact link rows
+
+drjost's decision on PR #167 (in chat with the coordinator, 2026-12-28):
+the Link panel keeps the width of the right panel of Setup (340 CSS pixels,
+FR-1267) and its rows become compact so that nothing wraps or is cut.
+
+[#FR-1530]
+=== FR-1530: Link rows fit the right panel on one line
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-015>>, <<NEED-002>>
+Priority:: should
+
+While the Link panel is shown in the width of the right panel (340 CSS
+pixels), the system shall show each link row on one line with its output
+choice, its choice of what it drives showing the whole text of every choice
+the system names (such as "Group master", "Channel value", "Intensity"), its
+send amount, Duplicate and Remove, without wrapping any part to a second line
+and without cutting a text.
+
+Compact rows: Duplicate and Remove are icon buttons (⧉ and ×) with their
+names as tooltip and accessible name, the word "send" goes and the field
+shows the amount with "%" and the tooltip "Send amount", and the choice
+takes the room the row has left. A name the operator gave, such as an
+effect input, that does not fit is shortened with "…" and shown whole in
+the tooltip. The head of a target (name, type, Remove) stays on one line
+the same way. Refines FR-1220, FR-1227 and FR-1267.
+
+Source:: drjost, 2026-12-28 (PR #167: "Compact rows, removals OK", in chat with the coordinator); Q-810
