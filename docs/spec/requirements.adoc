@@ -11773,7 +11773,8 @@ Source:: drjost, 2026-12-27 (review remark 7: "keep that and relate the two"); r
 
 [#FR-1287]
 === FR-1287: A knob without a fader
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-002>>
 Priority:: should
 
@@ -11784,7 +11785,8 @@ Source:: drjost, 2026-12-27 (review remark 10: "knob control does not need a fad
 
 [#FR-1288]
 === FR-1288: Drag a knob up and down
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-002>>
 Priority:: should
 
@@ -11801,7 +11803,8 @@ Source:: drjost, 2026-12-27 (review remark 10: "interaction should be clicking a
 
 [#FR-1289]
 === FR-1289: A knob drag holds the pointer
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -11813,7 +11816,8 @@ Source:: drjost, 2026-12-27 (review remark 10); a touch drag on a page would scr
 
 [#FR-1290]
 === FR-1290: Change a knob with the keyboard
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>, <<NEED-015>>
 Priority:: should
 
