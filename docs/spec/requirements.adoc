@@ -12751,7 +12751,7 @@ use none of the words of the column "Not for this" for that thing.
 |fixture |light, device, unit |One patched lamp with a fixture type and mode. "light" only for the light it gives ("gives no light").
 |fixture type |model, profile |Manufacturer and name from the fixture library.
 |fixture library |library (alone, outside Setup) |Built-in and imported fixture types; "Add to fixture library" in Projects.
-|effect library |library (alone, outside Effects) |Definitions stored on the server for every project (name: Q-771).
+|effect library |library (alone, outside Effects) |Definitions stored on the server for every project; "From library" and "Store in library" inside Effects (Q-771).
 |group |– |Named set of fixtures.
 |group channel |group attribute; "Group ch." only as a narrow column head with a tooltip |A channel of a group that passes its value on to the fixtures.
 |group master |group intensity, group level |The intensity scale of a group; also the name of the group target and its row.
@@ -12871,7 +12871,8 @@ So the foot of the effects tree shows "+ New definition" in place of
 "All effects" (FR-1299), "+ Effect" and its drop target "+ New effect on …"
 keep their names because they make an effect (FR-986, FR-1300), the
 definition editor's "Make instance" becomes "+ Effect", and "Running
-effects" and "Stop all effects" stay. Empty states: "No definition yet. A
+effects" and "Stop all effects" stay, and so do "Effect library", "From
+library" and "Store in library" (Q-771). Empty states: "No definition yet. A
 definition is built once from inputs, steps and outputs and then used on
 any group. Start with “+ New definition”." and "No effect yet. “+ Effect”
 makes one from a definition."; on the phone "No effect yet." and the More
@@ -13022,7 +13023,7 @@ of `client/src/app.css`, and use that colour for no other meaning.
 |Background and surfaces |`--bg`, `--surface`, `--surface-2`, `--surface-3` |#0e1014, #12151b, #161a20, #1b2028
 |Text, label, muted text, faint text |`--text`, `--label`, `--muted`, `--faint` |#e6e9ee, #c4cad3, #a0a8b4, #7f8896
 |Accent: selection, focus, primary button, Freeze, Solo, Flash, edit mode |`--accent`, `--accent-bg`, `--accent-line`, `--accent-text`, `--accent-bright` |#4c9aff, #1c2b44, #2b4a7a, #8ab8ff, #b8d4ff
-|Attention: a master below 100%, the lit M, not soloed, fallback look, Locate, warnings, the logo (ADR-0160) |`--warn`, `--warn-bg`, `--warn-text`; ink on a lit M `--warn-ink` |#f5a524, #3a2a10, #f5c26b
+|Attention, shown only as a shape -- a filled mark with dark ink, a notice band or ⚠, never as plain text colour: a master below 100%, the lit M, not soloed, fallback look, Locate, warnings; the logo (ADR-0160, Q-770) |`--warn`, `--warn-bg`, `--warn-text`; ink on a lit M `--warn-ink` |#f5a524, #3a2a10, #f5c26b
 |OK: output on, connected |`--ok`, `--ok-bg`, `--ok-line` |#3fcf8e, #12301f, #2f9e6b
 |Danger: errors, destructive buttons, connection lost, output off |`--danger`, `--danger-bg`, `--danger-line` |#ff8a80, #2a1515, #c8484d
 |Blackout: button, lit button, notice, Signal flow chip |`--blackout`, `--blackout-on` |#ff8a80; #8a2e2e with white text
@@ -13041,8 +13042,8 @@ of `client/src/app.css`, and use that colour for no other meaning.
 |===
 
 The six control colours stay a free choice of the operator, also where one
-equals a kind colour (FR-396). Whether Scene and the attention colour need more
-distance is open (Q-770).
+equals a kind colour (FR-396). Scene and By hand keep the hues of the FR-1104
+legend; the attention colour stays apart from them by its shape (Q-770).
 
 Source:: drjost, 2026-12-28 (Q-765: amber = attention; Q-766: effects teal everywhere, targets mint; "include coloring as well"); UI audit 2026-12-28 (colour table, findings C-01 to C-09, C-12, C-13, C-15); ADR-0160
 

@@ -3879,14 +3879,20 @@ Applied in:: <<FR-1477>>
 
 [#Q-770]
 == Q-770: How do Scene amber and the attention amber stay apart?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1482>>, <<ADR-0160>>
 Asked:: 2026-12-28, agent (UI terms spec)
 Recommended:: Keep the agreed FR-1104 legend hues (Scene #e8a33d, By hand #f5c26b) and give By hand its own variable instead of `--warn-text`; show attention only as a shape -- a filled mark with dark ink (lit M, "Muted" chip), a notice band or the ⚠ sign -- never as plain text colour, so a scene name in amber text and an attention mark differ by form. Alternative: move Scene to another hue, which changes the agreed legend of FR-1104.
+Answer:: As recommended: keep the FR-1104 legend hues, By hand gets its own variable, attention is shown only as a shape (filled mark with dark ink, notice band or ⚠), never as plain text colour.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1482>>, <<ADR-0160>>
 
 [#Q-771]
 == Q-771: Does the "Effect library" keep its name, now that its entries are definitions?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1470>>, <<FR-1473>>
 Asked:: 2026-12-28, agent (UI terms spec)
 Recommended:: Keep "Effect library", and "From library" and "Store in library" inside Effects (FR-1295, FR-1296): it is the common name for a collection of effects, and the empty state can say "Definitions stored on this server for every project". Alternative: "Definition library", which is precise but unusual.
+Answer:: As recommended: keep "Effect library", "From library" and "Store in library".
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1470>>, <<FR-1473>>

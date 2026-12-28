@@ -49,15 +49,18 @@ targets mint" (Q-766), both answered by drjost on 2026-12-28.
   styles and scripts use the variable, never a copy of its value (NFR-120).
   The stored values of the six control colours and the group colours are
   defined once.
-* How Scene amber and the attention amber stay apart is open (Q-770).
+* Attention is shown only as a shape -- a filled mark with dark ink, a
+  notice band or the ⚠ sign -- never as plain text colour, so Scene amber
+  text and an attention mark differ by form; By hand has its own variable
+  (Q-770, drjost 2026-12-28).
 
 === Consequences
 
 * Good, because a colour means the same in every view, and the code that
   draws a meaning can be found by its variable.
 * Good, because the amber already used for attention needs no new colour.
-* Bad, because Scene (#e8a33d) and attention (#f5a524) are close in hue
-  until Q-770 is decided.
+* Bad, because Scene (#e8a33d) and attention (#f5a524) stay close in hue;
+  they differ only by shape (Q-770).
 * Bad, because about 300 literals in some 40 files change in one pass.
 
 === Confirmation

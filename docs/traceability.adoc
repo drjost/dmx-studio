@@ -3371,6 +3371,6 @@
 |<<Q-767,Q-767>> |One letter for two mutes? |answered |<<FR-1478,FR-1478>> |<<FR-1478,FR-1478>>, <<FR-1479,FR-1479>> |drjost, 2026-12-28
 |<<Q-768,Q-768>> |What replaces "Not linked"? |answered |<<FR-1476,FR-1476>> |<<FR-1476,FR-1476>> |drjost, 2026-12-28
 |<<Q-769,Q-769>> |What replaces the Palettes mode "Apply"? |answered |<<FR-1477,FR-1477>> |<<FR-1477,FR-1477>> |drjost, 2026-12-28
-|<<Q-770,Q-770>> |How do Scene amber and the attention amber stay apart? |open |<<FR-1482,FR-1482>>, <<ADR-0160,ADR-0160>> |– |–
-|<<Q-771,Q-771>> |Does the "Effect library" keep its name, now that its entries are definitions? |open |<<FR-1470,FR-1470>>, <<FR-1473,FR-1473>> |– |–
+|<<Q-770,Q-770>> |How do Scene amber and the attention amber stay apart? |answered |<<FR-1482,FR-1482>>, <<ADR-0160,ADR-0160>> |<<FR-1482,FR-1482>>, <<ADR-0160,ADR-0160>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-771,Q-771>> |Does the "Effect library" keep its name, now that its entries are definitions? |answered |<<FR-1470,FR-1470>>, <<FR-1473,FR-1473>> |<<FR-1470,FR-1470>>, <<FR-1473,FR-1473>> |drjost, 2026-12-28 (in chat with the coordinator)
 |===
