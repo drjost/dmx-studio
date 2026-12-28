@@ -3556,6 +3556,6 @@
 |<<Q-832,Q-832>> |Do the phone Tempo sheet and bar and beat only on a Status display stay as built? |answered |<<FR-1263,FR-1263>>, <<FR-1552,FR-1552>> |<<FR-1552,FR-1552>> |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-833,Q-833>> |What does an old button with "Go to page: Session page" do now? |answered |<<FR-1262,FR-1262>>, <<FR-1553,FR-1553>> |<<FR-1553,FR-1553>> |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-834,Q-834>> |May the operator set "dmx-studio" as hotspot password again? |answered |<<FR-1551,FR-1551>> |<<FR-1551,FR-1551>> |drjost, 2026-12-28 (in chat with the coordinator)
-|<<Q-840,Q-840>> |Which user runs the server in the container? |open |<<FR-1572,FR-1572>>, <<ADR-0180,ADR-0180>> |– |–
-|<<Q-841,Q-841>> |Does the GitHub release wait for the container image? |open |<<FR-1570,FR-1570>>, <<FR-1579,FR-1579>>, <<ADR-0180,ADR-0180>> |– |–
+|<<Q-840,Q-840>> |Which user runs the server in the container? |answered |<<FR-1572,FR-1572>>, <<ADR-0180,ADR-0180>> |<<FR-1572,FR-1572>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-841,Q-841>> |Does the GitHub release wait for the container image? |answered |<<FR-1570,FR-1570>>, <<FR-1579,FR-1579>>, <<ADR-0180,ADR-0180>> |<<FR-1570,FR-1570>> |drjost, 2026-12-28 (in chat with the coordinator)
 |===

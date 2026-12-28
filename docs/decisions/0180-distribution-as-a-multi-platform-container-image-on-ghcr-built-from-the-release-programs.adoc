@@ -1,8 +1,8 @@
 [#ADR-0180]
 = ADR-0180: Distribution as a multi-platform container image on GHCR, built from the release programs on Debian 13 slim, run with the host network
-:status: proposed
+:status: accepted
 :date: 2026-12-28
-:decision-makers: drjost (to accept), proposed by agent
+:decision-makers: drjost (accepted 2026-12-28)
 
 Status:: {status}
 Traces to:: <<NFR-140>>, <<FR-1570>>, <<FR-1571>>, <<FR-1572>>, <<FR-1576>>, <<FR-1577>>, <<FR-1578>>, <<FR-1579>>, <<NFR-007>>, <<ADR-0021>>, <<ADR-0139>>
