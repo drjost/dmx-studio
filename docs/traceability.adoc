@@ -1121,8 +1121,7 @@
 `+client/tests/pages.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/pages.ts+`
 |<<FR-399,FR-399>> |Behaviours of a button |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-015,NEED-015>>, <<NEED-036,NEED-036>> |<<US-160,US-160>> |– |`+client/tests/controls.test.ts+` +
-`+client/tests/livecard.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
-`+client/src/components/LiveControl.svelte+` +
+`+client/tests/livecard.test.ts+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/actions.ts+` +
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/livecard.ts+` +
@@ -1134,17 +1133,12 @@
 `+client/src/phone/PhoneControl.svelte+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-401,FR-401>> |Behaviours of a fader |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-161,US-161>> |– |`+client/tests/controls.test.ts+` +
-`+client/tests/livecard.test.ts+` +
-`+server/tests/it/control_levels.rs+` |`+client/src/components/ControlProperties.svelte+` +
-`+client/src/components/LiveControl.svelte+` +
+`+client/tests/livecard.test.ts+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/livecard.ts+` +
-`+client/src/phone/PhoneControl.svelte+` +
-`+server/src/engine.rs+` +
-`+server/src/engine/scenes.rs+`
+`+client/src/phone/PhoneControl.svelte+`
 |<<FR-402,FR-402>> |Behaviours of a knob |implemented |<<NEED-004,NEED-004>>, <<NEED-014,NEED-014>>, <<NEED-015,NEED-015>> |<<US-161,US-161>> |– |`+client/tests/controls.test.ts+` +
-`+client/tests/livecard.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
-`+client/src/components/LiveControl.svelte+` +
+`+client/tests/livecard.test.ts+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/livecard.ts+`
 |<<FR-403,FR-403>> |Aim fixtures with an XY pad control |implemented |<<NEED-014,NEED-014>>, <<NEED-015,NEED-015>> |<<US-163,US-163>> |– |<<TC-106,TC-106>> +
@@ -1179,11 +1173,9 @@
 `+client/tests/targetpicker.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/targetpicker.ts+`
-|<<FR-411,FR-411>> |Offer only the attributes the linked fixtures have |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-164,US-164>> |– |`+client/tests/controls.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
-`+client/src/lib/controls.ts+`
+|<<FR-411,FR-411>> |Offer only the attributes the linked fixtures have |obsolete |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-164,US-164>> |– |– |–
 |<<FR-412,FR-412>> |Map an attribute to each fixture's own channels |implemented |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-164,US-164>> |– |`+client/tests/controls.test.ts+` |`+client/src/lib/controls.ts+`
-|<<FR-413,FR-413>> |Leave fixtures without the attribute alone |implemented |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-164,US-164>> |– |`+client/tests/controls.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
-`+client/src/lib/controls.ts+`
+|<<FR-413,FR-413>> |Leave fixtures without the attribute alone |obsolete |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-164,US-164>> |– |– |–
 |<<FR-414,FR-414>> |Show the channels a control reaches per fixture |implemented |<<NEED-015,NEED-015>>, <<NEED-048,NEED-048>> |<<US-165,US-165>> |– |<<TC-107,TC-107>> +
 `+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
@@ -1223,8 +1215,7 @@
 |<<FR-423,FR-423>> |Leave members without a route alone |implemented |<<NEED-018,NEED-018>> |<<US-165,US-165>> |– |`+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
 |<<FR-424,FR-424>> |Scale a target by its send amount |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-168,US-168>> |<<ADR-0060,ADR-0060>>, <<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
-`+client/tests/linking.test.ts+` +
-`+server/tests/it/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
 |<<FR-425,FR-425>> |Show the send amount of each target |implemented |<<NEED-015,NEED-015>>, <<NEED-048,NEED-048>> |<<US-168,US-168>> |– |<<TC-107,TC-107>> +
 `+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
@@ -2698,48 +2689,98 @@
 |<<FR-1208,FR-1208>> |Back from a view opened under More |implemented |<<NEED-002,NEED-002>> |<<US-680,US-680>>, <<US-681,US-681>> |<<ADR-0135,ADR-0135>> |`+client/tests/phone-settings.test.ts+` +
 `+client/tests/phone.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/lib/phone.ts+`
-|<<FR-1220,FR-1220>> |Link rows of a fader or knob |approved |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>>, <<NEED-082,NEED-082>> |<<US-690,US-690>> |<<ADR-0136,ADR-0136>> |`+server/tests/it/link_rows.rs+` |`+server/src/layouts.rs+`
-|<<FR-1221,FR-1221>> |A new row of a group or fixture drives Intensity |approved |<<NEED-018,NEED-018>>, <<NEED-082,NEED-082>> |<<US-690,US-690>> |– |<<TC-132,TC-132>> +
-`+server/tests/it/link_rows.rs+` |`+server/src/engine.rs+` +
+|<<FR-1220,FR-1220>> |Link rows of a fader or knob |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>>, <<NEED-082,NEED-082>> |<<US-690,US-690>> |<<ADR-0136,ADR-0136>> |`+client/tests/linkrows.test.ts+` +
+`+server/tests/it/link_rows.rs+` |`+client/src/components/LinkRows.svelte+` +
+`+client/src/lib/pages.ts+` +
+`+server/src/layouts.rs+`
+|<<FR-1221,FR-1221>> |A new row of a group or fixture drives Intensity |implemented |<<NEED-018,NEED-018>>, <<NEED-082,NEED-082>> |<<US-690,US-690>> |– |<<TC-132,TC-132>> +
+`+client/tests/linkpanel.test.ts+` +
+`+server/tests/it/link_rows.rs+` |`+client/src/lib/linkpanel.ts+` +
+`+client/src/lib/pages.ts+` +
+`+server/src/engine.rs+` +
 `+server/src/engine/link_rows.rs+` +
 `+server/src/layouts.rs+`
-|<<FR-1222,FR-1222>> |Choose the attribute on the row |approved |<<NEED-018,NEED-018>>, <<NEED-082,NEED-082>> |<<US-690,US-690>> |– |`+server/tests/it/link_rows.rs+` |`+server/src/engine.rs+` +
+|<<FR-1222,FR-1222>> |Choose the attribute on the row |implemented |<<NEED-018,NEED-018>>, <<NEED-082,NEED-082>> |<<US-690,US-690>> |– |`+client/tests/controls.test.ts+` +
+`+client/tests/linkpanel.test.ts+` +
+`+server/tests/it/link_rows.rs+` |`+client/src/components/LinkRows.svelte+` +
+`+client/src/lib/controls.ts+` +
+`+client/src/lib/linkpanel.ts+` +
+`+server/src/engine.rs+` +
 `+server/src/engine/link_rows.rs+`
-|<<FR-1223,FR-1223>> |Leave fixtures without the row's attribute alone |approved |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>>, <<NEED-082,NEED-082>> |<<US-690,US-690>> |– |`+server/tests/it/link_rows.rs+` |–
+|<<FR-1223,FR-1223>> |Leave fixtures without the row's attribute alone |implemented |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>>, <<NEED-082,NEED-082>> |<<US-690,US-690>> |– |`+client/tests/controls.test.ts+` +
+`+client/tests/linkpanel.test.ts+` +
+`+server/tests/it/link_rows.rs+` |`+client/src/components/LinkRows.svelte+` +
+`+client/src/lib/controls.ts+` +
+`+client/src/lib/linkpanel.ts+`
 |<<FR-1224,FR-1224>> |The same target on several rows |implemented |<<NEED-018,NEED-018>>, <<NEED-082,NEED-082>> |<<US-691,US-691>> |<<ADR-0136,ADR-0136>> |`+client/tests/linkrows.test.ts+` +
-`+server/tests/it/link_rows.rs+` |`+server/src/engine/link_rows.rs+` +
+`+server/tests/it/link_rows.rs+` |`+client/src/components/LinkRows.svelte+` +
+`+server/src/engine/link_rows.rs+` +
 `+server/src/layouts.rs+`
-|<<FR-1225,FR-1225>> |Duplicate a row with the next unused attribute |approved |<<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-691,US-691>> |– |`+server/tests/it/link_rows.rs+` |`+server/src/engine.rs+` +
+|<<FR-1225,FR-1225>> |Duplicate a row with the next unused attribute |implemented |<<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-691,US-691>> |– |`+client/tests/linkpanel.test.ts+` +
+`+server/tests/it/link_rows.rs+` |`+client/src/components/LinkRows.svelte+` +
+`+client/src/lib/linkpanel.ts+` +
+`+server/src/engine.rs+` +
 `+server/src/engine/link_rows.rs+`
-|<<FR-1226,FR-1226>> |Remove one row |approved |<<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-691,US-691>> |– |`+client/tests/linkrows.test.ts+` +
-`+server/tests/it/link_rows.rs+` |`+server/src/engine.rs+` +
+|<<FR-1226,FR-1226>> |Remove one row |implemented |<<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-691,US-691>> |– |`+client/tests/linkpanel.test.ts+` +
+`+client/tests/linkrows.test.ts+` +
+`+server/tests/it/link_rows.rs+` |`+client/src/components/LinkRows.svelte+` +
+`+server/src/engine.rs+` +
 `+server/src/engine/link_rows.rs+`
-|<<FR-1227,FR-1227>> |A send amount on each row |approved |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>>, <<NEED-048,NEED-048>>, <<NEED-082,NEED-082>> |<<US-691,US-691>> |<<ADR-0136,ADR-0136>> |`+server/tests/it/link_rows.rs+` |`+server/src/engine/link_rows.rs+` +
+|<<FR-1227,FR-1227>> |A send amount on each row |approved |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>>, <<NEED-048,NEED-048>>, <<NEED-082,NEED-082>> |<<US-691,US-691>> |<<ADR-0136,ADR-0136>> |`+client/tests/linkpanel.test.ts+` +
+`+server/tests/it/link_rows.rs+` +
+`+server/tests/it/linking.rs+` |`+client/src/components/LinkRows.svelte+` +
+`+client/src/lib/linking.ts+` +
+`+server/src/engine/link_rows.rs+` +
 `+server/src/layouts.rs+`
 |<<FR-1228,FR-1228>> |Each row is a source of the channels it drives |implemented |<<NEED-001,NEED-001>>, <<NEED-078,NEED-078>>, <<NEED-082,NEED-082>> |<<US-692,US-692>> |<<ADR-0136,ADR-0136>> |<<TC-132,TC-132>> +
-`+client/tests/linkrows.test.ts+` +
+`+client/tests/linkpanel.test.ts+` +
+`+server/tests/it/control_levels.rs+` +
 `+server/tests/it/link_rows.rs+` |`+client/src/lib/controls.ts+` +
 `+client/src/lib/midi.ts+` +
+`+server/src/engine.rs+` +
 `+server/src/engine/link_rows.rs+` +
 `+server/src/engine/rows.rs+` +
 `+server/src/engine/scenes.rs+`
-|<<FR-1229,FR-1229>> |Rows in Signal flow and the connection matrix |approved |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>>, <<NEED-082,NEED-082>> |<<US-692,US-692>> |– |<<TC-132,TC-132>> |–
-|<<FR-1230,FR-1230>> |Rows of a DMX channel or a group channel |approved |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>>, <<NEED-082,NEED-082>> |<<US-695,US-695>> |– |`+server/tests/it/link_rows.rs+` |`+server/src/engine/link_rows.rs+` +
-`+server/src/layouts.rs+`
-|<<FR-1231,FR-1231>> |Speed and Size rows of an effect |approved |<<NEED-015,NEED-015>>, <<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-693,US-693>> |– |`+client/tests/linkrows.test.ts+` +
-`+server/tests/it/link_rows.rs+` |`+server/src/engine/effects.rs+` +
+|<<FR-1229,FR-1229>> |Rows in Signal flow and the connection matrix |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>>, <<NEED-082,NEED-082>> |<<US-692,US-692>> |– |<<TC-132,TC-132>> +
+`+client/tests/linkpanel.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
+`+client/src/lib/bycontrol.ts+` +
+`+client/src/lib/flowfixture.ts+` +
+`+client/src/lib/linking.ts+` +
+`+client/src/lib/linkpanel.ts+` +
+`+client/src/screens/ConnectionsScreen.svelte+`
+|<<FR-1230,FR-1230>> |Rows of a DMX channel or a group channel |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>>, <<NEED-082,NEED-082>> |<<US-695,US-695>> |– |`+client/tests/linkpanel.test.ts+` +
+`+server/tests/it/link_rows.rs+` |`+client/src/components/LinkRows.svelte+` +
+`+client/src/lib/linking.ts+` +
+`+client/src/lib/linkpanel.ts+` +
 `+server/src/engine/link_rows.rs+` +
 `+server/src/layouts.rs+`
-|<<FR-1232,FR-1232>> |A row that feeds an input of an effect |approved |<<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-693,US-693>> |<<ADR-0136,ADR-0136>> |`+server/tests/it/link_rows.rs+` |`+server/src/engine.rs+` +
+|<<FR-1231,FR-1231>> |Speed and Size rows of an effect |implemented |<<NEED-015,NEED-015>>, <<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-693,US-693>> |– |`+client/tests/linkpanel.test.ts+` +
+`+server/tests/it/link_rows.rs+` |`+client/src/components/LinkRows.svelte+` +
+`+client/src/lib/linkpanel.ts+` +
+`+server/src/engine/effects.rs+` +
+`+server/src/engine/link_rows.rs+` +
+`+server/src/layouts.rs+`
+|<<FR-1232,FR-1232>> |A row that feeds an input of an effect |implemented |<<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-693,US-693>> |<<ADR-0136,ADR-0136>> |`+client/tests/linkpanel.test.ts+` +
+`+server/tests/it/link_rows.rs+` |`+client/src/components/LinkRows.svelte+` +
+`+server/src/engine.rs+` +
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/link_rows.rs+`
 |<<FR-1233,FR-1233>> |The Level row of a scene |obsolete |<<NEED-081,NEED-081>>, <<NEED-082,NEED-082>> |– |– |– |–
-|<<FR-1234,FR-1234>> |Two lists, filled by the picker or by a drop |approved |<<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-694,US-694>> |– |<<TC-133,TC-133>> |–
-|<<FR-1235,FR-1235>> |Choose effects in the target picker |approved |<<NEED-015,NEED-015>>, <<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-694,US-694>> |– |<<TC-133,TC-133>> |–
-|<<FR-1236,FR-1236>> |Apply the picker to the rows |approved |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>>, <<NEED-082,NEED-082>> |<<US-694,US-694>> |– |<<TC-133,TC-133>> |–
-|<<FR-1237,FR-1237>> |No behaviour switch on faders and knobs |approved |<<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-690,US-690>> |– |<<TC-133,TC-133>> |–
-|<<FR-1238,FR-1238>> |What a fader shows with several rows |approved |<<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-691,US-691>> |– |<<TC-133,TC-133>> |–
-|<<FR-1239,FR-1239>> |Output rows of an XY pad and a colour mixer |approved |<<NEED-001,NEED-001>>, <<NEED-014,NEED-014>>, <<NEED-082,NEED-082>> |<<US-696,US-696>> |<<ADR-0136,ADR-0136>> |`+server/tests/it/link_rows.rs+` |`+server/src/engine.rs+` +
+|<<FR-1234,FR-1234>> |Two lists, filled by the picker or by a drop |approved |<<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-694,US-694>> |– |<<TC-133,TC-133>> +
+`+client/tests/linkpanel.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/components/LinkRows.svelte+` +
+`+client/src/lib/linkpanel.ts+` +
+`+client/src/lib/pages.ts+`
+|<<FR-1235,FR-1235>> |Choose effects in the target picker |implemented |<<NEED-015,NEED-015>>, <<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-694,US-694>> |– |`+client/tests/linkpanel.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/components/TargetPicker.svelte+` +
+`+client/src/lib/targetpicker.ts+`
+|<<FR-1236,FR-1236>> |Apply the picker to the rows |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>>, <<NEED-082,NEED-082>> |<<US-694,US-694>> |– |`+client/tests/linkpanel.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/lib/linkpanel.ts+`
+|<<FR-1237,FR-1237>> |No behaviour switch on faders and knobs |implemented |<<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-690,US-690>> |– |`+client/tests/linkpanel.test.ts+` |`+client/src/lib/controls.ts+`
+|<<FR-1238,FR-1238>> |What a fader shows with several rows |implemented |<<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-691,US-691>> |– |`+client/tests/linkpanel.test.ts+` |`+client/src/lib/linkpanel.ts+` +
+`+client/src/lib/livecard.ts+`
+|<<FR-1239,FR-1239>> |Output rows of an XY pad and a colour mixer |approved |<<NEED-001,NEED-001>>, <<NEED-014,NEED-014>>, <<NEED-082,NEED-082>> |<<US-696,US-696>> |<<ADR-0136,ADR-0136>> |`+client/tests/linkrows.test.ts+` +
+`+server/tests/it/link_rows.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/link_rows.rs+` +
 `+server/src/layouts.rs+`
 |<<FR-1240,FR-1240>> |Linking a target fills the usual pairs |approved |<<NEED-001,NEED-001>>, <<NEED-014,NEED-014>>, <<NEED-082,NEED-082>> |<<US-696,US-696>> |– |`+server/tests/it/link_rows.rs+` |`+server/src/engine/link_rows.rs+` +
