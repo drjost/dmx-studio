@@ -1,0 +1,15 @@
+[#US-813]
+= US-813: Colour strips for the parts the fixtures have
+Status:: draft
+Traces to:: <<FR-1444>>, <<FR-1445>>, <<FR-1446>>, <<FR-1447>>, <<FR-1448>>
+
+As a lighting operator, I want the colour picker and the colour mixer to show
+a strip with its level for each colour part my fixtures have, so that I see
+and set every part without wasted space.
+
+== Acceptance criteria
+
+* Given a colour picker with the colour channels RGBAW+UV, then White, Amber and UV are vertical strips to the right of the wheel, each with its letter and level below it.
+* Given a colour mixer on fixtures with red, green, blue, amber, white and UV, then it shows six strips side by side across the body and the value lists every part with its letter.
+* Given a colour mixer, when it is linked to fixtures that have only red, green and blue, then it shows three wider strips and no amber, white or UV.
+* Given a colour picker, then its value shows a swatch, the hue and saturation and the levels of its shown parts.

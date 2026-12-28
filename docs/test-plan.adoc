@@ -772,3 +772,41 @@ under the wheel, and each sets its part alone. The panel of a fader is covered
 by client tests (client/tests/linkpanel.test.ts).
 
 Replaced by the client tests client/tests/linkoutputs.test.ts.
+
+[#TC-310]
+=== TC-310: Every Live card in one layout and inside its border
+Traces to:: <<FR-1430>>, <<FR-1431>>, <<FR-1432>>, <<FR-1433>>, <<FR-1434>>, <<FR-1435>>, <<FR-1436>>, <<FR-1459>>, <<FR-1460>>, <<FR-1461>>, <<US-810>>
+
+Steps:: Open the example project in the preview build in a 1440 × 900
+window. On an empty Live page place one control of every kind at its default
+size, then make each one cell wider and higher. Give the first fader a label
+of 40 characters. Open the same page on a phone (390 × 844) in the four
+column grid.
+Expected:: On every card except the label the title is at the top left, the
+"M" at the top right, the description at the bottom left and the value at
+the bottom right; no part crosses the border of its card or covers another.
+The long label ends in "…" on one line. Displays show no "M" and no value in
+the bottom row; the label shows its title only. On the phone the one-column
+cards keep the value whole and cut the description with "…"; the XY pad
+shows "P 40 · T 62" where "Pan 40% · Tilt 62%" does not fit.
+
+[#TC-311]
+=== TC-311: Filled buttons, symbols and their on and off looks
+Traces to:: <<FR-1452>>, <<FR-1453>>, <<FR-1454>>, <<FR-1455>>, <<FR-1456>>, <<FR-1457>>, <<FR-1458>>, <<US-812>>
+
+Steps:: In edit mode give six buttons the six control colours, one the
+colour #FF2A1F from the hex field and one a light yellow from the colour
+wheel. Give one latch button the symbol play, the on symbol stop and the
+on colour Automatic; give a Blackout button dark red and the on colour
+bright red. Give a flash button the symbol strobe and a scene button the
+number badge 3. Leave edit mode, press each button, hold the flash button,
+and look at them on a phone.
+Expected:: Off buttons are filled dimmed and hatched at 135°, with light
+stripes on dark fills and dark stripes on the light yellow; on buttons are
+full with a white inner ring and a glow; the held flash button looks pushed
+in and shows "Held". Title, symbol, description, value and "M" switch
+between white and near-black so that they stay readable on every fill. The
+latch button shows play while off and stop while on; the Blackout button
+turns from dark red to bright red. The title shows on every button. On the
+phone a one-row button shows its symbol and "M" on top and its title and
+state below.

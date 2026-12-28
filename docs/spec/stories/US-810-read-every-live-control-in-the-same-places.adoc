@@ -1,0 +1,20 @@
+[#US-810]
+= US-810: Read every Live control in the same places
+Status:: draft
+Traces to:: <<FR-1430>>, <<FR-1431>>, <<FR-1432>>, <<FR-1433>>, <<FR-1434>>, <<FR-1435>>, <<FR-1436>>, <<FR-1441>>, <<FR-1442>>, <<FR-1443>>, <<FR-1449>>, <<FR-1450>>, <<FR-1451>>, <<FR-1459>>, <<FR-1461>>, <<FR-1463>>
+
+As a lighting operator, I want every Live control to show its title, its
+mute button, its description and its value in the same places, so that I
+read any control at a glance without learning where each kind puts them.
+
+== Acceptance criteria
+
+* Given a fader, a knob, a button, an XY pad, a colour grid and a crossfader on one page, then each shows its title at the top left, "M" at the top right, the description at the bottom left and the value at the bottom right.
+* Given a fader on Intensity at 72%, then its description reads "Intensity" and its value "72%", never "Intensity · 72%".
+* Given a knob for an effect speed at 120%, then its value reads "120%".
+* Given an XY pad at pan 40% and tilt 62%, then its value reads "Pan 40% · Tilt 62%" on the wide layout and "P 40 · T 62" on a one-column phone card.
+* Given a colour grid whose cell Amber was pressed on this device, then its value reads "Amber" with an amber swatch.
+* Given a Level meter display, then the bottom row shows only its description and the card has no "M"; given a label, then it shows its title only.
+* Given a fader, when the operator presses its "M", then its "M" is lit amber and its title, track and value are dimmed.
+* Given a one-column phone card of 85 pixels with the description "Intensity" and the value "72%", then the value shows whole and the description is cut with "…".
+* Given every kind at its default size on the 8 × 6 grid of a 1440 × 900 window, then no part crosses the border of its card.
