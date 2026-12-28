@@ -1,6 +1,6 @@
 [#US-691]
 = US-691: Drive several attributes of one target from one fader
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1224>>, <<FR-1225>>, <<FR-1226>>, <<FR-1227>>, <<FR-1238>>
 
 As a lighting operator, I want to duplicate a row with the next unused

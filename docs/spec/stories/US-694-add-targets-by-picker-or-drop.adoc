@@ -1,6 +1,6 @@
 [#US-694]
 = US-694: Add targets by the picker or a drop
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1234>>, <<FR-1235>>, <<FR-1236>>
 
 As a lighting operator, I want two lists, each with its picker, and drops on

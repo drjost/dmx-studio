@@ -1,5 +1,5 @@
 // Linking controls: the shaping and send amounts of a control are kept with
-// the project (FR-416 to FR-419, FR-424, ADR-0074).
+// the project (FR-416 to FR-419, FR-1227, ADR-0074).
 
 use dmx_studio::engine::{ResponseCurve, State};
 use dmx_studio::layouts::{
@@ -42,7 +42,7 @@ fn shaped() -> Layout {
     }
 }
 
-// @req US-166, US-168, FR-416, FR-417, FR-418, FR-419, FR-424
+// @req US-166, US-168, FR-416, FR-417, FR-418, FR-419, FR-1227
 #[test]
 fn shaping_and_send_amounts_are_kept_with_the_project_and_its_file() {
     let state = State {

@@ -732,7 +732,7 @@ fn the_master_timeout_is_kept_with_the_project_and_its_file() {
 #[test]
 fn a_project_file_without_a_master_timeout_has_30_seconds() {
     let path =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/projects/v3-gala.dmxstudio.json");
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/projects/v4-gala.dmxstudio.json");
     let project = projects::from_file(&std::fs::read(path).unwrap()).unwrap();
     let mut engine = Engine::new();
     engine

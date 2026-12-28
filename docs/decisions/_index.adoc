@@ -178,6 +178,10 @@ include::0140-a-random-hotspot-password-per-device-replaces-the-shared-default.a
 
 include::0150-signal-flow-and-group-faders-show-the-resulting-output-in-percent.adoc[leveloffset=+1]
 
+include::0151-one-card-layout-for-every-live-control.adoc[leveloffset=+1]
+
+include::0152-filled-buttons-with-own-symbols-in-show-format-4.adoc[leveloffset=+1]
+
 include::0160-amber-marks-attention-and-every-colour-meaning-has-one-css-variable.adoc[leveloffset=+1]
 
 include::0170-numbered-path-changes-of-the-state-with-full-states-on-connect-on-request-and-every-10-s.adoc[leveloffset=+1]

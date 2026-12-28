@@ -31,7 +31,8 @@ pub const FORMAT: &str = "dmx-studio-project";
 /// The format version this server writes and the only one it reads: files of
 /// an older version are refused, not converted (FR-1075, FR-1142), and files of a
 /// newer one are refused too (FR-157).
-pub const FORMAT_VERSION: u32 = 3;
+// @req FR-1246
+pub const FORMAT_VERSION: u32 = 4;
 
 /// Whether the stored project file `data` states another format version than
 /// this server reads; such a file must not be written over.
@@ -621,6 +622,12 @@ mod v1 {
         pub shape: Option<crate::layouts::Shaping>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub sends: Vec<crate::layouts::TargetSend>,
+        /// The link rows (FR-1220); format 4.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub rows: Vec<crate::layouts::LinkRow>,
+        /// The mute of a source (FR-1285); format 4.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        pub muted: bool,
         /// A placement of a linked control (FR-717); false in older files.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         pub linked: bool,
@@ -633,6 +640,20 @@ mod v1 {
         /// The scenes of a scene list (FR-1138).
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub scenes: Vec<String>,
+        /// The description, colours and symbols of the Live cards
+        /// (FR-1465); format 4.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub caption: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub fill: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub on_fill: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub symbol: Option<crate::layouts::ButtonSymbol>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub on_symbol: Option<crate::layouts::ButtonSymbol>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub badge: Option<u8>,
     }
 
     #[derive(Debug, Serialize, Deserialize)]
@@ -736,6 +757,9 @@ mod v1 {
         /// The parts of the scene (FR-1120, ADR-0127).
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         pub controls: BTreeMap<String, f32>,
+        /// The outputs of pads, mixers and picker sliders (FR-1520).
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        pub outputs: BTreeMap<String, BTreeMap<crate::layouts::RowOutput, f32>>,
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         pub effects: BTreeMap<String, SceneEffect>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -832,10 +856,18 @@ fn from_v1_layout(layout: v1::Layout) -> Layout {
                         move_ms: c.move_ms,
                         shape: c.shape,
                         sends: c.sends,
+                        rows: c.rows,
+                        muted: c.muted,
                         linked: c.linked,
                         display: c.display,
                         indicator: c.indicator,
                         scenes: c.scenes,
+                        caption: c.caption,
+                        fill: c.fill,
+                        on_fill: c.on_fill,
+                        symbol: c.symbol,
+                        on_symbol: c.on_symbol,
+                        badge: c.badge,
                     })
                     .collect(),
             })
@@ -996,6 +1028,7 @@ fn to_v1(project: &Project) -> v1::File {
                 clips: s.clips.clone(),
                 timing: s.timing,
                 controls: s.controls.clone(),
+                outputs: s.outputs.clone(),
                 effects: s.effects.clone(),
                 palette: s.palette.clone(),
                 looks: s.looks.iter().map(|f| f.0).collect(),
@@ -1087,10 +1120,18 @@ fn to_v1(project: &Project) -> v1::File {
                                 move_ms: c.move_ms,
                                 shape: c.shape.clone(),
                                 sends: c.sends.clone(),
+                                rows: c.rows.clone(),
+                                muted: c.muted,
                                 linked: c.linked,
                                 display: c.display.clone(),
                                 indicator: c.indicator.clone(),
                                 scenes: c.scenes.clone(),
+                                caption: c.caption.clone(),
+                                fill: c.fill.clone(),
+                                on_fill: c.on_fill.clone(),
+                                symbol: c.symbol,
+                                on_symbol: c.on_symbol,
+                                badge: c.badge,
                             })
                             .collect(),
                     })
@@ -1214,6 +1255,7 @@ fn from_v1(mut file: v1::File) -> Result<Project, ProjectError> {
                 clips: s.clips,
                 timing: s.timing,
                 controls: s.controls,
+                outputs: s.outputs,
                 effects: s.effects,
                 palette: s.palette,
                 looks: s.looks.into_iter().map(FixtureId).collect(),

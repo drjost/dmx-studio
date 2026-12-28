@@ -38,7 +38,7 @@ use crate::engine::{
 };
 use crate::hotspot::{self, HotspotSettings};
 use crate::import;
-use crate::layouts::{Layout, Link, StoredPosition};
+use crate::layouts::{Layout, Link, LinkRow, OutputValue, StoredPosition};
 use crate::library::{self, Found, Library};
 use crate::licences::{self, About};
 use crate::mdns::{HostName, check_host_name};
@@ -300,6 +300,34 @@ pub enum ClientMessage {
     /// Adds a layout of control pages or replaces the one of the same name.
     SetLayout {
         layout: Layout,
+    },
+    /// Adds a target with its first rows to a control (FR-1221).
+    AddRow {
+        layout: String,
+        control: String,
+        target: Link,
+    },
+    /// Replaces the row `index`, counted from 0 (FR-1222).
+    SetRow {
+        layout: String,
+        control: String,
+        index: u32,
+        row: LinkRow,
+    },
+    DuplicateRow {
+        layout: String,
+        control: String,
+        index: u32,
+    },
+    RemoveRow {
+        layout: String,
+        control: String,
+        index: u32,
+    },
+    /// The values of the outputs of an XY pad or colour control (FR-1239).
+    SetControlOutputs {
+        control: String,
+        outputs: Vec<OutputValue>,
     },
     DeleteLayout {
         name: String,
@@ -762,6 +790,11 @@ pub enum ClientMessage {
         target: MuteTarget,
         on: bool,
     },
+    /// Mutes or unmutes a button, scene list or colour row (FR-1466).
+    SetControlMute {
+        control: String,
+        on: bool,
+    },
     /// Solos or ends the solo of a group or a fixture (FR-367).
     SetSolo {
         target: MuteTarget,
@@ -1013,6 +1046,47 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::LocateNext => Command::LocateNext,
             ClientMessage::LocatePrevious => Command::LocatePrevious,
             ClientMessage::SetLayout { layout } => Command::SetLayout { layout },
+            ClientMessage::AddRow {
+                layout,
+                control,
+                target,
+            } => Command::AddRow {
+                layout,
+                control,
+                target,
+            },
+            ClientMessage::SetRow {
+                layout,
+                control,
+                index,
+                row,
+            } => Command::SetRow {
+                layout,
+                control,
+                index: index as usize,
+                row,
+            },
+            ClientMessage::DuplicateRow {
+                layout,
+                control,
+                index,
+            } => Command::DuplicateRow {
+                layout,
+                control,
+                index: index as usize,
+            },
+            ClientMessage::RemoveRow {
+                layout,
+                control,
+                index,
+            } => Command::RemoveRow {
+                layout,
+                control,
+                index: index as usize,
+            },
+            ClientMessage::SetControlOutputs { control, outputs } => {
+                Command::SetControlOutputs { control, outputs }
+            }
             ClientMessage::DeleteLayout { name } => Command::DeleteLayout { name },
             ClientMessage::SetPlacement { placement } => Command::SetPlacement { placement },
             ClientMessage::RemovePlacement { fixture } => Command::RemovePlacement { fixture },
@@ -1160,6 +1234,10 @@ impl TryFrom<ClientMessage> for Command {
                 processing,
             },
             ClientMessage::SetMute { target, on } => Command::SetMute { target, on },
+            // @req FR-1466
+            ClientMessage::SetControlMute { control, on } => {
+                Command::SetControlMute { control, on }
+            }
             ClientMessage::SetSolo { target, on } => Command::SetSolo { target, on },
             ClientMessage::SetGroupMaster { group, level } => Command::SetGroupMaster {
                 group,
@@ -2456,7 +2534,7 @@ async fn serve(socket: WebSocket, app: App, device: u64) {
     let mut channels_due: Pending<ChannelsReport> = None;
     // The values the device watches for its Live page, and the report it got
     // last (ADR-0120: at most 10 reports per second, only on change).
-    // @req FR-902, NFR-090
+    // @req FR-1468, NFR-090
     let mut watched: Option<ValuesQuery> = None;
     let mut last_values: Option<ValuesReport> = None;
     let mut value_reports = tokio::time::interval(REPORT_EVERY);
@@ -2728,7 +2806,7 @@ async fn serve(socket: WebSocket, app: App, device: u64) {
                         channel_reports.reset_immediately();
                         continue;
                     }
-                    // @req FR-902, FR-904
+                    // @req FR-904, FR-1468
                     Ok(ClientMessage::WatchValues { query }) => {
                         // A page that changes its query is answered at once,
                         // yet no oftener than every interval.

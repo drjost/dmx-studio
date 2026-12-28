@@ -6,7 +6,7 @@ import type { Control } from "../protocol/Control";
 import type { MixRule } from "../protocol/MixRule";
 import type { State } from "../protocol/State";
 import type { MoreItem, PhoneTab, View } from "./shell";
-import { buttonState } from "./controls";
+import { buttonState, pickerParts } from "./controls";
 import { isLinked } from "./livecard";
 import { targetsOf } from "./pages";
 import { SETTINGS_SECTIONS } from "./phonesettings";
@@ -219,7 +219,8 @@ export function functionColour(attribute: string | null, light: string | null): 
  * The least cells high a control card is on the phone: a palette of six swatches
  * of 44 pixels in two rows needs three, as do the sliders of a mixer (FR-504, NFR-020).
  */
-// @req FR-504, NFR-020
+// The sliders under a colour wheel add their 44 pixels in rows of 54.
+// @req FR-504, NFR-020, FR-1244
 export function cardMinHeight(control: Control): number {
   const palette =
     control.kind === "ColourRow" ||
@@ -227,5 +228,6 @@ export function cardMinHeight(control: Control): number {
     control.kind === "ColourMixer" ||
     control.kind === "ColourPicker" ||
     (control.kind === "Button" && targetsOf(control)[0]?.type === "Palette");
-  return palette ? 3 : 2;
+  const sliders = control.kind === "ColourPicker" ? pickerParts(control).length : 0;
+  return (palette ? 3 : 2) + Math.ceil((sliders * 44) / 54);
 }

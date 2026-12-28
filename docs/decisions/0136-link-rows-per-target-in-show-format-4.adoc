@@ -39,6 +39,12 @@ send amount of each row is applied where the row is resolved. A row with
 `Input(name)` is kept on the effect instance as its input source (FR-961)
 and only shown on the control, so an input keeps one source.
 
+Extended by <<FR-1522>> (approved by drjost, 2026-12-28; Q-807): a row of an
+XY pad or colour mixer on an effect instance has the drive `Feed(output,
+name)`, one output of the control to one input of the instance, paired in
+order. Like `Input(name)` it is the one source of that input; the engine
+reads the value from the kept outputs of the control (FR-1521).
+
 === Consequences
 
 * Good, because each row names exactly the channels it reaches, which Signal flow and the connection matrix read directly.

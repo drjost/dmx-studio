@@ -206,9 +206,9 @@ fn a_control_still_drives_an_own_channel_after_it_is_renamed() {
         .unwrap();
 
     let controls = &engine.layouts()[0].pages[0].controls;
-    assert_eq!(controls[0].targets, [target("Amber")]);
-    assert_eq!(controls[1].targets, [target("Amber")]);
-    let Link::GroupChannel { group, channel } = &controls[1].targets[0] else {
+    assert_eq!(controls[0].rows[0].target, target("Amber"));
+    assert_eq!(controls[1].rows[0].target, target("Amber"));
+    let Link::GroupChannel { group, channel } = &controls[1].rows[0].target else {
         panic!("not a group channel");
     };
     let (group, channel) = (group.clone(), channel.clone());

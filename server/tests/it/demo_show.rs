@@ -450,6 +450,31 @@ fn rgb(red: f64, green: f64, blue: f64) -> Value {
     json!({ "red": red, "green": green, "blue": blue })
 }
 
+/// A link row of `target` that drives `drive` (FR-1220).
+fn row(target: Value, to: &str) -> Value {
+    json!({ "target": target, "drive": { "to": to } })
+}
+
+fn attribute_rows(group_name: &str, attribute: &str) -> Value {
+    json!([{ "target": group(group_name), "drive": { "to": "Attribute", "attribute": attribute } }])
+}
+
+/// The output rows of `group_name`, one for each (output, attribute).
+fn output_rows(group_name: &str, pairs: &[(&str, &str)]) -> Vec<Value> {
+    pairs
+        .iter()
+        .map(|(output, attribute)| {
+            json!({ "target": group(group_name),
+                "drive": { "to": "Output", "output": output, "attribute": attribute } })
+        })
+        .collect()
+}
+
+/// The row of a fader that is the group master of `group_name`.
+fn master(group_name: &str) -> Value {
+    row(group(group_name), "GroupMaster")
+}
+
 async fn build(d: &mut Device) {
     // --- Patch: 24 fixtures on 2 universes ---
     let par = json!({ "manufacturer": "Generic", "name": "LED PAR RGBW", "version": null, "changed": false });
@@ -784,49 +809,47 @@ async fn build(d: &mut Device) {
             "Front PARs",
             "Fader",
             (1, 1, 1, 3),
-            json!({ "label": "Front PARs", "colour": "Amber", "behaviour": "Level", "targets": [group("Front PARs")] }),
+            json!({ "label": "Front PARs", "caption": "Intensity", "colour": "Amber", "rows": [master("Front PARs")] }),
         ),
         ctl(
             "Back bars",
             "Fader",
             (2, 1, 1, 3),
-            json!({ "label": "Back bars", "colour": "Blue", "behaviour": "Level", "targets": [group("Back bars")],
+            json!({ "label": "Back bars", "caption": "Intensity", "colour": "Blue", "rows": [master("Back bars")],
             "shape": { "low": 0, "high": 100, "curve": "SCurve", "strength": 50, "fan": 0 } }),
         ),
         ctl(
             "Movers",
             "Fader",
             (3, 1, 1, 3),
-            json!({ "label": "Movers", "colour": "Purple", "behaviour": "Level", "targets": [group("Movers")] }),
+            json!({ "label": "Movers", "caption": "Intensity", "colour": "Purple", "rows": [master("Movers")] }),
         ),
         ctl(
             "Stage wash",
             "Fader",
             (4, 1, 1, 3),
-            json!({ "label": "Wash", "colour": "Teal", "behaviour": "Level", "targets": [group("Stage wash")] }),
+            json!({ "label": "Wash", "caption": "Intensity", "colour": "Teal", "rows": [master("Stage wash")] }),
         ),
         ctl(
             "Wash and PARs",
             "Fader",
             (5, 1, 1, 3),
-            json!({ "label": "Wash + PARs", "colour": "Pink", "behaviour": "Level",
-            "targets": [group("Stage wash"), group("Front PARs")],
-            "shape": { "low": 10, "high": 90, "invert": false, "curve": "Square", "strength": 40, "fan": 0 },
-            "sends": [{ "target": "group:Front PARs", "amount": 50 }] }),
+            json!({ "label": "Wash + PARs", "caption": "Wash and PARs intensity", "colour": "Pink",
+            "rows": [master("Stage wash"), { "target": group("Front PARs"), "drive": { "to": "GroupMaster" }, "send": 50 }],
+            "shape": { "low": 10, "high": 90, "invert": false, "curve": "Square", "strength": 40, "fan": 0 } }),
         ),
         ctl(
             "White fan",
             "Fader",
             (6, 1, 1, 3),
-            json!({ "label": "White fan", "colour": "Grey", "behaviour": "Attribute", "attribute": "White",
-            "targets": [group("Front PARs")],
+            json!({ "label": "White fan", "caption": "Front PARs white", "colour": "Grey", "rows": attribute_rows("Front PARs", "White"),
             "shape": { "low": 0, "high": 100, "curve": "Linear", "strength": 0, "fan": 60 } }),
         ),
         ctl(
             "Movers XY",
             "PositionPad",
             (7, 1, 2, 3),
-            json!({ "label": "Movers", "colour": "Purple", "targets": [group("Movers")] }),
+            json!({ "label": "Movers", "colour": "Purple", "rows": output_rows("Movers", &[("X", "Pan"), ("Y", "Tilt")]) }),
         ),
         ctl(
             "Colours",
@@ -838,20 +861,21 @@ async fn build(d: &mut Device) {
             "Zoom",
             "Knob",
             (5, 4, 1, 1),
-            json!({ "label": "Zoom", "behaviour": "Attribute", "attribute": "Zoom", "targets": [group("Movers")] }),
+            json!({ "label": "Zoom", "rows": attribute_rows("Movers", "Zoom") }),
         ),
         ctl(
             "Flash PARs",
             "Button",
             (6, 4, 1, 1),
-            json!({ "label": "Flash PARs", "colour": "Amber", 
+            json!({ "label": "Flash PARs", "fill": "Amber", "symbol": "Bulb", 
             "press": [{ "type": "FlashSwitch" }, { "type": "FlashFixtures", "fixtures": par_ids }] }),
         ),
         ctl(
             "RGBW mixer",
             "ColourMixer",
             (7, 4, 2, 2),
-            json!({ "label": "Mixer", "mixer": "Rgbw", "targets": [group("Front PARs")] }),
+            json!({ "label": "Mixer", "mixer": "Rgbw", "rows": output_rows("Front PARs",
+                &[("Red", "Red"), ("Green", "Green"), ("Blue", "Blue"), ("White", "White")]) }),
         ),
         ctl(
             "Positions",
@@ -868,50 +892,50 @@ async fn build(d: &mut Device) {
             "Flash strobes",
             "Button",
             (5, 5, 1, 1),
-            json!({ "label": "Strobes", "colour": "Pink", 
+            json!({ "label": "Strobes", "fill": "Pink", "symbol": "Strobe", 
             "press": [{ "type": "FlashSwitch" }, { "type": "FlashFixtures", "fixtures": strobe_ids }] }),
         ),
         ctl(
             "Blackout",
             "Button",
             (6, 5, 1, 1),
-            json!({ "label": "Blackout", "colour": "Grey", "press": [{ "type": "Blackout", "mode": "Toggle" }] }),
+            json!({ "label": "Blackout", "fill": "#7A1F1F", "on_fill": "#FF2A1F", "symbol": "Blackout", "press": [{ "type": "Blackout", "mode": "Toggle" }] }),
         ),
         ctl(
             "Scene Walk-in",
             "Button",
             (1, 6, 1, 1),
-            json!({ "label": "Walk-in", "colour": "Amber", "press": [{ "type": "RecallScene", "name": "Walk-in" }] }),
+            json!({ "label": "Walk-in", "fill": "Amber", "symbol": "Number", "badge": 1, "press": [{ "type": "RecallScene", "name": "Walk-in" }] }),
         ),
         ctl(
             "Scene Warm stage",
             "Button",
             (2, 6, 1, 1),
-            json!({ "label": "Warm stage", "colour": "Amber", "press": [{ "type": "RecallScene", "name": "Warm stage" }] }),
+            json!({ "label": "Warm stage", "fill": "Amber", "symbol": "Number", "badge": 2, "press": [{ "type": "RecallScene", "name": "Warm stage" }] }),
         ),
         ctl(
             "Scene Blue mood",
             "Button",
             (3, 6, 1, 1),
-            json!({ "label": "Blue mood", "colour": "Blue", "press": [{ "type": "RecallScene", "name": "Blue mood" }] }),
+            json!({ "label": "Blue mood", "fill": "Blue", "symbol": "Number", "badge": 3, "press": [{ "type": "RecallScene", "name": "Blue mood" }] }),
         ),
         ctl(
             "Scene Party",
             "Button",
             (4, 6, 1, 1),
-            json!({ "label": "Party", "colour": "Pink", "press": [{ "type": "RecallScene", "name": "Party" }] }),
+            json!({ "label": "Party", "fill": "Pink", "symbol": "Number", "badge": 4, "press": [{ "type": "RecallScene", "name": "Party" }] }),
         ),
         ctl(
             "Scene Blackout",
             "Button",
             (5, 6, 1, 1),
-            json!({ "label": "Blackout", "colour": "Grey", "press": [{ "type": "RecallScene", "name": "Blackout" }] }),
+            json!({ "label": "Blackout", "fill": "Grey", "symbol": "Number", "badge": 5, "press": [{ "type": "RecallScene", "name": "Blackout" }] }),
         ),
         ctl(
             "Next scene",
             "Button",
             (6, 6, 1, 1),
-            json!({ "label": "Next", "colour": "Teal", "press": [{ "type": "Function", "function": "NextScene" }] }),
+            json!({ "label": "Next", "fill": "Teal", "symbol": "Right", "press": [{ "type": "Function", "function": "NextScene" }] }),
         ),
         ctl(
             "Title",
@@ -925,37 +949,37 @@ async fn build(d: &mut Device) {
             "PAR chase",
             "Button",
             (1, 1, 2, 2),
-            json!({ "label": "PAR chase", "colour": "Amber", "latch": true, "press": [{ "type": "StartEffect", "name": "PAR chase" }], "release": [{ "type": "StopEffect", "name": "PAR chase" }] }),
+            json!({ "label": "PAR chase", "fill": "Amber", "symbol": "Play", "on_symbol": "Stop", "latch": true, "press": [{ "type": "StartEffect", "name": "PAR chase" }], "release": [{ "type": "StopEffect", "name": "PAR chase" }] }),
         ),
         ctl(
             "Colour wave",
             "Button",
             (3, 1, 2, 2),
-            json!({ "label": "Colour wave", "colour": "Blue", "latch": true, "press": [{ "type": "StartEffect", "name": "Colour wave" }], "release": [{ "type": "StopEffect", "name": "Colour wave" }] }),
+            json!({ "label": "Colour wave", "fill": "Blue", "symbol": "Play", "on_symbol": "Stop", "latch": true, "press": [{ "type": "StartEffect", "name": "Colour wave" }], "release": [{ "type": "StopEffect", "name": "Colour wave" }] }),
         ),
         ctl(
             "Mover circle",
             "Button",
             (5, 1, 2, 2),
-            json!({ "label": "Mover circle", "colour": "Purple", "latch": true, "press": [{ "type": "StartEffect", "name": "Mover circle" }], "release": [{ "type": "StopEffect", "name": "Mover circle" }] }),
+            json!({ "label": "Mover circle", "fill": "Purple", "symbol": "Play", "on_symbol": "Stop", "latch": true, "press": [{ "type": "StartEffect", "name": "Mover circle" }], "release": [{ "type": "StopEffect", "name": "Mover circle" }] }),
         ),
         ctl(
             "Wash pulse",
             "Button",
             (7, 1, 2, 2),
-            json!({ "label": "Wash pulse", "colour": "Teal", "latch": true, "press": [{ "type": "StartEffect", "name": "Wash pulse" }], "release": [{ "type": "StopEffect", "name": "Wash pulse" }] }),
+            json!({ "label": "Wash pulse", "fill": "Teal", "symbol": "Play", "on_symbol": "Stop", "latch": true, "press": [{ "type": "StartEffect", "name": "Wash pulse" }], "release": [{ "type": "StopEffect", "name": "Wash pulse" }] }),
         ),
         ctl(
             "Speed",
             "Knob",
             (1, 3, 1, 1),
-            json!({ "label": "Speed", "behaviour": "Speed", "targets": all_effects.clone() }),
+            json!({ "label": "Speed", "caption": "All effects speed", "rows": all_effects.iter().map(|e| row(e.clone(), "Speed")).collect::<Vec<_>>() }),
         ),
         ctl(
             "Size",
             "Knob",
             (2, 3, 1, 1),
-            json!({ "label": "Size", "behaviour": "Size", "targets": all_effects.clone() }),
+            json!({ "label": "Size", "caption": "All effects size", "rows": all_effects.iter().map(|e| row(e.clone(), "Size")).collect::<Vec<_>>() }),
         ),
         ctl(
             "Crossfader",
@@ -967,13 +991,13 @@ async fn build(d: &mut Device) {
             "Stop all",
             "Button",
             (7, 3, 1, 1),
-            json!({ "label": "Stop all", "colour": "Grey", "press": [{ "type": "Function", "function": "StopAllEffects" }] }),
+            json!({ "label": "Stop all", "fill": "Grey", "symbol": "Stop", "press": [{ "type": "Function", "function": "StopAllEffects" }] }),
         ),
         ctl(
             "Next scene",
             "Button",
             (8, 3, 1, 1),
-            json!({ "label": "Next", "colour": "Teal", "press": [{ "type": "Function", "function": "NextScene" }] }),
+            json!({ "label": "Next", "fill": "Teal", "symbol": "Right", "press": [{ "type": "Function", "function": "NextScene" }] }),
         ),
         ctl(
             "Palette",
