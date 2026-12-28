@@ -9,11 +9,13 @@
     channelsWatchMessage,
     explain,
     faderMessages,
+    faderOutput,
     faderValue,
     filterBands,
     handCount,
     isByHand,
     parseFilter,
+    percent,
     pickColourMessages,
     pickerHex,
     releaseAllMessages,
@@ -123,7 +125,11 @@
       : undefined,
   );
   const explained = $derived(channel ? explain(channel) : undefined);
-  const output = $derived(why && report ? faderValue(report.output, why.fader) : undefined);
+  // @req FR-1403
+  const output = $derived(
+    why && report ? faderOutput(faderValue(report.output, why.fader), why.fader) : undefined,
+  );
+  const sent = $derived(explained ?? output);
 
   // @req FR-348
   function setByHand() {
@@ -204,7 +210,11 @@
           style:--fader-fill={hand ? "var(--warn-text)" : fn}
           oninput={(e) => move(universe, fader, e)}
         />
-        <span class={["mono", "val", { hand }]}>{value}</span>
+        <!-- @req FR-1404 -->
+        <span class={["mono", "val", { hand }]}>
+          <span class="pctvalue">{percent(value, fader.max)}%</span>
+          <small>{value}</small>
+        </span>
         {#if hand}
           <!-- @req FR-341 -->
           <button
@@ -235,7 +245,7 @@
 {#if why}
   <!-- @req FR-347, FR-348 -->
   <PhoneSheet
-    title={`Why ${explained?.dmx ?? output ?? ""}?`}
+    title={`Why ${sent ? `${sent.percent}%` : ""}?`}
     sub={`${fixture?.name ?? "Free channel"} · ${channelKind(why.fader.attribute, why.fader.name ?? null).name} · address ${why.fader.addresses.join("/")}`}
     onclose={() => (why = undefined)}
   >
@@ -254,7 +264,9 @@
             ? explained.masters.join(" · ").replace(/^./, (c) => c.toUpperCase())
             : "Masters do not change it"}
         </span>
-        <span class="mono dmx">DMX {explained.dmx}</span>
+        <span class="mono dmx">
+          {explained.percent}% <small>DMX {explained.dmx}</small>
+        </span>
       </div>
     {:else}
       <p class="empty">Loading …</p>
@@ -354,9 +366,16 @@
     margin: 0;
   }
   .val {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
     font-size: 12px;
     font-weight: 700;
-    text-align: right;
+  }
+  .val small {
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--muted);
   }
   .val.hand {
     color: var(--warn-text);
@@ -395,6 +414,11 @@
     font-size: 16px;
     font-weight: 700;
     color: var(--warn);
+  }
+  .dmx small {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
   }
   .actions {
     display: flex;

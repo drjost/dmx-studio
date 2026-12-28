@@ -6,6 +6,7 @@
   // property panel of the chosen fixture beside the faders (ADR-0060,
   // ADR-0063, ADR-0072, ADR-0093).
   import FixtureProperties from "../FixtureProperties.svelte";
+  import GhostMark from "../components/GhostMark.svelte";
   import ColourSwatch from "../components/ColourSwatch.svelte";
   import GroupMixer from "../GroupMixer.svelte";
   import ViewBar from "../components/ViewBar.svelte";
@@ -29,6 +30,7 @@
     faderMessages,
     faderValue,
     filterBands,
+    groupGhost,
     groupStrips,
     fadersShownCount,
     channelsCountText,
@@ -358,6 +360,11 @@
                         {look.label}
                       </span>
                       <div class="fwrap">
+                        <!-- @req FR-1405 -->
+                        {const ghost = $derived(
+                          groupGhost(report?.group_levels, strip.group, c.name, c.level),
+                        )}
+                        {#if ghost}<GhostMark {ghost} vertical />{/if}
                         <input
                           class="fader fader-vertical"
                           type="range"
@@ -638,7 +645,7 @@
 {#if mixer}
   <Panel title="Group mixer" mode={side ? "drawer" : ctx.panels} onclose={() => (mixer = false)}>
     <!-- @req FR-350, FR-537, FR-541 -->
-    <GroupMixer show={ctx.show} send={ctx.send} />
+    <GroupMixer show={ctx.show} send={ctx.send} levels={report?.group_levels} />
     {#if attributes.length > 0}
       <h3>Selected fixtures ({ctx.selection.length})</h3>
       <div class="list">
@@ -857,6 +864,7 @@
     flex-shrink: 0;
   }
   .fwrap {
+    position: relative;
     flex: 1;
     min-height: 140px;
     max-height: 360px;

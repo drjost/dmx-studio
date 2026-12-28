@@ -268,7 +268,7 @@ describe("the view bar of Signal flow", () => {
       "MIX RULE",
       "PROCESSING",
       "MASTERS",
-      "DMX OUTPUT",
+      "OUTPUT",
     ]) {
       expect(head).toContain(heading);
     }

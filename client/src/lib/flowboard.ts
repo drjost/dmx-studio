@@ -244,29 +244,28 @@ const METER_COLOURS: Record<string, string> = {
   White: "#f2f2f7",
 };
 
-/** The DMX output of a channel: address, value, meter height in percent and colour. */
-// @req FR-377, NFR-044
+/** What a channel sends: whole percent of full, and the DMX value, coarse and fine. */
+// @req FR-1400, FR-1403
+export function outputText(dmx: number[]): { percent: number; dmx: string } {
+  const [coarse = 0, fine] = dmx;
+  const share = fine === undefined ? coarse / 255 : (coarse * 256 + fine) / 65535;
+  return { percent: Math.round(share * 100), dmx: dmx.length > 0 ? dmx.join("/") : "0" };
+}
+
+/** The output of a channel: address, percent, DMX value, meter height and colour. */
+// @req FR-377, NFR-044, FR-1400, FR-1401
 export function flowOutput(channel: FlowChannel): {
   address: string;
   value: string;
+  dmx: string;
   meter: number;
   colour: string;
   wide: boolean;
 } {
   const wide = channel.addresses.length > 1;
   const [a0, a1] = channel.addresses;
-  const [v0, v1] = channel.dmx;
   const address = `U${channel.universe} · ${a0 ?? ""}${wide ? `+${a1}` : ""}`;
   const colour = METER_COLOURS[channel.attribute] ?? "#f5a524";
-  if (wide) {
-    const pct = Math.round((((v0 ?? 0) * 256 + (v1 ?? 0)) / 65535) * 100);
-    return { address, value: `${pct}%`, meter: pct, colour, wide };
-  }
-  return {
-    address,
-    value: String(v0 ?? 0),
-    meter: Math.round(((v0 ?? 0) / 255) * 100),
-    colour,
-    wide,
-  };
+  const out = outputText(channel.dmx.slice(0, wide ? 2 : 1));
+  return { address, value: `${out.percent}%`, dmx: out.dmx, meter: out.percent, colour, wide };
 }
