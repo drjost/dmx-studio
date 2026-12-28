@@ -7,7 +7,7 @@ use crate::common;
 use common::effects::{drives, group as effect_group, steady};
 use common::fixture_type;
 use dmx_studio::effects::EffectInstance;
-use dmx_studio::engine::{Attribute, Engine, FixtureId, MuteTarget, Percent};
+use dmx_studio::engine::{Attribute, Engine, FixtureId, MuteTarget};
 use dmx_studio::layouts::{
     COLUMNS, Control, ControlKind, Layout, Link, LinkRow, Page, ROWS, RowDrive,
 };
@@ -16,7 +16,11 @@ use dmx_studio::projects::{self, Project};
 fn rig() -> (Engine, Vec<FixtureId>) {
     let mut engine = Engine::new();
     let par = fixture_type("Par", &[Attribute::Intensity]);
-    let ids = vec![engine.add_fixture("Spot 1", &par, "Standard", 1, 1).unwrap()];
+    let ids = vec![
+        engine
+            .add_fixture("Spot 1", &par, "Standard", 1, 1)
+            .unwrap(),
+    ];
     engine.save_group("Front", &ids).unwrap();
     let mut fader = Control::new("Front", ControlKind::Fader, 1, 1, 1, 3);
     fader.rows = vec![LinkRow {
@@ -133,12 +137,11 @@ fn unmuting_a_source_does_not_light_a_muted_fixture() {
     let (mut engine, ids) = rig();
     engine.set_control_level("Front", 80.0);
     engine.set_control_mute("Front", true).unwrap();
-    engine.set_mute(MuteTarget::Fixture { fixture: ids[0] }, true);
-    engine.set(&[], Attribute::Intensity, Percent(0.0));
+    engine.set_mute(MuteTarget::Fixture { id: ids[0] }, true);
 
     engine.set_control_mute("Front", false).unwrap();
 
     assert_eq!(dmx(&engine), 0);
-    engine.set_mute(MuteTarget::Fixture { fixture: ids[0] }, false);
+    engine.set_mute(MuteTarget::Fixture { id: ids[0] }, false);
     assert_eq!(dmx(&engine), 204);
 }

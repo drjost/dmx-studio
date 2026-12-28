@@ -106,6 +106,7 @@ const WORDS: Record<RowState, string> = {
   InAverage: "in average",
   NotSending: "not sending",
   ByHandWins: "by hand wins",
+  Muted: "muted",
 };
 
 const COUNTING: RowState[] = ["Counts", "Adds", "InAverage"];
@@ -141,6 +142,8 @@ function judge(
   const state = stateOf(mine);
   const could = (reason: string) => ({ drives: false, reason });
   if (state === "NotSending") return could(NOT_SENDING);
+  // @req FR-1284
+  if (state === "Muted") return could("Muted");
   if (state === "ByHandWins") return could("Set by hand on this channel");
   const many = sources.filter((s) => sending(s) && !s.after_mix).length;
   const rule = channel.mix_rule ?? "Highest";

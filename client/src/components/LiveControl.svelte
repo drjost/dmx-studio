@@ -53,6 +53,8 @@
   import { isDisplay } from "../lib/displays";
   import DisplayControl from "./DisplayControl.svelte";
   import ColourGrid from "./ColourGrid.svelte";
+  import MuteButton from "./MuteButton.svelte";
+  import { controlMute, isSource } from "../lib/mute";
 
   let {
     control,
@@ -148,6 +150,8 @@
   const sub = $derived(subText(control, show));
   // @req FR-989, FR-846: a control may feed an effect input without a target.
   const idle = $derived(!isLinked(control, show));
+  // @req FR-1282
+  const mutable = $derived(isSource(show, control));
   const lit = $derived(status !== "Go" && status !== "Off");
   /** The colour of the button state text and dot. */
   const stateText = $derived(
@@ -299,11 +303,25 @@
   <DisplayControl {control} {show} {send} />
 {:else}
   <div
-    class={["live", control.kind, { missing, lit, framed: tag?.framed }]}
+    class={[
+      "live",
+      control.kind,
+      { missing, lit, framed: tag?.framed, mutable, muted: mutable && control.muted },
+    ]}
     style:--kind={colour}
     data-kind={control.kind}
   >
     <span class="strip" aria-hidden="true"></span>
+    <!-- @req FR-1282, FR-1284 -->
+    {#if mutable}
+      <span class="corner">
+        <MuteButton
+          name={control.name}
+          muted={control.muted ?? false}
+          onclick={() => send(controlMute(control.name, !control.muted))}
+        />
+      </span>
+    {/if}
     {#if tag}
       <span class="scenetag">{tag.text}</span>
     {/if}
@@ -714,6 +732,20 @@
     flex: 1;
     min-width: 0;
     min-height: 0;
+  }
+  .live > .corner {
+    position: absolute;
+    top: 6px;
+    right: 3px;
+    z-index: 2;
+    display: flex;
+  }
+  /* @req FR-1284 */
+  .live.muted > :not(.corner) {
+    opacity: 0.45;
+  }
+  .live.mutable .ab {
+    padding-right: 24px;
   }
   .strip {
     flex: none;

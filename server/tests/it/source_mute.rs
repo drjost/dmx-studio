@@ -90,7 +90,10 @@ fn a_muted_fader_follows_its_moves_and_counts_again_at_once_when_unmuted() {
 
     engine.set_control_level("Front", 50.0);
 
-    assert_eq!((dmx(&engine), engine.control_level("Front")), (77, Some(50.0)));
+    assert_eq!(
+        (dmx(&engine), engine.control_level("Front")),
+        (77, Some(50.0))
+    );
     engine.set_control_mute("Front", false).unwrap();
     assert_eq!(dmx(&engine), 128);
 }
@@ -109,9 +112,8 @@ fn the_flow_lists_a_muted_source_in_its_place_as_muted() {
             .map(|s| (s.name.clone(), s.state, s.counts))
             .collect::<Vec<_>>()
     };
-    let places = |rows: &[(String, RowState, bool)]| {
-        rows.iter().map(|r| r.0.clone()).collect::<Vec<_>>()
-    };
+    let places =
+        |rows: &[(String, RowState, bool)]| rows.iter().map(|r| r.0.clone()).collect::<Vec<_>>();
     let before = rows(&engine);
 
     engine.set_control_mute("Front", true).unwrap();
@@ -136,7 +138,10 @@ fn a_muted_source_is_left_out_of_the_saved_levels() {
 
     engine.set_control_mute("Front", true).unwrap();
 
-    assert_eq!(engine.programmed_levels()[&ids[0]][&Attribute::Intensity], 30.0);
+    assert_eq!(
+        engine.programmed_levels()[&ids[0]][&Attribute::Intensity],
+        30.0
+    );
 }
 
 fn instance(engine: &mut Engine) {

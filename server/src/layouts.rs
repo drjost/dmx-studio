@@ -807,6 +807,12 @@ pub struct Control {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<LinkRow>>")]
     pub rows: Vec<LinkRow>,
+    /// Whether the control is left out of the mix; every placement of a
+    /// control has the same (FR-1278, FR-1285).
+    // @req FR-1285
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub muted: bool,
     /// One placement of a control: the linked controls with the same name,
     /// in this or another layout, are the same control (FR-717, FR-718).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -1075,6 +1081,7 @@ impl Control {
             shape: None,
             sends: Vec::new(),
             rows: Vec::new(),
+            muted: false,
             linked: false,
             display: None,
             scenes: Vec::new(),

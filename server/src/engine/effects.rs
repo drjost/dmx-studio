@@ -263,6 +263,8 @@ pub(super) struct EffectSource<'a> {
     pub(super) size: f32,
     /// The group and group channel it passes, with their processing.
     pub(super) via: Via<'a>,
+    /// The instance is muted (FR-1278).
+    pub(super) muted: bool,
 }
 
 fn no_effect(name: &str) -> EngineError {
@@ -599,6 +601,11 @@ impl Engine {
         let index = self.definition_index(&instance.definition)?;
         for target in &instance.targets {
             self.check_target(target)?;
+        }
+        // The mute changes by its own command only.
+        // @req FR-1283, FR-1285
+        if let Ok(old) = self.instance(&instance.name) {
+            instance.muted = old.muted;
         }
         let definition = &self.effects.show.definitions[index];
         spell_connections(&mut instance, definition);
@@ -1642,6 +1649,8 @@ impl Engine {
     ) -> Option<f32> {
         match connection {
             EffectConnection::Fixed { value } => Some(*value),
+            // @req FR-1278
+            EffectConnection::Control { control } if self.source_mute().control(control) => None,
             EffectConnection::Control { control } => {
                 if kind == LaneType::Switch
                     && let Some(on) = self.button_on(control)
@@ -1659,6 +1668,7 @@ impl Engine {
                 .sends
                 .iter()
                 .filter(|s| &s.group == group && &s.channel == channel)
+                .filter(|s| s.by_hand || !self.source_mute().send(&s.source, group, channel))
                 .max_by_key(|s| s.order)
                 .map(|s| kind.denormalise(s.level / 100.0)),
             EffectConnection::Output { .. } => None,
@@ -1827,7 +1837,7 @@ impl Engine {
                     continue;
                 };
                 // @req FR-838
-                if is_light(attribute) {
+                if is_light(attribute) && !instance.muted {
                     flashes[place].see(t, level);
                 }
                 add(EffectSource {
@@ -1840,6 +1850,7 @@ impl Engine {
                     fade,
                     size,
                     via,
+                    muted: instance.muted,
                 });
             }
             memory.flashing = flashes.iter().any(|f| f.flashing(t));
@@ -1948,11 +1959,12 @@ impl Engine {
                     output,
                 }) => {
                     let source = &before[*at];
+                    // @req FR-1278: a muted instance feeds no input.
                     let block = source
                         .memory
                         .as_ref()
                         .or_else(|| source.after.get(*output)?.first()?.as_ref())
-                        .filter(|m| m.n > 0);
+                        .filter(|m| m.n > 0 && !self.effect_muted(&source.name));
                     block.map_or(input.default, |m| {
                         let line = source.bound.as_ref().map_or(m.n, |b| b.ordered);
                         let value = m.values[(place % line.clamp(1, m.n)) * m.plan.slots() + from];
@@ -2085,9 +2097,14 @@ impl Engine {
                     if let Some(mix) = &mut mix {
                         let value = memory.values[k * slots + slot];
                         let value = plan.kind(slot).normalise(value) * 100.0;
-                        mix.replace(&instance.name, running.order, value, weight);
+                        // @req FR-1278, FR-1279
+                        if instance.muted {
+                            mix.hold_muted(&instance.name, running.order, value);
+                        } else {
+                            mix.replace(&instance.name, running.order, value, weight);
+                        }
                         // @req FR-838
-                        if attribute.is_some_and(is_light) {
+                        if attribute.is_some_and(is_light) && !instance.muted {
                             memory.flashes.resize(n, FlashWatch::default());
                             memory.flashes[k].see(memory.t, value);
                             memory.flashing = memory.flashes.iter().any(|f| f.flashing(memory.t));

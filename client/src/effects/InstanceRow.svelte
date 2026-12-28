@@ -17,6 +17,8 @@
   import type { EffectInstance } from "../protocol/EffectInstance";
   import { FLASH_WARNING, unsetCount } from "../lib/effects";
   import type { ScreenContext } from "../screens/context";
+  import MuteButton from "../components/MuteButton.svelte";
+  import { effectMute } from "../lib/mute";
   import InstancePopup from "./InstancePopup.svelte";
   import type { Popup, RowDrag } from "./popup";
 
@@ -98,7 +100,12 @@
   aria-label={instance.name}
   class={[
     "row",
-    { open: popup, over: over && drag?.kind === "target", droppable: drag?.kind === "target" },
+    {
+      open: popup,
+      muted: instance.muted,
+      over: over && drag?.kind === "target",
+      droppable: drag?.kind === "target",
+    },
   ]}
   ondragover={(e) => {
     if (drag?.kind !== "target") return;
@@ -158,6 +165,12 @@
         <span class="name">{instance.name}</span>
         <span class="type">{instance.definition}</span>
       </button>
+      <!-- @req FR-1283, FR-1284 -->
+      <MuteButton
+        name={instance.name}
+        muted={instance.muted ?? false}
+        onclick={() => ctx.send(effectMute(instance.name, !instance.muted))}
+      />
     </div>
     <!-- @req FR-972 -->
     {#if showDirection(show, instance)}
@@ -325,6 +338,12 @@
     align-items: stretch;
     padding: 8px 16px;
     border-bottom: 1px solid var(--line-soft);
+  }
+  /* @req FR-1284 */
+  .row.muted .ins,
+  .row.muted .outputs,
+  .row.muted .title {
+    opacity: 0.5;
   }
   .row.open {
     background: var(--surface-2);

@@ -37,6 +37,7 @@ mod channel_value;
 mod effect_targets;
 mod effects;
 mod link_rows;
+mod source_mute;
 pub use effects::{EffectCellError, EffectRate, QueuedEffect};
 mod mixing;
 mod reports;
@@ -1810,9 +1811,12 @@ impl Engine {
 
     /// The control whose latest value a raw channel has, and that value.
     fn control_on_channel(&self, universe: u16, channel: u16) -> Option<(&str, u8)> {
+        // @req FR-1278
+        let muted = self.source_mute();
         self.channel_controls
             .range((universe, channel, String::new())..)
             .take_while(|((u, c, _), _)| *u == universe && *c == channel)
+            .filter(|((_, _, source), _)| !muted.dmx(source, universe, channel))
             .max_by_key(|(_, o)| o.order)
             .map(|((_, _, source), o)| (source.as_str(), o.value))
     }
@@ -2754,6 +2758,7 @@ impl Engine {
     pub fn set_layout(&mut self, mut layout: Layout) -> Result<(), EngineError> {
         layouts::convert(&mut layout);
         layouts::check(&layout)?;
+        self.keep_control_mutes(&mut layout);
         let old = self.rows_by_control();
         self.add_new_parts(&mut layout);
         match self.layouts.iter_mut().find(|l| l.name == layout.name) {
@@ -4468,6 +4473,16 @@ pub enum Command {
         target: MuteTarget,
         on: bool,
     },
+    /// Mutes or unmutes a Live control as a source of the mix (FR-1278).
+    SetControlMute {
+        control: String,
+        on: bool,
+    },
+    /// Mutes or unmutes an effect instance as a source of the mix (FR-1283).
+    SetEffectMute {
+        instance: String,
+        on: bool,
+    },
     /// Solos or ends the solo of a group or a fixture (FR-367).
     SetSolo {
         target: MuteTarget,
@@ -5401,6 +5416,8 @@ impl Worker {
                 self.engine.set_mute(target, on);
                 Ok(())
             }
+            Command::SetControlMute { control, on } => self.engine.set_control_mute(&control, on),
+            Command::SetEffectMute { instance, on } => self.engine.set_effect_mute(&instance, on),
             Command::SetSolo { target, on } => {
                 self.engine.set_solo(target, on);
                 Ok(())

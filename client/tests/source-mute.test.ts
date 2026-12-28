@@ -44,7 +44,7 @@ const fader: Control = {
   rows: [
     {
       target: { type: "Group", name: "Front" },
-      drive: { type: "Attribute", attribute: "Intensity" },
+      drive: { to: "Attribute", attribute: "Intensity" },
       send: 100,
     },
   ],
@@ -92,12 +92,10 @@ describe("mute on the Live control", () => {
     const tempo: Control = {
       ...fader,
       name: "Pace",
-      rows: [{ target: { type: "Effect", name: "Beat" }, drive: { type: "Speed" }, send: 100 }],
+      rows: [{ target: { type: "Effect", name: "Beat" }, drive: { to: "Speed" }, send: 100 }],
     };
     const crossfader: Control = { name: "X", kind: "Crossfader", x: 1, y: 1, w: 3, h: 1 };
-    const fed = state([
-      make({ inputs: { Level: { type: "Control", control: "X" } } }),
-    ]) as State;
+    const fed = state([make({ inputs: { Level: { from: "Control", control: "X" } } })]) as State;
     expect(isSource(rig([button]), button)).toBe(false);
     expect(isSource(rig([tempo]), tempo)).toBe(false);
     expect(isSource(rig([crossfader]), crossfader)).toBe(false);
@@ -111,7 +109,7 @@ describe("mute on the Live control", () => {
 describe("mute in the Signal flow", () => {
   const report = () => {
     const found = flowReport();
-    found.fixtures[1]!.channels[0] = channel("Intensity", 41, 30, [
+    must(found.fixtures[1]).channels[0] = channel("Intensity", 41, 30, [
       source("Fader 1", "Muted", 80),
       source("Fader 9", "Counts", 30),
     ]);
@@ -119,9 +117,10 @@ describe("mute in the Signal flow", () => {
   };
   const mutedShow = () => {
     const found = flowShow();
-    const control = found.layouts[0]!.pages[0]!.controls[0]!;
+    const control = must(found.layouts[0]?.pages[0]?.controls[0]);
     control.muted = true;
     control.targets = [{ type: "Group", name: "Front wash" }];
+    must(found.layouts[0]?.pages[0]).controls.push({ ...control, name: "Fader 9", muted: false });
     return found;
   };
 
@@ -158,8 +157,8 @@ describe("mute in the Signal flow", () => {
       props: {
         show: mutedShow(),
         fixture: 2,
-        channel: report().fixtures[1]!.channels[0]!,
-        open: true,
+        channel: must(report().fixtures[1]?.channels[0]),
+        found: true,
         ontoggle: () => {},
         send,
       } as never,
@@ -172,7 +171,7 @@ describe("mute in the Signal flow", () => {
   // @req US-705, FR-1281, FR-1284
   it("offers the toggle in the head of each card of a control in By control", () => {
     const show = desk();
-    show.layouts[0]!.pages[0]!.controls[0]!.muted = true;
+    must(show.layouts[0]?.pages[0]?.controls[0]).muted = true;
     mounted = mount(SignalFlowByControl, {
       target: document.body,
       props: liveProps({

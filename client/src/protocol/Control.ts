@@ -79,6 +79,11 @@ sends?: Array<TargetSend>,
  */
 rows?: Array<LinkRow>, 
 /**
+ * Whether the control is left out of the mix; every placement of a
+ * control has the same (FR-1278, FR-1285).
+ */
+muted?: boolean, 
+/**
  * One placement of a control: the linked controls with the same name,
  * in this or another layout, are the same control (FR-717, FR-718).
  */

@@ -11637,7 +11637,7 @@ Source:: drjost, 2026-12-27 (review remark 6: "it is no longer its own view"); t
 
 [#FR-1278]
 === FR-1278: A muted source contributes nothing
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>, <<NEED-044>>
 Priority:: should
@@ -11656,7 +11656,7 @@ Source:: drjost, 2026-12-27 (review remark 7: "a muted source contributes nothin
 
 [#FR-1279]
 === FR-1279: A muted source keeps its state
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>
 Priority:: should
@@ -11669,7 +11669,7 @@ Source:: drjost, 2026-12-27 (review remark 7: "its position or running state sta
 
 [#FR-1280]
 === FR-1280: Unmute a source
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>
 Priority:: should
@@ -11682,7 +11682,7 @@ Source:: drjost, 2026-12-27 (review remark 7); Q-649 (at once, no fade)
 
 [#FR-1281]
 === FR-1281: Mute in the Signal flow
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>, <<NEED-044>>
 Priority:: should
@@ -11698,7 +11698,7 @@ Source:: drjost, 2026-12-27 (review remark 7: "on Signal flow source rows (By fi
 
 [#FR-1282]
 === FR-1282: Mute on the Live control
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>, <<NEED-015>>
 Priority:: should
@@ -11714,7 +11714,7 @@ Source:: drjost, 2026-12-27 (review remark 7: "on the Live control itself (e.g. 
 
 [#FR-1283]
 === FR-1283: Mute on an effect instance
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>, <<NEED-070>>
 Priority:: should
@@ -11730,7 +11730,7 @@ Source:: drjost, 2026-12-27 (review remark 7: "on each instance row in the Effec
 
 [#FR-1284]
 === FR-1284: Show a muted source
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>, <<NEED-044>>
 Priority:: should
@@ -11745,7 +11745,7 @@ Source:: drjost, 2026-12-27 (review remark 7: "dimmed plus an 'M' badge on the L
 
 [#FR-1285]
 === FR-1285: Keep the mute of a source in the show
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>, <<NEED-011>>
 Priority:: should
@@ -11764,7 +11764,7 @@ Source:: drjost, 2026-12-27 (review remark 7: "saved in the show, not in scenes"
 
 [#FR-1286]
 === FR-1286: Source mute and fixture mute together
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>
 Priority:: should

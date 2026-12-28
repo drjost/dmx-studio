@@ -1,6 +1,6 @@
 [#US-706]
 = US-706: Keep the mute of sources in the show
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1285>>, <<FR-1286>>
 
 As a lighting operator, I want muted sources to stay muted until I unmute

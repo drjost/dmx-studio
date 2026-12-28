@@ -20,6 +20,7 @@ import { channelName } from "./channelnames";
 import { channelKind } from "./channelsview";
 import { CHANNEL_VALUE, channelSourceName } from "./channelvalue";
 import { kindColour } from "./flowboard";
+import { muteOfControl, muteOfEffect, type SourceMute } from "./mute";
 import { groupChannelLabel } from "./mixing";
 import { pageNames } from "./placements";
 
@@ -99,6 +100,8 @@ export interface SourceRow {
   state: string;
   counts: boolean;
   pinned: boolean;
+  /** The Mute toggle of the control or instance of the row. */
+  mute?: SourceMute | undefined;
 }
 
 const STATES: Record<RowState, string> = {
@@ -111,6 +114,7 @@ const STATES: Record<RowState, string> = {
   InAverage: "in average",
   NotSending: "not sending",
   ByHandWins: "by hand wins",
+  Muted: "muted",
 };
 
 const CONTROL_KINDS: Partial<Record<ControlKind, string>> = {
@@ -167,7 +171,15 @@ export function sourceRows(show: State, channel: FlowChannel): SourceRow[] {
     const { group, channel: through, key } = source;
     const state = source.state ?? (source.counts ? "Counts" : "Below");
     const silent = state === "NotSending";
+    // @req FR-1281
+    const mute =
+      source.kind === "Effect"
+        ? muteOfEffect(show, source.name)
+        : source.kind === "Control"
+          ? muteOfControl(show, source.name)
+          : undefined;
     return {
+      mute,
       id: key ? JSON.stringify(key) : `${source.kind}-${source.name}-${i}`,
       key,
       ...named(show, channel, source),

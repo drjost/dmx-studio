@@ -783,6 +783,16 @@ pub enum ClientMessage {
         target: MuteTarget,
         on: bool,
     },
+    /// Mutes or unmutes a Live control as a source of the mix (FR-1278).
+    SetControlMute {
+        control: String,
+        on: bool,
+    },
+    /// Mutes or unmutes an effect instance as a source of the mix (FR-1283).
+    SetEffectMute {
+        instance: String,
+        on: bool,
+    },
     /// Solos or ends the solo of a group or a fixture (FR-367).
     SetSolo {
         target: MuteTarget,
@@ -1212,6 +1222,13 @@ impl TryFrom<ClientMessage> for Command {
                 processing,
             },
             ClientMessage::SetMute { target, on } => Command::SetMute { target, on },
+            // @req FR-1281, FR-1282, FR-1283
+            ClientMessage::SetControlMute { control, on } => {
+                Command::SetControlMute { control, on }
+            }
+            ClientMessage::SetEffectMute { instance, on } => {
+                Command::SetEffectMute { instance, on }
+            }
             ClientMessage::SetSolo { target, on } => Command::SetSolo { target, on },
             ClientMessage::SetGroupMaster { group, level } => Command::SetGroupMaster {
                 group,

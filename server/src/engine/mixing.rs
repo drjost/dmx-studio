@@ -258,6 +258,8 @@ pub enum RowState {
     InAverage,
     /// Connected, but it gives no value now (FR-839).
     NotSending,
+    /// Its source is muted (FR-1284).
+    Muted,
     /// Set by hand overrules it (FR-371).
     ByHandWins,
 }
@@ -460,6 +462,8 @@ pub(super) struct Contribution<'a> {
     weight: f32,
     /// Put there by an effect instance after the mix (FR-816).
     after: bool,
+    /// Its source is muted: it stays out of the mix (FR-1278).
+    muted: bool,
 }
 
 /// The kind, name and group channel that name a row.
@@ -492,6 +496,8 @@ pub(super) type Counting<'a> = (&'a str, Option<(&'a str, &'a str)>, bool);
 pub(super) struct ChannelMix<'a> {
     pub(super) attribute: Attribute,
     sources: Vec<Contribution<'a>>,
+    /// The contributions of muted sources, for the report only.
+    muted: Vec<Contribution<'a>>,
     winner: Option<usize>,
     /// The winner of the mix, which an effect after it does not change.
     mixed: Option<usize>,
@@ -517,6 +523,7 @@ impl<'a> ChannelMix<'a> {
         ChannelMix {
             attribute,
             sources: Vec::new(),
+            muted: Vec::new(),
             winner: None,
             mixed: None,
             rule: MixRule::Nothing,
@@ -613,6 +620,14 @@ impl<'a> ChannelMix<'a> {
     /// channel.
     // @req FR-339, FR-371, FR-379, FR-1035, FR-1036, FR-1041
     fn decide(&mut self) {
+        // @req FR-1278
+        if self.sources.iter().any(|c| c.muted) {
+            let (muted, sources) = std::mem::take(&mut self.sources)
+                .into_iter()
+                .partition(|c| c.muted);
+            self.muted = muted;
+            self.sources = sources;
+        }
         if self.sources.len() > 1 {
             self.one_per_row();
         }
@@ -693,6 +708,24 @@ impl<'a> ChannelMix<'a> {
         self.level = Some((level, winner.order));
     }
 
+    /// Keeps what a muted instance would have put after the mix, for the
+    /// report.
+    // @req FR-1278, FR-1284
+    pub(super) fn hold_muted(&mut self, name: &'a str, order: u64, result: f32) {
+        self.muted.push(Contribution {
+            kind: SourceKind::Effect,
+            name,
+            via: None,
+            sent: result,
+            level: result,
+            order,
+            hand: false,
+            weight: 1.0,
+            after: true,
+            muted: true,
+        });
+    }
+
     fn name_rule(&mut self) {
         self.rule = if self.by_hand {
             MixRule::ByHand
@@ -760,6 +793,7 @@ impl<'a> ChannelMix<'a> {
             hand: false,
             weight: 1.0,
             after: true,
+            muted: false,
         });
         self.winner = Some(self.sources.len() - 1);
         self.level = Some((level, order));
@@ -1620,10 +1654,14 @@ impl Engine {
                     hand: false,
                     weight: 1.0,
                     after: false,
+                    muted: false,
                 },
             );
         }
+        // @req FR-1278
+        let muted = self.source_mute();
         for (source, values) in &self.controls {
+            let mute = muted.control(source);
             for (&key, value) in values {
                 add(
                     key,
@@ -1637,6 +1675,7 @@ impl Engine {
                         hand: false,
                         weight: 1.0,
                         after: false,
+                        muted: mute,
                     },
                 );
             }
@@ -1660,6 +1699,7 @@ impl Engine {
                     hand: false,
                     weight: 1.0,
                     after: false,
+                    muted: muted.dmx(source, *universe, *channel),
                 },
             );
         }
@@ -1681,6 +1721,7 @@ impl Engine {
                 channel: &send.channel,
                 processing,
             };
+            let mute = !send.by_hand && muted.send(&send.source, &send.group, &send.channel);
             for route in routes.iter() {
                 let Some(attribute) = route.attribute else {
                     continue;
@@ -1701,6 +1742,7 @@ impl Engine {
                         hand: send.by_hand,
                         weight: 1.0,
                         after: false,
+                        muted: mute,
                     },
                 );
             }
@@ -1757,6 +1799,7 @@ impl Engine {
                     hand: false,
                     weight: 1.0,
                     after: false,
+                    muted: false,
                 });
             }
             if let Some(more) = table.remove(&key) {
@@ -1821,6 +1864,7 @@ impl Engine {
                             source.fade * source.size
                         },
                         after: false,
+                        muted: source.muted,
                     });
             });
         }
@@ -1868,7 +1912,7 @@ impl Engine {
                 .filter(|mix| match query {
                     FlowQuery::Fixtures { .. } => true,
                     FlowQuery::Source { name } => {
-                        mix.sources.iter().any(|s| {
+                        mix.sources.iter().chain(&mix.muted).any(|s| {
                             s.name == name
                                 && matches!(s.kind, SourceKind::Control | SourceKind::Effect)
                         }) || rows((fixture.id, mix.attribute))
@@ -2035,6 +2079,30 @@ impl Engine {
                 }
             })
             .collect();
+        // A muted source keeps its row and its place, once per row.
+        // @req FR-1284
+        for c in &mix.muted {
+            let key = c
+                .row()
+                .filter(|_| !c.after)
+                .map(|(kind, name, via)| RowKey::new(kind, name, via));
+            if key.is_some() && sources.iter().any(|s| s.key == key) {
+                continue;
+            }
+            sources.push(FlowSource {
+                kind: c.kind,
+                name: c.name.to_string(),
+                group: c.via.map(|v| v.group.to_string()),
+                channel: c.via.map(|v| v.channel.to_string()),
+                sent: c.sent,
+                level: c.level,
+                counts: false,
+                key,
+                state: RowState::Muted,
+                changed: Some(c.order),
+                after_mix: c.after,
+            });
+        }
         let silent: Vec<FlowSource> = connected
             .iter()
             .filter(|row| !sources.iter().any(|s| s.key.as_ref() == Some(*row)))
