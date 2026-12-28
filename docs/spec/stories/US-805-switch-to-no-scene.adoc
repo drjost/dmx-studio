@@ -1,20 +1,18 @@
 [#US-805]
 = US-805: Switch to no scene
 Status:: implemented
-Traces to:: <<FR-1418>>, <<FR-1419>>, <<FR-1420>>, <<FR-1421>>
+Traces to:: <<FR-1509>>, <<FR-1419>>, <<FR-1420>>, <<FR-1421>>
 
 As a lighting operator, I want one action that leaves the current scene, so
-that what the scene set by hand goes away and I can work freely with the
-controls without a scene marked modified.
+that no scene can be overwritten by accident.
 
 == Acceptance criteria
 
 * Given scene "Warm" with a look and a fade time of 2 s is current, when I
-press a Live button with the action "No scene", then the look of "Warm"
-fades out over 2 s, its channels fall back to their other sources, and the
-SCENE block shows "No scene".
-* Given the same, when the fade has ended, then the Live faders stand where
-they were before the action.
+press a Live button with the action "No scene", then no value changes, no
+fade starts and the SCENE block shows "No scene".
+* Given a recall of "Warm" is still fading, when I press the button, then
+the fade runs on to its end.
 * Given no scene is current, when I move a fader, then nothing is marked
 modified, Save is disabled and Save as new is offered.
 * Given the Scenes panel is open, when I look at the list, then "No scene"

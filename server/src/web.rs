@@ -354,7 +354,7 @@ pub enum ClientMessage {
     /// Saves into or recalls the state slot (FR-1407, FR-1408).
     SaveState,
     RecallState,
-    /// Makes no scene current (FR-1418).
+    /// Makes no scene current (FR-1509).
     LeaveScene,
     /// The show setting "Buttons may save scenes" (FR-1065).
     SetButtonsSave {
