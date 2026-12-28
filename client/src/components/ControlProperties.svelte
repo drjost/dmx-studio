@@ -384,44 +384,45 @@
         </div>
         {#if level}
           <LinkRows {layout} {control} {show} {send} list="fixtures" />
-        {/if}
-        <!-- @req FR-410, FR-424, FR-425 -->
-        <div class="chips">
-          {#each level ? [] : picked as { t, i } (i)}
-            <span class="chip">
-              <span class="mark small" style:background={targetColour(t)}></span>
-              {targetName(t, show)}
-              <!-- The send amount of a button is the level of its Flash channel action. -->
-              {#if behaviour !== "ChannelValue" && control.kind !== "ColourGrid" && !hasLists}
-                <label
-                  class={["send", { reduced: amountOf(t) < 100 }]}
-                  title="Send: how much of this control reaches this target"
+        {:else}
+          <!-- @req FR-410, FR-424, FR-425 -->
+          <div class="chips">
+            {#each picked as { t, i } (i)}
+              <span class="chip">
+                <span class="mark small" style:background={targetColour(t)}></span>
+                {targetName(t, show)}
+                <!-- The send amount of a button is the level of its Flash channel action. -->
+                {#if behaviour !== "ChannelValue" && control.kind !== "ColourGrid" && !hasLists}
+                  <label
+                    class={["send", { reduced: amountOf(t) < 100 }]}
+                    title="Send: how much of this control reaches this target"
+                  >
+                    send
+                    <input
+                      type="number"
+                      class="mono"
+                      min="0"
+                      max="100"
+                      step="5"
+                      value={amountOf(t)}
+                      aria-label={`Send amount of ${targetName(t, show)}`}
+                      onchange={(e) => reshape(setSend(control, t, num(e)))}
+                    />
+                    %
+                  </label>
+                {/if}
+                <button
+                  type="button"
+                  class="plain x"
+                  aria-label={`Remove ${targetName(t, show)}`}
+                  onclick={() => onedit(removeTarget(layout, page, index, i))}
                 >
-                  send
-                  <input
-                    type="number"
-                    class="mono"
-                    min="0"
-                    max="100"
-                    step="5"
-                    value={amountOf(t)}
-                    aria-label={`Send amount of ${targetName(t, show)}`}
-                    onchange={(e) => reshape(setSend(control, t, num(e)))}
-                  />
-                  %
-                </label>
-              {/if}
-              <button
-                type="button"
-                class="plain x"
-                aria-label={`Remove ${targetName(t, show)}`}
-                onclick={() => onedit(removeTarget(layout, page, index, i))}
-              >
-                ×
-              </button>
-            </span>
-          {/each}
-        </div>
+                  ×
+                </button>
+              </span>
+            {/each}
+          </div>
+        {/if}
         <button type="button" class="dashed" onclick={() => (picking = "fixtures")}>
           <svg
             width="16"
