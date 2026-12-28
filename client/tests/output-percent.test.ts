@@ -428,7 +428,15 @@ describe("percent first, DMX value small", () => {
   // @req FR-1560
   it("shows the faders of a Live colour mixer in percent with the DMX value below", () => {
     render(LiveControl as unknown as Component<Record<string, unknown>>, {
-      control: { name: "Mixer", kind: "ColourMixer", mixer: "Rgb", x: 1, y: 1, w: 2, h: 3 } as Control,
+      control: {
+        name: "Mixer",
+        kind: "ColourMixer",
+        mixer: "Rgb",
+        x: 1,
+        y: 1,
+        w: 2,
+        h: 3,
+      } as Control,
       show: flowShow(),
       selection: [],
       send: () => {},

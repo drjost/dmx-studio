@@ -204,6 +204,12 @@ export function percent(value: number, max: number): number {
   return Math.round((value / max) * 100);
 }
 
+/** The DMX value of a fader as written: "128", or coarse and fine as "128/0". */
+// @req FR-1560
+export function dmxText(value: number, max: number): string {
+  return max > 255 ? `${value >> 8}/${value & 255}` : String(value);
+}
+
 /** The messages that set a fader by hand: both channels of a 16-bit fader. */
 // @req FR-336, FR-339
 export function faderMessages(universe: number, fader: Fader, value: number): ClientMessage[] {

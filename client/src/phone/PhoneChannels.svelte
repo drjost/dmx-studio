@@ -16,6 +16,7 @@
     isByHand,
     parseFilter,
     percent,
+    dmxText,
     pickColourMessages,
     pickerHex,
     releaseAllMessages,
@@ -210,10 +211,10 @@
           style:--fader-fill={hand ? "var(--warn-text)" : fn}
           oninput={(e) => move(universe, fader, e)}
         />
-        <!-- @req FR-1404 -->
+        <!-- @req FR-1404, FR-1560 -->
         <span class={["mono", "val", { hand }]}>
           <span class="pctvalue">{percent(value, fader.max)}%</span>
-          <small>{value}</small>
+          <small>{dmxText(value, fader.max)}</small>
         </span>
         {#if hand}
           <!-- @req FR-341 -->

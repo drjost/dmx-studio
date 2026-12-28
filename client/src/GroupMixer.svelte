@@ -84,11 +84,6 @@
     return show.group_channels?.find((g) => g.group === group)?.channels.length ?? 0;
   }
 
-  function handText(group: string, name: string): string {
-    const level = handLevel(group, name);
-    return level === null ? "–" : `${Math.round(level)}%`;
-  }
-
   function handLevel(group: string, name: string): number | null {
     return show.group_hand?.find((h) => h.group === group && h.channel === name)?.level ?? null;
   }
@@ -245,7 +240,7 @@
       {#if current}
         <h3>{groupChannelLabel(current)}</h3>
         <!-- @req FR-379 -->
-        <label class="fader">
+        <label class="fader byhand">
           <span>Set by hand</span>
           <span class="track">
             <!-- @req FR-1406 -->
@@ -262,7 +257,16 @@
               oninput={(e) => moveByHand(open!, current.name, e)}
             />
           </span>
-          <output>{handText(open, current.name)}</output>
+          <!-- @req FR-1560 -->
+          {const level = $derived(handLevel(open, current.name))}
+          <output>
+            {#if level === null}
+              –
+            {:else}
+              <span class="pctvalue">{Math.round(level)}%</span>
+              <small class="mono">{Math.round(level * 2.55)}</small>
+            {/if}
+          </output>
           <button
             disabled={handLevel(open, current.name) === null}
             onclick={() => send(groupChannelFaderMessage(open!, current.name, null))}
@@ -471,6 +475,17 @@
   }
   .fader > span {
     min-width: 6rem;
+  }
+  /* @req FR-1560 */
+  .byhand output {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    min-width: 3.5em;
+  }
+  .byhand output small {
+    color: var(--muted);
+    font-size: var(--fs-small);
   }
   .fader > .track {
     position: relative;

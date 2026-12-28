@@ -35,6 +35,7 @@
     fadersShownCount,
     channelsCountText,
     CHANNELS_LEGEND,
+    dmxText,
     handCount,
     isByHand,
     parseFilter,
@@ -329,7 +330,12 @@
                   {#each strip.channels as c (c.name)}
                     <!-- @req FR-714 -->
                     {const look = $derived(channelLook(c.attribute, c.label ?? c.name))}
-                    {const set = $derived(c.level !== null)}
+                    <!-- @req FR-1560: what the fader holds, so that the percent follows it. -->
+                    {const held = $derived(
+                      hold.show<number | undefined>(groupKey(strip.group, c.name), undefined),
+                    )}
+                    {const byte = $derived(held ?? Math.round((c.level ?? 0) * 2.55))}
+                    {const set = $derived(held !== undefined || c.level !== null)}
                     {const fraction = $derived((c.level ?? 0) / 100)}
                     {const paint = $derived(channelPaint(look, fraction))}
                     <div class="chan" style={`width: 58px; background: ${paint.tint}`}>
@@ -373,24 +379,16 @@
                           step="1"
                           aria-label={`${strip.group} › ${c.label ?? c.name}`}
                           style={`accent-color: ${look.colour}; --fader-fill: ${look.colour}`}
-                          value={hold.show(
-                            groupKey(strip.group, c.name),
-                            Math.round((c.level ?? 0) * 2.55),
-                          )}
+                          value={byte}
                           oninput={(e) => moveGroup(strip.group, c.name, e)}
                         />
                       </div>
                       <span class="mono val" style={`color: ${set ? look.colour : "var(--muted)"}`}>
                         {set
-                          ? hold.show(
-                              groupKey(strip.group, c.name),
-                              Math.round((c.level ?? 0) * 2.55),
-                            )
+                          ? `${Math.round(held === undefined ? (c.level ?? 0) : held / 2.55)}%`
                           : "–"}
                       </span>
-                      <span class="mono pct">
-                        {set ? `${Math.round(c.level ?? 0)}%` : "not set"}
-                      </span>
+                      <span class="mono dmxsub">{set ? byte : "not set"}</span>
                       <span class="src" style="color: var(--kind-group-channel); font-weight: 600">
                         {set ? `To ${strip.fixtures} fixtures` : ""}
                       </span>
@@ -546,9 +544,10 @@
                         class="mono val"
                         style={`color: ${value ? look.colour : "var(--muted)"}`}
                       >
-                        {value}
+                        {percent(value, fader.max)}%
                       </output>
-                      <span class="mono pct">{percent(value, fader.max)}%</span>
+                      <!-- @req FR-1560 -->
+                      <span class="mono dmxsub">{dmxText(value, fader.max)}</span>
                       <!-- @req FR-338, FR-347 -->
                       <button
                         type="button"
@@ -892,7 +891,7 @@
     font-weight: 600;
     min-height: 17px;
   }
-  .pct {
+  .dmxsub {
     font-size: 11px;
     color: var(--b-muted);
   }

@@ -32,6 +32,7 @@
     type MixerChannel,
   } from "../lib/controls";
   import { cssColour } from "../lib/palettes";
+  import { percent } from "../lib/channelsview";
   import {
     dial,
     isLinked,
@@ -593,7 +594,9 @@
               <span class="letter" style:color={MIXER_LOOK[channel].colour}>
                 {MIXER_LOOK[channel].letter}
               </span>
-              <span class="mono sub">{mix[channel] ?? 0}</span>
+              <!-- @req FR-1560 -->
+              <span class="mono pctvalue">{percent(mix[channel] ?? 0, 255)}%</span>
+              <span class="mono sub dmxsub">{mix[channel] ?? 0}</span>
             </label>
           {/each}
         </div>
@@ -988,6 +991,13 @@
     .ab .b {
       flex-direction: row;
     }
+  }
+  .channels .pctvalue {
+    font-size: var(--fs-label);
+    font-weight: 700;
+  }
+  .channels .dmxsub {
+    font-size: var(--fs-small);
   }
   .letter {
     font-size: 12px;
