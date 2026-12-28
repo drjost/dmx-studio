@@ -110,6 +110,7 @@ mod signal_flow;
 mod stageplan;
 mod standard_palette;
 mod startup;
+mod state_changes;
 mod state_slot;
 mod store;
 mod version;
