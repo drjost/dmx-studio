@@ -1,5 +1,5 @@
 [#ADR-0170]
-= ADR-0170: Numbered path changes of the state instead of the full state, with full states on connect, on request and every 30 s
+= ADR-0170: Numbered path changes of the state instead of the full state, with full states on connect, on request and every 10 s
 :status: proposed
 :date: 2026-12-28
 :decision-makers: drjost (to decide), written by agent
@@ -61,7 +61,7 @@ Chosen option 5, with the coalescing of FR-1504 and FR-1505.
 * *Sending*: a session sends at most one update per 50 ms (FR-1504), always
   the newest state; when the changes are not shorter than the full state it
   sends the full state. Full states on connect, on `SendState` from the
-  device, and after 30 s without one (FR-1501, FR-1503).
+  device, and after 10 s without one (FR-1501, FR-1503, Q-781).
 * *Device*: `connection.ts` keeps the last state and its numbers, applies
   changes into a copy (unchanged parts keep their objects, which Svelte
   likes) and hands a complete `State` to `handlers.state` as today, so
@@ -93,5 +93,6 @@ server), TC-351 on a Raspberry Pi 4; the existing `devices.rs` and
 
 Rejected: a checksum of the full state in every change (costs a full
 serialisation, and both ends would have to serialise identically).
-Compression stays open (Q-784): after this change it mainly helps the rare
-full states. Revisit when NFR-130 does not hold.
+drjost answered Q-780 to Q-786 on 2026-12-28; the ADR stays proposed until
+he has reviewed it. Compression: not now, measure first (Q-784); after this
+change it mainly helps the full states. Revisit when NFR-130 does not hold.

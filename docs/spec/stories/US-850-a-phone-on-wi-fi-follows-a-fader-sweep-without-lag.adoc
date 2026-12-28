@@ -1,0 +1,23 @@
+[#US-850]
+= US-850: A phone on Wi-Fi follows a fader sweep without lag
+Status:: draft
+Traces to:: <<FR-1500>>, <<FR-1504>>, <<FR-1505>>, <<FR-1507>>, <<NFR-130>>, <<NFR-131>>, <<NFR-133>>
+
+As a lighting operator with a phone on Wi-Fi, I want my phone to follow the
+moves made on another device at once, so that I can work from either device
+while the server runs on a Raspberry Pi.
+
+== Acceptance criteria
+
+* Given the demo show on a laptop and a phone, when I sweep a group fader
+on the laptop for 30 s, then the phone's fader follows within 150 ms at the
+95th percentile and the server sends each device at most 64 KB per second.
+* Given that sweep, when the state changes several times within 50 ms, then
+each device gets one update with the newest state, and the last position
+arrives within 50 ms after the last change.
+* Given I drag a fader on a device, when my finger moves faster than one
+frame period, then the device sends one batch per frame period, and the
+release position at once.
+* Given Settings > Performance on any device, when the sweep runs, then it
+shows the bytes per second sent to each device and the number of full
+states.
