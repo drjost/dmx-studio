@@ -513,3 +513,5 @@ include::US-710-keep-converted-fixture-libraries-out-of-git-and-releases.adoc[le
 include::US-711-a-hotspot-password-of-its-own-on-each-device.adoc[leveloffset=+1]
 
 include::US-712-name-the-copyright-holder-and-credit-other-names.adoc[leveloffset=+1]
+
+include::US-873-link-rows-fit-the-right-panel.adoc[leveloffset=+1]
