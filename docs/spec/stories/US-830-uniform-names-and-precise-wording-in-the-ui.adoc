@@ -1,6 +1,6 @@
 [#US-830]
 = US-830: Uniform names and precise wording in the UI
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1470>>, <<FR-1471>>, <<FR-1472>>, <<FR-1473>>, <<FR-1474>>, <<FR-1475>>, <<FR-1476>>, <<FR-1477>>, <<FR-1478>>, <<FR-1479>>, <<FR-1480>>, <<FR-1481>>, <<FR-1485>>
 
 As an operator, I want every view to call each thing by one name and to

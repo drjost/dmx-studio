@@ -525,7 +525,7 @@
   .tapbox .bpm {
     font-size: 20px;
     font-weight: 700;
-    color: var(--warn);
+    color: var(--text);
   }
   .tapbox .unit {
     font-size: var(--fs-small);

@@ -586,7 +586,7 @@
     min-width: 0;
   }
   .inline small {
-    color: var(--warn-text);
+    color: var(--danger);
   }
   .nomatch {
     margin: 0;
@@ -902,6 +902,9 @@
   }
   .note.overlap {
     color: var(--warn-text);
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--warn-bg);
   }
   .new {
     display: flex;

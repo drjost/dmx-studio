@@ -296,9 +296,9 @@
     height: 44px;
     padding: 0 12px;
     border-radius: 10px;
-    border-color: var(--warn-line);
-    background: var(--warn-bg);
-    color: var(--warn-text);
+    border-color: color-mix(in srgb, var(--kind-hand) 35%, transparent);
+    background: color-mix(in srgb, var(--kind-hand) 15%, var(--surface));
+    color: var(--kind-hand);
     font-size: 13px;
     font-weight: 700;
   }
@@ -370,7 +370,7 @@
     color: var(--muted);
   }
   .val.hand {
-    color: var(--warn-text);
+    color: var(--kind-hand);
   }
   .handbtn,
   .whybtn {
@@ -382,9 +382,9 @@
     border-radius: 8px;
   }
   .handbtn {
-    border-color: var(--warn-line);
-    background: var(--warn-bg);
-    color: var(--warn-text);
+    border-color: color-mix(in srgb, var(--kind-hand) 35%, transparent);
+    background: color-mix(in srgb, var(--kind-hand) 15%, var(--surface));
+    color: var(--kind-hand);
     font-size: 11px;
     font-weight: 800;
   }
@@ -405,7 +405,7 @@
   .dmx {
     font-size: 16px;
     font-weight: 700;
-    color: var(--warn);
+    color: var(--text);
   }
   .dmx small {
     font-size: 11px;
@@ -423,9 +423,9 @@
     font-size: 14px;
   }
   .takeover {
-    border-color: var(--warn-line);
-    background: var(--warn-bg);
-    color: var(--warn-text);
+    border-color: color-mix(in srgb, var(--kind-hand) 35%, transparent);
+    background: color-mix(in srgb, var(--kind-hand) 15%, var(--surface));
+    color: var(--kind-hand);
     font-weight: 700;
   }
 </style>

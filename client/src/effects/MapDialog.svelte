@@ -417,7 +417,7 @@
   }
   .readout em {
     font-style: normal;
-    color: var(--warn-text);
+    color: var(--text);
   }
   .side {
     flex: 1;

@@ -370,6 +370,9 @@
   .darkness {
     font-size: 11px;
     color: var(--warn-text);
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--warn-bg);
   }
   .fold {
     min-height: 0;

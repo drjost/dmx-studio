@@ -555,7 +555,7 @@
     align-items: center;
     gap: 8px;
     margin: 0;
-    color: var(--warn-text);
+    color: var(--danger);
     font-size: 13px;
   }
   .add-step {
@@ -718,7 +718,7 @@
     background: var(--muted);
   }
   .legend b {
-    color: var(--warn-text);
+    color: var(--label);
   }
   .below {
     max-width: 1320px;
@@ -750,7 +750,7 @@
     color: var(--text);
   }
   .to {
-    color: var(--warn-text);
+    color: var(--label);
   }
   .running {
     color: var(--ok);

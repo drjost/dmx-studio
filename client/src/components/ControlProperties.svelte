@@ -487,7 +487,7 @@
                       <th scope="row">{r.name}</th>
                       <td class="mono">{addressText(c.universe, c.address)}</td>
                       <td>{c.function}</td>
-                      <td class="mono out">{c.out}{c.unit === "%" ? " %" : ""}</td>
+                      <td class="mono out">{c.out}{c.unit === "%" ? "%" : ""}</td>
                     </tr>
                   {/each}
                 {/if}
@@ -1219,6 +1219,9 @@
   }
   .send.reduced {
     color: var(--warn);
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--warn-bg);
   }
   .send.reduced input {
     color: var(--warn);
@@ -1239,6 +1242,9 @@
     font-size: var(--fs-small);
     color: var(--warn-text);
     line-height: 1.4;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--warn-bg);
   }
   .reach {
     width: 100%;
@@ -1266,7 +1272,7 @@
   }
   .reach .out {
     text-align: right;
-    color: var(--warn);
+    color: var(--text);
   }
   .reach tr.alone td {
     color: var(--muted);

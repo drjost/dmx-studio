@@ -13131,7 +13131,7 @@ sets how the UI writes them.
 
 [#FR-1470]
 === FR-1470: One set of terms in every UI text
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-002>>
 Priority:: should
@@ -13202,7 +13202,7 @@ Source:: UI audit 2026-12-28 (glossary, findings N-03, N-04, N-07 to N-16, N-20,
 
 [#FR-1471]
 === FR-1471: Capitalisation and punctuation of UI texts
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-002>>
 Priority:: should
@@ -13230,7 +13230,7 @@ Source:: UI audit 2026-12-28 (2.2, findings W-01, W-05, W-06, W-09, W-10, W-11, 
 
 [#FR-1472]
 === FR-1472: Numbers and units in UI texts
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-002>>
 Priority:: should
@@ -13256,7 +13256,7 @@ Source:: drjost, 2026-12-28 (Q-764: "80%" without a space, not the recommendatio
 
 [#FR-1473]
 === FR-1473: Definition and effect in the UI
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
@@ -13282,7 +13282,7 @@ Source:: drjost, 2026-12-28 (Q-760: definition = the recipe, effect = the runnin
 
 [#FR-1474]
 === FR-1474: Intensity, not Dimmer
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-020>>, <<NEED-002>>
 Priority:: should
@@ -13299,7 +13299,7 @@ Source:: drjost, 2026-12-28 (Q-761: Intensity, as Eos, ChamSys MagicQ, QLC+ and 
 
 [#FR-1475]
 === FR-1475: Project, not show
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-031>>, <<NEED-002>>
 Priority:: should
@@ -13315,7 +13315,7 @@ Source:: drjost, 2026-12-28 (Q-763: Project); UI audit 2026-12-28 (finding N-06)
 
 [#FR-1476]
 === FR-1476: A control without a target says "No target"
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-015>>, <<NEED-002>>
 Priority:: should
@@ -13331,7 +13331,7 @@ Source:: drjost, 2026-12-28 (Q-768: "No target"); UI audit 2026-12-28 (findings 
 
 [#FR-1477]
 === FR-1477: The modes Use and Edit of Palettes
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
@@ -13345,7 +13345,7 @@ Source:: drjost, 2026-12-28 (Q-769: "Use"); UI audit 2026-12-28 (finding W-19)
 
 [#FR-1478]
 === FR-1478: Tooltips of mute and solo
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-045>>, <<NEED-002>>
 Priority:: should
@@ -13364,7 +13364,7 @@ Source:: drjost, 2026-12-28 (Q-767: keep M for both, precise tooltips); UI audit
 
 [#FR-1479]
 === FR-1479: Help texts of Signal flow
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-044>>, <<NEED-002>>
 Priority:: should
@@ -13382,7 +13382,7 @@ Source:: UI audit 2026-12-28 (findings W-03, N-05); refines FR-1104 (agreed, drj
 
 [#FR-1480]
 === FR-1480: The Connections warning names the mix rule of the channel
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-048>>, <<NEED-078>>
 Priority:: should
@@ -13400,7 +13400,7 @@ Source:: UI audit 2026-12-28 (finding W-02); refines FR-438
 
 [#FR-1481]
 === FR-1481: A universe without a node points to Universe settings
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-024>>, <<NEED-002>>
 Priority:: should
@@ -13416,7 +13416,7 @@ Source:: UI audit 2026-12-28 (finding W-04)
 
 [#FR-1482]
 === FR-1482: One colour per meaning
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-056>>, <<NEED-002>>
 Priority:: should
@@ -13457,7 +13457,7 @@ Source:: drjost, 2026-12-28 (Q-765: amber = attention; Q-766: effects teal every
 
 [#FR-1483]
 === FR-1483: Source kinds in the colours of the Signal flow legend everywhere
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-044>>, <<NEED-048>>
 Priority:: should
@@ -13475,7 +13475,7 @@ Source:: drjost, 2026-12-28 (Q-766: teal everywhere, targets mint; FR-1104 agree
 
 [#FR-1484]
 === FR-1484: Status colours agree
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-056>>, <<NEED-023>>
 Priority:: should
@@ -13488,7 +13488,7 @@ Source:: UI audit 2026-12-28 (finding C-08); Q-765 (Locate is attention)
 
 [#FR-1485]
 === FR-1485: Delete asks in the page
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-002>>
 Priority:: should
@@ -13506,7 +13506,7 @@ Source:: UI audit 2026-12-28 (findings W-17, W-18, C-07)
 
 [#NFR-120]
 === NFR-120: No colour literal outside app.css
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Quality:: maintainability
 Traces to:: <<NEED-056>>

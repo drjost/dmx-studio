@@ -604,6 +604,9 @@
     font-size: var(--fs-small);
     font-weight: 400;
     color: var(--warn-text);
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--warn-bg);
   }
   .phone .master {
     flex-direction: row;
@@ -710,6 +713,9 @@
   }
   .swatch.gap .caption {
     color: var(--warn-text);
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--warn-bg);
   }
   .check {
     position: absolute;

@@ -386,6 +386,9 @@
   }
   .warn.clash {
     color: var(--warn-text);
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--warn-bg);
   }
   .info {
     font-size: var(--fs-small);

@@ -962,7 +962,7 @@
   }
   /* The active tab is amber in the board, like the master values. */
   .phonetabs button[aria-current="page"] {
-    color: var(--warn);
+    color: var(--accent-text);
   }
   .error {
     margin-bottom: var(--pad);

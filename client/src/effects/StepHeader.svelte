@@ -746,7 +746,7 @@
     border-color: var(--warn);
   }
   .error {
-    color: var(--warn-text);
+    color: var(--danger);
     font-size: 11px;
   }
 </style>

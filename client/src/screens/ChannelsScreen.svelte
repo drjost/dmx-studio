@@ -889,9 +889,9 @@
     height: 34px;
     padding: 0;
     border-radius: 8px;
-    border: 1px solid var(--warn-line);
-    background: var(--warn-bg);
-    color: var(--warn-text);
+    border: 1px solid color-mix(in srgb, var(--kind-hand) 35%, transparent);
+    background: color-mix(in srgb, var(--kind-hand) 15%, var(--surface));
+    color: var(--kind-hand);
     flex-shrink: 0;
   }
   .spacer {

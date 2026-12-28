@@ -407,6 +407,9 @@
   }
   .routed.partial {
     color: var(--warn-text);
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--warn-bg);
   }
   .dashed {
     min-height: 40px;

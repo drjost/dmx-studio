@@ -562,7 +562,7 @@
     text-overflow: ellipsis;
   }
   .also {
-    color: var(--warn-text);
+    color: var(--muted);
   }
   .ln {
     position: sticky;
