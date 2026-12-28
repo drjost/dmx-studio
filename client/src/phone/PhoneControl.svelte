@@ -5,6 +5,7 @@
   // swatches and a position pad. Other kinds sit in a card as on the wide layout.
   import DisplayControl from "../components/DisplayControl.svelte";
   import LiveControl from "../components/LiveControl.svelte";
+  import MuteButton from "../components/MuteButton.svelte";
   import type { ClientMessage } from "../protocol/ClientMessage";
   import type { Control } from "../protocol/Control";
   import type { State } from "../protocol/State";
@@ -29,6 +30,7 @@
   import { colourOf, labelOf, targetsOf } from "../lib/pages";
   import { buttonOn, buttonSub, padText } from "../lib/phone";
   import { cssColour } from "../lib/palettes";
+  import { controlMute, isSource } from "../lib/mute";
 
   let {
     control,
@@ -74,6 +76,11 @@
               ? "pad"
               : "other",
   );
+
+  // The fader and the pad are drawn here; the other kinds get their "M" in
+  // LiveControl.
+  // @req FR-1282, FR-1284
+  const mutable = $derived((kind === "fader" || kind === "pad") && isSource(show, control));
 
   function sendAll(messages: ClientMessage[]) {
     for (const m of messages) send(m);
@@ -153,7 +160,20 @@
   }
 </script>
 
-<div class={["card", kind, { on: kind === "button" && on }]} style:--kind={colour}>
+<div
+  class={["card", kind, { on: kind === "button" && on, mutable, muted: mutable && control.muted }]}
+  style:--kind={colour}
+>
+  {#if mutable}
+    <!-- @req FR-1282, FR-1284 -->
+    <span class="corner">
+      <MuteButton
+        name={control.name}
+        muted={control.muted ?? false}
+        onclick={() => send(controlMute(control.name, !control.muted))}
+      />
+    </span>
+  {/if}
   {#if isDisplay(control)}
     <!-- @req FR-914 -->
     <DisplayControl {control} {show} {send} phone />
@@ -250,6 +270,7 @@
 
 <style>
   .card {
+    position: relative;
     height: 100%;
     min-width: 0;
     box-sizing: border-box;
@@ -259,6 +280,20 @@
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 12px;
+  }
+  .corner {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 2;
+    display: flex;
+  }
+  .card.mutable .cap {
+    padding-right: 24px;
+  }
+  /* @req FR-1284 */
+  .card.muted > :not(.corner) {
+    opacity: 0.45;
   }
   .card.on {
     border-color: var(--kind);

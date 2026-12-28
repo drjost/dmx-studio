@@ -8,7 +8,8 @@ import SignalFlowByControl from "../src/SignalFlowByControl.svelte";
 import FlowPhoneChannel from "../src/components/FlowPhoneChannel.svelte";
 import EffectsScreen from "../src/screens/EffectsScreen.svelte";
 import PhoneEffects from "../src/phone/PhoneEffects.svelte";
-import { isSource } from "../src/lib/mute";
+import PhoneControl from "../src/phone/PhoneControl.svelte";
+import { isSource, muteOfControl } from "../src/lib/mute";
 import { forgetSearches } from "../src/lib/viewbar";
 import type { ScreenContext } from "../src/screens/context";
 import type { ClientMessage } from "../src/protocol/ClientMessage";
@@ -106,6 +107,37 @@ describe("mute on the Live control", () => {
   });
 });
 
+describe("mute on the phone", () => {
+  // @req US-705, FR-1282, FR-1284
+  it("offers the M on a fader card of the phone and dims it while muted", () => {
+    mounted = mount(PhoneControl, {
+      target: document.body,
+      props: { control: { ...fader, muted: true }, show: rig([fader]), selection: [], send },
+    });
+    flushSync();
+    const mute = button("Mute Front");
+    expect(mute.getAttribute("aria-pressed")).toBe("true");
+    expect(document.querySelector(".card.muted")).not.toBeNull();
+    click("Mute Front");
+    expect(sent).toContainEqual({ type: "SetControlMute", control: "Front", on: false });
+  });
+
+  // @req US-705, FR-1282
+  it("offers no M on a phone fader that only drives a group master", () => {
+    const master: Control = {
+      ...fader,
+      name: "Master",
+      rows: [{ target: { type: "Group", name: "Front" }, drive: { to: "GroupMaster" }, send: 100 }],
+    };
+    mounted = mount(PhoneControl, {
+      target: document.body,
+      props: { control: master, show: rig([master]), selection: [], send },
+    });
+    flushSync();
+    expect(document.querySelector('[aria-label="Mute Master"]')).toBeNull();
+  });
+});
+
 describe("mute in the Signal flow", () => {
   const report = () => {
     const found = flowReport();
@@ -166,6 +198,24 @@ describe("mute in the Signal flow", () => {
     flushSync();
     click("Mute Fader 9");
     expect(sent).toContainEqual({ type: "SetControlMute", control: "Fader 9", on: true });
+  });
+
+  // @req US-705, FR-1281, FR-1278
+  it("offers no toggle for a control whose rows only drive a group master", () => {
+    const master: Control = {
+      ...fader,
+      name: "Master",
+      rows: [{ target: { type: "Group", name: "Front" }, drive: { to: "GroupMaster" }, send: 100 }],
+    };
+    expect(muteOfControl(rig([master]), "Master")).toBeUndefined();
+    expect(muteOfControl(rig([fader]), "Front")?.muted).toBe(false);
+    // A mute that is on stays switchable, so that it can be cleared.
+    const stale = { ...master, muted: true };
+    expect(muteOfControl(rig([stale]), "Master")?.toggle).toEqual({
+      type: "SetControlMute",
+      control: "Master",
+      on: false,
+    });
   });
 
   // @req US-705, FR-1281, FR-1284

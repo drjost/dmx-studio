@@ -45,14 +45,20 @@ export interface SourceMute {
   toggle: ClientMessage;
 }
 
-/** The mute of the control `name`; none for a button or a name no page holds. */
-// @req FR-1281
+/**
+ * The mute of the control `name`; none for a button, a name no page holds or
+ * a control whose rows only drive a group master, Speed or Size, which a mute
+ * would not change (FR-1278). A mute that is on can always be switched off.
+ */
+// @req FR-1281, FR-1278
 export function muteOfControl(show: State, name: string): SourceMute | undefined {
   const found = show.layouts
     .flatMap((l) => l.pages)
     .flatMap((p) => p.controls)
     .find((c) => c.name === name);
   if (!found || found.kind === "Button" || found.kind === "Label") return undefined;
+  const rowsOnly = (found.rows ?? []).length > 0 && !isSource(show, found);
+  if (rowsOnly && !found.muted) return undefined;
   const muted = found.muted ?? false;
   return { name, muted, toggle: controlMute(name, !muted) };
 }
