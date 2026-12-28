@@ -1,7 +1,7 @@
 [#US-810]
 = US-810: Read every Live control in the same places
 Status:: draft
-Traces to:: <<FR-1430>>, <<FR-1431>>, <<FR-1432>>, <<FR-1433>>, <<FR-1434>>, <<FR-1435>>, <<FR-1436>>, <<FR-1441>>, <<FR-1442>>, <<FR-1443>>, <<FR-1449>>, <<FR-1450>>, <<FR-1451>>, <<FR-1459>>, <<FR-1461>>, <<FR-1463>>
+Traces to:: <<FR-1430>>, <<FR-1431>>, <<FR-1432>>, <<FR-1433>>, <<FR-1434>>, <<FR-1435>>, <<FR-1436>>, <<FR-1441>>, <<FR-1442>>, <<FR-1443>>, <<FR-1449>>, <<FR-1450>>, <<FR-1451>>, <<FR-1459>>, <<FR-1461>>, <<FR-1463>>, <<FR-1466>>, <<FR-1469>>
 
 As a lighting operator, I want every Live control to show its title, its
 mute button, its description and its value in the same places, so that I
@@ -17,4 +17,6 @@ read any control at a glance without learning where each kind puts them.
 * Given a Level meter display, then the bottom row shows only its description and the card has no "M"; given a label, then it shows its title only.
 * Given a fader, when the operator presses its "M", then its "M" is lit amber and its title, track and value are dimmed.
 * Given a one-column phone card of 85 pixels with the description "Intensity" and the value "72%", then the value shows whole and the description is cut with "…".
+* Given a muted button, when the operator presses it on the screen or from MIDI, then nothing runs and what it started keeps running.
+* Given a Channel value fader at 72% whose channel outputs 61% because another source wins, then the description place shows "out 61%" and the value "72%".
 * Given every kind at its default size on the 8 × 6 grid of a 1440 × 900 window, then no part crosses the border of its card.
