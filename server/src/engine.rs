@@ -4868,6 +4868,15 @@ impl EngineHandle {
         let _ = self.messages.send(Message::Command(command, None));
     }
 
+    /// Queues a command and returns where the engine answers, so that the
+    /// next one can be queued for the same frame.
+    pub(crate) fn submit(&self, command: Command) -> oneshot::Receiver<Result<(), EngineError>> {
+        let (reply, result) = oneshot::channel();
+        // A stopped engine drops the reply, which the receiver reports.
+        let _ = self.messages.send(Message::Command(command, Some(reply)));
+        result
+    }
+
     /// Queues a command and waits until the engine has applied or refused it.
     pub async fn execute(&self, command: Command) -> Result<(), EngineError> {
         let (reply, result) = oneshot::channel();

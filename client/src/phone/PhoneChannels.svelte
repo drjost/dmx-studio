@@ -31,6 +31,7 @@
   import { channelRange, functionColour } from "../lib/phone";
   import type { ScreenContext } from "../screens/context";
   import PhoneSheet from "./PhoneSheet.svelte";
+  import { createHold } from "../lib/hold.svelte";
 
   let { ctx }: { ctx: ScreenContext } = $props();
 
@@ -100,8 +101,14 @@
 
   // @req FR-339
   function move(universe: number, fader: Fader, event: Event) {
-    sendAll(faderMessages(universe, fader, Number((event.target as HTMLInputElement).value)));
+    const value = Number((event.target as HTMLInputElement).value);
+    // @req FR-1506
+    hold.move(faderKey(universe, fader), value, () => faderValue(valuesOf(universe), fader));
+    sendAll(faderMessages(universe, fader, value));
   }
+
+  const hold = createHold();
+  const faderKey = (universe: number, fader: Fader) => `${universe}/${fader.addresses.join("/")}`;
 
   // The sheet: the Signal flow report of the fixture of the channel (FR-347).
   $effect(() => {
@@ -186,7 +193,8 @@
         </span>
       {/if}
     </div>
-    {#each rows as { fader, kind, value, hand, colour: fn } (fader.addresses.join("/"))}
+    {#each rows as { fader, kind, value: live, hand, colour: fn } (fader.addresses.join("/"))}
+      {const value = $derived(hold.show(faderKey(universe, fader), live))}
       <div class="row">
         <span class="mono addr">{fader.addresses[0]}</span>
         <span class="fn" style:color={fn}>{kind.name}</span>

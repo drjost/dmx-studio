@@ -2902,15 +2902,56 @@
 |<<FR-1483,FR-1483>> |Source kinds in the colours of the Signal flow legend everywhere |draft |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |– |–
 |<<FR-1484,FR-1484>> |Status colours agree |draft |<<NEED-023,NEED-023>>, <<NEED-056,NEED-056>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |– |–
 |<<FR-1485,FR-1485>> |Delete asks in the page |draft |<<NEED-002,NEED-002>> |<<US-830,US-830>> |– |– |–
-|<<FR-1500,FR-1500>> |Send only the changes of the state |draft |<<NEED-002,NEED-002>>, <<NEED-017,NEED-017>> |<<US-850,US-850>>, <<US-851,US-851>> |<<ADR-0170,ADR-0170>> |<<TC-350,TC-350>> |–
-|<<FR-1501,FR-1501>> |Full state on connect and on request |draft |<<NEED-002,NEED-002>> |<<US-851,US-851>> |<<ADR-0170,ADR-0170>> |<<TC-352,TC-352>> |–
-|<<FR-1502,FR-1502>> |Notice a missed change |draft |<<NEED-002,NEED-002>> |<<US-851,US-851>> |<<ADR-0170,ADR-0170>> |<<TC-352,TC-352>> |–
-|<<FR-1503,FR-1503>> |Full state at a fixed interval |draft |<<NEED-002,NEED-002>> |<<US-851,US-851>> |<<ADR-0170,ADR-0170>> |<<TC-352,TC-352>> |–
-|<<FR-1504,FR-1504>> |At most one state update per device in 50 ms |draft |<<NEED-002,NEED-002>>, <<NEED-017,NEED-017>> |<<US-850,US-850>> |<<ADR-0170,ADR-0170>> |<<TC-350,TC-350>> |–
-|<<FR-1505,FR-1505>> |A device sends control moves at most once per frame period |draft |<<NEED-002,NEED-002>>, <<NEED-017,NEED-017>> |<<US-850,US-850>> |<<ADR-0170,ADR-0170>> |<<TC-350,TC-350>> |–
-|<<FR-1506,FR-1506>> |The moving control follows the operator |draft |<<NEED-002,NEED-002>> |<<US-852,US-852>> |<<ADR-0170,ADR-0170>> |– |–
-|<<FR-1507,FR-1507>> |Bytes to devices in the performance display |draft |<<NEED-017,NEED-017>> |<<US-850,US-850>> |– |– |–
-|<<FR-1508,FR-1508>> |Outdated while the full state is missing |draft |<<NEED-002,NEED-002>> |<<US-851,US-851>> |<<ADR-0170,ADR-0170>> |<<TC-352,TC-352>> |–
+|<<FR-1500,FR-1500>> |Send only the changes of the state |implemented |<<NEED-002,NEED-002>>, <<NEED-017,NEED-017>> |<<US-850,US-850>>, <<US-851,US-851>> |<<ADR-0170,ADR-0170>> |<<TC-350,TC-350>> +
+`+client/tests/state-changes.test.ts+` +
+`+server/tests/it/state_changes.rs+` |`+client/src/lib/changes.ts+` +
+`+client/src/lib/connection.ts+` +
+`+server/src/changes.rs+` +
+`+server/src/updates.rs+` +
+`+server/src/web.rs+`
+|<<FR-1501,FR-1501>> |Full state on connect and on request |implemented |<<NEED-002,NEED-002>> |<<US-851,US-851>> |<<ADR-0170,ADR-0170>> |<<TC-352,TC-352>> +
+`+client/tests/state-changes.test.ts+` +
+`+server/tests/it/state_changes.rs+` |`+client/src/lib/connection.ts+` +
+`+server/src/updates.rs+` +
+`+server/src/web.rs+`
+|<<FR-1502,FR-1502>> |Notice a missed change |implemented |<<NEED-002,NEED-002>> |<<US-851,US-851>> |<<ADR-0170,ADR-0170>> |<<TC-352,TC-352>> +
+`+client/tests/state-changes.test.ts+` +
+`+server/tests/it/state_changes.rs+` |`+client/src/lib/changes.ts+` +
+`+client/src/lib/connection.ts+` +
+`+server/src/updates.rs+` +
+`+server/src/web.rs+`
+|<<FR-1503,FR-1503>> |Full state at a fixed interval |implemented |<<NEED-002,NEED-002>> |<<US-851,US-851>> |<<ADR-0170,ADR-0170>> |<<TC-352,TC-352>> +
+`+server/tests/it/state_changes.rs+` |`+server/src/updates.rs+` +
+`+server/src/web.rs+`
+|<<FR-1504,FR-1504>> |At most one state update per device in 50 ms |implemented |<<NEED-002,NEED-002>>, <<NEED-017,NEED-017>> |<<US-850,US-850>> |<<ADR-0170,ADR-0170>> |<<TC-350,TC-350>> +
+`+server/tests/it/state_changes.rs+` |`+server/src/updates.rs+` +
+`+server/src/web.rs+`
+|<<FR-1505,FR-1505>> |A device sends control moves at most once per frame period |implemented |<<NEED-002,NEED-002>>, <<NEED-017,NEED-017>> |<<US-850,US-850>> |<<ADR-0170,ADR-0170>> |<<TC-350,TC-350>> +
+`+client/tests/control-moves.test.ts+` |`+client/src/lib/connection.ts+` +
+`+client/src/lib/moves.ts+` +
+`+server/src/web.rs+`
+|<<FR-1506,FR-1506>> |The moving control follows the operator |implemented |<<NEED-002,NEED-002>> |<<US-852,US-852>> |<<ADR-0170,ADR-0170>> |`+client/tests/hold.test.ts+` |`+client/src/FixtureProperties.svelte+` +
+`+client/src/GroupMixer.svelte+` +
+`+client/src/GroupStrips.svelte+` +
+`+client/src/Masters.svelte+` +
+`+client/src/PositionPad.svelte+` +
+`+client/src/components/LiveControl.svelte+` +
+`+client/src/effects/InstancePopup.svelte+` +
+`+client/src/lib/hold.svelte.ts+` +
+`+client/src/phone/PhoneChannels.svelte+` +
+`+client/src/phone/PhoneControl.svelte+` +
+`+client/src/screens/ChannelsScreen.svelte+`
+|<<FR-1507,FR-1507>> |Bytes to devices in the performance display |implemented |<<NEED-017,NEED-017>> |<<US-850,US-850>> |– |`+client/tests/traffic.test.ts+` +
+`+server/tests/it/state_changes.rs+` |`+client/src/App.svelte+` +
+`+client/src/lib/connection.ts+` +
+`+client/src/lib/phonesettings.ts+` +
+`+client/src/phone/PhoneSettings.svelte+` +
+`+client/src/screens/SettingsScreen.svelte+` +
+`+client/src/screens/settings/Traffic.svelte+` +
+`+server/src/updates.rs+` +
+`+server/src/web.rs+`
+|<<FR-1508,FR-1508>> |Outdated while the full state is missing |implemented |<<NEED-002,NEED-002>> |<<US-851,US-851>> |<<ADR-0170,ADR-0170>> |<<TC-352,TC-352>> +
+`+client/tests/state-changes.test.ts+` |`+client/src/lib/connection.ts+`
 |<<FR-1509,FR-1509>> |The action "No scene" (only clears the current scene) |implemented |<<NEED-079,NEED-079>>, <<NEED-081,NEED-081>> |<<US-805,US-805>> |– |`+client/tests/state-slot.test.ts+` +
 `+server/tests/it/no_scene.rs+` |`+client/src/lib/buttonactions.ts+` +
 `+client/src/lib/controls.ts+` +
@@ -3064,11 +3105,15 @@
 `+server/src/threads.rs+` +
 `+server/src/web.rs+`
 |<<NFR-120,NFR-120>> |No colour literal outside app.css |draft |<<NEED-056,NEED-056>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |– |–
-|<<NFR-130,NFR-130>> |Bytes per device during a fader sweep |draft |<<NEED-002,NEED-002>>, <<NEED-017,NEED-017>> |<<US-850,US-850>> |<<ADR-0170,ADR-0170>> |<<TC-350,TC-350>> |–
-|<<NFR-131,NFR-131>> |Another device follows a fader sweep |draft |<<NEED-002,NEED-002>> |<<US-850,US-850>> |<<ADR-0170,ADR-0170>> |<<TC-350,TC-350>> +
-<<TC-351,TC-351>> |–
-|<<NFR-132,NFR-132>> |Every device ends at the server's state |draft |<<NEED-002,NEED-002>> |<<US-851,US-851>> |<<ADR-0170,ADR-0170>> |<<TC-352,TC-352>> |–
-|<<NFR-133,NFR-133>> |State updates cost little on a Raspberry Pi 4 |draft |<<NEED-017,NEED-017>> |<<US-850,US-850>> |<<ADR-0170,ADR-0170>> |<<TC-351,TC-351>> |–
+|<<NFR-130,NFR-130>> |Bytes per device during a fader sweep |implemented |<<NEED-002,NEED-002>>, <<NEED-017,NEED-017>> |<<US-850,US-850>> |<<ADR-0170,ADR-0170>> |<<TC-350,TC-350>> +
+`+server/tests/it/state_changes.rs+` |–
+|<<NFR-131,NFR-131>> |Another device follows a fader sweep |implemented |<<NEED-002,NEED-002>> |<<US-850,US-850>> |<<ADR-0170,ADR-0170>> |<<TC-350,TC-350>> +
+<<TC-351,TC-351>> +
+`+server/tests/it/state_changes.rs+` |`+server/src/web.rs+`
+|<<NFR-132,NFR-132>> |Every device ends at the server's state |implemented |<<NEED-002,NEED-002>> |<<US-851,US-851>> |<<ADR-0170,ADR-0170>> |<<TC-352,TC-352>> +
+`+client/tests/state-changes.test.ts+` +
+`+server/tests/it/state_changes.rs+` |–
+|<<NFR-133,NFR-133>> |State updates cost little on a Raspberry Pi 4 |approved |<<NEED-017,NEED-017>> |<<US-850,US-850>> |<<ADR-0170,ADR-0170>> |<<TC-351,TC-351>> |–
 |===
 
 == Questions

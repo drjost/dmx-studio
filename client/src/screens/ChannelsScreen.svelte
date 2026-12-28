@@ -21,6 +21,7 @@
   } from "../lib/viewbar";
   import Panel from "./Panel.svelte";
   import "./board.css";
+  import { createHold } from "../lib/hold.svelte";
   import type { Attribute } from "../protocol/Attribute";
   import type { ClientMessage } from "../protocol/ClientMessage";
   import {
@@ -182,14 +183,28 @@
     for (const m of messages) ctx.send(m);
   }
 
+  // @req FR-1506
+  const hold = createHold();
+  const faderKey = (fader: Fader) => `${universe}/${fader.addresses.join("/")}`;
+  const groupKey = (group: string, channel: string) => `group/${group}/${channel}`;
+  const groupByte = (group: string, channel: string) =>
+    Math.round(
+      (strips.find((s) => s.group === group)?.channels.find((c) => c.name === channel)?.level ??
+        0) * 2.55,
+    );
+
   // @req FR-339
   function move(fader: Fader, event: Event) {
-    sendAll(faderMessages(universe, fader, Number((event.target as HTMLInputElement).value)));
+    const value = Number((event.target as HTMLInputElement).value);
+    hold.move(faderKey(fader), value, () => faderValue(values, fader));
+    sendAll(faderMessages(universe, fader, value));
   }
 
   // @req FR-345, FR-379
   function moveGroup(group: string, channel: string, event: Event) {
-    const level = Math.round(Number((event.target as HTMLInputElement).value) / 2.55);
+    const value = Number((event.target as HTMLInputElement).value);
+    hold.move(groupKey(group, channel), value, () => groupByte(group, channel));
+    const level = Math.round(value / 2.55);
     ctx.send(groupChannelFaderMessage(group, channel, level));
   }
 
@@ -198,6 +213,7 @@
   function setSelected(attribute: Attribute, event: Event) {
     const level = Number((event.target as HTMLInputElement).value);
     // @req FR-535
+    hold.move(`selected/${attribute}`, level, () => levelOf(ctx.show, ctx.selection, attribute));
     ctx.send(propertyMessage(ctx.selection, attribute, level));
   }
 </script>
@@ -357,12 +373,20 @@
                           step="1"
                           aria-label={`${strip.group} › ${c.label ?? c.name}`}
                           style={`accent-color: ${look.colour}; --fader-fill: ${look.colour}`}
-                          value={Math.round((c.level ?? 0) * 2.55)}
+                          value={hold.show(
+                            groupKey(strip.group, c.name),
+                            Math.round((c.level ?? 0) * 2.55),
+                          )}
                           oninput={(e) => moveGroup(strip.group, c.name, e)}
                         />
                       </div>
                       <span class="mono val" style={`color: ${set ? look.colour : "#a0a8b4"}`}>
-                        {set ? Math.round((c.level ?? 0) * 2.55) : "–"}
+                        {set
+                          ? hold.show(
+                              groupKey(strip.group, c.name),
+                              Math.round((c.level ?? 0) * 2.55),
+                            )
+                          : "–"}
                       </span>
                       <span class="mono pct">
                         {set ? `${Math.round(c.level ?? 0)}%` : "not set"}
@@ -467,7 +491,8 @@
                   </div>
                 {/if}
                 <div class="chans">
-                  {#each block.faders as { fader, value, fraction, look, hand } (fader.addresses.join("/"))}
+                  {#each block.faders as { fader, value: live, fraction, look, hand } (fader.addresses.join("/"))}
+                    {const value = $derived(hold.show(faderKey(fader), live))}
                     {const paint = $derived(channelPaint(look, fraction))}
                     {const source = $derived(channelSource(report, fader, hand))}
                     <div
@@ -632,10 +657,17 @@
               min="0"
               max="100"
               step="1"
-              value={levelOf(ctx.show, ctx.selection, attribute)}
+              value={hold.show(
+                `selected/${attribute}`,
+                levelOf(ctx.show, ctx.selection, attribute),
+              )}
               oninput={(e) => setSelected(attribute, e)}
             />
-            <output>{Math.round(levelOf(ctx.show, ctx.selection, attribute))} %</output>
+            <output>
+              {Math.round(
+                hold.show(`selected/${attribute}`, levelOf(ctx.show, ctx.selection, attribute)),
+              )} %
+            </output>
           </label>
         {/each}
       </div>

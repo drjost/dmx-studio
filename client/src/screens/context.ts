@@ -7,6 +7,7 @@ import type { FixtureType } from "../protocol/FixtureType";
 import type { FlowReport } from "../protocol/FlowReport";
 import type { Found } from "../protocol/Found";
 import type { NetworkStatus } from "../protocol/NetworkStatus";
+import type { DeviceTraffic } from "../protocol/DeviceTraffic";
 import type { NodeList } from "../protocol/NodeList";
 import type { State } from "../protocol/State";
 import type { ProjectList } from "../lib/connection";
@@ -52,6 +53,8 @@ export interface ScreenContext {
   effectLibrary?: string[];
   /** The node list of the server (ADR-0031). */
   nodes: NodeList | undefined;
+  /** What the server sends to each device (FR-1507). */
+  traffic?: DeviceTraffic[];
   /**
    * The network settings, when they came, and whether this device could not
    * reach the new web port (FR-045, FR-046).

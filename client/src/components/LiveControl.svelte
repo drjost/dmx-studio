@@ -48,6 +48,7 @@
   import { controlTag, recallSceneMessage, sceneMark, sceneSummary } from "../lib/scenes";
   import { scenesView } from "../lib/scenesview.svelte";
   import { useStripe } from "../lib/stripe.svelte";
+  import { createHold } from "../lib/hold.svelte";
   import { isDisplay } from "../lib/displays";
   import DisplayControl from "./DisplayControl.svelte";
   import ColourGrid from "./ColourGrid.svelte";
@@ -184,11 +185,10 @@
   // What the fixtures show, else the position moved here until the server reports it, else the
   // position the server kept for every device (FR-401, FR-009).
   const kept = $derived(rememberedLevel(control, show));
-  const level = $derived(derivedLevel(control, show, selection) ?? moved ?? kept ?? 0);
-  $effect(() => {
-    if (moved !== undefined && kept !== undefined && Math.abs(kept - moved) < 0.5)
-      moved = undefined;
-  });
+  // @req FR-1506: the position set here is held until the server confirms it.
+  const positions = createHold();
+  const reported = () => derivedLevel(control, show, selection) ?? rememberedLevel(control, show);
+  const level = $derived(positions.show("level", reported() ?? moved ?? 0));
   const knob = $derived(dial(level, travelOf(control)));
   // @req FR-722: the output of the channel while another source wins.
   const mark = $derived(channelMark(control, show));
@@ -202,6 +202,7 @@
   function fade(event: Event) {
     const value = Number((event.target as HTMLInputElement).value);
     moved = value;
+    positions.move("level", value, reported);
     send(positionMessage(control, value));
     sendAll(levelMessages(control, show, selection, value));
   }
@@ -212,12 +213,14 @@
   function crossfade(event: Event) {
     const position = Number((event.target as HTMLInputElement).value);
     moved = position;
+    positions.move("cross", position, () => rememberedLevel(control, show));
     send(positionMessage(control, position));
     send({ type: "MoveCrossfader", crossfader: crossNumber, position });
   }
   function pickNext(event: Event) {
     const value = (event.target as HTMLSelectElement).value;
     moved = 0;
+    positions.move("cross", 0, () => rememberedLevel(control, show));
     send(positionMessage(control, 0));
     send({ type: "SetNextScene", crossfader: crossNumber, scene: value === "" ? null : value });
   }
@@ -231,8 +234,19 @@
   let dragging = $state(false);
   // @req FR-726, FR-722: a picker on the colour of a group shows that colour.
   const remote = $derived(remoteColour(control, show));
+  /** Whether the server's colour is the one picked on the wheel here. */
+  function confirmed(): number {
+    if (!remote || !point) return 0;
+    const { hue, saturation } = hueSaturation(remote);
+    const angle = ((hue - 90) * Math.PI) / 180;
+    const x = 0.5 + (Math.cos(angle) * saturation) / 200;
+    const y = 0.5 + (Math.sin(angle) * saturation) / 200;
+    return Math.hypot(x - point.x, y - point.y) < 0.02 ? 1 : 0;
+  }
+  // @req FR-1506
+  const wheelHeld = $derived(dragging || positions.show("wheel", 0) === 1);
   const wheelPoint = $derived.by(() => {
-    if (!remote || dragging) return point;
+    if (!remote || wheelHeld) return point;
     const { hue, saturation } = hueSaturation(remote);
     const angle = ((hue - 90) * Math.PI) / 180;
     return {
@@ -240,7 +254,7 @@
       y: 0.5 + (Math.sin(angle) * saturation) / 200,
     };
   });
-  const wheelSwatch = $derived(remote && !dragging ? cssColour(remote) : picked);
+  const wheelSwatch = $derived(remote && !wheelHeld ? cssColour(remote) : picked);
   function pointer(event: PointerEvent, wheel: boolean) {
     if (event.type === "pointerdown") {
       (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
@@ -263,6 +277,7 @@
       y: 0.5 + (dy / Math.max(Math.hypot(dx, dy), 1e-6)) * radius * 0.5,
     };
     picked = wheelColour(hue, radius);
+    positions.move("wheel", 1, confirmed);
     sendAll(pickerMessages(control, show, selection, Math.round(hue), Math.round(radius * 100)));
   }
 
@@ -394,7 +409,7 @@
           min="0"
           max="100"
           step="1"
-          value={moved ?? kept ?? 0}
+          value={positions.show("cross", kept ?? moved ?? 0)}
           oninput={crossfade}
           aria-label={`Crossfade from ${crossCurrent} to ${next}`}
         />

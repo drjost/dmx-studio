@@ -10,6 +10,7 @@
   import { createShowTap, tapTempoMessage, tempoText } from "./lib/tempo";
   import { sessionActive, stopAllMessage } from "./lib/session";
   import SceneBlock from "./components/SceneBlock.svelte";
+  import { createHold } from "./lib/hold.svelte";
 
   let {
     show,
@@ -22,12 +23,18 @@
   } = $props();
 
   const taps = createShowTap();
+  // @req FR-1506
+  const hold = createHold();
+  const grandMaster = $derived(hold.show("grand", show.grand_master));
+  const speed = $derived(hold.show("speed", show.speed_master ?? 100));
   const full = $derived(place !== "top");
   const running = $derived((show.running_effects?.length ?? 0) + (sessionActive(show) ? 1 : 0));
 
   // @req FR-202
   function setGrandMaster(event: Event) {
-    send(grandMasterMessage(Number((event.target as HTMLInputElement).value)));
+    const level = Number((event.target as HTMLInputElement).value);
+    hold.move("grand", level, () => show.grand_master);
+    send(grandMasterMessage(level));
   }
 
   // @req FR-503, FR-991, FR-451
@@ -44,7 +51,9 @@
 
   // @req FR-106
   function setSpeed(event: Event) {
-    send({ type: "SetSpeedMaster", level: Number((event.target as HTMLInputElement).value) });
+    const level = Number((event.target as HTMLInputElement).value);
+    hold.move("speed", level, () => show.speed_master ?? 100);
+    send({ type: "SetSpeedMaster", level });
   }
 </script>
 
@@ -53,7 +62,7 @@
   <!-- The fixed strip of Live and Session as on the board: a tall grand master, big Blackout and
        Freeze, Stop all with its count, and at the bottom Tap and Speed (ADR-0090). -->
   <div class="masters strip" role="group" aria-label="Masters">
-    <div class={["gmbox", { lowered: show.grand_master < 100 }]}>
+    <div class={["gmbox", { lowered: grandMaster < 100 }]}>
       <span class="cap">Grand master</span>
       <input
         class="vf fader-vertical"
@@ -61,11 +70,11 @@
         min="0"
         max="100"
         step="1"
-        value={show.grand_master}
+        value={grandMaster}
         aria-label="Grand master"
         oninput={setGrandMaster}
       />
-      <span class="mono gmvalue">{Math.round(show.grand_master)}%</span>
+      <span class="mono gmvalue">{Math.round(grandMaster)}%</span>
     </div>
     <!-- @req FR-1128 -->
     <SceneBlock {show} {send} editable />
@@ -105,13 +114,13 @@
     </button>
     <label class="speed">
       Speed
-      <span class="mono">{Math.round(show.speed_master ?? 100)}%</span>
+      <span class="mono">{Math.round(speed)}%</span>
       <input
         type="range"
         min="0"
         max="200"
         step="1"
-        value={show.speed_master ?? 100}
+        value={speed}
         aria-label="Speed master"
         oninput={setSpeed}
       />
@@ -124,14 +133,14 @@
            so that the grand master keeps its width (FR-503). -->
       <SceneBlock {show} {send} editable={false} />
     {/if}
-    <label class={["master", { lowered: show.grand_master < 100 }]}>
-      <span class="gm">GM <span class="mono value">{Math.round(show.grand_master)}%</span></span>
+    <label class={["master", { lowered: grandMaster < 100 }]}>
+      <span class="gm">GM <span class="mono value">{Math.round(grandMaster)}%</span></span>
       <input
         type="range"
         min="0"
         max="100"
         step="1"
-        value={show.grand_master}
+        value={grandMaster}
         aria-label="Grand master"
         oninput={setGrandMaster}
       />
