@@ -1,4 +1,4 @@
-// "No scene": leaving the current scene (US-805, FR-1418, FR-1420).
+// "No scene": leaving the current scene (US-805, FR-1509, FR-1420).
 
 use crate::common;
 
@@ -57,9 +57,9 @@ fn dimmer(engine: &Engine, at: Instant) -> u8 {
     engine.frame_at(at).universe(1)[0]
 }
 
-// @req US-805, FR-1418, FR-1420
+// @req US-805, FR-1509, FR-1420
 #[test]
-fn leaving_the_scene_fades_its_look_out_and_leaves_the_controls() {
+fn leaving_the_scene_changes_no_value() {
     let (mut engine, spot, t0) = rig();
     assert_eq!(dimmer(&engine, t0), 204);
 
@@ -68,21 +68,53 @@ fn leaving_the_scene_fades_its_look_out_and_leaves_the_controls() {
     assert_eq!(engine.current_scene(), None);
     assert_eq!(engine.status_scene(), None);
     assert!(!engine.scene_modified());
-    engine.tick(t0 + SEC);
-    assert_eq!(dimmer(&engine, t0 + SEC), 102, "half way");
-    engine.tick(t0 + 3 * SEC);
-    assert_eq!(dimmer(&engine, t0 + 3 * SEC), 0);
-    assert_eq!(engine.level(spot, Attribute::Intensity), None);
+    for after in [Duration::ZERO, SEC, 3 * SEC] {
+        engine.tick(t0 + after);
+        assert_eq!(dimmer(&engine, t0 + after), 204);
+    }
+    assert_eq!(
+        engine.level(spot, Attribute::Intensity),
+        Some(Percent(80.0))
+    );
     assert_eq!(engine.control_level("Haze"), Some(40.0));
 }
 
-// @req FR-1418
+// @req FR-1509
 #[test]
-fn leaving_takes_the_time_of_a_fade_time_action() {
+fn leaving_ignores_the_time_of_a_fade_time_action() {
     let (mut engine, _, t0) = rig();
     engine.set_recall_fade(Some(Duration::ZERO));
     engine.leave_scene(t0);
-    assert_eq!(dimmer(&engine, t0), 0);
+    engine.tick(t0 + SEC);
+    assert_eq!(dimmer(&engine, t0 + SEC), 204);
+}
+
+// @req FR-1509
+#[test]
+fn a_running_recall_fade_goes_on() {
+    let (mut engine, spot, t0) = rig();
+    engine.set(&[spot], Attribute::Intensity, Percent(0.0));
+    engine.recall_scene("Scene 1", t0).unwrap();
+    engine.tick(t0 + SEC);
+    assert_eq!(dimmer(&engine, t0 + SEC), 102, "half way");
+
+    engine.leave_scene(t0 + SEC);
+
+    assert_eq!(dimmer(&engine, t0 + SEC), 102);
+    engine.tick(t0 + 3 * SEC);
+    assert_eq!(dimmer(&engine, t0 + 3 * SEC), 204);
+}
+
+// @req FR-1509
+#[test]
+fn leaving_does_not_end_the_fallback_look() {
+    let (mut engine, _, t0) = rig();
+    engine.set_fallback(Some("Scene 1")).unwrap();
+    engine.activate_fallback(t0).unwrap();
+
+    engine.leave_scene(t0);
+
+    assert!(engine.fallback_active());
 }
 
 // @req US-805, FR-1420

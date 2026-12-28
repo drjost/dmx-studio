@@ -3985,7 +3985,8 @@ Asked:: 2026-12-28, agent (review remark 11)
 Recommended:: Release the look of the scene (the fixture channel values stored with it, FR-1141), so those channels fall back to their other sources or defaults; clear the current mark. Options: (a) release the look and clear the mark; (b) only clear the mark, the output stays exactly as it is.
 Answer:: Release the look, as recommended.
 Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
-Applied in:: <<FR-1418>>
+Revised:: Option (b), only clear the mark, no value changes: "No scene just clears the scene mark and therefore the buttons to save or overwrite the scene. No values should change. Basically a precaution". drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1418>>, <<FR-1509>>
 
 [#Q-721]
 == Q-721: "No scene": with a fade or at once?
@@ -3995,6 +3996,7 @@ Asked:: 2026-12-28, agent (review remark 11)
 Recommended:: Over the fade time of the scene that was current, or the time of a "Fade time" action (FR-1060) when set; at once when that time is 0. Options: (a) as recommended; (b) always at once.
 Answer:: Over the scene's fade time (or a Fade time action), as recommended.
 Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Revised:: Moot: with Q-720 revised "No scene" changes no value, so there is nothing to fade. drjost, 2026-12-28 (in chat with the coordinator)
 Applied in:: <<FR-1418>>
 
 [#Q-722]
@@ -4005,7 +4007,7 @@ Asked:: 2026-12-28, agent (review remark 11)
 Recommended:: They stay where they are: they are the operator's controls now and keep driving their targets. Options: (a) stay; (b) faders and knobs the scene held go to 0 and its effect instances stop; (c) go back to where they were before the scene was recalled (needs a history of each recall).
 Answer:: Controls, effects and the palette stay where they are, as recommended.
 Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
-Applied in:: <<FR-1418>>
+Applied in:: <<FR-1418>>, <<FR-1509>>
 
 [#Q-760]
 == Q-760: What does "effect" mean in the UI?

@@ -13055,7 +13055,7 @@ Source:: drjost, 2026-12-28 (review remark 10; answers to Q-718 and Q-719); Q-71
 
 [#FR-1418]
 === FR-1418: The action "No scene"
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-081>>, <<NEED-079>>
 Priority:: should
@@ -13070,6 +13070,8 @@ Decided with Q-720, Q-721 and Q-722 (drjost, 2026-12-28).
 
 Source:: drjost, 2026-12-28 (review remark 11: "make a control to switch to \"no scene\""); Q-720, Q-721, Q-722
 
+Replaced by:: <<FR-1509>>
+
 [#FR-1419]
 === FR-1419: "No scene" in the Scenes panel and the SCENE block
 Status:: implemented
@@ -13079,7 +13081,7 @@ Priority:: should
 
 The system shall offer "No scene" as the first entry of the list of the
 Scenes panel (above Default) with a button that does what the action "No
-scene" does (FR-1418), and as the first choice of the scene picker of the
+scene" does (FR-1509), and as the first choice of the scene picker of the
 SCENE block (FR-1128).
 
 Source:: drjost, 2026-12-28 (review remark 11); refines FR-1128, FR-1133
@@ -13107,13 +13109,28 @@ Traces to:: <<NEED-012>>, <<NEED-081>>
 Priority:: could
 
 When a MIDI button linked to the function "No scene" is pressed, the system
-shall do what the action "No scene" does (FR-1418), the assignment of a
+shall do what the action "No scene" does (FR-1509), the assignment of a
 MIDI control (FR-031) offering this function.
 
 A MIDI button linked to a Live button with the action runs it by FR-1069
 (Q-711: both).
 
 Source:: drjost, 2026-12-28 (review remark 11); Q-711; refines FR-031, FR-032
+
+[#FR-1509]
+=== FR-1509: The action "No scene" (only clears the current scene)
+Status:: approved
+Approved by:: drjost, 2026-12-28
+Traces to:: <<NEED-081>>, <<NEED-079>>
+Priority:: should
+
+When a button runs the action "No scene", the system shall make no scene
+current and shall change no value, fade or source.
+
+A precaution: without a current scene no scene can be saved or overwritten
+by accident (Q-720 as revised, Q-722).
+
+Source:: drjost, 2026-12-28 (in chat with the coordinator: "No scene just clears the scene mark and therefore the buttons to save or overwrite the scene. No values should change. Basically a precaution"); Q-720, Q-722
 
 == UI names, wording and colours
 
