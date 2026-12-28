@@ -80,6 +80,11 @@ sends?: Array<TargetSend>,
  */
 rows?: Array<LinkRow>, 
 /**
+ * Whether the presses of a button, scene list or colour row are
+ * ignored; every placement of a control has the same (FR-1466).
+ */
+muted?: boolean, 
+/**
  * One placement of a control: the linked controls with the same name,
  * in this or another layout, are the same control (FR-717, FR-718).
  */
@@ -123,9 +128,4 @@ on_symbol?: ButtonSymbol,
 /**
  * The number of the number badge, 1 to 99 (FR-1457).
  */
-badge?: number, 
-/**
- * Whether the presses of a button, scene list or colour row are
- * ignored; every placement of a control has the same (FR-1466).
- */
-muted?: boolean, };
+badge?: number, };

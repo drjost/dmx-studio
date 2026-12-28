@@ -593,6 +593,9 @@ mod v1 {
         /// The link rows (FR-1220); format 4.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub rows: Vec<crate::layouts::LinkRow>,
+        /// The mute of a source (FR-1285); format 4.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        pub muted: bool,
         /// A placement of a linked control (FR-717); false in older files.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         pub linked: bool,
@@ -619,8 +622,6 @@ mod v1 {
         pub on_symbol: Option<crate::layouts::ButtonSymbol>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         pub badge: Option<u8>,
-        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-        pub muted: bool,
     }
 
     #[derive(Debug, Serialize, Deserialize)]
@@ -821,6 +822,7 @@ fn from_v1_layout(layout: v1::Layout) -> Layout {
                         shape: c.shape,
                         sends: c.sends,
                         rows: c.rows,
+                        muted: c.muted,
                         linked: c.linked,
                         display: c.display,
                         indicator: c.indicator,
@@ -831,7 +833,6 @@ fn from_v1_layout(layout: v1::Layout) -> Layout {
                         symbol: c.symbol,
                         on_symbol: c.on_symbol,
                         badge: c.badge,
-                        muted: c.muted,
                     })
                     .collect(),
             })
@@ -1084,6 +1085,7 @@ fn to_v1(project: &Project) -> v1::File {
                                 shape: c.shape.clone(),
                                 sends: c.sends.clone(),
                                 rows: c.rows.clone(),
+                                muted: c.muted,
                                 linked: c.linked,
                                 display: c.display.clone(),
                                 indicator: c.indicator.clone(),
@@ -1094,7 +1096,6 @@ fn to_v1(project: &Project) -> v1::File {
                                 symbol: c.symbol,
                                 on_symbol: c.on_symbol,
                                 badge: c.badge,
-                                muted: c.muted,
                             })
                             .collect(),
                     })

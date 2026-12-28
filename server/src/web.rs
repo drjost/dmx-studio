@@ -503,11 +503,6 @@ pub enum ClientMessage {
     SetGrandMaster {
         level: f32,
     },
-    /// Mutes or unmutes a button, scene list or colour row (FR-1466).
-    SetControlMute {
-        control: String,
-        on: bool,
-    },
     /// Remembers the position of a fader or knob, so that every device shows it (FR-401, FR-009).
     SetControlLevel {
         control: String,
@@ -786,6 +781,11 @@ pub enum ClientMessage {
     /// Mutes or unmutes a group or a fixture (FR-366).
     SetMute {
         target: MuteTarget,
+        on: bool,
+    },
+    /// Mutes or unmutes a button, scene list or colour row (FR-1466).
+    SetControlMute {
+        control: String,
         on: bool,
     },
     /// Solos or ends the solo of a group or a fixture (FR-367).
@@ -1217,6 +1217,10 @@ impl TryFrom<ClientMessage> for Command {
                 processing,
             },
             ClientMessage::SetMute { target, on } => Command::SetMute { target, on },
+            // @req FR-1466
+            ClientMessage::SetControlMute { control, on } => {
+                Command::SetControlMute { control, on }
+            }
             ClientMessage::SetSolo { target, on } => Command::SetSolo { target, on },
             ClientMessage::SetGroupMaster { group, level } => Command::SetGroupMaster {
                 group,
@@ -1284,10 +1288,6 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::SetGrandMaster { level } => Command::SetGrandMaster {
                 level: Percent(level),
             },
-            // @req FR-1466
-            ClientMessage::SetControlMute { control, on } => {
-                Command::SetControlMute { control, on }
-            }
             ClientMessage::SetControlLevel { control, level } => {
                 Command::SetControlLevel { control, level }
             }

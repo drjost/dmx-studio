@@ -809,6 +809,11 @@ pub struct Control {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<LinkRow>>")]
     pub rows: Vec<LinkRow>,
+    /// Whether the presses of a button, scene list or colour row are
+    /// ignored; every placement of a control has the same (FR-1466).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub muted: bool,
     /// One placement of a control: the linked controls with the same name,
     /// in this or another layout, are the same control (FR-717, FR-718).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -857,11 +862,6 @@ pub struct Control {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub badge: Option<u8>,
-    /// Whether the presses of a button, scene list or colour row are
-    /// ignored; every placement of a control has the same (FR-1466).
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[ts(optional, as = "Option<bool>")]
-    pub muted: bool,
 }
 
 impl Control {
@@ -1125,6 +1125,7 @@ impl Control {
             shape: None,
             sends: Vec::new(),
             rows: Vec::new(),
+            muted: false,
             linked: false,
             display: None,
             scenes: Vec::new(),
@@ -1134,7 +1135,6 @@ impl Control {
             symbol: None,
             on_symbol: None,
             badge: None,
-            muted: false,
         }
     }
 }

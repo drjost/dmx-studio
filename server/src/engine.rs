@@ -37,6 +37,7 @@ mod channel_value;
 mod effect_targets;
 mod effects;
 mod link_rows;
+mod source_mute;
 pub use effects::{EffectCellError, EffectRate, QueuedEffect};
 mod mixing;
 mod reports;
@@ -2770,47 +2771,6 @@ impl Engine {
         Ok(())
     }
 
-    /// Mutes or unmutes every placement of a button, scene list or colour
-    /// row, whose presses the devices then ignore.
-    // @req FR-1466
-    pub fn set_control_mute(&mut self, name: &str, on: bool) -> Result<(), EngineError> {
-        let mut found = false;
-        for control in self
-            .layouts
-            .iter_mut()
-            .flat_map(|l| &mut l.pages)
-            .flat_map(|p| &mut p.controls)
-            .filter(|c| c.name == name && c.can_mute())
-        {
-            control.muted = on;
-            found = true;
-        }
-        if found {
-            Ok(())
-        } else {
-            Err(EngineError(format!(
-                "there is no button, scene list or colour row '{name}'"
-            )))
-        }
-    }
-
-    /// An edit of a layout does not change the mute of its controls, which
-    /// only "M" does.
-    // @req FR-1466
-    fn keep_control_mutes(&self, layout: &mut Layout) {
-        let muted: BTreeSet<&str> = self
-            .layouts
-            .iter()
-            .flat_map(|l| &l.pages)
-            .flat_map(|p| &p.controls)
-            .filter(|c| c.muted)
-            .map(|c| c.name.as_str())
-            .collect();
-        for control in layout.pages.iter_mut().flat_map(|p| &mut p.controls) {
-            control.muted = control.can_mute() && muted.contains(control.name.as_str());
-        }
-    }
-
     /// Removes the layout of this name.
     // @req FR-039
     pub fn delete_layout(&mut self, name: &str) -> Result<(), EngineError> {
@@ -4336,11 +4296,6 @@ pub enum Command {
     SetGrandMaster {
         level: Percent,
     },
-    /// Mutes or unmutes a button, scene list or colour row (FR-1466).
-    SetControlMute {
-        control: String,
-        on: bool,
-    },
     /// Remembers the position of a fader or knob for every device (FR-1228, FR-009).
     SetControlLevel {
         control: String,
@@ -4513,6 +4468,11 @@ pub enum Command {
     /// Mutes or unmutes a group or a fixture (FR-366).
     SetMute {
         target: MuteTarget,
+        on: bool,
+    },
+    /// Mutes or unmutes a button, scene list or colour row (FR-1466).
+    SetControlMute {
+        control: String,
         on: bool,
     },
     /// Solos or ends the solo of a group or a fixture (FR-367).
@@ -5448,6 +5408,7 @@ impl Worker {
                 self.engine.set_mute(target, on);
                 Ok(())
             }
+            Command::SetControlMute { control, on } => self.engine.set_control_mute(&control, on),
             Command::SetSolo { target, on } => {
                 self.engine.set_solo(target, on);
                 Ok(())
@@ -5635,7 +5596,6 @@ impl Worker {
                 Ok(())
             }
             // @req FR-1228, FR-009
-            Command::SetControlMute { control, on } => self.engine.set_control_mute(&control, on),
             Command::SetControlLevel { control, level } => {
                 self.engine.set_control_level(&control, level);
                 Ok(())
