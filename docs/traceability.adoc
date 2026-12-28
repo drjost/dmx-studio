@@ -1762,8 +1762,7 @@
 `+server/tests/it/effect_sources.rs+` +
 `+server/tests/it/effects_scheduling.rs+` |`+server/src/effects/plan.rs+` +
 `+server/src/engine/effects.rs+`
-|<<FR-821,FR-821>> |Keep definitions in the show and in a shared library |implemented |<<NEED-007,NEED-007>>, <<NEED-070,NEED-070>> |<<US-511,US-511>> |<<ADR-0113,ADR-0113>> |`+client/tests/viewbar-live.test.ts+` +
-`+server/tests/it/effects_library.rs+` +
+|<<FR-821,FR-821>> |Keep definitions in the show and in a shared library |implemented |<<NEED-007,NEED-007>>, <<NEED-070,NEED-070>> |<<US-511,US-511>> |<<ADR-0113,ADR-0113>> |`+server/tests/it/effects_library.rs+` +
 `+server/tests/it/effects_project.rs+` |`+client/src/effects/Definitions.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/store.rs+` +
@@ -2056,8 +2055,10 @@
 |<<FR-960,FR-960>> |Several targets of an instance |implemented |<<NEED-018,NEED-018>>, <<NEED-070,NEED-070>> |<<US-625,US-625>> |<<ADR-0122,ADR-0122>> |`+client/tests/effects-editor.test.ts+` +
 `+client/tests/effects-screen.test.ts+` +
 `+client/tests/effects-targets.test.ts+` +
+`+client/tests/effects-tree.test.ts+` +
 `+server/tests/it/effects_protocol.rs+` +
 `+server/tests/it/effects_targets.rs+` |`+client/src/effects/DefinitionEditor.svelte+` +
+`+client/src/effects/InstancePopup.svelte+` +
 `+client/src/lib/effects.ts+` +
 `+client/src/lib/effectscreen.ts+` +
 `+client/src/lib/mixing.ts+` +
@@ -2451,8 +2452,7 @@
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-1081,FR-1081>> |Fixed order of the zones of the view bar |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
 `+client/tests/viewbar-screens.test.ts+` +
-`+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+` +
-`+client/src/effects/Definitions.svelte+`
+`+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+`
 |<<FR-1082,FR-1082>> |Sub-views as one segmented control |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/phone-touch.test.ts+` +
 `+client/tests/viewbar-live.test.ts+` +
 `+client/tests/viewbar-screens.test.ts+` +
@@ -2462,7 +2462,6 @@
 `+client/src/lib/viewbar.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+client/src/screens/ConnectionsScreen.svelte+` +
-`+client/src/screens/EffectsScreen.svelte+` +
 `+client/src/screens/LiveScreen.svelte+` +
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-1083,FR-1083>> |One search field in the same place and width |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
@@ -2476,8 +2475,7 @@
 |<<FR-1084,FR-1084>> |At most one filled primary button |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
 `+client/tests/viewbar-screens.test.ts+` +
 `+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+`
-|<<FR-1085,FR-1085>> |Rare actions in the ⋯ menu |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
-`+client/tests/viewbar-screens.test.ts+` +
+|<<FR-1085,FR-1085>> |Rare actions in the ⋯ menu |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` +
 `+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+` +
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-1086,FR-1086>> |Legends and long hints in a ? popover |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
@@ -2507,7 +2505,6 @@
 `+client/tests/viewbar-screens.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/SignalFlowByControl.svelte+` +
 `+client/src/SignalFlowByFixture.svelte+` +
-`+client/src/effects/Definitions.svelte+` +
 `+client/src/effects/InstanceList.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+client/src/screens/ConnectionsScreen.svelte+` +
@@ -2526,12 +2523,8 @@
 `+client/src/SignalFlowByControl.svelte+` +
 `+client/src/SignalFlowByFixture.svelte+`
 |<<FR-1098,FR-1098>> |Mix defaults as the right panel of Signal flow |implemented |<<NEED-044,NEED-044>>, <<NEED-078,NEED-078>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` |`+client/src/SignalFlow.svelte+`
-|<<FR-1099,FR-1099>> |View bar of Effects, In the show |implemented |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` |`+client/src/effects/InstanceList.svelte+` +
-`+client/src/effects/RunningChips.svelte+` +
-`+client/src/screens/EffectsScreen.svelte+`
-|<<FR-1100,FR-1100>> |View bar of Effects, Definitions |implemented |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` |`+client/src/effects/DefinitionEditor.svelte+` +
-`+client/src/effects/Definitions.svelte+` +
-`+client/src/screens/EffectsScreen.svelte+`
+|<<FR-1099,FR-1099>> |View bar of Effects, In the show |obsolete |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |– |<<ADR-0126,ADR-0126>> |– |–
+|<<FR-1100,FR-1100>> |View bar of Effects, Definitions |obsolete |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |– |<<ADR-0126,ADR-0126>> |– |–
 |<<FR-1101,FR-1101>> |View bar of Connections |implemented |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/ConnectionsScreen.svelte+`
 |<<FR-1102,FR-1102>> |Settings and Projects without a view bar |implemented |<<NEED-016,NEED-016>>, <<NEED-031,NEED-031>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/ProjectsScreen.svelte+` +
 `+client/src/screens/SettingsScreen.svelte+`
@@ -2849,18 +2842,30 @@
 |<<FR-1288,FR-1288>> |Drag a knob up and down |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-707,US-707>> |– |– |–
 |<<FR-1289,FR-1289>> |A knob drag holds the pointer |draft |<<NEED-002,NEED-002>> |<<US-707,US-707>> |– |– |–
 |<<FR-1290,FR-1290>> |Change a knob with the keyboard |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-707,US-707>> |– |– |–
-|<<FR-1291,FR-1291>> |Effects tree as the left panel of Effects |draft |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-708,US-708>> |<<ADR-0137,ADR-0137>> |– |–
-|<<FR-1292,FR-1292>> |Start and stop an instance in the effects tree |draft |<<NEED-050,NEED-050>>, <<NEED-070,NEED-070>> |<<US-708,US-708>> |– |– |–
-|<<FR-1293,FR-1293>> |Start and stop all instances of an effect |draft |<<NEED-050,NEED-050>>, <<NEED-070,NEED-070>> |<<US-708,US-708>> |– |– |–
-|<<FR-1294,FR-1294>> |New instance from the effects tree |draft |<<NEED-070,NEED-070>> |<<US-708,US-708>> |– |– |–
-|<<FR-1295,FR-1295>> |New effect and library at the foot of the tree |draft |<<NEED-052,NEED-052>>, <<NEED-070,NEED-070>> |<<US-708,US-708>> |– |– |–
-|<<FR-1296,FR-1296>> |Menu of an effect node |draft |<<NEED-052,NEED-052>>, <<NEED-070,NEED-070>> |<<US-708,US-708>> |– |– |–
-|<<FR-1297,FR-1297>> |An effect node opens its definition |draft |<<NEED-070,NEED-070>> |<<US-708,US-708>> |– |– |–
-|<<FR-1298,FR-1298>> |An instance node shows the instances of its effect |draft |<<NEED-070,NEED-070>> |<<US-708,US-708>> |– |– |–
-|<<FR-1299,FR-1299>> |All instances |draft |<<NEED-070,NEED-070>> |<<US-708,US-708>> |– |– |–
-|<<FR-1300,FR-1300>> |One view bar for Effects |draft |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-708,US-708>> |<<ADR-0137,ADR-0137>> |– |–
-|<<FR-1301,FR-1301>> |Groups and fixtures as the right panel of Effects |draft |<<NEED-018,NEED-018>>, <<NEED-070,NEED-070>> |<<US-708,US-708>> |– |– |–
-|<<FR-1302,FR-1302>> |Search effects and instances |draft |<<NEED-070,NEED-070>> |<<US-708,US-708>> |– |– |–
+|<<FR-1291,FR-1291>> |Effects tree as the left panel of Effects |implemented |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-708,US-708>> |<<ADR-0137,ADR-0137>> |`+client/tests/effects-tree.test.ts+` |`+client/src/effects/EffectsTree.svelte+` +
+`+client/src/effects/InstanceList.svelte+`
+|<<FR-1292,FR-1292>> |Start and stop an instance in the effects tree |implemented |<<NEED-050,NEED-050>>, <<NEED-070,NEED-070>> |<<US-708,US-708>> |– |`+client/tests/effects-tree.test.ts+` |`+client/src/effects/EffectsTree.svelte+`
+|<<FR-1293,FR-1293>> |Start and stop all instances of an effect |implemented |<<NEED-050,NEED-050>>, <<NEED-070,NEED-070>> |<<US-708,US-708>> |– |`+client/tests/effects-tree.test.ts+` |`+client/src/effects/EffectsTree.svelte+`
+|<<FR-1294,FR-1294>> |New instance from the effects tree |implemented |<<NEED-070,NEED-070>> |<<US-708,US-708>> |– |`+client/tests/effects-tree.test.ts+` |`+client/src/effects/EffectsTree.svelte+`
+|<<FR-1295,FR-1295>> |New effect and library at the foot of the tree |implemented |<<NEED-052,NEED-052>>, <<NEED-070,NEED-070>> |<<US-708,US-708>> |– |`+client/tests/effects-tree.test.ts+` |`+client/src/effects/Definitions.svelte+` +
+`+client/src/effects/EffectsTree.svelte+`
+|<<FR-1296,FR-1296>> |Menu of an effect node |implemented |<<NEED-052,NEED-052>>, <<NEED-070,NEED-070>> |<<US-708,US-708>> |– |`+client/tests/effects-tree.test.ts+` |`+client/src/effects/Definitions.svelte+` +
+`+client/src/effects/EffectsTree.svelte+`
+|<<FR-1297,FR-1297>> |An effect node opens its definition |implemented |<<NEED-070,NEED-070>> |<<US-708,US-708>> |– |`+client/tests/effects-tree.test.ts+` |`+client/src/effects/Definitions.svelte+` +
+`+client/src/effects/EffectsTree.svelte+`
+|<<FR-1298,FR-1298>> |An instance node shows the instances of its effect |implemented |<<NEED-070,NEED-070>> |<<US-708,US-708>> |– |`+client/tests/effects-tree.test.ts+` |`+client/src/effects/EffectsTree.svelte+` +
+`+client/src/effects/InstanceList.svelte+`
+|<<FR-1299,FR-1299>> |All instances |implemented |<<NEED-070,NEED-070>> |<<US-708,US-708>> |– |`+client/tests/effects-tree.test.ts+` |`+client/src/effects/EffectsTree.svelte+` +
+`+client/src/effects/InstanceList.svelte+`
+|<<FR-1300,FR-1300>> |One view bar for Effects |implemented |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-708,US-708>> |<<ADR-0137,ADR-0137>> |`+client/tests/effects-tree.test.ts+` +
+`+client/tests/viewbar-live.test.ts+` |`+client/src/effects/InstanceList.svelte+` +
+`+client/src/effects/RunningChips.svelte+` +
+`+client/src/screens/EffectsScreen.svelte+`
+|<<FR-1301,FR-1301>> |Groups and fixtures as the right panel of Effects |implemented |<<NEED-018,NEED-018>>, <<NEED-070,NEED-070>> |<<US-708,US-708>> |– |`+client/tests/effects-tree.test.ts+` +
+`+client/tests/viewbar-live.test.ts+` |`+client/src/effects/InstanceList.svelte+`
+|<<FR-1302,FR-1302>> |Search effects and instances |implemented |<<NEED-070,NEED-070>> |<<US-708,US-708>> |– |`+client/tests/effects-tree.test.ts+` +
+`+client/tests/viewbar-live.test.ts+` |`+client/src/effects/EffectsTree.svelte+` +
+`+client/src/effects/InstanceList.svelte+`
 |<<FR-1303,FR-1303>> |Third-party notices in every release archive |draft |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |– |–
 |<<FR-1304,FR-1304>> |Content of the third-party notices |draft |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |– |–
 |<<FR-1305,FR-1305>> |Generate the notices with an own tool |draft |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |– |–
