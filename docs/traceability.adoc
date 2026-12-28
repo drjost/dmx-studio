@@ -2859,6 +2859,7 @@
 |<<FR-1282,FR-1282>> |Mute on the Live control |approved |<<NEED-015,NEED-015>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |– |`+client/tests/source-mute.test.ts+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/components/MuteButton.svelte+` +
 `+client/src/lib/mute.ts+` +
+`+client/src/phone/PhoneControl.svelte+` +
 `+server/src/engine/source_mute.rs+` +
 `+server/src/web.rs+`
 |<<FR-1283,FR-1283>> |Mute on an effect instance |implemented |<<NEED-045,NEED-045>>, <<NEED-070,NEED-070>> |<<US-705,US-705>> |– |`+client/tests/source-mute.test.ts+` +
@@ -2877,6 +2878,7 @@
 `+client/src/effects/EffectsTree.svelte+` +
 `+client/src/effects/InstanceRow.svelte+` +
 `+client/src/lib/bycontrol.ts+` +
+`+client/src/phone/PhoneControl.svelte+` +
 `+client/src/phone/PhoneEffects.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-1285,FR-1285>> |Keep the mute of a source in the show |implemented |<<NEED-011,NEED-011>>, <<NEED-045,NEED-045>> |<<US-706,US-706>> |<<ADR-0137,ADR-0137>> |`+server/tests/it/source_mute_show.rs+` |`+server/src/effects.rs+` +
