@@ -1,0 +1,18 @@
+[#US-870]
+= US-870: Scenes keep the XY pads, colour mixers and picker sliders
+Status:: draft
+Traces to:: <<FR-1520>>, <<FR-1521>>
+
+As a lighting operator, I want a scene to keep what my XY pads, colour
+mixers and colour picker sliders send to their linked fixtures, so that a
+recall brings back the positions and colours I saved and not only the
+faders.
+
+== Acceptance criteria
+
+* Given an XY pad linked to the group Movers at X 40 % and Y 75 %, when the operator saves the scene as new and opens its contents, then the pad is listed as a part with "X 40% · Y 75%".
+* Given that scene and the pad moved to X 10 % Y 10 %, when the operator recalls the scene with a fade of 2 s, then the pad moves to X 40 % Y 75 % over 2 s on every device and the movers' pan and tilt follow.
+* Given a scene that does not hold the colour mixer "Wash", when the operator recalls it, then the mixer and the colour of its fixtures stay as they are.
+* Given a colour picker in RGBW linked to the group PARs with its White slider at 128, when the operator saves into the current scene with the picker ticked under "Changed, not in the scene", moves the slider to 0 and recalls the scene, then the White slider and the white channel of the PARs go back to 128.
+* Given an XY pad without link rows that works on the selected fixtures, when the operator saves a scene, then what it set goes into the looks of those fixtures and the pad is no part.
+* Given a recall fading a colour mixer, when the operator moves the mixer during the fade, then the fade of the mixer ends at the hand position.

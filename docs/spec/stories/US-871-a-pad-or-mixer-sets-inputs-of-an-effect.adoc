@@ -1,0 +1,16 @@
+[#US-871]
+= US-871: An XY pad or colour mixer sets inputs of an effect
+Status:: draft
+Traces to:: <<FR-1522>>
+
+As a lighting operator, I want to link an effect to an XY pad or a colour
+mixer and have the pad or mixer set the effect's inputs, so that I can steer
+a running effect, such as the centre of a circle, from the Live page.
+
+== Acceptance criteria
+
+* Given the Move instance "Circle" with the inputs Centre pan and Centre tilt, when the operator adds it to an XY pad with "Choose effects…", then the pad gets the rows "X → Centre pan" and "Y → Centre tilt".
+* Given those rows, when the operator moves the pad to X 25 %, then Centre pan takes a quarter of its range and the circle moves; Signal flow names the pad as the source of the input.
+* Given a row "Y → Centre tilt", when the operator changes it to another input of the instance, then that input is fed from Y and Centre tilt keeps the last value the pad sent.
+* Given an instance with only Switch inputs, when the operator adds it to a colour mixer, then it is listed with "No inputs to feed" and no row.
+* Given an instance with one input that is not a Switch input, when the operator adds it to a colour mixer in RGB, then only "R → <input>" is added.
