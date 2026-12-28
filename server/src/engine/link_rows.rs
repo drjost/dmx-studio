@@ -346,6 +346,34 @@ impl Engine {
         }
     }
 
+    /// Brings what the rows send in line with the groups after a group
+    /// changed or went: a fixture that left the group of a row is released,
+    /// one that joined it gets the position of the fader or knob.
+    // @req FR-1228, FR-055, FR-056
+    pub(super) fn rebind_rows(&mut self) {
+        let by_control = self.rows_by_control();
+        for (name, rows) in &by_control {
+            let driven = self.driven(rows);
+            if let Some(values) = self.controls.get_mut(name) {
+                values.retain(|key, _| driven.channels.contains(key));
+            }
+        }
+        let controls: Vec<Control> = self
+            .layouts
+            .iter()
+            .flat_map(|l| &l.pages)
+            .flat_map(|p| &p.controls)
+            .filter(|c| c.is_level() && !c.rows.is_empty())
+            .cloned()
+            .collect();
+        let now = Instant::now();
+        for control in controls {
+            if let Some(level) = self.control_level(&control.name) {
+                self.drive_rows(&control, level, false, now);
+            }
+        }
+    }
+
     /// The shaping and send amount with which the control `name` feeds the
     /// input `input` of the instance `instance`.
     pub(super) fn input_row(
