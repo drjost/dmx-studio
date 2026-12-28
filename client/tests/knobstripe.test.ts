@@ -1,5 +1,6 @@
 // The colour stripe in a fader knob and what a fader shows there (US-600,
-// US-601; FR-900, FR-902 to FR-905).
+// US-601; FR-900, FR-904, FR-905,
+// FR-1462, FR-1468).
 import { describe, expect, it } from "vitest";
 import type { Attribute } from "../src/protocol/Attribute";
 import type { Control } from "../src/protocol/Control";
@@ -115,44 +116,47 @@ const lit = (id: number, values: number[]) => ({
   sources: [],
 });
 
-describe("the automatic stripe", () => {
-  // @req US-600, FR-902
+describe("the light of the first fixture", () => {
+  const light = (changes: Partial<Control> = {}) =>
+    fader({ indicator: { type: "FirstFixture" }, ...changes });
+
+  // @req US-600, FR-1468
   it("shows the first fixture of the first target in patch order", () => {
     const both = report({ fixtures: [lit(1, [0, 0, 255]), lit(2, [255, 0, 0])] });
 
-    expect(stripeQuery(fader(), show(), []).fixtures).toEqual([2]);
-    expect(knobStripe(fader(), show(), [], both)).toBe("rgb(255, 0, 0)");
+    expect(stripeQuery(light(), show(), []).fixtures).toEqual([2]);
+    expect(knobStripe(light(), show(), [], both)).toBe("rgb(255, 0, 0)");
   });
 
-  // @req US-600, FR-900, FR-902
+  // @req US-600, FR-900, FR-1468
   it("is as dark as the output, and white without colour channels", () => {
     const half = report({ fixtures: [lit(2, [128, 0, 0])] });
-    const dimmers = fader({ targets: [{ type: "Group", name: "Dimmers" }] });
+    const dimmers = light({ targets: [{ type: "Group", name: "Dimmers" }] });
     const white = report({ fixtures: [lit(3, [153])] });
 
-    expect(knobStripe(fader(), show(), [], half)).toBe("rgb(128, 0, 0)");
+    expect(knobStripe(light(), show(), [], half)).toBe("rgb(128, 0, 0)");
     expect(knobStripe(dimmers, show(), [], white)).toBe("rgb(153, 153, 153)");
-    expect(knobStripe(fader(), show(), [], report({ fixtures: [lit(2, [0, 0, 0])] }))).toBe(
+    expect(knobStripe(light(), show(), [], report({ fixtures: [lit(2, [0, 0, 0])] }))).toBe(
       "rgb(0, 0, 0)",
     );
   });
 
-  // @req US-600, FR-902
+  // @req US-600, FR-1468
   it("is there for a fixture target and for a raw link to a fixture channel", () => {
-    const one = fader({ targets: [{ type: "Fixture", fixture: 1 }] });
-    const raw = fader({ targets: [{ type: "Channel", universe: 1, channel: 12 }] });
+    const one = light({ targets: [{ type: "Fixture", fixture: 1 }] });
+    const raw = light({ targets: [{ type: "Channel", universe: 1, channel: 12 }] });
 
     expect(stripeQuery(one, show(), []).fixtures).toEqual([1]);
     expect(stripeQuery(raw, show(), []).fixtures).toEqual([1]);
   });
 
-  // @req US-600, FR-903
+  // @req US-600, FR-1468
   it("is missing where the fader reaches no fixture", () => {
     for (const none of [
-      fader({ targets: [] }),
-      fader({ targets: [{ type: "Channel", universe: 1, channel: 500 }] }),
-      fader({ behaviour: "Speed" }),
-      fader({ behaviour: "Size" }),
+      light({ targets: [] }),
+      light({ targets: [{ type: "Channel", universe: 1, channel: 500 }] }),
+      light({ behaviour: "Speed" }),
+      light({ behaviour: "Size" }),
     ]) {
       expect(stripeQuery(none, show(), []).fixtures).toEqual([]);
       expect(
@@ -161,10 +165,13 @@ describe("the automatic stripe", () => {
     }
   });
 
-  // @req FR-902
+  // @req FR-1462, FR-1468
   it("is on faders only", () => {
-    const knob = fader({ kind: "Knob" });
-    const cross = fader({ targets: [{ type: "Crossfader", number: 1 }] });
+    const knob = fader({ kind: "Knob", indicator: { type: "FirstFixture" } });
+    const cross = fader({
+      targets: [{ type: "Crossfader", number: 1 }],
+      indicator: { type: "FirstFixture" },
+    });
 
     expect(stripeQuery(knob, show(), []).fixtures).toEqual([]);
     expect(stripeQuery(cross, show(), []).fixtures).toEqual([]);
@@ -224,11 +231,14 @@ describe("a chosen indicator", () => {
     expect(knobStripe(channel, show(), [], values)).toBe("rgb(51, 51, 51)");
   });
 
-  // @req US-601, FR-904
+  // @req US-601, FR-904, FR-1462
   it("is Automatic again where the source is gone", () => {
     const gone = fader({ indicator: { type: "Fixture", fixture: 99 } });
 
-    expect(stripeQuery(gone, show(), []).fixtures).toEqual([2]);
+    expect(stripeQuery(gone, show(), [])).toEqual(stripeQuery(fader(), show(), []));
+    expect(knobStripe(gone, show(), [], report({}))).toBe(
+      knobStripe(fader(), show(), [], report({})),
+    );
   });
 
   // @req US-601, FR-904
@@ -301,7 +311,7 @@ describe("the light of a fixture", () => {
 });
 
 describe("the knob", () => {
-  // @req FR-902
+  // @req FR-1462
   it("carries the stripe inside its own size", () => {
     const thumb =
       /input\[type="range"\]\.fader-vertical::-webkit-slider-thumb \{([^}]*)\}/.exec(css)?.[1] ??

@@ -477,6 +477,8 @@ export function pressMessages(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _selection: number[],
 ): ClientMessage[] {
+  // @req FR-1466: a muted button ignores its presses, from MIDI too.
+  if (control.muted) return [];
   const c = toActions(control);
   const skips = hasActions(control);
   if (!c.latch) return listMessages(c, show, c.press ?? [], skips);
@@ -494,6 +496,10 @@ export function pressMessages(
   ];
 }
 
+/** Only the end of the Flash actions of the press list. */
+const batchedEnd = (control: Control, show: State) =>
+  endFlashes(control, show, control.press ?? []);
+
 /**
  * The messages the release of a button sends: the end of its Flash actions,
  * then its release list; none for a Latch button.
@@ -507,6 +513,8 @@ export function releaseMessages(
 ): ClientMessage[] {
   const c = toActions(control);
   if (c.latch) return [];
+  // @req FR-1466: no release list; a flash held before the mute still ends.
+  if (control.muted) return batchedEnd(c, show);
   return [
     ...endFlashes(c, show, c.press ?? []),
     ...listMessages(c, show, lasting(c.release ?? []), hasActions(control)),
@@ -561,7 +569,8 @@ export function operateButton(
   down: boolean,
   send: (message: ClientMessage) => void,
 ): void {
-  const pages = pagesOf(control, show, down);
+  // @req FR-1466
+  const pages = control.muted ? [] : pagesOf(control, show, down);
   const messages = down
     ? pressMessages(control, show, selection)
     : releaseMessages(control, show, selection);
@@ -1214,6 +1223,8 @@ export function rowPressMessages(
   selection: number[],
   colour: string,
 ): ClientMessage[] {
+  // @req FR-1466
+  if (control.muted) return [];
   const fixtures = fixturesOf(control, show, selection);
   if (control.colours) {
     const own = control.colours.find((c) => c.name === colour);

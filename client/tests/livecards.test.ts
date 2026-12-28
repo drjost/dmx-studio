@@ -55,6 +55,13 @@ const button = (extra: Partial<Control> = {}) =>
     ...extra,
   });
 
+// jsdom has none; the colour grid measures its cells with it.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
 let mounted: ReturnType<typeof mount> | undefined;
 const sent: ClientMessage[] = [];
 const send = (m: ClientMessage) => void sent.push(m);
@@ -107,6 +114,16 @@ describe("one card for every kind", () => {
   it("cuts the title on one line", () => {
     expect(cardRaw).toMatch(/\.cardtitle \{[^}]*text-overflow: ellipsis;/);
     expect(cardRaw).toMatch(/\.cardtitle \{[^}]*white-space: nowrap;/);
+  });
+
+  // @req FR-1432
+  it("has no M on the preview in edit mode", () => {
+    mounted = mount(LiveControl, {
+      target: document.body,
+      props: { control: button(), show: show(), selection: [], send, editing: true },
+    });
+    flushSync();
+    expect(muteButton()).toBeNull();
   });
 
   // @req US-810, FR-1436
@@ -204,7 +221,11 @@ describe("the value", () => {
   it("says Held, Current, On or Off for a button, and nothing without an on state", () => {
     const s = show();
     expect(buttonWord(button(), s, false)).toBe("Off");
-    expect(buttonWord(button(), show({ running_effects: ["Strobe"] }), false)).toBe("On");
+    const running = show({
+      running_effects: ["Strobe"],
+      effects: { instances: [{ name: "Strobe", definition: "D" }], definitions: [] },
+    } as unknown as Partial<State>);
+    expect(buttonWord(button(), running, false)).toBe("On");
     const scene = control("Button", { press: [{ type: "RecallScene", name: "Intro" }] });
     expect(buttonWord(scene, s, false)).toBe("Off");
     expect(buttonWord(scene, show({ current_scene: "Intro" }), false)).toBe("Current");
@@ -243,7 +264,7 @@ describe("the value", () => {
   it("shows the preset, the gobo or the current scene chosen", () => {
     card(control("SceneList"), show({ current_scene: "Chorus" }));
     expect(value()).toBe("Chorus");
-    void unmount(mounted!);
+    void unmount(mounted as NonNullable<typeof mounted>);
     mounted = undefined;
     document.body.innerHTML = "";
     card(
@@ -455,7 +476,13 @@ describe("buttons", () => {
 
   // @req US-812, FR-1454
   it("draws an on button with a white ring and a glow", () => {
-    card(button({ fill: "#FF2A1F" }), show({ running_effects: ["Strobe"] }));
+    card(
+      button({ fill: "#FF2A1F" }),
+      show({
+        running_effects: ["Strobe"],
+        effects: { instances: [{ name: "Strobe", definition: "D" }], definitions: [] },
+      } as unknown as Partial<State>),
+    );
     expect(document.querySelector(".live.on")).not.toBeNull();
     expect(cardRaw).toMatch(/\.live\.filled\.on \{[^}]*box-shadow:[^}]*inset[^}]*#fff/);
   });
@@ -477,7 +504,7 @@ describe("buttons", () => {
       "Left",
       "Right",
     ]);
-    void unmount(mounted!);
+    void unmount(mounted as NonNullable<typeof mounted>);
     mounted = undefined;
     document.body.innerHTML = "";
     card(button({ symbol: "Number", badge: 3 }));
@@ -518,8 +545,13 @@ describe("buttons", () => {
     const last = () => edits.at(-1)?.pages[0]?.controls[0];
     change("Colour as hex", "#ff2a1f");
     expect(last()?.fill).toBe("#FF2A1F");
-    change("Colour wheel", "#3366ff");
-    expect(last()?.fill).toBe("#3366FF");
+    const wheel = find<HTMLElement>("Colour wheel");
+    wheel.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 100 }) as DOMRect;
+    wheel.setPointerCapture = () => undefined;
+    wheel.dispatchEvent(
+      new MouseEvent("pointerdown", { clientX: 100, clientY: 50, bubbles: true }),
+    );
+    expect(last()?.fill).toBe("#80FF00");
     find<HTMLButtonElement>("Teal").click();
     expect(last()?.fill).toBe("Teal");
     change("On colour as hex", "#ff0000");
@@ -546,7 +578,11 @@ describe("buttons", () => {
       ["Two", 2],
       ["F", 2],
     ]);
-    const el = card(button({ symbol: "Play" }), show(), PhoneControl as unknown as typeof LiveControl);
+    const el = card(
+      button({ symbol: "Play" }),
+      show(),
+      PhoneControl as unknown as typeof LiveControl,
+    );
     expect(el.classList.contains("onerow")).toBe(true);
     expect(document.querySelector('.cardtop svg[data-symbol="Play"]')).not.toBeNull();
     expect(document.querySelector(".cardfoot .cardtitle")).not.toBeNull();

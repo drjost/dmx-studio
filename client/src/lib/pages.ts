@@ -283,6 +283,10 @@ const TARGET_COLOURS: Record<Link["type"], string> = {
 /** The colour a control shows: the one chosen, else that of the type of its first target (FR-396). */
 // @req FR-396
 export function colourOf(control: Control): string {
+  // @req FR-1452: a button may have any colour.
+  if (control.fill) {
+    return control.fill.startsWith("#") ? control.fill : COLOURS[control.fill as ControlColour];
+  }
   if (control.colour) return COLOURS[control.colour];
   const first = targetsOf(control)[0];
   return first ? TARGET_COLOURS[first.type] : COLOURS.Grey;

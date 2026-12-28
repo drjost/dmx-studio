@@ -1,17 +1,21 @@
 // What a live control card shows besides its own control (UI prototype 2,
 // board Live): the sub line with its targets, the value text of a fader, the
 // dial of a knob and the colour of a mixer channel.
-import { recalledScenes } from "./controls";
+import { buttonState, fixturesOf, mixerChannels, recalledScenes } from "./controls";
 import { sceneSummary } from "./scenes";
+import { isFlashAction, toActions } from "./actions";
+import { DISPLAY_KINDS, isDisplay } from "./displays";
+import { groupChannelLabel } from "./mixing";
+import type { LinkRow } from "../protocol/LinkRow";
 import type { Behaviour } from "../protocol/Behaviour";
 import type { Control } from "../protocol/Control";
 import type { Link } from "../protocol/Link";
 import type { State } from "../protocol/State";
 import { behaviourOf, type MixerChannel } from "./controls";
-import { faceText } from "./linkpanel";
+import { channelFunction, driveName, faceText } from "./linkpanel";
 import { drivenByRows } from "./rows";
 import { fedSwitches } from "./effects";
-import { COLOURS, colourOf, targetName, targetsOf, type DrawerTab } from "./pages";
+import { actionName, COLOURS, colourOf, targetName, targetsOf, type DrawerTab } from "./pages";
 import { hasActions } from "./actions";
 
 /** The inputs of effect instances that read the position of a control ("Glow · Speed"). */
@@ -204,3 +208,231 @@ export function typeName(link: Link): string {
 export function targetColour(link: Link): string {
   return colourOf({ name: "", kind: "Button", x: 1, y: 1, w: 1, h: 1, targets: [link] });
 }
+
+// ---- The unified card (FR-1430 to FR-1469, ADR-0151) ----
+
+/** What the description place of a card says. */
+export interface Description {
+  text: string;
+  /** Whether the operator typed it; a default shows in grey italics. */
+  own: boolean;
+}
+
+/** The setting of a row as a fader or knob names it. */
+function rowSetting(show: State, row: LinkRow): string {
+  const { target, drive } = row;
+  if (target.type === "GroupChannel") {
+    return `${target.group} · ${groupChannelLabel(show, target.group, target.channel)}`;
+  }
+  if (drive.to === "Value" || drive.to === "ChannelValue") return channelFunction(show, target);
+  const setting = drive.to === "Input" ? drive.name : driveName(drive);
+  return target.type === "Effect" ? `${target.name} · ${setting}` : setting;
+}
+
+// @req FR-1438
+function faderDefault(control: Control, show: State): string {
+  if (targetsOf(control)[0]?.type === "Crossfader") return "Scenes";
+  const [first, ...more] = control.rows ?? [];
+  if (!first) return "";
+  return `${rowSetting(show, first)}${more.length > 0 ? ` +${more.length}` : ""}`;
+}
+
+// @req FR-1439
+function padDefault(control: Control): string {
+  const names = (control.rows ?? []).flatMap((r) =>
+    r.drive.to === "Output" ? [r.drive.attribute] : [],
+  );
+  return names.length > 0 ? [...new Set(names)].join(" / ") : "Pan / Tilt";
+}
+
+// @req FR-1439
+function buttonDefault(control: Control, show: State): string {
+  const palette = targetsOf(control).find((t) => t.type === "Palette");
+  if (palette?.type === "Palette") return palette.palette;
+  const scene = recalledScene(control, show);
+  if (scene) return sceneSummary(scene);
+  const [first] = (toActions(control).press ?? []).filter((a) => a.type !== "FlashSwitch");
+  return first ? actionName(first, show) : "";
+}
+
+function defaultText(control: Control, show: State): string {
+  switch (control.kind) {
+    case "Fader":
+    case "Knob":
+      return faderDefault(control, show);
+    case "PositionPad":
+      return padDefault(control);
+    case "ColourPicker":
+    case "ColourGrid":
+      return "Colour";
+    case "ColourMixer":
+      return mixerChannels(control.mixer ?? "Rgb")[0] ?? "Colour";
+    case "ColourRow": {
+      const palette = targetsOf(control).find((t) => t.type === "Palette");
+      return palette?.type === "Palette" ? palette.palette : "Master palette";
+    }
+    case "Crossfader":
+    case "SceneList":
+      return "Scenes";
+    case "Positions":
+      return "Position";
+    case "GoboWheel":
+      return "Gobo";
+    case "Button":
+      return buttonDefault(control, show);
+    case "Label":
+      return "";
+    default:
+      return DISPLAY_KINDS.find((k) => k.kind === control.kind)?.name ?? "";
+  }
+}
+
+/** The description of a card: the operator's, else the default of its kind. */
+// @req FR-1437, FR-1438, FR-1439
+export function description(control: Control, show: State): Description {
+  if (control.kind !== "Label" && control.caption?.trim()) {
+    return { text: control.caption, own: true };
+  }
+  return { text: defaultText(control, show), own: false };
+}
+
+/** A value of a card, in its full and its short form. */
+export interface Value {
+  full: string;
+  /** Without "%" and with parts cut to a letter; absent where there is none. */
+  short?: string;
+  /** A colour shown before the value. */
+  swatch?: string;
+}
+
+/** The position of a fader, knob or crossfader. */
+// @req FR-1441, FR-1442
+export function percentValue(level: number): Value {
+  const n = String(Math.round(level));
+  return { full: `${n}%`, short: n };
+}
+
+/** Both axes of an XY pad, named by the attributes of its rows. */
+// @req FR-1443
+export function xyValue(control: Control, x: number, y: number): Value {
+  const named = (output: "X" | "Y", fallback: string) => {
+    for (const row of control.rows ?? []) {
+      if (row.drive.to === "Output" && row.drive.output === output) return row.drive.attribute;
+    }
+    return fallback;
+  };
+  const [a, b] = [named("X", "Pan"), named("Y", "Tilt")];
+  const [px, py] = [Math.round(x), Math.round(y)];
+  return {
+    full: `${a} ${px}% · ${b} ${py}%`,
+    short: `${a[0]} ${px} · ${b[0]} ${py}`,
+  };
+}
+
+/** A part from 0 to 255 in percent. */
+export const partPercent = (value: number) => Math.round((value / 255) * 100);
+
+/** Hue and saturation of a colour picker and the levels of its White, Amber and UV. */
+// @req FR-1444
+export function pickerValue(
+  point: { hue: number; saturation: number } | undefined,
+  levels: Partial<Record<MixerChannel, number>>,
+  parts: MixerChannel[],
+  swatch?: string,
+): Value | undefined {
+  const extras = (["White", "Amber", "UV"] as const)
+    .filter((p) => parts.includes(p))
+    .map((p) => `${MIXER_LOOK[p].letter} ${partPercent(levels[p] ?? 0)}`)
+    .join(" ");
+  const hue = point && `H ${Math.round(point.hue)}° S ${Math.round(point.saturation)}`;
+  const full = [hue, extras].filter(Boolean).join(" · ");
+  if (!full) return undefined;
+  const short = point ? `H ${Math.round(point.hue)} S ${Math.round(point.saturation)}` : extras;
+  return { full, short, ...(swatch ? { swatch } : {}) };
+}
+
+/** Every shown part of a colour mixer with its letter. */
+// @req FR-1445
+export function mixerValue(
+  mix: Partial<Record<MixerChannel, number>>,
+  parts: MixerChannel[],
+): Value {
+  const level = (p: MixerChannel) => partPercent(mix[p] ?? 0);
+  return {
+    full: parts.map((p) => `${MIXER_LOOK[p].letter} ${level(p)}`).join(" "),
+    short: parts.map((p) => String(level(p))).join(" "),
+    swatch: mixerColour(mix),
+  };
+}
+
+/**
+ * The text of the value in a bottom row `width` wide, whose full form is
+ * `fullWidth` and short form `shortWidth` wide; `alone` where even the short
+ * form leaves no room for the description. Nothing is measured yet at 0.
+ */
+// @req FR-1433, FR-1434
+export function fitValue(
+  value: Value,
+  width: number,
+  fullWidth: number,
+  shortWidth: number,
+): { text: string; alone: boolean } {
+  if (width === 0 || fullWidth <= width) return { text: value.full, alone: false };
+  const short = value.short ?? value.full;
+  return { text: short, alone: (value.short ? shortWidth : fullWidth) > width };
+}
+
+/** The parts of a colour picker or mixer that its fixtures have. */
+// @req FR-1448
+export function shownParts(control: Control, show: State, selection: number[]): MixerChannel[] {
+  const parts = mixerChannels(control.mixer ?? "Rgb");
+  const reached = new Set(fixturesOf(control, show, selection));
+  const fixtures = show.fixtures.filter((f) => reached.has(f.id));
+  if (fixtures.length === 0) return parts;
+  return parts.filter((p) => fixtures.some((f) => f.channels.includes(p)));
+}
+
+/** Whether a button can be on at all: it latches, flashes or an action has a state. */
+function hasOnState(control: Control): boolean {
+  const lists = toActions(control);
+  return (
+    !!lists.latch ||
+    (lists.press ?? []).some(
+      (a) =>
+        isFlashAction(a) ||
+        a.type === "RecallScene" ||
+        a.type === "StartEffect" ||
+        a.type === "ToggleEffect" ||
+        ((a.type === "Blackout" || a.type === "Freeze") && a.mode !== "Off") ||
+        a.type === "MasterPalette" ||
+        a.type === "SetChannel",
+    )
+  );
+}
+
+export const onState = hasOnState;
+
+/** The word in the value place of a button (FR-1451). */
+// @req FR-1451
+export function buttonWord(
+  control: Control,
+  show: State,
+  held: boolean,
+): "Held" | "Current" | "On" | "Off" | "" {
+  if (!hasOnState(control)) return "";
+  const status = buttonState(control, show, held);
+  const flashes = (toActions(control).press ?? []).some(isFlashAction);
+  if (status === "Flashing" || (held && flashes)) return "Held";
+  if (show.current_scene && recalledScenes(control).includes(show.current_scene)) return "Current";
+  return status === "Go" || status === "Off" ? "Off" : "On";
+}
+
+/** Whether the card of a control has an "M": all but displays and labels. */
+// @req FR-1432
+export const hasMute = (control: Control): boolean =>
+  control.kind !== "Label" && !isDisplay(control);
+
+/** Whether that "M" mutes; the sources wait for FR-1278. */
+// @req FR-1432, FR-1466
+export const canMute = (control: Control): boolean =>
+  control.kind === "Button" || control.kind === "SceneList" || control.kind === "ColourRow";

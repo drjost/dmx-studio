@@ -11,7 +11,7 @@ import type { ValuesQuery } from "../protocol/ValuesQuery";
 import type { ValuesReport } from "../protocol/ValuesReport";
 import { behaviourOf } from "./controls";
 import { COLOUR_CHANNEL, COLOUR_PARTS, hasGroupColour } from "./groupcolour";
-import { targetsOf } from "./pages";
+import { colourOf, targetsOf } from "./pages";
 import { fixtureLight } from "./stageplan";
 import { buildTree, type TreeNode } from "./targetpicker";
 
@@ -69,6 +69,7 @@ function reached(target: Link, show: State, selection: number[]): number[] {
 function exists(indicator: Indicator, show: State): boolean {
   switch (indicator.type) {
     case "Off":
+    case "FirstFixture":
       return true;
     case "GroupColour":
       return hasGroupColour(show, indicator.group);
@@ -86,21 +87,24 @@ function exists(indicator: Indicator, show: State): boolean {
   }
 }
 
+/** Whether a control has a stripe in its cap: a fader that is no crossfader. */
+const striped = (control: Control) =>
+  control.kind === "Fader" && targetsOf(control)[0]?.type !== "Crossfader";
+
 /**
- * What the knob of a control shows: the indicator chosen, else the first
- * fixture, in patch order, of its first target that reaches one; nothing
- * for a control without a stripe.
+ * The source the cap of a fader shows: the indicator chosen, where the light
+ * of the first fixture stands for the first fixture, in patch order, of its
+ * first target that reaches one; nothing while it is Automatic or without a
+ * stripe.
  */
-// @req FR-902, FR-903, FR-904, FR-905
+// @req FR-904, FR-905, FR-1468
 function sourceOf(control: Control, show: State, selection: number[]): Indicator | undefined {
-  const targets = targetsOf(control);
-  if (control.kind !== "Fader" || targets[0]?.type === "Crossfader") return undefined;
   const chosen = control.indicator;
-  if (chosen?.type === "Off") return undefined;
-  if (chosen && exists(chosen, show)) return chosen;
+  if (!striped(control) || !chosen || chosen.type === "Off") return undefined;
+  if (chosen.type !== "FirstFixture") return exists(chosen, show) ? chosen : undefined;
   const behaviour = behaviourOf(control);
   if (behaviour === "Speed" || behaviour === "Size") return undefined;
-  for (const target of targets) {
+  for (const target of targetsOf(control)) {
     const ids = new Set(reached(target, show, selection));
     const [first] = show.fixtures
       .filter((f) => ids.has(f.id))
@@ -151,17 +155,20 @@ const white = (level: number) => css(level, level, level);
 
 /**
  * The colour of the stripe in the knob of this control, or undefined for a
- * knob without one. A group colour, a group channel and an effect output are
+ * knob without one. Automatic shows the colour of the track. A group colour, a group channel and an effect output are
  * values before the masters, so the grand master and blackout darken them
  * here (Q-522).
  */
-// @req FR-900, FR-902, FR-904
+// @req FR-900, FR-904, FR-1462
 export function knobStripe(
   control: Control,
   show: State,
   selection: number[],
   report: ValuesReport | undefined,
 ): string | undefined {
+  const chosen = control.indicator;
+  const automatic = !chosen || (chosen.type !== "Off" && !exists(chosen, show));
+  if (automatic) return striped(control) ? colourOf(control) : undefined;
   const source = sourceOf(control, show, selection);
   if (!source || !report) return undefined;
   const master = show.blackout ? 0 : (show.grand_master ?? 100) / 100;
@@ -292,6 +299,8 @@ export function indicatorText(indicator: Indicator | undefined, show: State): st
   switch (indicator.type) {
     case "Off":
       return "None";
+    case "FirstFixture":
+      return "Light of the first fixture";
     case "GroupColour":
       return `${indicator.group} · ${COLOUR_CHANNEL}`;
     case "Fixture":
