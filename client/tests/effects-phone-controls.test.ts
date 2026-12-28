@@ -150,6 +150,6 @@ describe("a made fader on the Live page", () => {
     expect(isLinked(fader, after)).toBe(true);
     expect(subText(fader, after)).toBe("Glow · Speed");
     expect(isLinked(fader, show(layout))).toBe(false);
-    expect(subText(fader, show(layout))).toBe("Not linked");
+    expect(subText(fader, show(layout))).toBe("No target");
   });
 });

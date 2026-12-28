@@ -156,7 +156,7 @@
     {#if titled}
       <div class="title">
         <h2>Library</h2>
-        <span class="hint">Click to queue · drag to a group</span>
+        <span class="hint">Press to queue · drag to a group</span>
       </div>
     {/if}
     <label class="search">
@@ -267,7 +267,7 @@
                           </p>
                         {/each}
                       {:else}
-                        <p class="hint">Loading …</p>
+                        <p class="hint">Loading…</p>
                       {/if}
                     </div>
                   {/if}
@@ -326,6 +326,9 @@
     border-radius: var(--radius);
     background: var(--bg);
     color: var(--muted);
+  }
+  .search:focus-within {
+    border-color: var(--accent);
   }
   .search input {
     flex: 1;

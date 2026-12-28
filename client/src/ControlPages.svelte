@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Confirm from "./components/Confirm.svelte";
   // Control pages on the fixed 8 × 6 grid (ADR-0064), reflowed to 4 columns
   // on the phone (FR-504). Edit mode starts only by holding the lock
   // (FR-545); then a drawer offers control kinds and project items to drag
@@ -263,6 +264,29 @@
   }
 
   // @req FR-387
+  /** The question asked in the page. */
+  let ask = $state<{
+    question: string;
+    action: string;
+    danger?: boolean;
+    value?: string;
+    yes: (typed: string) => void;
+  }>();
+
+  // @req FR-1485
+  function deleteLayout() {
+    const name = layout!.name;
+    ask = {
+      question: `Delete the layout “${name}”? This cannot be undone.`,
+      action: "Delete layout",
+      danger: true,
+      yes: () => {
+        send({ type: "DeleteLayout", name });
+        stopEditing();
+      },
+    };
+  }
+
   function askDelete() {
     if (!layout) return;
     if (deleteNeedsConfirmation(layout, current)) confirmDelete = true;
@@ -459,12 +483,12 @@
     <div class="body">
       {#if show.layouts.length === 0}
         <section class="empty">
-          <h2>Control pages</h2>
+          <h2>Live</h2>
           <p>
             No layout yet. A layout holds pages of buttons, faders and pickers on a grid of 8 × 6
             cells.
           </p>
-          <button type="button" class="primary" onclick={createLayout}>Create a layout</button>
+          <button type="button" class="primary" onclick={createLayout}>+ New layout</button>
         </section>
       {:else if layout}
         <div class="area">
@@ -581,7 +605,7 @@
                         type="button"
                         class={["item", { armed: armed === item }]}
                         aria-pressed={armed === item}
-                        title="Drag onto the page, or tap and then tap a cell"
+                        title="Drag onto the page, or press and then press a cell"
                         onpointerdown={(e) => begin(e, { type: "item", item, name })}
                         onkeydown={(e) => armKey(e, item)}
                       >
@@ -622,7 +646,7 @@
                 </ul>
                 {#if armed}
                   <p class="hint-line">
-                    Tap a cell to place it, or a control to add it as a target.
+                    Press a cell to place it, or a control to add it as a target.
                   </p>
                 {/if}
               </aside>
@@ -693,14 +717,8 @@
                   <div class="field">
                     <span>Layout</span>
                     <div class="two">
-                      <button type="button" onclick={createLayout}>New layout</button>
-                      <button
-                        type="button"
-                        onclick={() => {
-                          send({ type: "DeleteLayout", name: layout!.name });
-                          stopEditing();
-                        }}
-                      >
+                      <button type="button" onclick={createLayout}>+ New layout</button>
+                      <button type="button" class="danger" onclick={deleteLayout}>
                         Delete layout
                       </button>
                     </div>
@@ -717,7 +735,7 @@
                       <div class="two">
                         <button
                           type="button"
-                          class="solid-danger"
+                          class="danger solid"
                           onclick={() => {
                             confirmDelete = false;
                             apply(deletePage(layout!, current));
@@ -759,6 +777,21 @@
 
 {#if drag?.type === "item" && ghost}
   <div class="ghost" style:left={`${ghost.x}px`} style:top={`${ghost.y}px`}>{drag.name}</div>
+{/if}
+
+{#if ask}
+  <Confirm
+    question={ask.question}
+    action={ask.action}
+    danger={ask.danger}
+    value={ask.value}
+    onyes={(typed) => {
+      const asked = ask;
+      ask = undefined;
+      asked?.yes(typed);
+    }}
+    onno={() => (ask = undefined)}
+  />
 {/if}
 
 <style>
@@ -1033,12 +1066,6 @@
     color: var(--danger);
     font-size: 13px;
     line-height: 1.4;
-  }
-  .solid-danger {
-    background: #d63b3b;
-    border-color: #d63b3b;
-    color: #fff;
-    font-weight: 700;
   }
   .side-foot {
     padding: 12px 16px;

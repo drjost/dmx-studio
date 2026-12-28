@@ -205,7 +205,7 @@ describe("group channels", () => {
   it("shows limit, curve and smooth as one processing step", () => {
     expect(processingLabel({ limit: 100, curve: "Linear", strength: 100, smooth_ms: 0 })).toBe("");
     expect(processingLabel({ limit: 75, curve: "Square", strength: 50, smooth_ms: 500 })).toBe(
-      "Limit 75 % · Curve square 50 % · Smooth 0.5 s",
+      "Limit 75% · Curve square 50% · Smooth 0.5 s",
     );
   });
 });
@@ -234,12 +234,12 @@ describe("signal flow", () => {
   // @req US-121, FR-374
   it("describes a source with its group channel and level", () => {
     expect(sourceLabel(source({ group: "Front", channel: "Intensity" }))).toBe(
-      "Front fader via Front › Intensity · 80 %",
+      "Front fader via Front › Intensity · 80%",
     );
     expect(sourceLabel(source({ kind: "Scene", name: "Look", level: 42.4 }))).toBe(
-      "Scene Look · 42 %",
+      "Scene Look · 42%",
     );
-    expect(sourceLabel(source({ kind: "ByHand", name: "" }))).toBe("Set by hand · 80 %");
+    expect(sourceLabel(source({ kind: "ByHand", name: "" }))).toBe("Set by hand · 80%");
   });
 
   // @req US-121, FR-376
@@ -248,9 +248,9 @@ describe("signal flow", () => {
     expect(masterLabel({ kind: "NotSoloed" })).toBe("not soloed");
     expect(masterLabel({ kind: "Solo" })).toBe("solo");
     expect(masterLabel({ kind: "GroupMaster", group: "Front", percent: 70 })).toBe(
-      "group master Front 70 %",
+      "group master Front 70%",
     );
-    expect(masterLabel({ kind: "GrandMaster", percent: 90 })).toBe("grand master 90 %");
+    expect(masterLabel({ kind: "GrandMaster", percent: 90 })).toBe("grand master 90%");
     expect(masterLabel({ kind: "Blackout" })).toBe("blackout");
   });
 
@@ -268,7 +268,7 @@ describe("signal flow", () => {
       dmx: [128, 0],
     };
 
-    expect(addressLabel(pan)).toBe("U2 · 11/12");
+    expect(addressLabel(pan)).toBe("U2 · 11+12");
   });
 
   // @req US-121, FR-374, FR-1045

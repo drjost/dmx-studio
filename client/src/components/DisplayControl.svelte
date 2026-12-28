@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { BLACK_HEX } from "../lib/palettes";
   // One display of a page (FR-906 to FR-914): it shows what the lights send
   // and sets nothing, whatever is tapped or dragged on it (FR-907).
   import { getContext } from "svelte";
@@ -56,7 +57,7 @@
   });
 
   const DARK: LightReading = {
-    colour: "#000000",
+    colour: BLACK_HEX,
     intensity: 0,
     red: 0,
     green: 0,
@@ -122,7 +123,7 @@
           >
             <span style:height={`${b.percent ?? 0}%`}></span>
           </div>
-          <span class="mono">{b.percent === null ? "–" : `${b.percent} %`}</span>
+          <span class="mono">{b.percent === null ? "–" : `${b.percent}%`}</span>
           <span class="caption" title={b.name}>{b.name}</span>
         </div>
       {:else}
@@ -232,7 +233,7 @@
     flex: 1;
     min-height: 8px;
     border-radius: 3px;
-    background: color-mix(in srgb, var(--light) calc(var(--level) * 100%), #000);
+    background: color-mix(in srgb, var(--light) calc(var(--level) * 100%), var(--black));
     box-shadow: 0 0 10px color-mix(in srgb, var(--light) calc(var(--level) * 35%), transparent);
   }
   .bar {

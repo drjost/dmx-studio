@@ -125,7 +125,10 @@
       <SceneBlock {show} {send} editable={false} />
     {/if}
     <label class={["master", { lowered: show.grand_master < 100 }]}>
-      <span class="gm">GM <span class="mono value">{Math.round(show.grand_master)}%</span></span>
+      <span class="gm">
+        <abbr title="Grand master" aria-label="Grand master">GM</abbr>
+        <span class="mono value">{Math.round(show.grand_master)}%</span>
+      </span>
       <input
         type="range"
         min="0"
@@ -231,7 +234,7 @@
   }
   .blackout {
     border-color: var(--danger-line);
-    color: var(--danger);
+    color: var(--blackout);
     background: var(--danger-bg);
     font-weight: 700;
   }
@@ -241,9 +244,9 @@
     color: var(--accent-ink);
   }
   .blackout.on {
-    background: #8a2e2e;
-    border-color: var(--danger);
-    color: #fff;
+    background: var(--blackout-on);
+    border-color: var(--blackout);
+    color: var(--white);
   }
   .master {
     display: flex;
@@ -258,7 +261,7 @@
     white-space: nowrap;
   }
   .master .value {
-    color: var(--warn);
+    color: var(--text);
     font-weight: 600;
   }
   /* In the top bar the grand master is one pill: label, slider, value. */
@@ -279,6 +282,8 @@
     width: 96px;
     height: 24px;
     --fader-knob-across: 24px;
+  }
+  .masters.top .master.lowered input {
     accent-color: var(--warn);
     --fader-fill: var(--warn);
   }
@@ -291,8 +296,13 @@
     font-weight: 400;
     font-variant-numeric: tabular-nums;
   }
-  .master.lowered {
-    color: var(--warn);
+  /* Attention is a filled mark, never amber text (ADR-0160). */
+  .master.lowered .value,
+  .gmbox.lowered .gmvalue {
+    padding: 0 4px;
+    border-radius: 4px;
+    background: var(--warn);
+    color: var(--warn-ink);
   }
   .masters.top .master.lowered {
     border-color: var(--warn);
@@ -321,7 +331,7 @@
     flex: 1 1 0;
     min-width: 0;
     gap: 0;
-    font-size: 10px;
+    font-size: var(--fs-small);
     font-weight: 700;
     letter-spacing: 0.04em;
   }
@@ -342,7 +352,7 @@
     height: 48px;
     padding: 0;
     border-radius: 10px;
-    font-size: 11px;
+    font-size: var(--fs-small);
     font-weight: 800;
     line-height: 1.15;
     white-space: normal;
@@ -350,7 +360,7 @@
   .bar .blackout {
     width: 58px;
     border-width: 2px;
-    border-color: #8a2e2e;
+    border-color: var(--blackout-on);
   }
   .bar .freeze {
     width: 50px;
@@ -373,14 +383,14 @@
     gap: 0;
   }
   .bar .taplabel {
-    font-size: 10px;
+    font-size: var(--fs-small);
     font-weight: 700;
     color: var(--muted);
   }
   .bar .bpm {
     font-size: 14px;
     font-weight: 700;
-    color: var(--warn);
+    color: var(--text);
   }
 
   /* Sideways phone and Live: a strip along the edge. */
@@ -460,9 +470,6 @@
     accent-color: var(--warn);
     --fader-fill: var(--warn);
   }
-  .gmbox.lowered .gmvalue {
-    color: var(--warn);
-  }
   .strip .big {
     box-sizing: border-box;
     width: 100%;
@@ -494,7 +501,7 @@
     text-transform: none;
   }
   .stopall small {
-    font-size: 11px;
+    font-size: var(--fs-small);
     font-weight: 500;
     color: var(--muted);
   }
@@ -521,7 +528,7 @@
     color: var(--warn);
   }
   .tapbox .unit {
-    font-size: 11px;
+    font-size: var(--fs-small);
     font-weight: 400;
     color: var(--muted);
   }

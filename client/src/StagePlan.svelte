@@ -57,7 +57,7 @@
 <section>
   <h2>Stage plan</h2>
   {#if !show.output_enabled}
-    <p class="hint">DMX output is off: the plan shows the show without sending it.</p>
+    <p class="hint">DMX output is off: the plan shows the values without sending them.</p>
   {/if}
 
   <!-- Placing works with a pointer; keyboard users choose a fixture and use the list. -->
@@ -82,8 +82,8 @@
         style:top="clamp(26px, {f.y * 100}%, calc(100% - 26px))"
         style:--light={f.colour}
         style:--level={f.intensity}
-        title="{f.name}: {Math.round(f.intensity * 100)} %"
-        aria-label="{f.name}, {Math.round(f.intensity * 100)} %"
+        title="{f.name}: {Math.round(f.intensity * 100)}%"
+        aria-label="{f.name}, {Math.round(f.intensity * 100)}%"
         ondragstart={(e) => dragStart(e, f.fixture)}
         onclick={(e) => {
           e.stopPropagation();
@@ -98,7 +98,7 @@
 
   {#if chosen !== undefined}
     <div class="actions">
-      <span>Tap a cell to move the fixture.</span>
+      <span>Press a cell to move the fixture.</span>
       <button type="button" onclick={() => chosen !== undefined && send(removeMessage(chosen))}>
         Take off the plan
       </button>
@@ -131,7 +131,7 @@
 
 <style>
   .hint {
-    color: #9ba1ab;
+    color: var(--muted);
     font-size: 13px;
     margin: 0 0 0.5rem;
   }
@@ -139,13 +139,13 @@
     position: relative;
     aspect-ratio: 16 / 9;
     max-height: 60vh;
-    background-color: #111317;
+    background-color: var(--plan-bg);
     background-image:
-      linear-gradient(#23262d 1px, transparent 1px),
-      linear-gradient(90deg, #23262d 1px, transparent 1px);
+      linear-gradient(var(--plan-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--plan-grid) 1px, transparent 1px);
     background-size: calc(100% / var(--columns)) calc(100% / var(--rows));
-    border: 1px solid #3a3f48;
-    border-bottom: 3px solid #3a3f48;
+    border: 1px solid var(--plan-line);
+    border-bottom: 3px solid var(--plan-line);
     border-radius: 10px;
     overflow: hidden;
     touch-action: manipulation;
@@ -168,14 +168,14 @@
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    border: 2px solid #3a3f48;
+    border: 2px solid var(--plan-line);
     background: var(--light);
     opacity: calc(0.15 + 0.85 * var(--level));
     box-shadow: 0 0 calc(24px * var(--level)) calc(6px * var(--level)) var(--light);
   }
   .label {
     font-size: 11px;
-    color: #e8eaed;
+    color: var(--text);
     white-space: nowrap;
   }
   .lamp.chosen .beam,
@@ -196,7 +196,7 @@
   }
   h3 {
     font-size: 13px;
-    color: #9ba1ab;
+    color: var(--muted);
     margin: 0.75rem 0 0.25rem;
   }
   .waiting {

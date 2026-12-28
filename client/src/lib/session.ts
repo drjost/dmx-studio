@@ -283,6 +283,6 @@ export function rowSub(state: State, scene: Scene): string {
 
 /** The colour of a clip kind on the grid (board Session). */
 export function clipColour(kind: CellKind): string {
-  if (kind === "palette") return "#e86a8a";
-  return kind === "effect" ? "#ff7a90" : "#e8a33d";
+  if (kind === "palette") return "var(--kind-palette)";
+  return kind === "effect" ? "var(--kind-effect)" : "var(--kind-scene)";
 }

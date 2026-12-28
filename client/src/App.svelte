@@ -288,8 +288,8 @@
     status === "connected"
       ? "Connected"
       : status === "outdated"
-        ? "Connection lost, reconnecting …"
-        : "Connecting …",
+        ? "Connection lost, reconnecting…"
+        : "Connecting…",
   );
 
   /** Opens a view in the current layout; on the phone views without a tab open as from More. */
@@ -397,14 +397,14 @@
               class="brand"
               aria-haspopup="menu"
               aria-expanded={showMenu}
-              aria-label={`${show?.project ?? "Show"}, show menu`}
-              title={`${show?.project ?? "Show"} · ${statusText}`}
+              aria-label={`${show?.project ?? "Project"}, project menu`}
+              title={`${show?.project ?? "Project"} · ${statusText}`}
               onclick={() => (showMenu = !showMenu)}
             >
               <strong class="title">dmx-studio</strong>
               <span class={["sub", status]} role="status">
                 <span class="dot" aria-hidden="true"></span>
-                <span class="subtext">{show?.project ?? "Show"} · {statusText}</span>
+                <span class="subtext">{show?.project ?? "Project"} · {statusText}</span>
                 <span aria-hidden="true">▾</span>
               </span>
             </button>
@@ -475,13 +475,13 @@
     <!-- @req FR-074 -->
     <p class="notice lost" role="status">
       {lostRole}
-      <button type="button" class="dismiss" onclick={() => (previousMaster = null)}>OK</button>
+      <button type="button" class="dismiss" onclick={() => (previousMaster = null)}>Dismiss</button>
     </p>
   {/if}
 
   {#if status === "outdated"}
     <p class="notice outdated" role="status">
-      Connection to the server lost. The values shown may be outdated; reconnecting …
+      Connection to the server lost. The values shown may be outdated; reconnecting…
     </p>
   {/if}
 
@@ -490,11 +490,11 @@
       {#if error}
         <p class="error" role="alert">
           {error}
-          <button type="button" class="dismiss" onclick={() => (error = "")}>OK</button>
+          <button type="button" class="dismiss" onclick={() => (error = "")}>Dismiss</button>
         </p>
       {/if}
       {#if !ctx}
-        <p class="empty">Connecting to the server …</p>
+        <p class="empty">Connecting to the server…</p>
       {:else}
         <!-- @req FR-511: a view opened from More is drawn wide; scroll sideways, zoom with two fingers -->
         <div class="content">
@@ -819,7 +819,7 @@
   .notice.fallback,
   .notice.countdown {
     background: var(--warn);
-    color: #1f1200;
+    color: var(--warn-ink);
   }
   .notice.preparing,
   .notice.lost,
@@ -828,20 +828,20 @@
     color: var(--warn-text);
   }
   .notice.blackout {
-    background: #ff6b6b;
-    color: #1a0505;
+    background: var(--blackout-on);
+    color: var(--white);
   }
   .notice.output {
-    background: var(--line-strong);
-    color: #fff;
+    background: var(--danger-bg);
+    color: var(--danger);
   }
   .notice.freeze {
     background: var(--accent-bg);
     color: var(--accent-bright);
   }
   .notice.outdated {
-    background: var(--warn);
-    color: #1f1200;
+    background: var(--danger-bg);
+    color: var(--danger);
   }
 
   .body {
@@ -988,6 +988,6 @@
     background: var(--accent);
   }
   .beatmark.lit.first {
-    background: #f5a524;
+    background: var(--warn);
   }
 </style>

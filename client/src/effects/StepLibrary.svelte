@@ -11,12 +11,12 @@
 
   const kinds = Object.keys(STEPS) as StepKind[];
   const groups = [
-    { name: "Make", colour: "#3fcf8e", hint: "adds a lane" },
-    { name: "Change", colour: "#8ab8ff", hint: "works on a lane" },
+    { name: "Make", colour: "var(--ok)", hint: "adds a lane" },
+    { name: "Change", colour: "var(--accent-text)", hint: "works on a lane" },
   ] as const;
   const stacked = [
-    { name: "Distribute", colour: "#c792ea", hint: "per fixture" },
-    { name: "Time", colour: "#5fd4c4", hint: "over time" },
+    { name: "Distribute", colour: "var(--lane-number)", hint: "per fixture" },
+    { name: "Time", colour: "var(--lane-time)", hint: "over time" },
   ] as const;
   const recipes = [
     ["Colour chase", "Clock → Spread → Colour list"],
@@ -88,7 +88,7 @@
     </div>
     <div class="column">
       <div class="group">
-        <span class="key" style:background="#f5a524"></span><b>Script</b>
+        <span class="key" style:background="var(--lane-script)"></span><b>Script</b>
         <span>when no step fits</span>
       </div>
       <button type="button" class="cd script" disabled={full} onclick={() => add("Script")}>

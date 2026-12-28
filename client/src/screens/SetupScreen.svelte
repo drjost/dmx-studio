@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { addressText } from "../lib/format";
   // Setup of UI concept 2 (ADR-0063, ADR-0071, US-130 to US-143): the library
   // tree with a queue of fixtures to add, the patch tree by group with drag
   // and drop, the address overview and the stage plan as views of the same
@@ -375,7 +376,7 @@
     </div>
     <div class="chips">
       {#if queue.length === 0}
-        <span class="hint">Nothing queued yet. Each click adds one fixture, in click order.</span>
+        <span class="hint">Nothing queued yet. Each press adds one fixture, in that order.</span>
       {/if}
       {#each queue as q, i (i)}
         <span class="chip">
@@ -449,8 +450,8 @@
       }}
       search={view === "Fixtures"
         ? {
-            label: "Search fixtures or groups",
-            placeholder: "Search fixtures or groups",
+            label: "Filter fixtures or groups",
+            placeholder: "Filter fixtures or groups",
             value: find,
             oninput: search_,
           }
@@ -484,7 +485,7 @@
               {unrouted.length === 1 ? "has" : "have"} no node: the added fixtures get no light there.
             </span>
             <button type="button" onclick={() => ctx.open("Settings", "Output")}>
-              Output settings
+              Universe settings
             </button>
             <button type="button" onclick={() => (unrouted = [])}>Dismiss</button>
           </div>
@@ -660,7 +661,9 @@
         {unrouted.join(", ")}
         {unrouted.length === 1 ? "has" : "have"} no node: the added fixtures get no light there.
       </span>
-      <button type="button" onclick={() => ctx.open("Settings", "Output")}>Output settings</button>
+      <button type="button" onclick={() => ctx.open("Settings", "Output")}>
+        Universe settings
+      </button>
       <button type="button" onclick={() => (unrouted = [])}>Dismiss</button>
     </div>
   {/if}
@@ -682,8 +685,8 @@
           <input
             class="search"
             type="search"
-            placeholder="Search name or type"
-            aria-label="Search fixtures"
+            placeholder="Filter fixtures or groups"
+            aria-label="Filter fixtures or groups"
             bind:value={search}
           />
           {#if moving}
@@ -721,7 +724,7 @@
                   >
                     <button type="button" class="open" onclick={() => properties(f)}>
                       <span class="grow">{f.name}</span>
-                      <span class="meta">{f.type_name} · U{f.universe}.{f.address}</span>
+                      <span class="meta">{f.type_name} · {addressText(f.universe, f.address)}</span>
                     </button>
                     <!-- @req FR-514 -->
                     <button

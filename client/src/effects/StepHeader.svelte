@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { cssColour } from "../lib/palettes";
   // The header card of one step (Editor.dc.html): title with drag handle,
   // warnings and bypass, then one row per setting with its source picker.
   import Thumbnail from "./Thumbnail.svelte";
@@ -111,7 +112,7 @@
   const values = $derived(step.values ?? []);
   const putColours = (next: Step[]) => save(patchStep(definition, place, { colours: next }));
   const putValues = (next: number[]) => save(patchStep(definition, place, { values: next }));
-  let added = $state("#ff3b30");
+  let added = $state(cssColour({ red: 100, green: 23.1, blue: 18.8 }));
   function addColour() {
     const part = (at: number) => Math.round((parseInt(added.slice(at, at + 2), 16) / 255) * 100);
     putColours([...colours, { Colour: { red: part(1), green: part(3), blue: part(5) } }]);
@@ -576,7 +577,7 @@
     background: var(--surface-2);
   }
   .hdc.off > :not(.t) {
-    opacity: 0.55;
+    opacity: var(--dim-muted);
   }
   .hdc.slim {
     padding: 0;
@@ -627,7 +628,7 @@
     padding: 0 2px;
     border: 0;
     background: none;
-    color: #5e6673;
+    color: var(--faint);
     font-size: 12px;
     cursor: grab;
   }
@@ -660,7 +661,7 @@
   }
   .kv.drop {
     outline: 1px dashed var(--accent);
-    background: rgba(76, 154, 255, 0.1);
+    background: var(--accent-soft);
   }
   .v,
   .pk,

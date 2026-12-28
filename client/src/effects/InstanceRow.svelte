@@ -56,7 +56,11 @@
   const columns = $derived(
     `80px${grid.columns.length ? ` repeat(${grid.columns.length}, var(--col))` : ""}`,
   );
-  const dot: Record<string, string> = { Red: "#ff5a5a", Green: "#3fcf6e", Blue: "#5a8cff" };
+  const dot: Record<string, string> = {
+    Red: "var(--attr-red)",
+    Green: "var(--attr-green)",
+    Blue: "var(--attr-blue)",
+  };
 
   const same = (a: Popup | undefined, b: Popup) => JSON.stringify(a) === JSON.stringify(b);
   const toggle = (next: Popup) => setPopup(same(popup, next) ? undefined : next);
@@ -210,7 +214,11 @@
             class={["hd", "group", { channel: !h.group }]}
             style:grid-column={`span ${h.span}`}
             aria-expanded={h.group ? h.open : undefined}
-            title={h.group ? `${h.open ? "Fold" : "Unfold"} ${h.name.slice(2)}` : h.name}
+            title={h.group
+              ? `${h.open ? "Fold" : "Unfold"} ${h.name.slice(2)}`
+              : h.name === "Group ch."
+                ? "Group channel"
+                : h.name}
             onclick={() => (h.group ? fold(h.group) : toggle({ kind: "targets" }))}
           >
             {h.name}
@@ -532,7 +540,7 @@
   }
   .hd.group {
     background: var(--accent-bg);
-    color: #d6e6ff;
+    color: var(--accent-bright);
     font-weight: 600;
   }
   .hd.group.channel {
@@ -618,7 +626,7 @@
   }
   .c.own {
     border-color: var(--accent);
-    color: #d6e6ff;
+    color: var(--accent-bright);
   }
   .c.bad {
     border: 1px dashed var(--warn);
@@ -633,7 +641,7 @@
   .c.sel {
     background: var(--accent-bg);
     border-color: var(--accent);
-    color: #fff;
+    color: var(--white);
   }
   .add {
     flex: none;

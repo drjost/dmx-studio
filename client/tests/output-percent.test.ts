@@ -76,8 +76,8 @@ describe("the output of a fixture channel", () => {
     expect(text(one(".out .value", card()))).toBe("61%");
     expect(text(one(".out .dmxsub", card()))).toBe("156");
     const head = [...one("article .columns").querySelectorAll("span")].map(text);
-    expect(head).toContain("OUTPUT");
-    expect(head).not.toContain("DMX OUTPUT");
+    expect(head).toContain("Output");
+    expect(head).not.toContain("DMX output");
 
     const next = flowReport();
     washChannel(next).dmx = [255];

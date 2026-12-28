@@ -100,7 +100,7 @@ export function linkedCopy(
       }
     }
   }
-  if (!rect) return refuse(`There is no free place for a copy of "${labelOf(source)}".`);
+  if (!rect) return refuse(`There is no free place for a copy of “${labelOf(source)}”.`);
 
   const own = (c: Control) => c === source || (!!source.linked && !!c.linked);
   const isPlacement = (c: Control) => c.name === source.name && own(c);

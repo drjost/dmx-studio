@@ -167,7 +167,7 @@
   <div class="scroll">
     {#if !layout}
       <p class="note">
-        No layout yet. Make one in the Live page editor under More; the controls then show here.
+        No layout yet. Make one in the Page editor under More; the controls then show here.
       </p>
     {:else}
       <!-- @req FR-382, FR-504 -->
@@ -184,7 +184,7 @@
         {/each}
       </div>
       <p class="note">
-        Controls follow the page order of the desktop page, 4 columns wide. Arrange pages on a
+        Controls follow the order of the page in the wide layout, 4 columns wide. Arrange pages on a
         tablet or computer.
       </p>
     {/if}

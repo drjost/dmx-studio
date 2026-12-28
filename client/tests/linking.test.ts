@@ -64,7 +64,7 @@ describe("shaping a fader", () => {
   });
 
   // @req US-166, FR-419
-  it("fans the value across the fixtures and limits it to 0 to 100 %", () => {
+  it("fans the value across the fixtures and limits it to 0 to 100%", () => {
     const c = setShape(fader([]), { fan: 40 });
     expect([0, 1, 2].map((i) => shapedLevel(c, 50, i, 3))).toEqual([30, 50, 70]);
     expect([0, 1, 2].map((i) => shapedLevel(c, 90, i, 3))).toEqual([70, 90, 100]);
@@ -125,7 +125,7 @@ describe("send amounts", () => {
   const spots: Link = { type: "Group", name: "Spots" };
 
   // @req US-168, FR-424, FR-425
-  it("starts at 100 % and scales the target, a fixture on its own keeping its own amount", () => {
+  it("starts at 100% and scales the target, a fixture on its own keeping its own amount", () => {
     let c = fader([front, spots]);
     expect(sendOf(c, front)).toBe(100);
     c = setSend(c, spots, 40);
@@ -170,7 +170,7 @@ describe("send amounts", () => {
   });
 
   // @req US-168, FR-433
-  it("setting 100 % removes the entry", () => {
+  it("setting 100% removes the entry", () => {
     const c = setSend(setSend(fader([front]), front, 30), front, 100);
     expect(c.sends ?? []).toEqual([]);
   });
@@ -320,7 +320,7 @@ describe("the connection matrix", () => {
     expect(matrixCell(row("Go 1"), 1)).toEqual({ kind: "dash", text: "–" });
     expect(matrixCell(row("Go 1"), 2)).toEqual({ kind: "empty", text: "" });
     expect(matrixCell(row("Fader 1"), 3)).toEqual({ kind: "text", text: "Dim", chip: "Intensity" });
-    expect(matrixCell(row("Haze fan"), 1)).toEqual({ kind: "text", text: "Red", chip: "Raw" });
+    expect(matrixCell(row("Haze fan"), 1)).toEqual({ kind: "text", text: "Red", chip: "Channel" });
   });
 
   // @req US-172, FR-437
@@ -335,7 +335,7 @@ describe("the connection matrix", () => {
     });
     const par = fixtureDetail(m, 1);
     expect(par.map((d) => [d.control, d.note])).toEqual([
-      ["Go 1", "no matching channel – left alone"],
+      ["Go 1", "no matching channel: left alone"],
       ["Haze fan", undefined],
     ]);
   });
@@ -343,13 +343,13 @@ describe("the connection matrix", () => {
   // @req US-172, FR-438
   it("warns about a channel driven by several controls with the rule that decides", () => {
     const m = matrixRows(withTargets(), show(), "all");
-    const warnings = conflicts(m, 3);
+    const warnings = conflicts(m, 3, () => "Highest");
     expect(warnings).toEqual([
       {
         function: "Intensity",
-        address: "1.10",
+        address: "U1 · 10",
         controls: ["Fader 1", "Dim 2"],
-        rule: "The highest value wins, unless the channel has another rule (FR-1037).",
+        rule: "Intensity uses Highest wins: The highest value wins; a higher row wins a tie.",
       },
     ]);
     expect(conflicts(m, 4)).toEqual([]);
@@ -357,9 +357,9 @@ describe("the connection matrix", () => {
     const dim2 = at(at(two.pages, 0).controls, 2);
     dim2.behaviour = "Attribute";
     dim2.attribute = "Zoom";
-    const zoom = conflicts(matrixRows(two, show(), "all"), 3);
+    const zoom = conflicts(matrixRows(two, show(), "all"), 3, () => "Latest");
     expect(zoom.find((w) => w.function === "Zoom")?.rule).toBe(
-      "The value that changed last wins, unless the channel has another rule (FR-1037).",
+      "Zoom uses Last changed wins: The row that changed last wins; a higher row wins a tie.",
     );
   });
 
@@ -368,8 +368,8 @@ describe("the connection matrix", () => {
     const m = matrixRows(withTargets(), show(), "all");
     const detail = controlDetail(at(m.rows, 0), m);
     expect(detail.map((d) => [d.fixture, d.address, d.note])).toEqual([
-      ["Spot 1", "1.10–14", undefined],
-      ["Par 1", "1.1–4", "no matching channel – left alone"],
+      ["Spot 1", "U1 · 10–14", undefined],
+      ["Par 1", "U1 · 1–4", "no matching channel: left alone"],
     ]);
     expect(at(detail, 0).channels).toEqual([{ universe: 1, address: 13, function: "Zoom" }]);
   });

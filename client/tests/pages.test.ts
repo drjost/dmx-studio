@@ -283,13 +283,13 @@ describe("styling, copying and deleting controls", () => {
   it("shows the label and colour set, else the first target's name and type colour", () => {
     const go = at(controls(layout()), 0);
     expect(labelOf(go)).toBe("Intro");
-    expect(colourOf(go)).toBe("#E8A33D");
+    expect(colourOf(go)).toBe("var(--kind-scene)");
     const styled = setColour(setLabel(layout(), 0, 0, "Start").layout, 0, 0, "Purple").layout;
     expect(labelOf(at(controls(styled), 0))).toBe("Start");
-    expect(colourOf(at(controls(styled), 0))).toBe("#B57CF0");
+    expect(colourOf(at(controls(styled), 0))).toBe("var(--control-purple)");
     const reset = setColour(setLabel(styled, 0, 0, "").layout, 0, 0, null).layout;
     expect(labelOf(at(controls(reset), 0))).toBe("Intro");
-    expect(colourOf(at(controls(reset), 0))).toBe("#E8A33D");
+    expect(colourOf(at(controls(reset), 0))).toBe("var(--kind-scene)");
     expect(labelOf(at(controls(layout()), 1))).toBe("Fader");
   });
 

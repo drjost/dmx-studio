@@ -42,9 +42,9 @@
     <dd>{view.scene}</dd>
     {#if !phone}
       <dt>Speed</dt>
-      <dd>Speed {view.speed} %</dd>
+      <dd>Speed {view.speed}%</dd>
       <dt>Masters</dt>
-      <dd>Grand master {view.grandMaster} %</dd>
+      <dd>Grand master {view.grandMaster}%</dd>
     {/if}
   </dl>
   <span class="cap">Running effects</span>
@@ -97,7 +97,7 @@
     background: var(--accent);
   }
   .mark.lit.first {
-    background: #f5a524;
+    background: var(--warn);
   }
   dl {
     display: grid;
@@ -133,7 +133,7 @@
     width: 8px;
     height: 8px;
     border-radius: 4px;
-    background: #3fcf8e;
+    background: var(--ok);
   }
   .none {
     color: var(--muted);

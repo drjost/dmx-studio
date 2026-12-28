@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { addressText } from "../../lib/format";
   // The 512 addresses of a universe (US-139): free, used in the group colour,
   // shared with a pattern and selected outlined; click a cell to select its
   // fixtures, open a fixture below to see its channels.
@@ -53,7 +54,7 @@
   }
 
   const title = (c: (typeof cells)[number]) =>
-    `${universe}.${c.address}: ${c.names.length > 0 ? c.names.join(", ") : "free"}`;
+    `${addressText(universe, c.address)}: ${c.names.length > 0 ? c.names.join(", ") : "free"}`;
 </script>
 
 <!-- @req FR-324 -->
@@ -81,7 +82,7 @@
   <!-- @req FR-528 -->
   <p class="warning" role="status">
     Universe {universe} has no node: its fixtures get no light.
-    <button type="button" onclick={onoutput}>Output settings</button>
+    <button type="button" onclick={onoutput}>Universe settings</button>
   </p>
 {/if}
 
@@ -133,7 +134,7 @@
       {#if opened.has(f.id)}
         <ul class="channels">
           {#each channelList(f) as ch (ch.address)}
-            <li><span class="mono">{universe}.{ch.address}</span>{ch.function}</li>
+            <li><span class="mono">{addressText(universe, ch.address)}</span>{ch.function}</li>
           {/each}
         </ul>
       {/if}
@@ -200,7 +201,7 @@
     padding: 0;
     font-size: 0;
     color: transparent;
-    background: #1a1e25;
+    background: var(--surface-disc);
     border: 1px solid transparent;
     border-radius: 2px;
   }
@@ -208,10 +209,14 @@
     background: var(--cell);
   }
   .cell.shared {
-    background: repeating-linear-gradient(45deg, #8ab8ff 0 3px, #1c2b44 3px 6px);
+    background: repeating-linear-gradient(
+      45deg,
+      var(--accent-text) 0 3px,
+      var(--accent-bg) 3px 6px
+    );
   }
   .cell.selected {
-    border: 2px solid #fff;
+    border: 2px solid var(--white);
   }
   .cell:disabled {
     opacity: 1;
@@ -224,11 +229,15 @@
     border-radius: 2px;
   }
   .swatch.free {
-    background: #1a1e25;
+    background: var(--surface-disc);
     border: 1px solid var(--line);
   }
   .swatch.shared {
-    background: repeating-linear-gradient(45deg, #8ab8ff 0 3px, #1c2b44 3px 6px);
+    background: repeating-linear-gradient(
+      45deg,
+      var(--accent-text) 0 3px,
+      var(--accent-bg) 3px 6px
+    );
   }
   .rows {
     display: flex;

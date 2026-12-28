@@ -247,7 +247,7 @@ describe("the view bar of Signal flow", () => {
     expect(document.body.textContent).not.toContain("Every fixture channel with its sources");
     const fixture = help();
     expect(fixture).toContain(
-      "Every fixture channel with its sources in priority order (drag to change) and its mix rule. Set by hand always wins. M mutes a fixture, S solos it.",
+      "Every fixture channel with its sources in priority order (drag to change) and its mix rule. Set by hand always wins. M on a fixture mutes its light, S solos it; M on a source row takes that source out of the mix.",
     );
     for (const name of ["Scene", "Control", "Effect", "By hand", "Processing"]) {
       expect(fixture).toContain(name);
@@ -262,13 +262,13 @@ describe("the view bar of Signal flow", () => {
   // @req US-643, FR-1104
   it("heads the columns inside every open card", () => {
     flow();
-    const head = text(all("article").find((a) => text(a).includes("SOURCES")));
+    const head = text(all("article").find((a) => text(a).includes("Sources")));
     for (const heading of [
-      "SOURCES · TOP = HIGHER PRIORITY",
-      "MIX RULE",
-      "PROCESSING",
-      "MASTERS",
-      "OUTPUT",
+      "Sources · top = higher priority",
+      "Mix rule",
+      "Processing",
+      "Masters",
+      "Output",
     ]) {
       expect(head).toContain(heading);
     }
@@ -281,7 +281,7 @@ describe("the view bar of Signal flow", () => {
       .map(text)
       .join(" ")
       .trim();
-    expect(head).toBe("OUTPUT CHANNEL · VIA ADDRESS STATUS SENDS OUTPUT");
+    expect(head).toBe("Output channel · via Address Status Sends Output");
   });
 
   // @req US-643, FR-1087, FR-1098
@@ -335,7 +335,7 @@ describe("the view bar of Effects", () => {
     expect(zones()).toEqual(["left", "search", "status", "actions", "primary", "right"]);
     expect(names("left")).toEqual(["Effects"]);
     expect(names("right")).toEqual(["Groups and fixtures"]);
-    expect(text(zone("status"))).toContain("3 of 3 in this show");
+    expect(text(zone("status"))).toContain("3 of 3 in this project");
     expect(all('[aria-label$="(running list)"]', zone("status"))).toHaveLength(3);
     expect(names("primary")).toEqual(["+ Effect"]);
     expect(button("+ Effect").classList.contains("vb-primary")).toBe(true);
@@ -389,7 +389,7 @@ describe("the view bar of Effects", () => {
   it("finds an effect by the search of the bar", () => {
     open(EffectsScreen, { show: running() });
     search("second");
-    expect(text(zone("status"))).toContain("1 of 3 in this show");
+    expect(text(zone("status"))).toContain("1 of 3 in this project");
   });
 });
 

@@ -104,8 +104,8 @@ describe("More as a page", () => {
   // @req FR-511
   it("names the entries as the board does", () => {
     const names = MORE_LIST.map((m) => m.name);
-    expect(names).toContain("Connection matrix");
-    expect(names).toContain("Live page editor");
+    expect(names).toContain("Connections");
+    expect(names).toContain("Page editor");
     expect(names).toContain("Patch from the library");
   });
 });
@@ -123,7 +123,7 @@ describe("control cards", () => {
         s,
       ),
     ).toBe("hold to flash");
-    expect(buttonSub(control("Button"), s)).toBe("not linked");
+    expect(buttonSub(control("Button"), s)).toBe("No target or action");
   });
 
   // @req FR-504
@@ -163,8 +163,8 @@ describe("control cards", () => {
 describe("channel rows", () => {
   // @req FR-331
   it("writes the range of a fixture under its name", () => {
-    expect(channelRange(1, 1, 8)).toBe("1.1–8");
-    expect(channelRange(2, 41, 5)).toBe("2.41–45");
+    expect(channelRange(1, 1, 8)).toBe("U1 · 1–8");
+    expect(channelRange(2, 41, 5)).toBe("U2 · 41–45");
   });
 
   // @req FR-335

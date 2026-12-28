@@ -1,6 +1,7 @@
 // Mute, solo, group masters, group channels, values set by hand and the
 // Signal flow report (US-113 to US-122; ADR-0060). The engine mixes; this
 // module only builds messages and words.
+import { percentText } from "./format";
 import type { EffectInstance } from "../protocol/EffectInstance";
 import type { EffectTarget } from "../protocol/EffectTarget";
 import type { FixtureState } from "../protocol/FixtureState";
@@ -166,9 +167,9 @@ const curveNames: Record<Processing["curve"], string> = {
 // @req FR-543, FR-376
 export function processingLabel(processing: Processing): string {
   const parts: string[] = [];
-  if (processing.limit < 100) parts.push(`Limit ${processing.limit} %`);
+  if (processing.limit < 100) parts.push(`Limit ${processing.limit}%`);
   if (processing.curve !== "Linear" && processing.strength > 0) {
-    parts.push(`Curve ${curveNames[processing.curve]} ${processing.strength} %`);
+    parts.push(`Curve ${curveNames[processing.curve]} ${processing.strength}%`);
   }
   if (processing.smooth_ms > 0) parts.push(`Smooth ${processing.smooth_ms / 1000} s`);
   return parts.join(" · ");
@@ -201,7 +202,7 @@ export function sourceLabel(source: FlowSource): string {
         ? `${source.kind} ${source.name}`
         : source.name;
   const via = source.group && source.channel ? ` via ${source.group} › ${source.channel}` : "";
-  return `${name}${via} · ${Math.round(source.level)} %`;
+  return `${name}${via} · ${percentText(source.level)}`;
 }
 
 /** The words for a master that changes a channel. */
@@ -215,9 +216,9 @@ export function masterLabel(master: FlowMaster): string {
     case "Solo":
       return "solo";
     case "GroupMaster":
-      return `group master ${master.group} ${Math.round(master.percent)} %`;
+      return `group master ${master.group} ${percentText(master.percent)}`;
     case "GrandMaster":
-      return `grand master ${Math.round(master.percent)} %`;
+      return `grand master ${percentText(master.percent)}`;
     case "Blackout":
       return "blackout";
     case "Flash":
@@ -232,7 +233,7 @@ export function masterLabel(master: FlowMaster): string {
 /** Universe and DMX addresses of a channel, both for a 16-bit channel. */
 // @req FR-377
 export function addressLabel(channel: FlowChannel): string {
-  return `U${channel.universe} · ${channel.addresses.join("/")}`;
+  return `U${channel.universe} · ${channel.addresses.join("+")}`;
 }
 
 /** The effect instances that the control feeds an input of. */

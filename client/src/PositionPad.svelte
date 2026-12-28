@@ -54,7 +54,7 @@
     if (dragging) aim(event);
   }
 
-  // Arrow keys move by 1 %, with Shift by 10 %.
+  // Arrow keys move by 1%, with Shift by 10%.
   function key(event: KeyboardEvent) {
     const step = event.shiftKey ? 10 : 1;
     const moves: Record<string, [number, number]> = {
@@ -93,7 +93,7 @@
         aria-valuemin="0"
         aria-valuemax="100"
         aria-valuenow={Math.round(pan)}
-        aria-valuetext={`Pan ${Math.round(pan)} %, tilt ${Math.round(tilt)} %`}
+        aria-valuetext={`Pan ${Math.round(pan)}%, tilt ${Math.round(tilt)}%`}
         onpointerdown={down}
         onpointermove={move}
         onpointerup={() => (dragging = false)}
@@ -105,13 +105,13 @@
         <span class="dot" style:left={`${pan}%`} style:top={`${100 - tilt}%`} aria-hidden="true"
         ></span>
       </div>
-      <p class="hint">Pan {Math.round(pan)} % · Tilt {Math.round(tilt)} %</p>
+      <p class="hint">Pan {Math.round(pan)}% · Tilt {Math.round(tilt)}%</p>
     {/if}
     {#each wheels as wheel (wheel.attribute)}
       <label class="wheel">
         <span>{LABELS[wheel.attribute]}</span>
         <select onchange={(e) => choose(wheel.attribute, e)}>
-          <option value="">choose …</option>
+          <option value="">choose…</option>
           {#each wheel.names as name (name)}
             <option value={name}>{name}</option>
           {/each}

@@ -428,7 +428,7 @@
               </select>
             </label>
             <label>
-              <span>Instance</span>
+              <span>Effect</span>
               <select value={effectName} onchange={(e) => (effectInstance = e.currentTarget.value)}>
                 {#each instances as instance (instance.name)}
                   <option value={instance.name}>{instance.name}</option>
@@ -669,11 +669,11 @@
   }
   .sgrid .clip.playing .state {
     background: var(--ok);
-    color: #0b1210;
+    color: var(--accent-ink);
   }
   .sgrid .clip.waiting .state {
     background: var(--warn-text);
-    color: #0b1210;
+    color: var(--accent-ink);
     animation: wait 1s steps(2) infinite;
   }
   .sgrid .clip.waiting.still .state {

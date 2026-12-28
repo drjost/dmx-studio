@@ -6,6 +6,7 @@
 // @req FR-800, FR-801, FR-805, FR-807, FR-808, FR-809, FR-810, FR-811
 // @req FR-999, FR-960, FR-961, FR-816, FR-992, FR-825, FR-827, FR-978, FR-986, FR-990
 // @req FR-977, FR-831, FR-834, FR-979, FR-991
+import { percentText } from "./format";
 import { instanceChannels, instanceLanes } from "./mixing";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { Control } from "../protocol/Control";
@@ -402,15 +403,15 @@ export function typeText(kind: LaneType): string {
 export function laneColour(kind: LaneType): string {
   switch (kind.type) {
     case "Dmx8":
-      return "#8ab8ff";
+      return "var(--accent-text)";
     case "Dmx16":
-      return "#6f9cf0";
+      return "var(--lane-dmx16)";
     case "Number":
-      return "#c792ea";
+      return "var(--lane-number)";
     case "Time":
-      return "#5fd4c4";
+      return "var(--lane-time)";
     default:
-      return "#a0a8b4";
+      return "var(--muted)";
   }
 }
 
@@ -465,7 +466,7 @@ export function fixedText(step: EffectStep, spec: SettingSpec): string {
       Math.round(fixedValue(step, clock)) === 0;
     return `${value} ${beats ? "beats" : "s"}`;
   }
-  if (spec.low === 0 && spec.high === 1) return `${Math.round(value * 100)} %`;
+  if (spec.low === 0 && spec.high === 1) return `${percentText(value * 100)}`;
   return String(value);
 }
 
@@ -581,10 +582,10 @@ const RESERVED = [
 
 /** Why `name` cannot be a new lane, or an empty string. */
 export function laneNameError(d: EffectDefinition, name: string): string {
-  if (!name.trim()) return "a lane needs a name";
+  if (!name.trim()) return "A lane needs a name.";
   if (RESERVED.includes(name))
-    return `'${name}' is a word of the formulas; choose another lane name`;
-  if (allLanes(d).some((l) => l.name === name)) return `there is already a lane '${name}'`;
+    return `“${name}” is a word of the formulas. Choose another lane name.`;
+  if (allLanes(d).some((l) => l.name === name)) return `A lane “${name}” already exists.`;
   return "";
 }
 
@@ -614,7 +615,7 @@ export function addInput(
   const error = laneNameError(d, trimmed);
   if (error) return { error };
   if (kind.type === "Number" && !(kind.low < kind.high))
-    return { error: "the lowest value has to be below the highest" };
+    return { error: "The lowest value has to be below the highest." };
   const [low, high] = range(kind);
   const input = { name: trimmed, kind, default: Math.min(high, Math.max(low, value)) };
   return { value: { ...d, inputs: [...d.inputs, input] } };
@@ -659,7 +660,7 @@ export function addBuiltin(d: EffectDefinition, which: BuiltInChoice): Result<Ef
               builtin: name,
             }));
   if (inputs.some((i) => d.inputs.some((other) => other.builtin === i.builtin)))
-    return { error: `the input ${which} is there already` };
+    return { error: `The input ${which} is there already.` };
   for (const input of inputs) {
     const error = laneNameError(d, input.name);
     if (error) return { error };
@@ -884,7 +885,7 @@ export function renameLane(
 function nameTaken(d: EffectDefinition, lane: string, name: string): string {
   const other = d.outputs.find((o) => o.name === name && o.lane !== lane);
   return other
-    ? `the output name '${name}' is already used by the output of lane '${other.lane ?? "<unset>"}'`
+    ? `The output name “${name}” is already used by the output of another lane “${other.lane ?? "–"}”.`
     : "";
 }
 
@@ -894,7 +895,7 @@ export function publishLane(
   lane: string,
   name: string,
 ): Result<EffectDefinition> {
-  if (!name.trim()) return { error: "an output needs a name" };
+  if (!name.trim()) return { error: "An output needs a name." };
   const error = nameTaken(d, lane, name.trim());
   if (error) return { error };
   return { value: { ...d, outputs: [...d.outputs, { name: name.trim(), lane }] } };
@@ -905,7 +906,7 @@ export function renameOutput(
   lane: string,
   name: string,
 ): Result<EffectDefinition> {
-  if (!name.trim()) return { error: "an output needs a name" };
+  if (!name.trim()) return { error: "An output needs a name." };
   const error = nameTaken(d, lane, name.trim());
   if (error) return { error };
   return {

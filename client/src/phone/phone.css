@@ -122,6 +122,6 @@ input.pfield.pfield::placeholder {
 }
 
 .phonerow .chev {
-  color: #5e6673;
+  color: var(--faint);
   font-weight: 400;
 }

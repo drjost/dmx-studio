@@ -97,7 +97,7 @@
   </svg>
 {/snippet}
 
-<nav aria-label="Effects and instances">
+<nav aria-label="Definitions and effects">
   <!-- @req FR-1299 -->
   <button
     type="button"
@@ -105,7 +105,7 @@
     aria-current={selection.kind === "all" ? "true" : undefined}
     onclick={() => onSelect({ kind: "all" })}
   >
-    All instances
+    All effects
   </button>
   <ul class="scroll">
     {#each nodes as node (node.name)}
@@ -124,7 +124,7 @@
           <button
             type="button"
             class={["run", { running: node.on }]}
-            aria-label={`${node.on ? "Stop" : "Start"} all instances of ${node.name}`}
+            aria-label={`${node.on ? "Stop" : "Start"} all effects of ${node.name}`}
             disabled={!node.all.length}
             onclick={() => toggleAll(node.all)}
           >
@@ -154,7 +154,12 @@
             {#if menu === node.name}
               <div class="pop" role="menu">
                 {#each ACTIONS as action (action)}
-                  <button type="button" role="menuitem" onclick={() => choose(action, node.name)}>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class={{ danger: action === "Delete" }}
+                    onclick={() => choose(action, node.name)}
+                  >
                     {action}
                   </button>
                 {/each}
@@ -165,7 +170,7 @@
           <button
             type="button"
             class="small add"
-            aria-label={`New instance of ${node.name}`}
+            aria-label={`New effect of ${node.name}`}
             onclick={() => onNew(node.name)}
           >
             +
@@ -210,7 +215,7 @@
   </ul>
   <!-- @req FR-1295 -->
   <div class="foot">
-    <button type="button" onclick={onNewEffect}>+ New effect</button>
+    <button type="button" onclick={onNewEffect}>+ New definition</button>
     <button type="button" onclick={onLibrary}>From library</button>
   </div>
 </nav>

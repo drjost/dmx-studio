@@ -265,8 +265,8 @@
     align-items: center;
     justify-content: center;
     border-radius: 14px;
-    background: #5e6673;
-    color: #0b1210;
+    background: var(--faint);
+    color: var(--accent-ink);
     font-size: 12px;
   }
   .playing .play {

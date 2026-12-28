@@ -84,11 +84,11 @@
     <dt>Function</dt>
     <dd>{channelKind(fader.attribute).name}</dd>
     <dt>Address</dt>
-    <dd>U{universe} · {fader.addresses.join("/")}</dd>
+    <dd>U{universe} · {fader.addresses.join("+")}</dd>
   </dl>
 
   {#if fixture && !why}
-    <p class="empty">Loading …</p>
+    <p class="empty">Loading…</p>
   {:else if why}
     <h3>Sources</h3>
     {#if why.sources.length === 0}
@@ -105,7 +105,7 @@
         {/each}
       </ul>
     {/if}
-    <p><strong>Rule:</strong> {why.rule}</p>
+    <p><strong>Mix rule:</strong> {why.rule}</p>
     <p>
       <strong>Masters:</strong>
       {why.masters.length > 0 ? why.masters.join(" · ") : "none"}
@@ -113,7 +113,7 @@
     {@render sent(why)}
   {:else}
     <p>
-      <strong>Rule:</strong>
+      <strong>Mix rule:</strong>
       {isByHand(show, universe, fader) ? "set by hand" : "nothing sends"}
     </p>
     {#if output}{@render sent(output)}{/if}

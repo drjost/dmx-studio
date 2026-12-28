@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Confirm from "./components/Confirm.svelte";
   import { onMount } from "svelte";
   import type { State } from "./protocol/State";
   import type { ClientMessage } from "./protocol/ClientMessage";
@@ -67,12 +68,27 @@
 
   onMount(refresh);
 
+  /** The question asked in the page. */
+  let ask = $state<{
+    question: string;
+    action: string;
+    danger?: boolean;
+    value?: string;
+    yes: (typed: string) => void;
+  }>();
+
   // @req FR-159, FR-160
   function switchTo(name: string) {
-    const message = switchProjectMessage(name, active, (q) => window.confirm(q));
-    if (!message) return;
-    send(message);
-    closeSheet();
+    if (name === active) return;
+    ask = {
+      question: `Switch to the project “${name}”? The output fades to its last state.`,
+      action: "Switch",
+      yes: () => {
+        const message = switchProjectMessage(name, active, () => true);
+        if (message) send(message);
+        closeSheet();
+      },
+    };
   }
 
   // @req FR-151
@@ -97,14 +113,18 @@
     if (!row?.file) return;
     const clash = needsClashQuestion(row.file, rows) ? onClash : null;
     const replacesActive = clash === "Replace" && row.name === active;
-    if (
-      replacesActive &&
-      !window.confirm(`Replace the active project "${row.name}"? The output fades to the file.`)
-    ) {
-      return;
-    }
-    send(importProjectMessage(row.file, outputs, clash));
-    closeSheet();
+    const file = row.file;
+    const run = () => {
+      send(importProjectMessage(file, outputs, clash));
+      closeSheet();
+    };
+    if (!replacesActive) return run();
+    ask = {
+      question: `Replace the active project “${row.name}”? The output fades to the file.`,
+      action: "Replace",
+      danger: true,
+      yes: run,
+    };
   }
 
   // @req FR-161
@@ -117,18 +137,29 @@
 
   // @req FR-161
   function rename(name: string) {
-    const to = window.prompt(`New name for the project "${name}"`, name);
-    if (!to?.trim() || to.trim() === name) return;
-    send(renameProjectMessage(name, to));
-    closeSheet();
+    ask = {
+      question: `New name for the project “${name}”`,
+      action: "Rename",
+      value: name,
+      yes: (to) => {
+        if (!to.trim() || to.trim() === name) return;
+        send(renameProjectMessage(name, to));
+        closeSheet();
+      },
+    };
   }
 
   // @req FR-161, FR-162
   function remove(name: string) {
-    if (window.confirm(`Delete the project "${name}"? This cannot be undone.`)) {
-      send(deleteProjectMessage(name));
-      closeSheet();
-    }
+    ask = {
+      question: `Delete the project “${name}”? This cannot be undone.`,
+      action: "Delete",
+      danger: true,
+      yes: () => {
+        send(deleteProjectMessage(name));
+        closeSheet();
+      },
+    };
   }
 
   // @req FR-165
@@ -176,7 +207,7 @@
     </fieldset>
     {#if from.file && needsClashQuestion(from.file, rows)}
       <fieldset>
-        <legend>A project "{from.name}" exists</legend>
+        <legend>A project “{from.name}” exists</legend>
         <label><input type="radio" bind:group={onClash} value="Copy" /> add as a copy</label>
         <label><input type="radio" bind:group={onClash} value="Replace" /> replace it</label>
       </fieldset>
@@ -260,7 +291,7 @@
         <li>
           <span class="grow">{typeName}</span>
           <button type="button" onclick={() => send(addToLibraryMessage(active, typeName))}>
-            Add to library
+            Add to fixture library
           </button>
         </li>
       {/each}
@@ -277,6 +308,21 @@
       <div class="rowactions">{@render actions(chosenRow)}</div>
     {/if}
   </PhoneSheet>
+{/if}
+
+{#if ask}
+  <Confirm
+    question={ask.question}
+    action={ask.action}
+    danger={ask.danger}
+    value={ask.value}
+    onyes={(typed) => {
+      const asked = ask;
+      ask = undefined;
+      asked?.yes(typed);
+    }}
+    onno={() => (ask = undefined)}
+  />
 {/if}
 
 <style>

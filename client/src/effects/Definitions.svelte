@@ -156,8 +156,8 @@
         {/key}
       {:else}
         <p class="empty">
-          No effect yet. An effect is built once from inputs, steps and outputs and then used on any
-          group. Start with “+ New effect”.
+          No definition yet. A definition is built once from inputs, steps and outputs and then used
+          on any group. Start with “+ New definition”.
         </p>
       {/if}
     </div>
@@ -174,28 +174,35 @@
     }}
   >
     <p>
-      Effects stored on this server, for every show. A copy belongs to the show and changes on its
-      own.
+      Definitions stored on this server for every project. A copy belongs to the project and changes
+      on its own.
     </p>
     {#each ctx.effectLibrary ?? [] as entry (entry)}
       <div class="fx-row">
         <span class="fx-grow">{entry}</span>
         <button
           type="button"
-          aria-label={`Copy ${entry} into the show`}
+          aria-label={`Copy ${entry} into the project`}
           onclick={() => copy(entry)}
         >
-          Copy into show
+          Copy into project
         </button>
         <!-- @req FR-845 -->
-        <button type="button" aria-label={`Delete ${entry}`} onclick={() => (discard = entry)}>
+        <button
+          type="button"
+          class="danger"
+          aria-label={`Delete ${entry}`}
+          onclick={() => (discard = entry)}
+        >
           Delete
         </button>
       </div>
       {#if discard === entry}
         <div class="fx-row" role="alert">
-          <span class="fx-grow">Delete “{entry}” from the library? Shows keep their copies.</span>
-          <button type="button" class="danger" onclick={remove}>Delete from library</button>
+          <span class="fx-grow">
+            Delete “{entry}” from the library? Projects keep their copies.
+          </span>
+          <button type="button" class="danger solid" onclick={remove}>Delete from library</button>
           <button type="button" onclick={() => (discard = undefined)}>Keep</button>
         </div>
       {/if}
@@ -208,12 +215,12 @@
 {/if}
 
 {#if action}
-  <Dialog title={`${action} effect`} close={() => (action = undefined)}>
+  <Dialog title={`${action} definition`} close={() => (action = undefined)}>
     <form onsubmit={confirm}>
       {#if action === "Delete"}
         <p>
           Delete “{target}”{users.length
-            ? ` and its instances ${users.map((u) => u.name).join(", ")}`
+            ? ` and its effects ${users.map((u) => u.name).join(", ")}`
             : ""}?
         </p>
       {:else}
@@ -222,7 +229,9 @@
           <input bind:value={name} required />
         </label>
       {/if}
-      <button type="submit" class={{ danger: action === "Delete" }}>{action}</button>
+      <button type="submit" class={{ danger: action === "Delete", solid: action === "Delete" }}>
+        {action}
+      </button>
     </form>
   </Dialog>
 {/if}

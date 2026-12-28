@@ -2,6 +2,7 @@
 // folded summaries, the display order of the channels and the search
 // (ADR-0124, US-636, US-637). The engine mixes and keeps the priority order;
 // this module only arranges the report and builds the commands.
+import { percentText } from "./format";
 import type { Attribute } from "../protocol/Attribute";
 import type { ChannelRule } from "../protocol/ChannelRule";
 import type { ChannelType } from "../protocol/ChannelType";
@@ -37,7 +38,7 @@ export const MIX_RULES: { id: ChannelRule; label: string; why: string }[] = [
     label: "Lowest wins",
     why: "The lowest value wins, like a limit; a higher row wins a tie.",
   },
-  { id: "Add", label: "Add up", why: "All sending rows are added, up to 100 %." },
+  { id: "Add", label: "Add up", why: "All sending rows are added, up to 100%." },
   { id: "Average", label: "Average", why: "The average of all sending rows." },
 ];
 
@@ -69,8 +70,8 @@ export function channelNumbers(fixture: FixtureState, attribute: Attribute): num
 
 /** "Ch 2 · U1 · 42", both numbers and addresses for a 16-bit channel. */
 export function channelAddress(fixture: FixtureState, channel: FlowChannel): string {
-  const numbers = channelNumbers(fixture, channel.attribute).join("/");
-  return `Ch ${numbers} · U${channel.universe} · ${channel.addresses.join("/")}`;
+  const numbers = channelNumbers(fixture, channel.attribute).join("+");
+  return `Ch ${numbers} · U${channel.universe} · ${channel.addresses.join("+")}`;
 }
 
 /** The universe and address range of a fixture. */
@@ -165,8 +166,8 @@ export function sourceRows(show: State, channel: FlowChannel): SourceRow[] {
       ...named(show, channel, source),
       via: group && through ? `via ${group} · ${groupChannelLabel(show, group, through)}` : "",
       colour: kindColour(source.kind),
-      sent: silent ? "–" : `${Math.round(source.sent)}%`,
-      level: silent ? "–" : `${Math.round(source.level)}%`,
+      sent: silent ? "–" : `${percentText(source.sent)}`,
+      level: silent ? "–" : `${percentText(source.level)}`,
       state: STATES[state],
       counts: source.counts,
       pinned: source.kind === "ByHand",
@@ -280,7 +281,7 @@ export function channelSummary(show: State, channel: FlowChannel): ChannelSummar
   const after = counting.find((r) => !r.key && !r.pinned);
   const combines = channel.mix_rule === "Add" || channel.mix_rule === "Average";
   const winner = after ?? counting[0];
-  const value = `${Math.round(channel.level ?? 0)}%`;
+  const value = `${percentText(channel.level ?? 0)}`;
   const further = Math.max(rows.length - 1, 0);
   if (!after && combines && counting.length > 1) {
     const name = `${mixRule(channel.mix_rule)?.label} of ${counting.length} sources`;

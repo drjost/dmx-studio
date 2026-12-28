@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { idleText } from "../lib/livecard";
   import { onDestroy } from "svelte";
   // One control card of a page on the phone (board Phone, FR-504): a card with
   // a state line for buttons, a vertical fader with its value, a palette of
@@ -176,7 +177,11 @@
       oninput={fade}
     />
     <span class="mono value" style:color={colour}>
-      {missing ? "missing" : !isLinked(control, show) ? "not linked" : `${Math.round(level)}%`}
+      {missing
+        ? "Scene missing"
+        : !isLinked(control, show)
+          ? idleText(control.kind)
+          : `${Math.round(level)}%`}
       {#if mark !== undefined}<small>out&nbsp;{Math.round(mark)}%</small>{/if}
     </span>
   {:else if kind === "button"}
@@ -343,7 +348,7 @@
     border-radius: 8px;
   }
   .swatch[aria-pressed="true"] {
-    border-color: #fff;
+    border-color: var(--white);
   }
   .area {
     position: relative;

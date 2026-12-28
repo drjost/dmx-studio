@@ -6,7 +6,7 @@ import type { ControlKind } from "../protocol/ControlKind";
 import type { Layout } from "../protocol/Layout";
 import type { Link } from "../protocol/Link";
 import type { State } from "../protocol/State";
-import { targetsOf } from "./pages";
+import { kindInfo, targetsOf } from "./pages";
 
 /** Rows and columns of every page (FR-382, ADR-0064). */
 export const ROWS = 6;
@@ -47,26 +47,6 @@ export interface Change {
 /** Where a page needs to store the layout chosen on this device. */
 export type DeviceStorage = Pick<Storage, "getItem" | "setItem">;
 
-const NAMES: Record<ControlKind, string> = {
-  Button: "Button",
-  Fader: "Fader",
-  ColourPicker: "Colour",
-  PositionPad: "Position",
-  Knob: "Knob",
-  Crossfader: "Crossfader",
-  GoboWheel: "Gobo wheel",
-  Label: "Label",
-  ColourMixer: "Mixer",
-  Positions: "Positions",
-  ColourRow: "Colour row",
-  ColourGrid: "Colour grid",
-  FixtureColours: "Fixture colours",
-  FixturePlan: "Fixture plan",
-  LevelMeter: "Level meter",
-  Status: "Status",
-  SceneList: "Scene list",
-};
-
 const STORAGE_KEY = "dmx-studio.layout";
 
 function overlaps(a: Control, b: Control): boolean {
@@ -84,9 +64,9 @@ function problem(layout: Layout, control: Control, others: Control[]): string | 
     control.h >= 1 &&
     control.x + control.w - 1 <= COLUMNS &&
     control.y + control.h - 1 <= ROWS;
-  if (!inside) return `"${control.name}" would leave the page`;
+  if (!inside) return `“${control.name}” would leave the page.`;
   const hit = others.find((other) => overlaps(control, other));
-  return hit ? `"${control.name}" would cover "${hit.name}"` : null;
+  return hit ? `“${control.name}” would cover “${hit.name}”.` : null;
 }
 
 /** The layout with control `index` of page `page` replaced, if it fits. */
@@ -119,9 +99,10 @@ export function addControl(
   if (!target) return { layout, error: "There is no such page." };
   const taken = new Set(layout.pages.flatMap((p) => p.controls.map((c) => c.name)));
   let n = 1;
-  while (taken.has(`${NAMES[kind]} ${n}`)) n += 1;
+  const { name } = kindInfo(kind);
+  while (taken.has(`${name} ${n}`)) n += 1;
   const control: Control = {
-    name: `${NAMES[kind]} ${n}`,
+    name: `${name} ${n}`,
     kind,
     x,
     y,

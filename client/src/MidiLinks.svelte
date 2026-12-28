@@ -87,7 +87,7 @@
       <label>
         Function
         <select bind:value={chosen} required disabled={assigning !== null}>
-          <option value="" disabled>Choose …</option>
+          <option value="" disabled>Choose…</option>
           {#each groups as group (group)}
             <optgroup label={group}>
               {#each functions as fn, i (i)}
@@ -100,7 +100,9 @@
         </select>
       </label>
       {#if assigning}
-        <span class="waiting" role="status">Move a button or fader on the controller …</span>
+        <span class="waiting" role="status">
+          Move a fader, knob or button on the MIDI controller…
+        </span>
         <button type="button" onclick={() => router.assign(null)}>Cancel</button>
       {:else}
         <button type="submit" class="primary" disabled={chosen === ""}>Assign</button>

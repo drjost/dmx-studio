@@ -32,7 +32,7 @@ export const DIRECTIONS: { value: EffectDirection; label: string }[] = [
   { value: "LeftToRight", label: "Left to right" },
   { value: "RightToLeft", label: "Right to left" },
   { value: "Mirror", label: "Mirror" },
-  { value: "CentreOut", label: "Center out" },
+  { value: "CentreOut", label: "Centre out" },
   { value: "SameForAll", label: "Same for all" },
 ];
 

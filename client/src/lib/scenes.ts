@@ -1,5 +1,6 @@
 // Scenes as snapshots of the Live controls and the look (ADR-0127): their
 // parts, what the desk shows of them and the messages to save and recall.
+import { percentText } from "./format";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { Control } from "../protocol/Control";
 import type { Scene } from "../protocol/Scene";
@@ -145,12 +146,12 @@ export function storedText(scene: Scene, part: ScenePart): string {
   if (!holds(scene, part)) return "";
   switch (part.type) {
     case "Control":
-      return `${Math.round(scene.controls?.[part.name] ?? 0)} %`;
+      return `${percentText(scene.controls?.[part.name] ?? 0)}`;
     case "Effect": {
       const effect = scene.effects?.[part.name];
       if (!effect) return "";
       return effect.running
-        ? `running · speed ${Math.round(effect.speed)} % · size ${Math.round(effect.size)} %`
+        ? `running · speed ${percentText(effect.speed)} · size ${percentText(effect.size)}`
         : "stopped";
     }
     case "Palette":

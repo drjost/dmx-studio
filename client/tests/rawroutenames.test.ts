@@ -77,7 +77,7 @@ suite("raw channel names in route and link views", () => {
       .find((n) => n.key === "fixture:1")
       ?.children.find((n) => n.key === "channel:1.2");
     expect(channel?.label).toBe("Par 1 · Strobe");
-    expect(channel?.detail).toBe("1.2 · Strobe");
+    expect(channel?.detail).toBe("U1 · 2 · Strobe");
   });
 
   // @req FR-714, FR-1026
@@ -136,7 +136,7 @@ suite("raw channel names in route and link views", () => {
     } as State["layouts"][number];
     const matrix = matrixRows(layout, rig(), "all");
     expect(matrix.rows.map((r) => matrixCell(r, 1))).toEqual([
-      { kind: "text", text: "Strobe", chip: "Raw" },
+      { kind: "text", text: "Strobe", chip: "Channel" },
       { kind: "text", text: "Strobe", chip: "Group channel" },
     ]);
     expect(fixtureDetail(matrix, 1).map((d) => d.channels[0]?.function)).toEqual([

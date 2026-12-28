@@ -35,7 +35,7 @@
     groupColourOf,
     hasGroupColour,
   } from "./lib/groupcolour";
-  import { cssColour } from "./lib/palettes";
+  import { BLACK_HEX, cssColour, WHITE_HEX } from "./lib/palettes";
 
   let {
     show,
@@ -70,7 +70,7 @@
 
   function handText(group: string, name: string): string {
     const level = handLevel(group, name);
-    return level === null ? "–" : `${Math.round(level)} %`;
+    return level === null ? "–" : `${Math.round(level)}%`;
   }
 
   function handLevel(group: string, name: string): number | null {
@@ -124,7 +124,7 @@
             {const shown = $derived(cssColour(groupColourOf(show, group.name)))}
             <ColourSwatch
               colour={shown}
-              value={shown === "#000000" ? "#ffffff" : shown}
+              value={shown === BLACK_HEX ? WHITE_HEX : shown}
               label={`${group.name} › ${COLOUR_CHANNEL}`}
               size={28}
               onpick={(c) => {
@@ -138,17 +138,21 @@
             </span>{/if}
           <!-- @req FR-366, FR-367 -->
           <button
-            class={["ms", { on: isMuted(show, target(group.name)) }]}
+            class={["ms", "mute-toggle", { on: isMuted(show, target(group.name)) }]}
             aria-pressed={isMuted(show, target(group.name))}
-            title="Mute: the group gives no light (programming stays)"
+            aria-label={`Mute group ${group.name}`}
+            title={isMuted(show, target(group.name))
+              ? "Muted: press to unmute"
+              : "Mute: no light from this group (programming stays)"}
             onclick={() =>
               send(muteMessage(target(group.name), !isMuted(show, target(group.name))))}
           >
             M
           </button>
           <button
-            class={["ms", "solo", { on: isSoloed(show, target(group.name)) }]}
+            class={["ms", "solo-toggle", { on: isSoloed(show, target(group.name)) }]}
             aria-pressed={isSoloed(show, target(group.name))}
+            aria-label={`Solo group ${group.name}`}
             title="Solo: only soloed groups and fixtures give light"
             onclick={() =>
               send(soloMessage(target(group.name), !isSoloed(show, target(group.name))))}
@@ -166,7 +170,7 @@
               value={groupMaster(show, group.name)}
               oninput={(e) => send(groupMasterMessage(group.name, value(e)))}
             />
-            <output>{Math.round(groupMaster(show, group.name))} %</output>
+            <output>{Math.round(groupMaster(show, group.name))}%</output>
           </label>
           <!-- @req FR-356 -->
           <button
@@ -200,7 +204,7 @@
       </ul>
       <!-- @req FR-352, FR-353 -->
       {#if channels.offered.length > 0}
-        <p class="hint">Only some fixtures have these – add as group channel:</p>
+        <p class="hint">Only some fixtures have these. Add as group channel:</p>
         <div class="toolbar">
           {#each channels.offered as offered (offered.attribute)}
             <button
@@ -215,7 +219,7 @@
       <!-- @req FR-354 -->
       <form onsubmit={(e) => create(e, open!)}>
         <label class="wide">
-          New own channel <input bind:value={ownName} placeholder="Warm" />
+          + New group channel <input bind:value={ownName} placeholder="Warm" />
         </label>
         <button type="submit" disabled={ownName.trim() === ""}>Create</button>
       </form>
@@ -263,7 +267,7 @@
             value={current.processing.limit}
             onchange={(e) => process(open!, current, { limit: value(e) })}
           />
-          <output>{current.processing.limit} %</output>
+          <output>{current.processing.limit}%</output>
         </label>
         <label class="fader">
           <span>Curve</span>
@@ -287,7 +291,7 @@
             value={current.processing.strength}
             onchange={(e) => process(open!, current, { strength: value(e) })}
           />
-          <output>{current.processing.strength} %</output>
+          <output>{current.processing.strength}%</output>
         </label>
         <label class="fader">
           <span>Smooth</span>
@@ -406,16 +410,6 @@
     min-width: var(--control-h);
     padding: 0 6px;
     font-weight: 600;
-  }
-  .ms.on {
-    background: var(--danger-bg);
-    border-color: var(--danger-line);
-    color: var(--danger);
-  }
-  .ms.solo.on {
-    background: var(--accent-bg);
-    border-color: var(--accent);
-    color: var(--accent);
   }
   .master {
     display: flex;

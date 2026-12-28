@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { addressText } from "../lib/format";
   // Setup on the phone (board Phone, FR-508, FR-510, FR-512, FR-513): the
   // fixtures under their groups with a search, and a sheet for quick fixes of
   // one fixture. The library, modes and group channels are on a larger screen.
@@ -120,8 +121,8 @@
   <input
     class="pfield"
     type="search"
-    placeholder="Search fixtures"
-    aria-label="Search fixtures"
+    placeholder="Filter fixtures or groups"
+    aria-label="Filter fixtures or groups"
     bind:value={search}
   />
 </div>
@@ -170,7 +171,7 @@
             <span class="name">{f.name}</span>
             <span class="type">{f.type_name} · {f.channels.length} ch</span>
           </span>
-          <span class="mono addr">{f.universe}.{f.address}</span>
+          <span class="mono addr">{addressText(f.universe, f.address)}</span>
           <span class="chev" aria-hidden="true">›</span>
         </button>
       {/each}
@@ -186,7 +187,7 @@
   <!-- @req FR-508 -->
   <PhoneSheet
     title={fixed.name}
-    sub={`${fixed.type_name} · ${fixed.universe}.${fixed.address}`}
+    sub={`${fixed.type_name} · ${addressText(fixed.universe, fixed.address)}`}
     onclose={() => (fixing = undefined)}
   >
     <form onsubmit={save}>
@@ -345,7 +346,7 @@
   }
   .fixture .chev {
     width: auto;
-    color: #5e6673;
+    color: var(--faint);
   }
   .note {
     margin: 12px 2px 0;
@@ -371,10 +372,10 @@
     gap: 8px;
   }
   input.bad.bad {
-    border-color: #8a2e2e;
+    border-color: var(--blackout-on);
   }
   input.clash.clash {
-    border-color: #8a6418;
+    border-color: var(--warn-line);
   }
   .warn {
     font-size: var(--fs-small);

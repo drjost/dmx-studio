@@ -16,7 +16,7 @@
       checked={show.buttons_save ?? false}
       onchange={(e) => send(buttonsSaveMessage((e.target as HTMLInputElement).checked))}
     />
-    Buttons may save scenes: a button with "Save current scene" saves after a hold of 1 s
+    Buttons may save scenes: a button with “Save current scene” saves after a hold of 1 s
   </label>
 </section>
 

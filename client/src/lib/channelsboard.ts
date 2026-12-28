@@ -2,6 +2,7 @@
 // Channels: an icon disc and a colour per function, the tint and glow that
 // follow the value, the source under the fader (ADR-0072, ADR-0093). The
 // engine mixes; this module only chooses looks and words.
+import { addressText as rangeAt } from "./format";
 import type { Attribute } from "../protocol/Attribute";
 import type { ChannelsReport } from "../protocol/ChannelsReport";
 import { faderValue, type Fader } from "./channelsview";
@@ -21,102 +22,107 @@ export interface ChannelLook {
 
 // @req FR-335, NFR-043, FR-701, FR-702, FR-703, FR-704, FR-705, FR-706, FR-707, FR-708, FR-709
 const LOOKS: Record<string, ChannelLook> = {
-  Intensity: { colour: "#ffe7a3", icon: SUN, light: true, label: "Dimmer" },
-  Red: { colour: "#ff453a", icon: null, light: true, label: "Red" },
-  Green: { colour: "#32d74b", icon: null, light: true, label: "Green" },
-  Blue: { colour: "#2f8cff", icon: null, light: true, label: "Blue" },
-  White: { colour: "#f2f2f7", icon: null, light: true, label: "White" },
-  Amber: { colour: "#ff9f0a", icon: null, light: true, label: "Amber" },
-  UV: { colour: "#bf5af2", icon: null, light: true, label: "UV" },
-  Lime: { colour: "#b5f22e", icon: null, light: true, label: "Lime" },
-  Cyan: { colour: "#40c8e0", icon: null, light: true, label: "Cyan" },
-  Magenta: { colour: "#e45ad2", icon: null, light: true, label: "Magenta" },
-  Yellow: { colour: "#ffd60a", icon: null, light: true, label: "Yellow" },
+  Intensity: { colour: "var(--attr-intensity)", icon: SUN, light: true, label: "Intensity" },
+  Red: { colour: "var(--attr-red)", icon: null, light: true, label: "Red" },
+  Green: { colour: "var(--attr-green)", icon: null, light: true, label: "Green" },
+  Blue: { colour: "var(--attr-blue)", icon: null, light: true, label: "Blue" },
+  White: { colour: "var(--attr-white)", icon: null, light: true, label: "White" },
+  Amber: { colour: "var(--attr-amber)", icon: null, light: true, label: "Amber" },
+  UV: { colour: "var(--attr-uv)", icon: null, light: true, label: "UV" },
+  Lime: { colour: "var(--attr-lime)", icon: null, light: true, label: "Lime" },
+  Cyan: { colour: "var(--attr-cyan)", icon: null, light: true, label: "Cyan" },
+  Magenta: { colour: "var(--attr-magenta)", icon: null, light: true, label: "Magenta" },
+  Yellow: { colour: "var(--attr-yellow)", icon: null, light: true, label: "Yellow" },
   ColorTemperature: {
-    colour: "#ffc78a",
+    colour: "var(--attr-temperature)",
     icon: "M10 4a2 2 0 1 1 4 0v10a4 4 0 1 1-4 0zM12 9v7",
     light: false,
     label: "Colour temperature",
   },
   Shutter: {
-    colour: "#f5f5f5",
+    colour: "var(--attr-strobe)",
     icon: "M13 2L4 14h7l-1 8 9-12h-7z",
     light: false,
     label: "Shutter",
   },
   Frost: {
-    colour: "#c4cad3",
+    colour: "var(--label)",
     icon: "M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7",
     light: false,
     label: "Frost",
   },
   Pan: {
-    colour: "#8ab8ff",
+    colour: "var(--accent-text)",
     icon: "M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4",
     light: false,
     label: "Pan",
   },
   Tilt: {
-    colour: "#8ab8ff",
+    colour: "var(--accent-text)",
     icon: "M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4",
     light: false,
     label: "Tilt",
   },
-  Strobe: { colour: "#f5f5f5", icon: "M13 2L4 14h7l-1 8 9-12h-7z", light: false, label: "Strobe" },
+  Strobe: {
+    colour: "var(--attr-strobe)",
+    icon: "M13 2L4 14h7l-1 8 9-12h-7z",
+    light: false,
+    label: "Strobe",
+  },
   Speed: {
-    colour: "#a0a8b4",
+    colour: "var(--muted)",
     icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 3",
     light: false,
     label: "Speed",
   },
   ColorWheel: {
-    colour: "#e0c341",
+    colour: "var(--attr-raw)",
     icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v9M12 12l7.8 4.5M12 12l-7.8 4.5",
     light: false,
     label: "Colour wheel",
   },
   Gobo: {
-    colour: "#c4cad3",
+    colour: "var(--label)",
     icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5v.01M8 14v.01M16 14v.01M12 12v.01",
     light: false,
     label: "Gobo",
   },
   GoboRotation: {
-    colour: "#c4cad3",
+    colour: "var(--label)",
     icon: "M20 12a8 8 0 1 1-3-6.2M20 4v5h-5",
     light: false,
     label: "Gobo rotation",
   },
-  Prism: { colour: "#c4cad3", icon: "M12 3l9 16H3z", light: false, label: "Prism" },
+  Prism: { colour: "var(--label)", icon: "M12 3l9 16H3z", light: false, label: "Prism" },
   PrismRotation: {
-    colour: "#c4cad3",
+    colour: "var(--label)",
     icon: "M20 12a8 8 0 1 1-3-6.2M20 4v5h-5M12 8l4 7H8z",
     light: false,
     label: "Prism rotation",
   },
   Focus: {
-    colour: "#c4cad3",
+    colour: "var(--label)",
     icon: "M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
     light: false,
     label: "Focus",
   },
   Zoom: {
-    colour: "#c4cad3",
+    colour: "var(--label)",
     icon: "M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5",
     light: false,
     label: "Zoom",
   },
   Iris: {
-    colour: "#c4cad3",
+    colour: "var(--label)",
     icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
     light: false,
     label: "Iris",
   },
-  Macro: { colour: "#a0a8b4", icon: "M4 6h16M4 12h16M4 18h10", light: false, label: "Macro" },
+  Macro: { colour: "var(--muted)", icon: "M4 6h16M4 12h16M4 18h10", light: false, label: "Macro" },
 };
 
 const RAW: ChannelLook = {
-  colour: "#a0a8b4",
+  colour: "var(--muted)",
   icon: "M4 6h16M4 12h16M4 18h10",
   light: false,
   label: "Raw",
@@ -128,15 +134,15 @@ export function channelLook(
   attribute: Attribute | string | null,
   name: string | null,
 ): ChannelLook {
-  if (attribute === null) return { colour: "#8ab8ff", icon: null, light: false, label: "–" };
+  if (attribute === null)
+    return { colour: "var(--accent-text)", icon: null, light: false, label: "–" };
   if (attribute.startsWith("Raw:")) return { ...RAW, label: name ?? "Raw" };
   return LOOKS[attribute] ?? { ...RAW, label: attribute };
 }
 
-/** `#rrggbb` as `rgba(r,g,b,a)`. */
-export function hexA(hex: string, alpha: number): string {
-  const n = parseInt(hex.slice(1), 16);
-  return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+/** A colour, such as a CSS variable, at the opacity `alpha`. */
+export function fade(colour: string, alpha: number): string {
+  return `color-mix(in srgb, ${colour} ${Math.round(alpha * 1000) / 10}%, transparent)`;
 }
 
 /** The tint behind a light channel, the disc and the glow of one that is on (FR-335). */
@@ -146,15 +152,20 @@ export function channelPaint(
   fraction: number,
 ): { tint: string; disc: string; iconColour: string; glow: string } {
   if (!look.light) {
-    return { tint: "transparent", disc: "#1a1e25", iconColour: look.colour, glow: "none" };
+    return {
+      tint: "transparent",
+      disc: "var(--surface-disc)",
+      iconColour: look.colour,
+      glow: "none",
+    };
   }
   return {
-    tint: hexA(look.colour, 0.05 + fraction * 0.12),
-    disc: look.icon ? "#1a1e25" : hexA(look.colour, 0.2 + fraction * 0.8),
-    iconColour: hexA(look.colour, 0.35 + fraction * 0.65),
+    tint: fade(look.colour, 0.05 + fraction * 0.12),
+    disc: look.icon ? "var(--surface-disc)" : fade(look.colour, 0.2 + fraction * 0.8),
+    iconColour: fade(look.colour, 0.35 + fraction * 0.65),
     glow:
       fraction > 0.05
-        ? `0 0 ${Math.round(6 + fraction * 16)}px ${hexA(look.colour, fraction * 0.7)}`
+        ? `0 0 ${Math.round(6 + fraction * 16)}px ${fade(look.colour, fraction * 0.7)}`
         : "none",
   };
 }
@@ -174,7 +185,7 @@ export function addressText(fader: Fader): string {
 /** What sends to a channel, worded as under the fader, with the kind that colours it. */
 export interface ChannelSourceText {
   text: string;
-  kind: "hand" | "effect" | "group" | "scene" | "none";
+  kind: "hand" | "effect" | "group" | "scene" | "control" | "none";
 }
 
 /** The source of a fader's value (FR-338): by hand, a group channel, an effect, a scene. */
@@ -196,16 +207,18 @@ export function channelSource(
   if (source.kind === "Scene") {
     return { text: `${source.kind} ${source.name}`, kind: "scene" };
   }
-  return { text: source.name, kind: "scene" };
+  if (source.kind === "Programmer") return { text: source.name, kind: "hand" };
+  return { text: source.name, kind: "control" };
 }
 
 /** The colour of the source text under a fader. */
 export const SOURCE_COLOURS: Record<ChannelSourceText["kind"], string> = {
-  hand: "#f5c26b",
-  effect: "#8ab8ff",
-  group: "#3fb8af",
-  scene: "#a0a8b4",
-  none: "#a0a8b4",
+  hand: "var(--kind-hand)",
+  effect: "var(--kind-effect)",
+  group: "var(--kind-group-channel)",
+  scene: "var(--kind-scene)",
+  control: "var(--kind-control)",
+  none: "var(--muted)",
 };
 
 /** The width of a strip in pixels: 16-bit faders are wider. */
@@ -221,16 +234,16 @@ export function faderFraction(values: number[], fader: Fader): number {
 /** The colour swatches of the property panel: name, colour and the red, green and blue levels. */
 // @req FR-349
 export const SWATCHES: { name: string; hex: string; rgb: [number, number, number] }[] = [
-  { name: "Red", hex: "#ff3b30", rgb: [255, 0, 0] },
-  { name: "Amber", hex: "#ff9f0a", rgb: [255, 140, 0] },
-  { name: "Green", hex: "#30d158", rgb: [0, 255, 0] },
-  { name: "Cyan", hex: "#40c8e0", rgb: [0, 200, 255] },
-  { name: "Blue", hex: "#0a84ff", rgb: [0, 0, 255] },
-  { name: "White", hex: "#f2f2f2", rgb: [255, 255, 255] },
+  { name: "Red", hex: "var(--attr-red)", rgb: [255, 0, 0] },
+  { name: "Amber", hex: "var(--attr-amber)", rgb: [255, 140, 0] },
+  { name: "Green", hex: "var(--attr-green)", rgb: [0, 255, 0] },
+  { name: "Cyan", hex: "var(--attr-cyan)", rgb: [0, 200, 255] },
+  { name: "Blue", hex: "var(--attr-blue)", rgb: [0, 0, 255] },
+  { name: "White", hex: "var(--attr-white)", rgb: [255, 255, 255] },
 ];
 
-/** The words of a fixture's channel range: "1.73 – 84" (universe, first, last). */
+/** The words of a fixture's channel range: "U1 · 73–84" (universe, first, last). */
 // @req FR-349
 export function addressRange(universe: number, first: number, last: number): string {
-  return `${universe}.${first} – ${last}`;
+  return rangeAt(universe, first, last);
 }

@@ -40,6 +40,7 @@
     subText,
     valueText,
     wheelColour,
+    idleText,
   } from "../lib/livecard";
   import { colourOf, labelOf, targetsOf } from "../lib/pages";
   import { channelMark } from "../lib/channelvalue";
@@ -150,7 +151,7 @@
   /** The colour of the button state text and dot. */
   const stateText = $derived(
     saves && !show.buttons_save
-      ? "Saving not allowed"
+      ? "Scene saving is off (Settings › Scenes)"
       : saved
         ? "Saved"
         : saves
@@ -158,7 +159,7 @@
           : missing
             ? "Scene missing"
             : idle
-              ? "Not linked"
+              ? idleText(control.kind)
               : behaviour === "Flash" && status === "Go"
                 ? "Hold to flash"
                 : status,
@@ -382,7 +383,7 @@
           <label class="b">
             <span aria-hidden="true">B ·</span>
             <select aria-label="Next scene (B)" value={next} onchange={pickNext}>
-              <option value="">next scene …</option>
+              <option value="">next scene…</option>
               {#each show.scenes as s (s.name)}
                 <option value={s.name}>{s.name}</option>
               {/each}
@@ -416,8 +417,8 @@
           style:--knob-stripe={stripe.colour}
         />
         <output class="value mono">
-          {missing ? "Scene missing" : idle ? "Not linked" : valueText(control, level)}
-          {#if mark !== undefined}<span class="sub">out {Math.round(mark)} %</span>{/if}
+          {missing ? "Scene missing" : idle ? idleText(control.kind) : valueText(control, level)}
+          {#if mark !== undefined}<span class="sub">out {Math.round(mark)}%</span>{/if}
         </output>
         <span class="sub">{sub}</span>
       </label>
@@ -896,7 +897,7 @@
     background: var(--swatch);
   }
   .swatch.chosen {
-    border: 3px solid #fff;
+    border: 3px solid var(--white);
   }
   .slots button {
     min-height: var(--live-h);
@@ -1025,7 +1026,7 @@
     width: auto;
     border-radius: 50%;
     background:
-      radial-gradient(circle, #fff 0%, transparent 70%),
+      radial-gradient(circle, var(--white) 0%, transparent 70%),
       conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
   }
   .area .dot {
@@ -1042,7 +1043,7 @@
     height: 16px;
     margin: -8px 0 0 -8px;
     background: transparent;
-    border: 3px solid #fff;
-    box-shadow: 0 0 0 1px #000;
+    border: 3px solid var(--white);
+    box-shadow: 0 0 0 1px var(--black);
   }
 </style>

@@ -10,6 +10,7 @@
 
 <!-- @req FR-834 -->
 <svg width="44" height="22" viewBox="-2 -2 44 22" role="img" aria-label="Response of the step">
-  <rect x="-2" y="-2" width="44" height="22" rx="4" fill="#0e1014" stroke="#262c35"></rect>
-  <path d={path} fill="none" stroke="#8ab8ff" stroke-width="1.5"></path>
+  <rect x="-2" y="-2" width="44" height="22" rx="4" style="fill: var(--bg); stroke: var(--line)"
+  ></rect>
+  <path d={path} fill="none" style="stroke: var(--accent-text)" stroke-width="1.5"></path>
 </svg>

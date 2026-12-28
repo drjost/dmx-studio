@@ -12,11 +12,11 @@ describe("the target picker", () => {
     ]);
     const par = entries.findIndex((e) => e.key === "fixture:1");
     expect(entries.slice(par, par + 5).map((e) => e.detail)).toEqual([
-      "Par · 1.1",
-      "1.1",
-      "1.2",
-      "1.3",
-      "1.4",
+      "Par · U1 · 1",
+      "U1 · 1",
+      "U1 · 2",
+      "U1 · 3",
+      "U1 · 4",
     ]);
     expect(entries[par + 2]?.link).toEqual({ type: "Channel", universe: 1, channel: 2 });
   });

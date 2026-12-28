@@ -22,8 +22,8 @@ export function setFallbackMessage(scene: string | null): ClientMessage {
 // @req FR-084
 export function deleteQuestion(scene: string, fallback: string | null): string {
   return scene === fallback
-    ? `Delete the scene "${scene}"? It is the fallback look; afterwards no fallback look is chosen.`
-    : `Delete the scene "${scene}"?`;
+    ? `Delete the scene “${scene}”? It is the fallback look; afterwards no fallback look is chosen.`
+    : `Delete the scene “${scene}”?`;
 }
 
 // @req FR-083

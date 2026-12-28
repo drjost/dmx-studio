@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { addressText } from "./lib/format";
   // The locate bar (US-093): the located fixtures with their patch, and
   // Previous, Next and End; shown on every device while locate is active.
   import type { ClientMessage } from "./protocol/ClientMessage";
@@ -17,7 +18,7 @@
       {#each located as f (`${f.universe}.${f.address}.${f.name}`)}
         <li>
           <strong>{f.name}</strong>
-          <small>{f.type_name} · {f.mode} · universe {f.universe}, address {f.address}</small>
+          <small>{f.type_name} · {f.mode} · {addressText(f.universe, f.address)}</small>
         </li>
       {/each}
     </ul>
@@ -40,7 +41,7 @@
     justify-content: space-between;
     gap: 8px;
     padding: 8px 16px;
-    background: #211a0c;
+    background: var(--warn-bg);
     border-bottom: 1px solid var(--warn);
   }
   ul {
@@ -59,7 +60,7 @@
     align-items: baseline;
   }
   small {
-    color: #c9cdd3;
+    color: var(--label);
   }
   .actions {
     display: flex;

@@ -44,10 +44,10 @@ export async function uploadProject(file: Blob, post: Post): Promise<string | nu
 export function switchProjectMessage(
   name: string,
   active: string | null,
-  confirm: (question: string) => boolean,
+  ask: (question: string) => boolean,
 ): ClientMessage | null {
   if (name === active) return null;
-  if (!confirm(`Switch to the project "${name}"? The output fades to its last state.`)) {
+  if (!ask(`Switch to the project “${name}”? The output fades to its last state.`)) {
     return null;
   }
   return { type: "SwitchProject", name };

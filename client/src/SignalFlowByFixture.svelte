@@ -225,27 +225,29 @@
           <!-- @req FR-366, FR-367 -->
           <button
             type="button"
-            class={["ms", { on: isMuted(show, target(f.id)) }]}
+            class={["ms", "mute-toggle", { on: isMuted(show, target(f.id)) }]}
             aria-pressed={isMuted(show, target(f.id))}
             aria-label={`Mute ${f.name}`}
-            title="Mute: take out of the output"
+            title={isMuted(show, target(f.id))
+              ? "Muted: press to unmute"
+              : "Mute: no light from this fixture (programming stays)"}
             onclick={() => send(muteMessage(target(f.id), !isMuted(show, target(f.id))))}
           >
             M
           </button>
           <button
             type="button"
-            class={["ms", "solo", { on: isSoloed(show, target(f.id)) }]}
+            class={["ms", "solo-toggle", { on: isSoloed(show, target(f.id)) }]}
             aria-pressed={isSoloed(show, target(f.id))}
             aria-label={`Solo ${f.name}`}
-            title="Solo: only soloed fixtures give light"
+            title="Solo: only soloed groups and fixtures give light"
             onclick={() => send(soloMessage(target(f.id), !isSoloed(show, target(f.id))))}
           >
             S
           </button>
         </header>
         {#if !flows}
-          <p class="where">Loading …</p>
+          <p class="where">Loading…</p>
         {:else if bare}
           <p class="summaryline">{hiddenLine(hidden)}</p>
         {:else if !isOpen}
@@ -256,8 +258,8 @@
           {#if !phone}
             <!-- @req FR-1104, FR-1402 -->
             <div class="columns" aria-hidden="true">
-              <span></span><span>SOURCES · TOP = HIGHER PRIORITY</span><span>MIX RULE</span>
-              <span>PROCESSING</span><span>MASTERS</span><span>OUTPUT</span>
+              <span></span><span>Sources · top = higher priority</span><span>Mix rule</span>
+              <span>Processing</span><span>Masters</span><span>Output</span>
             </div>
           {/if}
           {#each channels as c, place (c.attribute)}
@@ -363,7 +365,7 @@
     gap: 10px;
   }
   .dark {
-    opacity: 0.45;
+    opacity: var(--dim-muted);
   }
   .darkness {
     font-size: 11px;
@@ -385,14 +387,6 @@
     font-size: 12px;
     font-weight: 800;
   }
-  .ms.on {
-    background: var(--warn);
-    color: #1a1200;
-  }
-  .ms.solo.on {
-    background: var(--accent);
-    color: var(--accent-ink);
-  }
   .summaryline {
     margin: 0;
     font-size: 12px;
@@ -405,6 +399,7 @@
     white-space: normal;
   }
   .columns {
+    text-transform: uppercase;
     display: grid;
     grid-template-columns: var(--flow-columns);
     gap: 12px;

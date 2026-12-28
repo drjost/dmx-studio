@@ -88,7 +88,7 @@
     aria-valuemin="0"
     aria-valuemax="100"
     aria-valuenow={Math.round(hsv.s * 100)}
-    aria-valuetext={`Saturation ${Math.round(hsv.s * 100)} %, brightness ${Math.round(hsv.v * 100)} %`}
+    aria-valuetext={`Saturation ${Math.round(hsv.s * 100)}%, brightness ${Math.round(hsv.v * 100)}%`}
     style:--pure={pure}
     onpointerdown={square}
     onpointermove={square}
@@ -110,19 +110,19 @@
     <span>Hex</span>
     <span class="mono hex">{css}</span>
     <span class="rgb">
-      R {Math.round(rgb.red)} · G {Math.round(rgb.green)} · B {Math.round(rgb.blue)} %
+      R {Math.round(rgb.red)} · G {Math.round(rgb.green)} · B {Math.round(rgb.blue)}%
     </span>
   </div>
   <p class="note">
-    {#if !colour}This palette lacks "{name}": pick a colour to add it.
-    {/if}Scenes, effects and controls refer to "{name}". Renaming it here renames it in every
+    {#if !colour}This palette lacks “{name}”: pick a colour to add it.
+    {/if}Scenes, effects and controls refer to “{name}”. Renaming it here renames it in every
     palette, so a switch of the master palette still finds it.
   </p>
   <div class="foot">
-    <button type="button" class="tool warn" onclick={onremove}>
+    <button type="button" class="tool danger" onclick={onremove}>
       Remove name from all palettes
     </button>
-    <button type="button" class="tool warn" disabled={!colour} onclick={ondelete}>
+    <button type="button" class="tool danger" disabled={!colour} onclick={ondelete}>
       Delete colour
     </button>
   </div>
@@ -148,7 +148,7 @@
     height: 44px;
     flex: none;
     border-radius: 6px;
-    background: repeating-linear-gradient(45deg, #1b2028 0 6px, #12151b 6px 12px);
+    background: repeating-linear-gradient(45deg, var(--surface-3) 0 6px, var(--surface) 6px 12px);
   }
   .name {
     flex: 1;
@@ -159,7 +159,8 @@
     height: 110px;
     border-radius: 6px;
     background:
-      linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, var(--pure));
+      linear-gradient(to top, var(--black), transparent),
+      linear-gradient(to right, var(--white), var(--pure));
     touch-action: none;
     cursor: crosshair;
   }
@@ -169,9 +170,9 @@
     height: 16px;
     margin: -8px 0 0 -8px;
     box-sizing: border-box;
-    border: 2px solid #fff;
+    border: 2px solid var(--white);
     border-radius: 8px;
-    box-shadow: 0 0 0 1px #000;
+    box-shadow: 0 0 0 1px var(--black);
     pointer-events: none;
   }
   label {
@@ -223,8 +224,8 @@
     color: var(--label);
     font-weight: 400;
   }
-  .tool.warn {
-    border-color: #5a2a2a;
-    color: #ff9a9a;
+  .tool.danger {
+    border-color: var(--danger-line);
+    color: var(--danger);
   }
 </style>

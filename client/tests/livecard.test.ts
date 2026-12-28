@@ -22,17 +22,17 @@ function control(kind: Control["kind"], extra: Partial<Control> = {}): Control {
 
 describe("live control cards (UI prototype 2, board Live)", () => {
   // @req FR-393
-  it("says Not linked for a control without targets and nothing for a label", () => {
-    expect(subText(control("Fader"))).toBe("Not linked");
+  it("says No target for a control without targets and nothing for a label", () => {
+    expect(subText(control("Fader"))).toBe("No target");
     expect(subText(control("Label"))).toBe("");
   });
 
   // @req FR-401
   it("puts the attribute in front of the value of an attribute fader only", () => {
     const f = control("Fader", { behaviour: "Attribute", attribute: "Zoom" });
-    expect(valueText(f, 42.4)).toBe("Zoom 42 %");
-    expect(valueText(f, 42.4, false)).toBe("42 %");
-    expect(valueText(control("Fader", { behaviour: "Level" }), 7)).toBe("7 %");
+    expect(valueText(f, 42.4)).toBe("Zoom 42%");
+    expect(valueText(f, 42.4, false)).toBe("42%");
+    expect(valueText(control("Fader", { behaviour: "Level" }), 7)).toBe("7%");
   });
 
   // @req FR-402
@@ -79,14 +79,14 @@ describe("live control cards (UI prototype 2, board Live)", () => {
   // @req FR-393
   it("names the kind of a target", () => {
     expect(typeName({ type: "Scene", name: "A" } as never)).toBe("Scene");
-    expect(typeName({ type: "Group", name: "A" } as never)).toBe("Group intensity");
+    expect(typeName({ type: "Group", name: "A" } as never)).toBe("Group master");
   });
 });
 
 describe("connection matrix chips (board Connections)", () => {
   // @req FR-436
   it("sorts a way of reaching a fixture into one chip kind", () => {
-    expect(chipKind("raw", "Ch 4")).toBe("Raw");
+    expect(chipKind("raw", "Ch 4")).toBe("Channel");
     expect(chipKind("group channel", "Dim")).toBe("Group channel");
     expect(chipKind(undefined, "Dim")).toBe("Intensity");
     expect(chipKind(undefined, "P/T")).toBe("Position");

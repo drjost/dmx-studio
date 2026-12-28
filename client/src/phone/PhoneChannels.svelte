@@ -137,8 +137,8 @@
   <input
     class="pfield"
     type="search"
-    placeholder="Fixture or channel, e.g. front, 21-30"
-    aria-label="Filter channels"
+    placeholder="Name, type, group or channels 1–24"
+    aria-label="Filter fixtures"
     bind:value={filterText}
   />
   {#if handSet > 0}
@@ -212,8 +212,8 @@
           <button
             type="button"
             class="handbtn"
-            title="Set by hand – release"
-            aria-label={`Release ${kind.name} ${fader.addresses.join("/")}`}
+            title="Set by hand · Release"
+            aria-label={`Release ${kind.name} ${fader.addresses.join("+")}`}
             onclick={() => sendAll(releaseMessages(universe, fader))}
           >
             HAND
@@ -223,7 +223,7 @@
           <button
             type="button"
             class="whybtn"
-            aria-label={`Why does ${kind.name} ${fader.addresses.join("/")} have this value?`}
+            aria-label={`Why does ${kind.name} ${fader.addresses.join("+")} have this value?`}
             onclick={() => (why = { fader, universe })}
           >
             Why
@@ -238,7 +238,7 @@
   <!-- @req FR-347, FR-348 -->
   <PhoneSheet
     title={`Why ${sent ? `${sent.percent}%` : ""}?`}
-    sub={`${fixture?.name ?? "Free channel"} · ${channelKind(why.fader.attribute, why.fader.name ?? null).name} · address ${why.fader.addresses.join("/")}`}
+    sub={`${fixture?.name ?? "Free channel"} · ${channelKind(why.fader.attribute, why.fader.name ?? null).name} · address ${why.fader.addresses.join("+")}`}
     onclose={() => (why = undefined)}
   >
     {#if explained}
@@ -261,7 +261,7 @@
         </span>
       </div>
     {:else}
-      <p class="empty">Loading …</p>
+      <p class="empty">Loading…</p>
     {/if}
     <div class="actions">
       <button type="button" class="takeover" disabled={!report} onclick={setByHand}>
@@ -296,8 +296,8 @@
     height: 44px;
     padding: 0 12px;
     border-radius: 10px;
-    border-color: #8a6418;
-    background: #2a2010;
+    border-color: var(--warn-line);
+    background: var(--warn-bg);
     color: var(--warn-text);
     font-size: 13px;
     font-weight: 700;
@@ -382,8 +382,8 @@
     border-radius: 8px;
   }
   .handbtn {
-    border-color: #8a6418;
-    background: #2a2010;
+    border-color: var(--warn-line);
+    background: var(--warn-bg);
     color: var(--warn-text);
     font-size: 11px;
     font-weight: 800;
@@ -423,8 +423,8 @@
     font-size: 14px;
   }
   .takeover {
-    border-color: #8a6418;
-    background: #2a2010;
+    border-color: var(--warn-line);
+    background: var(--warn-bg);
     color: var(--warn-text);
     font-weight: 700;
   }

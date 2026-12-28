@@ -96,7 +96,7 @@ describe("stage plan", () => {
 
   // @req US-020, FR-034
   it("follows the computed output, so a fixture is dark while its output is zero", () => {
-    // The level set is 100 %, but the output (blackout, a fade) is zero.
+    // The level set is 100%, but the output (blackout, a fade) is zero.
     const dark = show([0, 0, 0, 0, 0], { blackout: true });
     const state = {
       ...dark,

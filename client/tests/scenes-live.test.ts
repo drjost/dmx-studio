@@ -190,13 +190,13 @@ describe("the Live page", () => {
   it("tags the controls with what the selected scene stores and what changed", () => {
     expect(controlTag(rig(), "Chorus", "Front")).toEqual({
       framed: true,
-      text: "in Chorus: 80 %",
+      text: "in Chorus: 80%",
     });
     const changed = rig({ changed_parts: [{ type: "Control", name: "Haze" }] });
     expect(controlTag(changed, "Chorus", "Haze")?.text).toBe("changed · not in Chorus");
     scenesView.selected = "Chorus";
     render(LiveControl, { control: fader, show: rig(), selection: [], send });
-    expect(text(document.querySelector(".scenetag"))).toBe("in Chorus: 80 %");
+    expect(text(document.querySelector(".scenetag"))).toBe("in Chorus: 80%");
   });
 
   // @req US-654, FR-1137
@@ -318,6 +318,8 @@ describe("scene actions of buttons", () => {
   it("says on the button that saving is not allowed", () => {
     render(LiveControl, { control: sceneButton("SaveScene"), show: rig(), selection: [], send });
 
-    expect(text(document.querySelector(".press"))).toContain("Saving not allowed");
+    expect(text(document.querySelector(".press"))).toContain(
+      "Scene saving is off (Settings › Scenes)",
+    );
   });
 });

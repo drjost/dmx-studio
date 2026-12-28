@@ -210,15 +210,13 @@
     <h2>Fallback Wi-Fi</h2>
     <p class="hint">
       On a Raspberry Pi without a network 2 minutes after start, the server opens the Wi-Fi
-      "dmx-studio". Each device has a password of its own.
+      "dmx-studio". Each server has a password of its own.
     </p>
     {#if current}
       <!-- @req FR-1319 -->
       <p>Password: <code>{current}</code></p>
     {:else if current === null}
-      <p class="hint">
-        This server has no hotspot password yet: it makes one on a device with Wi-Fi.
-      </p>
+      <p class="hint">This server has no hotspot password yet: it makes one when it has Wi-Fi.</p>
     {/if}
     <form onsubmit={setPassword}>
       <label>

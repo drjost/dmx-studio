@@ -237,9 +237,9 @@ describe("the way back from More", () => {
   it("titles a view with the name that was tapped and the show beside it", () => {
     const head = (item: Parameters<typeof phoneHeader>[3], section?: string) =>
       phoneHeader("More", "", "Club", item, section).title;
-    expect(head("Page editor")).toBe("Live page editor");
+    expect(head("Page editor")).toBe("Page editor");
     expect(head("Fixture library")).toBe("Patch from the library");
-    expect(head("Connections")).toBe("Connection matrix");
+    expect(head("Connections")).toBe("Connections");
     expect(head("Settings")).toBe("Settings");
     expect(head("Settings", "Wifi")).toBe("Fallback Wi-Fi");
     expect(phoneHeader("More", "", "Club", "Projects").subtitle).toBe("Club");
@@ -258,7 +258,7 @@ describe("the way back from More", () => {
     const wide = [...document.querySelectorAll(".card")]
       .filter((c) => c.querySelector(".wide"))
       .map((c) => c.querySelector(".name")?.textContent);
-    expect(wide).toEqual(["Connection matrix", "Live page editor", "Patch from the library"]);
+    expect(wide).toEqual(["Connections", "Page editor", "Patch from the library"]);
   });
 });
 
@@ -307,14 +307,25 @@ describe("Projects on the phone", () => {
   // @req US-681, FR-1206
   it("asks before switching and deleting, and stays when the answer is no", () => {
     projects();
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    const asked = () => document.querySelector<HTMLElement>('[role="alertdialog"]');
+    const answer = (name: string) => {
+      const found = [...(asked()?.querySelectorAll("button") ?? [])].find(
+        (b) => b.textContent?.trim() === name,
+      );
+      if (!found) throw new Error(`no answer "${name}"`);
+      found.click();
+      flushSync();
+    };
     press("Open air, actions");
     press("Switch");
+    expect(asked()?.textContent).toContain("Open air");
+    answer("Cancel");
     press("Delete");
-    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(asked()?.textContent).toContain("Open air");
+    answer("Cancel");
     expect(sent).toEqual([]);
-    confirm.mockReturnValue(true);
     press("Switch");
+    answer("Switch");
     expect(sent).toEqual([{ type: "SwitchProject", name: "Open air" }]);
     expect(document.querySelector("[role=dialog]")).toBeNull();
   });
@@ -338,7 +349,12 @@ describe("Projects on the phone", () => {
   it("offers upload, a new project, the fade time and the library below the list", () => {
     projects();
     const list = document.querySelector(".projects");
-    for (const t of ["Upload a project file", "New project", "Switch fade", "Add to library"]) {
+    for (const t of [
+      "Upload a project file",
+      "New project",
+      "Switch fade",
+      "Add to fixture library",
+    ]) {
       expect(text()).toContain(t);
     }
     const tools = document.querySelector(".tools");

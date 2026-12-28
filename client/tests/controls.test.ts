@@ -222,7 +222,7 @@ describe("faders and knobs", () => {
   });
 
   // @req FR-916
-  it("shows a Speed or Size control at 100 % until it was moved", () => {
+  it("shows a Speed or Size control at 100% until it was moved", () => {
     const speed = control("Fader", [{ type: "Effect", name: "Strobe" }], { behaviour: "Speed" });
     const size = control("Knob", [{ type: "Effect", name: "Strobe" }], { behaviour: "Size" });
     expect(levelOf(speed, show(), [])).toBe(100);
@@ -470,7 +470,7 @@ describe("the position of a Level fader on a group", () => {
   it("is the group master it drives, not the intensity of the fixtures", () => {
     expect(levelOf(fader(), mastered(60), [])).toBe(60);
     expect(levelOf(fader(), mastered(60, { Intensity: 10 }), [])).toBe(60);
-    // A group whose master was never set is at 100 %.
+    // A group whose master was never set is at 100%.
     expect(levelOf(fader(), mastered(undefined), [])).toBe(100);
   });
 

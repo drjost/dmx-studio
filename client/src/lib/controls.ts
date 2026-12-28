@@ -701,7 +701,7 @@ export function buttonState(
   return flashes ? "Flashing" : "Active";
 }
 
-/** The top of the travel of a fader or knob: 200 % for Speed, else 100 % (FR-401). */
+/** The top of the travel of a fader or knob: 200% for Speed, else 100% (FR-401). */
 export function travelOf(control: Control): number {
   return behaviourOf(control) === "Speed" ? 200 : 100;
 }
@@ -842,7 +842,7 @@ export function rememberedLevel(control: Control, show: State): number | undefin
   // The faders of a channel share its value, not their own positions (FR-722).
   if (behaviourOf(control) === "ChannelValue") return undefined;
   const kept = show.control_levels?.find((c) => c.control === control.name)?.level;
-  // Effects run at 100 % until a Speed or Size control is moved.
+  // Effects run at 100% until a Speed or Size control is moved.
   // @req FR-916
   const behaviour = behaviourOf(control);
   return kept ?? (behaviour === "Speed" || behaviour === "Size" ? 100 : undefined);
@@ -957,7 +957,7 @@ export function leftAlone(
     .map((f) => f.name);
 }
 
-/** Pan from the horizontal and tilt from the vertical position (0 to 100 %, 100 at the top) on fixtures with both (FR-403). */
+/** Pan from the horizontal and tilt from the vertical position (0 to 100%, 100 at the top) on fixtures with both (FR-403). */
 // @req FR-403
 export function xyMessages(
   control: Control,
@@ -1413,7 +1413,7 @@ export function setMoveTime(control: Control, secondsValue: number): Control {
   return { ...control, move_ms: ms };
 }
 
-/** Sets the pan or the tilt (0 to 100 %) of one fixture in a preset by hand; the other value stays, a fixture not yet stored starts at 50 % (FR-409). */
+/** Sets the pan or the tilt (0 to 100%) of one fixture in a preset by hand; the other value stays, a fixture not yet stored starts at 50% (FR-409). */
 // @req FR-409
 export function setPresetPosition(
   control: Control,

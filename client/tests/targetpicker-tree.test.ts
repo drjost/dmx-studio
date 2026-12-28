@@ -40,8 +40,8 @@ describe("the target picker tree", () => {
     expect(group.detail).toBe("2 fixtures");
     const fx = at(group.children, 0);
     expect(fx.label).toBe("Par 2");
-    expect(fx.detail).toBe("Par · 1.5–9");
-    expect(at(fx.children, 0).detail).toBe("1.5 · Intensity");
+    expect(fx.detail).toBe("Par · U1 · 5–9");
+    expect(at(fx.children, 0).detail).toBe("U1 · 5 · Intensity");
     expect(at(at(sections, 1).nodes, 0).label).toBe("Haze");
     expect(at(at(sections, 2).nodes, 0).label).toBe("All");
   });

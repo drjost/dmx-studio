@@ -216,9 +216,9 @@
 <div class="under">
   <div class="bycontrol">
     {#if !current}
-      <p class="empty">Loading …</p>
+      <p class="empty">Loading…</p>
     {:else if cards.length === 0}
-      <p class="empty">No control, scene or effect instance reaches an output channel.</p>
+      <p class="empty">No control, scene or effect reaches an output channel.</p>
     {:else if shown.length === 0}
       <p class="empty">No control or output channel matches.</p>
     {/if}
@@ -270,7 +270,7 @@
                   {status}
                 </button>
               {:else}
-                {const on = $derived(card.outputs.some((o) => o.sends !== "—"))}
+                {const on = $derived(card.outputs.some((o) => o.sends !== "–"))}
                 <span class={["switch", { on }]}>{on ? "on" : "off"}</span>
               {/if}
               {#if slides(card)}
@@ -301,8 +301,8 @@
             <div class="outputs">
               <!-- @req FR-1104 -->
               <div class="cols head">
-                <span></span><span>OUTPUT CHANNEL · VIA</span><span>ADDRESS</span>
-                <span>STATUS</span><span>SENDS</span><span>OUTPUT</span>
+                <span></span><span>Output channel · via</span><span>Address</span>
+                <span>Status</span><span>Sends</span><span>Output</span>
               </div>
               {#each rows as o (o.key)}
                 {const id = $derived(`${card.id}|${o.key}`)}
@@ -556,7 +556,8 @@
     padding: 6px 12px;
   }
   .cols.head {
-    font-size: 11px;
+    text-transform: uppercase;
+    font-size: var(--fs-small);
     font-weight: 700;
     letter-spacing: 0.06em;
     color: var(--b-muted);

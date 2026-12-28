@@ -1,6 +1,7 @@
 // The phone layout as the board Phone draws it (FR-500 to FR-511, ADR-0090):
 // header words, tab icons, the More list, the words on control cards and the
 // address check of the quick fix. Free of the DOM.
+import { addressText } from "./format";
 import { writable } from "svelte/store";
 import type { Control } from "../protocol/Control";
 import type { MixRule } from "../protocol/MixRule";
@@ -78,9 +79,9 @@ export function phoneOutputText(outputEnabled: boolean): string {
 /** What More lists: the name, a line of words and the view it opens (board Phone). */
 export const MORE_LIST: { item: MoreItem; name: string; sub: string }[] = [
   { item: "Signal flow", name: "Signal flow", sub: "Why a channel has its value" },
-  { item: "Effects", name: "Effects", sub: "Effect definitions and their instances" },
-  { item: "Connections", name: "Connection matrix", sub: "Every control against every fixture" },
-  { item: "Page editor", name: "Live page editor", sub: "Arrange controls and links" },
+  { item: "Effects", name: "Effects", sub: "Definitions and their effects" },
+  { item: "Connections", name: "Connections", sub: "Every control against every fixture" },
+  { item: "Page editor", name: "Page editor", sub: "Arrange controls and links" },
   {
     item: "Fixture library",
     name: "Patch from the library",
@@ -95,7 +96,7 @@ export const MORE_LIST: { item: MoreItem; name: string; sub: string }[] = [
 export function buttonSub(control: Control, show: State, held = false): string {
   const first = targetsOf(control)[0];
   // @req FR-846
-  if (!first) return isLinked(control, show) ? "switch" : "not linked";
+  if (!first) return isLinked(control, show) ? "switch" : "No target or action";
   const status = buttonState(control, show, held);
   if (status === "Flashing") return "flashing";
   switch (first.type) {
@@ -130,7 +131,7 @@ export function padText(x: number, y: number): string {
 
 /** The range of a fixture as written under its name, e.g. "1.1–8". */
 export function channelRange(universe: number, address: number, channels: number): string {
-  return `${universe}.${address}–${address + Math.max(channels, 1) - 1}`;
+  return addressText(universe, address, address + Math.max(channels, 1) - 1);
 }
 
 /** "4 fixtures", "1 fixture". */

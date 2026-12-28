@@ -152,7 +152,7 @@ describe("bands of the Channels view", () => {
     const s = show();
     expect(fixtureColour(s, 1)).not.toBe(fixtureColour(s, 2));
     expect(fixtureColour(s, 3)).toBe("var(--muted)");
-    expect(fixtureColour(s, 1)).toMatch(/^#[0-9a-f]{6}$/);
+    expect(fixtureColour(s, 1)).toMatch(/^var\(--group-\d+\)$/);
   });
 
   // @req US-145, FR-331, FR-533
@@ -322,7 +322,7 @@ describe("channel kinds", () => {
       expect(kind.name.length).toBeGreaterThan(0);
       expect(kind.symbol.length).toBeGreaterThan(0);
     }
-    expect(channelKind("Red")).toMatchObject({ name: "Red", light: "#ff3b30" });
+    expect(channelKind("Red")).toMatchObject({ name: "Red", light: "var(--attr-red)" });
     expect(channelKind("Pan").light).toBeNull();
     expect(channelKind("ColorWheel").name).toBe("Colour wheel");
     expect(channelKind("Amber")).toMatchObject({ name: "Amber" });
@@ -489,7 +489,7 @@ describe("filter and group strips", () => {
       { name: "Intensity", attribute: "Intensity", level: 60, passes: 1 },
       { name: "Red", attribute: "Red", level: null, passes: 0 },
     ]);
-    expect(groupChannelText(60)).toBe("60 %");
+    expect(groupChannelText(60)).toBe("60%");
     expect(groupChannelText(null)).toBe("not set");
     expect(groupStrips(s, 1, parseFilter("spo")).map((g) => g.group)).toEqual(["Spots"]);
     expect(groupStrips(s, 1, parseFilter("1-4"))).toEqual([]);
@@ -534,11 +534,11 @@ describe("Why this value?", () => {
     expect(why.function).toBe("Intensity");
     expect(why.address).toBe("U1 · 1");
     expect(why.sources).toEqual([
-      { text: "Look", value: "80 %", route: "direct", wins: true },
-      { text: "Fader 1", value: "30 %", route: "via Front › Intensity", wins: false },
+      { text: "Look", value: "80%", route: "direct", wins: true },
+      { text: "Fader 1", value: "30%", route: "via Front › Intensity", wins: false },
     ]);
     expect(why.rule).toBe("highest value");
-    expect(why.masters).toEqual(["grand master 50 %"]);
+    expect(why.masters).toEqual(["grand master 50%"]);
     expect(why.dmx).toBe("102");
   });
 

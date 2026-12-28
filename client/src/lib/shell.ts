@@ -5,6 +5,7 @@
 // `PHONE_TABS` or `MORE_ITEMS` where it is reached), then register its
 // component in `client/src/screens/index.ts`. The shell in `App.svelte`
 // needs no change.
+import { percentText } from "./format";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { State } from "../protocol/State";
 
@@ -164,7 +165,7 @@ export function notices(state: State): Notice[] {
   if (state.blackout) {
     list.push({
       kind: "blackout",
-      text: "Blackout: every light is dark. Tap Blackout again to restore.",
+      text: "Blackout: all light is off. Press Blackout again to end it.",
     });
   }
   if (!state.output_enabled) {
@@ -176,13 +177,13 @@ export function notices(state: State): Notice[] {
   if (state.frozen) {
     list.push({
       kind: "freeze",
-      text: "Frozen: output held. Changes are applied after Freeze is released.",
+      text: "Freeze: the output is held. Changes take effect when Freeze is switched off.",
     });
   }
   if (state.grand_master < 100) {
     list.push({
       kind: "grandmaster",
-      text: `Grand master at ${Math.round(state.grand_master)} %: every light is dimmed.`,
+      text: `Grand master at ${percentText(state.grand_master)}: every light is dimmed.`,
     });
   }
   // @req FR-225

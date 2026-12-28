@@ -79,8 +79,8 @@
     color: var(--ok);
   }
   .switch.off {
-    background: var(--line-strong);
-    border-color: var(--muted);
-    color: #fff;
+    background: var(--danger-bg);
+    border-color: var(--danger-line);
+    color: var(--danger);
   }
 </style>

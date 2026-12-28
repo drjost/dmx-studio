@@ -180,7 +180,7 @@
     color: var(--muted);
   }
   .steps button:disabled {
-    opacity: 0.35;
+    opacity: var(--dim-disabled);
   }
   .sq {
     width: 9px;

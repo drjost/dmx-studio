@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Confirm from "./components/Confirm.svelte";
   // The Scenes panel: every scene with Recall, the contents of the selected one
   // and what a show does when control fails (FR-1133, FR-1134, FR-1136).
   import { onDestroy } from "svelte";
@@ -86,18 +87,37 @@
     send(setHangOutputMessage((event.target as HTMLSelectElement).value as HangOutput));
   }
 
+  /** The question asked in the page. */
+  let ask = $state<{
+    question: string;
+    action: string;
+    danger?: boolean;
+    value?: string;
+    yes: (typed: string) => void;
+  }>();
+
   // @req FR-015
   function rename(from: string) {
-    const to = prompt(`New name for the scene "${from}"`, from);
-    if (to !== null && to.trim() !== "" && to.trim() !== from) {
-      if (scenesView.selected === from) scenesView.selected = to.trim();
-      send(renameSceneMessage(from, to));
-    }
+    ask = {
+      question: `New name for the scene “${from}”`,
+      action: "Rename",
+      value: from,
+      yes: (to) => {
+        if (to.trim() === "" || to.trim() === from) return;
+        if (scenesView.selected === from) scenesView.selected = to.trim();
+        send(renameSceneMessage(from, to));
+      },
+    };
   }
 
-  // @req FR-015, FR-084
+  // @req FR-015, FR-084, FR-1485
   function remove(scene: string) {
-    if (confirm(deleteQuestion(scene, show.fallback))) send(deleteSceneMessage(scene));
+    ask = {
+      question: deleteQuestion(scene, show.fallback),
+      action: "Delete",
+      danger: true,
+      yes: () => send(deleteSceneMessage(scene)),
+    };
   }
 
   // @req FR-1134
@@ -107,9 +127,11 @@
 
   // @req FR-1147
   function keepOnly(scene: Scene) {
-    if (confirm(`Keep only the selected fixtures in "${scene.name}"?`)) {
-      send(keepOnlyMessage(scene.name, selection));
-    }
+    ask = {
+      question: `Keep only the selected fixtures in “${scene.name}”?`,
+      action: "Keep only these",
+      yes: () => send(keepOnlyMessage(scene.name, selection)),
+    };
   }
 </script>
 
@@ -285,6 +307,21 @@
     {/if}
   {/if}
 </section>
+
+{#if ask}
+  <Confirm
+    question={ask.question}
+    action={ask.action}
+    danger={ask.danger}
+    value={ask.value}
+    onyes={(typed) => {
+      const asked = ask;
+      ask = undefined;
+      asked?.yes(typed);
+    }}
+    onno={() => (ask = undefined)}
+  />
+{/if}
 
 <style>
   /* Shared tokens and base styles: app.css (ADR-0042).

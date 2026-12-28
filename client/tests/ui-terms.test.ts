@@ -1,6 +1,7 @@
+/// <reference types="vite/client" />
 // One set of terms, capitals, numbers and delete questions in the UI (US-830).
 import { flushSync, mount, unmount, type Component } from "svelte";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ControlPages from "../src/ControlPages.svelte";
 import { addressText, percentText } from "../src/lib/format";
 import { channelLook } from "../src/lib/channelsboard";
@@ -25,7 +26,7 @@ const lines = Object.entries(sources)
   .flatMap(([file, code]) =>
     code
       .replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ""))
-      .split("\n")
+      .split(/\r?\n/)
       .map((line, i) => ({ at: `${file}:${i + 1}`, line: line.replace(/(^|\s)\/\/.*$/, "") })),
   );
 const found = (pattern: RegExp) => lines.filter((l) => pattern.test(l.line)).map((l) => l.at);
@@ -170,9 +171,14 @@ describe("delete asks in the page", () => {
       show: show({ layouts: [layout] }),
       selection: [],
       send: (m: unknown) => sent.push(m),
-      wide: true,
-      editing: true,
     });
+    vi.useFakeTimers();
+    must(document.querySelector('[aria-label="Hold to edit this page"]')).dispatchEvent(
+      new MouseEvent("pointerdown", { bubbles: true }),
+    );
+    vi.advanceTimersByTime(700);
+    flushSync();
+    vi.useRealTimers();
     click("Delete layout");
     expect(sent).toEqual([]);
     const asked = must(document.querySelector('[role="alertdialog"]'));

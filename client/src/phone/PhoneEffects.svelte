@@ -43,7 +43,7 @@
       </button>
     </div>
   {:else}
-    <p class="intro">No effect instance yet.</p>
+    <p class="intro">No effect yet.</p>
   {/each}
 </div>
 

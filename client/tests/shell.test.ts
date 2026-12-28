@@ -219,11 +219,11 @@ describe("safety bar", () => {
 
 describe("grand master", () => {
   // @req US-090, FR-203
-  it("shows the percentage of a lowered grand master, and nothing at 100 %", () => {
+  it("shows the percentage of a lowered grand master, and nothing at 100%", () => {
     const lowered = notices(state({ grand_master: 70 }));
 
     expect(lowered.map((n) => n.kind)).toEqual(["grandmaster"]);
-    expect(lowered[0]?.text).toContain("70 %");
+    expect(lowered[0]?.text).toContain("70%");
     expect(notices(state({ grand_master: 100 }))).toEqual([]);
   });
 

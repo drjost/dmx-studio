@@ -57,6 +57,79 @@
   --info: #8ab8ff;
   --info-line: #3b6fb0;
 
+  /* One variable per meaning (ADR-0160). @req FR-1482, NFR-120 */
+  --white: #fff;
+  --black: #000;
+  --warn-ink: #1a1200;
+  --warn-line: #5a4318;
+  --blackout: #ff8a80;
+  --blackout-on: #8a2e2e;
+  --danger-solid: #d63b3b;
+  --kind-scene: #e8a33d;
+  --kind-control: #8ab8ff;
+  --kind-effect: #3fb8af;
+  --kind-hand: #f5c26b;
+  --kind-processing: #4c6a96;
+  --kind-group-channel: #7fd8a8;
+  --kind-group-line: #2c5a55;
+  --kind-group-bg: #122220;
+  --kind-palette: #e86a8a;
+  --control-amber: #e8a33d;
+  --control-blue: #8ab8ff;
+  --control-teal: #3fb8af;
+  --control-pink: #e86a8a;
+  --control-purple: #b57cf0;
+  --control-grey: #7f8896;
+  --attr-intensity: #ffe7a3;
+  --attr-red: #ff453a;
+  --attr-green: #32d74b;
+  --attr-blue: #2f8cff;
+  --attr-white: #f2f2f7;
+  --attr-amber: #ff9f0a;
+  --attr-uv: #bf5af2;
+  --attr-lime: #b5f22e;
+  --attr-cyan: #40c8e0;
+  --attr-magenta: #e45ad2;
+  --attr-yellow: #ffd60a;
+  --attr-temperature: #ffc78a;
+  --attr-strobe: #f5f5f5;
+  --attr-position: #9fb4c7;
+  --attr-beam: #b57cf0;
+  --attr-raw: #e0c341;
+  --group-1: #4f9dff;
+  --group-2: #f0a23b;
+  --group-3: #4cc38a;
+  --group-4: #e5609b;
+  --group-5: #a98bff;
+  --group-6: #3fc7c7;
+  --group-7: #e3d24d;
+  --group-8: #ff7a59;
+  --group-9: #8fbf4f;
+  --group-10: #c58f63;
+  --group-11: #6fa8dc;
+  --group-12: #d67fe0;
+  /* The lanes and steps of the effect editor. */
+  --lane-dmx16: #6f9cf0;
+  --lane-number: #c792ea;
+  --lane-time: #5fd4c4;
+  --lane-script: #e0c341;
+  --own-bg: #2a2340;
+  --own-text: #c9a8ff;
+  --surface-seg: #2a3340;
+  --surface-disc: #1a1e25;
+  --surface-deep: #0b0d10;
+  --surface-marked: #141b26;
+  --surface-inset: #0f1217;
+  --plan-bg: #111317;
+  --plan-grid: #23262d;
+  --plan-line: #3a3f48;
+  --scrim: rgb(6 8 11 / 72%);
+  --shadow: rgb(0 0 0 / 50%);
+  --shadow-soft: rgb(0 0 0 / 40%);
+  --accent-soft: rgb(76 154 255 / 10%);
+  --dim-disabled: 0.5;
+  --dim-muted: 0.45;
+
   --font: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
   --fs: 14px;
@@ -179,7 +252,7 @@ a.button:hover {
 }
 
 button:disabled {
-  opacity: 0.5;
+  opacity: var(--dim-disabled);
   cursor: default;
 }
 
@@ -195,6 +268,26 @@ button.danger {
   border-color: var(--danger-line);
   background: var(--danger-bg);
   color: var(--danger);
+}
+
+/* The button that confirms a delete. @req FR-1485 */
+button.danger.solid {
+  border-color: var(--danger-solid);
+  background: var(--danger-solid);
+  color: var(--white);
+}
+
+/* The lit M and S look the same everywhere. @req FR-1478, FR-1482 */
+button.mute-toggle.on {
+  background: var(--warn);
+  border-color: var(--warn);
+  color: var(--warn-ink);
+}
+
+button.solo-toggle.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* Fields */
