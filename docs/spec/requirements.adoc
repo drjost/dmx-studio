@@ -11745,7 +11745,8 @@ Source:: drjost, 2026-12-27 (review remark 7: "dimmed plus an 'M' badge on the L
 
 [#FR-1285]
 === FR-1285: Keep the mute of a source in the show
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>, <<NEED-011>>
 Priority:: should
 
@@ -11763,7 +11764,8 @@ Source:: drjost, 2026-12-27 (review remark 7: "saved in the show, not in scenes"
 
 [#FR-1286]
 === FR-1286: Source mute and fixture mute together
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>
 Priority:: should
 
