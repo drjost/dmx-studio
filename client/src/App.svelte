@@ -40,6 +40,7 @@
   import type { FlowReport } from "./protocol/FlowReport";
   import type { NetworkStatus } from "./protocol/NetworkStatus";
   import type { NodeList } from "./protocol/NodeList";
+  import type { DeviceTraffic } from "./protocol/DeviceTraffic";
   import { followTarget } from "./lib/network";
   import {
     OUTPUT_TARGET,
@@ -92,6 +93,8 @@
   let previousMaster: MasterStatus | null = $state(null);
   // The node list and the network settings of the server (US-034, US-022).
   let nodes: NodeList | undefined = $state();
+  // @req FR-1507
+  let traffic: DeviceTraffic[] | undefined = $state();
   let network: NetworkStatus | undefined = $state();
   let networkAt = $state(0);
   let newPortUnreachable = $state(false);
@@ -132,6 +135,8 @@
       effectLibrary: (names) => (effectLibrary = names),
       // @req FR-085, FR-087, FR-088, FR-090
       nodes: (n) => (nodes = n),
+      // @req FR-1507
+      traffic: (t) => (traffic = t),
       // @req FR-045, FR-046
       network: (n) => {
         network = n;
@@ -277,6 +282,7 @@
           effectMoved,
           effectLibrary,
           nodes,
+          traffic,
           network: { status: network, at: networkAt, unreachable: newPortUnreachable },
           connected: status === "connected",
           midi: { router: midi, version: midiVersion },

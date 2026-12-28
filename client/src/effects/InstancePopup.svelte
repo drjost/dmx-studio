@@ -24,6 +24,7 @@
   import type { EffectInstance } from "../protocol/EffectInstance";
   import type { ScreenContext } from "../screens/context";
   import type { Popup } from "./popup";
+  import { createHold } from "../lib/hold.svelte";
 
   let {
     ctx,
@@ -64,7 +65,11 @@
       : undefined,
   );
   const sources = $derived(input ? sourceChoices(show, instance, input.name) : []);
-  const fixed = $derived.by(() => {
+  // @req FR-1506
+  const hold = createHold();
+  const fixedKey = $derived(`${instance.name}/${input?.name}`);
+  const fixed = $derived(hold.show(fixedKey, reportedFixed()));
+  function reportedFixed(): number {
     if (!input) return 0;
     const connection = instance.inputs?.[input.name];
     if (connection?.from === "Fixed") return connection.value;
@@ -73,10 +78,13 @@
     const value = low + (row?.share ?? 0) * (high - low);
     const whole = input.kind.type === "Dmx8" || input.kind.type === "Dmx16";
     return whole ? Math.round(value) : Math.round(value * 100) / 100;
-  });
+  }
   const bounds = $derived(input ? range(input.kind) : ([0, 1] as [number, number]));
-  const setFixed = (value: number) =>
-    input && send(connectMessages(show, instance, input.name, { from: "Fixed", value }));
+  const setFixed = (value: number) => {
+    if (!input) return;
+    hold.move(fixedKey, value, reportedFixed);
+    send(connectMessages(show, instance, input.name, { from: "Fixed", value }));
+  };
 
   // ---- the order
   const entries = $derived(popup.kind === "order" ? orderRows(show, instance) : []);

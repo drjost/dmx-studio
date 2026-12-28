@@ -12,6 +12,7 @@
   import NodeList from "./settings/NodeList.svelte";
   import OutputSettings from "./settings/OutputSettings.svelte";
   import SceneSettings from "./settings/SceneSettings.svelte";
+  import Traffic from "./settings/Traffic.svelte";
 
   let { ctx }: { ctx: ScreenContext } = $props();
   let output: HTMLElement | undefined = $state();
@@ -58,5 +59,7 @@
 {#if ctx.midi}
   <MidiLinks show={ctx.show} send={ctx.send} router={ctx.midi.router} version={ctx.midi.version} />
 {/if}
+<!-- @req FR-1507 -->
+<Traffic connected={ctx.connected} send={ctx.send} devices={ctx.traffic} />
 <!-- @req FR-1309 -->
 <About />

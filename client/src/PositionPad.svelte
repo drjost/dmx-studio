@@ -5,6 +5,7 @@
   import type { Attribute } from "./protocol/Attribute";
   import type { ClientMessage } from "./protocol/ClientMessage";
   import { levelOf, positionMessages, slotNames } from "./lib/show";
+  import { createHold } from "./lib/hold.svelte";
 
   let {
     show,
@@ -25,8 +26,16 @@
         selection.includes(f.id) && (f.channels.includes("Pan") || f.channels.includes("Tilt")),
     ),
   );
-  const pan = $derived(levelOf(show, selection, "Pan"));
-  const tilt = $derived(levelOf(show, selection, "Tilt"));
+  // @req FR-1506
+  const hold = createHold();
+  const pan = $derived(hold.show("Pan", levelOf(show, selection, "Pan")));
+  const tilt = $derived(hold.show("Tilt", levelOf(show, selection, "Tilt")));
+
+  function moveTo(x: number, y: number) {
+    hold.move("Pan", x, () => levelOf(show, selection, "Pan"));
+    hold.move("Tilt", y, () => levelOf(show, selection, "Tilt"));
+    for (const message of positionMessages(selection, x, y)) send(message);
+  }
   const wheels = $derived(
     WHEELS.map((attribute) => ({ attribute, names: slotNames(show, selection, attribute) })).filter(
       (w) => w.names.length > 0,
@@ -41,7 +50,7 @@
     const box = pad.getBoundingClientRect();
     const x = Math.min(Math.max((event.clientX - box.left) / box.width, 0), 1);
     const y = Math.min(Math.max((event.clientY - box.top) / box.height, 0), 1);
-    for (const message of positionMessages(selection, x * 100, (1 - y) * 100)) send(message);
+    moveTo(x * 100, (1 - y) * 100);
   }
 
   function down(event: PointerEvent) {
@@ -67,12 +76,7 @@
     if (!delta) return;
     event.preventDefault();
     const clamp = (v: number) => Math.min(Math.max(v, 0), 100);
-    for (const message of positionMessages(
-      selection,
-      clamp(pan + delta[0]),
-      clamp(tilt + delta[1]),
-    ))
-      send(message);
+    moveTo(clamp(pan + delta[0]), clamp(tilt + delta[1]));
   }
 
   // @req FR-038

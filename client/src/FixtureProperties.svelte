@@ -14,6 +14,7 @@
   import { propertyMessage } from "./lib/mixing";
   import { locateMessage } from "./lib/phonesetup";
   import { levelOf } from "./lib/show";
+  import { createHold } from "./lib/hold.svelte";
 
   let {
     show,
@@ -34,12 +35,17 @@
   const fixture = $derived(show.fixtures.find((f) => f.id === id));
   const has = (a: Attribute) => fixture?.channels.includes(a) ?? false;
   const handSet = $derived(releaseFixtureMessages(show, id).length > 0);
-  const intensity = $derived(Math.round(levelOf(show, [id], "Intensity")));
-  const pan = $derived(levelOf(show, [id], "Pan"));
-  const tilt = $derived(levelOf(show, [id], "Tilt"));
+  // @req FR-1506
+  const hold = createHold();
+  const shown = (attribute: Attribute) =>
+    hold.show(`${id}/${attribute}`, levelOf(show, [id], attribute));
+  const intensity = $derived(Math.round(shown("Intensity")));
+  const pan = $derived(shown("Pan"));
+  const tilt = $derived(shown("Tilt"));
 
   // @req FR-349, FR-535
   function set(attribute: Attribute, level: number) {
+    hold.move(`${id}/${attribute}`, level, () => levelOf(show, [id], attribute));
     send(propertyMessage([id], attribute, level));
   }
 

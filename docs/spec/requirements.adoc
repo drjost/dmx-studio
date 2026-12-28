@@ -13568,7 +13568,8 @@ now, targets as drafted, bytes display as could).
 
 [#FR-1500]
 === FR-1500: Send only the changes of the state
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-002>>, <<NEED-017>>
 Priority:: must
 
@@ -13584,7 +13585,8 @@ switch), the full state goes instead.
 
 [#FR-1501]
 === FR-1501: Full state on connect and on request
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-002>>
 Priority:: must
 
@@ -13597,7 +13599,8 @@ changes to a state of an earlier run.
 
 [#FR-1502]
 === FR-1502: Notice a missed change
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-002>>
 Priority:: must
 
@@ -13610,7 +13613,8 @@ the full state replaces them. FR-1508 marks a full state that does not come.
 
 [#FR-1508]
 === FR-1508: Outdated while the full state is missing
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-002>>
 Priority:: must
 
@@ -13623,7 +13627,8 @@ on a busy network does not flash the outdated mark.
 
 [#FR-1503]
 === FR-1503: Full state at a fixed interval
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -13636,7 +13641,8 @@ Q-781 (drjost: every 10 s). A full state replaces what the device holds, also du
 
 [#FR-1504]
 === FR-1504: At most one state update per device in 50 ms
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-002>>, <<NEED-017>>
 Priority:: must
 
@@ -13649,7 +13655,8 @@ today the bound is one frame period (FR-1180).
 
 [#FR-1505]
 === FR-1505: A device sends control moves at most once per frame period
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-002>>, <<NEED-017>>
 Priority:: should
 
@@ -13665,7 +13672,8 @@ sent before them. Interval in Q-783.
 
 [#FR-1506]
 === FR-1506: The moving control follows the operator
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-002>>
 Priority:: must
 
@@ -13680,7 +13688,8 @@ there still follow (`client/src/components/LiveControl.svelte`).
 
 [#FR-1507]
 === FR-1507: Bytes to devices in the performance display
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-017>>
 Priority:: could
 
@@ -13693,7 +13702,8 @@ Lets the operator check NFR-130 on a Raspberry Pi without tools (Q-786).
 
 [#NFR-130]
 === NFR-130: Bytes per device during a fader sweep
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-28
 Quality:: performance efficiency
 Traces to:: <<NEED-002>>, <<NEED-017>>
 
@@ -13710,7 +13720,8 @@ Source:: drjost, 2026-12-28 (phones on Wi-Fi, Raspberry Pi as server)
 
 [#NFR-131]
 === NFR-131: Another device follows a fader sweep
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-28
 Quality:: performance efficiency
 Traces to:: <<NEED-002>>
 
@@ -13725,7 +13736,8 @@ on the dev PC and TC-351 on a Raspberry Pi 4 with a phone on Wi-Fi.
 
 [#NFR-132]
 === NFR-132: Every device ends at the server's state
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-28
 Quality:: functional suitability
 Traces to:: <<NEED-002>>
 
@@ -13738,7 +13750,8 @@ switches.
 
 [#NFR-133]
 === NFR-133: State updates cost little on a Raspberry Pi 4
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Quality:: performance efficiency
 Traces to:: <<NEED-017>>
 

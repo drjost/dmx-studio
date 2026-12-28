@@ -30,6 +30,7 @@
   import { colourOf, labelOf, targetsOf } from "../lib/pages";
   import { buttonOn, buttonSub, padText } from "../lib/phone";
   import { cssColour } from "../lib/palettes";
+  import { createHold } from "../lib/hold.svelte";
 
   let {
     control,
@@ -111,12 +112,10 @@
   let moved: number | undefined = $state();
   // What the fixtures show, else the position moved here until the server reports it, else the
   // position the server kept for every device (FR-401, FR-009).
-  const kept = $derived(rememberedLevel(control, show));
-  const level = $derived(derivedLevel(control, show, selection) ?? moved ?? kept ?? 0);
-  $effect(() => {
-    if (moved !== undefined && kept !== undefined && Math.abs(kept - moved) < 0.5)
-      moved = undefined;
-  });
+  // @req FR-1506
+  const positions = createHold();
+  const reported = () => derivedLevel(control, show, selection) ?? rememberedLevel(control, show);
+  const level = $derived(positions.show("level", reported() ?? moved ?? 0));
   // @req FR-722: the output of the channel while another source wins.
   const mark = $derived(channelMark(control, show));
   // Where the value of the knob (22 px along the travel) would stand at the mark.
@@ -129,6 +128,7 @@
   function fade(event: Event) {
     const value = Number((event.target as HTMLInputElement).value);
     moved = value;
+    positions.move("level", value, reported);
     send(positionMessage(control, value));
     sendAll(levelMessages(control, show, selection, value));
   }

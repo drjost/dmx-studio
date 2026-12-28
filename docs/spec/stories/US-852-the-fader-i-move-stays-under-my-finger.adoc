@@ -1,6 +1,6 @@
 [#US-852]
 = US-852: The fader I move stays under my finger
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1506>>
 
 As a lighting operator, I want the fader I drag to stay where my finger is,

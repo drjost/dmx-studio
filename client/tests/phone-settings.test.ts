@@ -141,6 +141,7 @@ describe("Settings on the phone", () => {
       "Nodes",
       "Network",
       "MIDI",
+      "Performance",
       "About",
     ]);
     for (const r of rows) expect(r.querySelector(".sub")?.textContent.trim()).not.toBe("");

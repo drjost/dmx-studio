@@ -4,8 +4,20 @@
   import type { ClientMessage } from "./protocol/ClientMessage";
   import { groupChannelText, type Strip } from "./lib/channelsview";
   import { groupChannelFaderMessage } from "./lib/mixing";
+  import { createHold } from "./lib/hold.svelte";
 
   let { strips, send }: { strips: Strip[]; send: (message: ClientMessage) => void } = $props();
+
+  // @req FR-1506
+  const hold = createHold();
+  const levelOfChannel = (group: string, channel: string) =>
+    strips.find((s) => s.group === group)?.channels.find((c) => c.name === channel)?.level ?? 0;
+
+  function move(group: string, channel: string, event: Event) {
+    const level = Number((event.target as HTMLInputElement).value);
+    hold.move(`${group}/${channel}`, level, () => levelOfChannel(group, channel));
+    send(groupChannelFaderMessage(group, channel, level));
+  }
 </script>
 
 <!-- @req FR-345 -->
@@ -28,15 +40,8 @@
               max="100"
               step="1"
               aria-label={`${strip.group} › ${c.label ?? c.name}`}
-              value={c.level ?? 0}
-              oninput={(e) =>
-                send(
-                  groupChannelFaderMessage(
-                    strip.group,
-                    c.name,
-                    Number((e.target as HTMLInputElement).value),
-                  ),
-                )}
+              value={hold.show(`${strip.group}/${c.name}`, c.level ?? 0)}
+              oninput={(e) => move(strip.group, c.name, e)}
             />
             <output>{groupChannelText(c.level)}</output>
             <span class="meta">→ {c.passes}</span>
