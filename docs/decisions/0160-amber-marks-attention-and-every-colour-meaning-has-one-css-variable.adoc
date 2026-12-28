@@ -1,0 +1,75 @@
+[#ADR-0160]
+= ADR-0160: Amber marks attention and every colour meaning has one CSS variable
+:status: accepted
+:date: 2026-12-28
+:decision-makers: drjost (accepted 2026-12-28)
+
+Status:: {status}
+Traces to:: <<FR-1482>>, <<FR-1483>>, <<FR-1484>>, <<NFR-120>>, <<Q-765>>, <<Q-766>>, <<Q-770>>
+Affects existing items:: <<ADR-0090>> (accepted; its clause "amber `#F5A524` only for master values and the logo" is replaced once this ADR is accepted; the rest stays); <<FR-1104>> (its legend becomes the colour reference of every view)
+
+== Context and problem statement
+
+ADR-0090 limits amber to master values and the logo, but the client uses it
+for the lit M, the "Muted" and "Not soloed" chips, the fallback and
+connection notices, Locate, By hand and warnings. Source kinds have a
+different colour in every view (effects are teal in Signal flow and
+Connections, blue in Channels and coral in Live and Session), and 300 colour
+literals with 106 distinct values sit outside `client/src/app.css`. What
+does amber mean, which colour does each source kind have, and where are
+colours defined?
+
+== Decision drivers
+
+* The legend of FR-1104 is agreed (drjost, 2026-12-28).
+* One meaning per colour, so an operator in a dark venue reads state at a
+  glance (NFR-056).
+* One place to change a colour, so every view changes together.
+
+== Considered options
+
+* Enforce ADR-0090 strictly: the lit M, Locate and the notices move to other colours
+* Amber means attention: the output differs from the programming or needs attention
+* For effects: teal everywhere (FR-1104) or coral in Live and Session only
+
+== Decision outcome
+
+Chosen options: "amber means attention" (Q-765) and "teal everywhere, group
+targets mint" (Q-766), both answered by drjost on 2026-12-28.
+
+* Amber (`--warn`) marks attention: a master below 100 %, the lit M, not
+  soloed, the fallback look, Locate and warnings, plus the logo. Blackout
+  stays red (`--blackout`, `--blackout-on`), Freeze stays blue (accent), as
+  ADR-0090 says.
+* The source kinds keep the colours of the FR-1104 legend in every view:
+  Scene, Control, Effect (teal), By hand (its own variable, no longer
+  `--warn-text`), Processing; group channels and the group, fixture and
+  attribute targets of Live are mint.
+* Each meaning of the table of FR-1482 has one CSS variable in `app.css`;
+  styles and scripts use the variable, never a copy of its value (NFR-120).
+  The stored values of the six control colours and the group colours are
+  defined once.
+* Attention is shown only as a shape -- a filled mark with dark ink, a
+  notice band or the ⚠ sign -- never as plain text colour, so Scene amber
+  text and an attention mark differ by form; By hand has its own variable
+  (Q-770, drjost 2026-12-28).
+
+=== Consequences
+
+* Good, because a colour means the same in every view, and the code that
+  draws a meaning can be found by its variable.
+* Good, because the amber already used for attention needs no new colour.
+* Bad, because Scene (#e8a33d) and attention (#f5a524) stay close in hue;
+  they differ only by shape (Q-770).
+* Bad, because about 300 literals in some 40 files change in one pass.
+
+=== Confirmation
+
+A client test counts colour literals outside `app.css` (NFR-120); the
+render tests of Signal flow, Channels, Live and Session check the kind
+colours by variable name (FR-1483).
+
+== More information
+
+UI audit of naming, wording and colouring, 2026-12-28 (colour table,
+findings C-01 to C-16).

@@ -4006,3 +4006,193 @@ Recommended:: They stay where they are: they are the operator's controls now and
 Answer:: Controls, effects and the palette stay where they are, as recommended.
 Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
 Applied in:: <<FR-1418>>
+
+[#Q-760]
+== Q-760: What does "effect" mean in the UI?
+Status:: answered
+Traces to:: <<FR-1473>>, <<FR-1470>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-1)
+Recommended:: Effect = the definition, instance = the running copy ("+ Instance", "No instance yet"), because the Effects view already has the tree "Effects and instances".
+Answer:: Definition + effect: "definition" is the recipe, "effect" is the running copy; the Definitions list keeps "definition", "+ Effect" makes a running effect, "+ New effect" in the definitions area becomes "+ New definition" (not the recommendation).
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1473>>, <<FR-1470>>
+
+[#Q-761]
+== Q-761: Intensity or Dimmer?
+Status:: answered
+Traces to:: <<FR-1474>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-2)
+Recommended:: Intensity, the attribute name of the model, used by the Link rows (FR-1221), group channels and scenes; ETC Eos, ChamSys MagicQ, QLC+ and the Open Fixture Library say Intensity, grandMA and GDTF say Dimmer.
+Answer:: Intensity (after asking "what's industry standard?").
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1474>>
+
+[#Q-762]
+== Q-762: What is the Live "Position" panel called, given the planned position library?
+Status:: answered
+Traces to:: <<FR-1470>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-3)
+Recommended:: Decide together with the position library: once it exists, call the panel "Positions" (as "Palettes") with the wheels under a heading of their own; until then keep "Position".
+Answer:: Decide with the position library (review remark 9); until then the panel keeps the name "Position".
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1470>>
+
+[#Q-763]
+== Q-763: "Project" or "show" in the UI?
+Status:: answered
+Traces to:: <<FR-1475>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-4)
+Recommended:: Project, for the stored thing the operator opens, imports and exports.
+Answer:: Project.
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1475>>
+
+[#Q-764]
+== Q-764: Percent format in the UI: "80 %" or "80%"?
+Status:: answered
+Traces to:: <<FR-1472>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-5)
+Recommended:: "80 %" with a no-break space, as the spec writes it.
+Answer:: "80%" without a space (not the recommendation).
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1472>>
+
+[#Q-765]
+== Q-765: What does amber mean?
+Status:: answered
+Traces to:: <<FR-1482>>, <<ADR-0160>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-6)
+Recommended:: A new ADR: amber (`--warn`) means attention: the output differs from the programming or something needs attention (a master below 100 %, muted, not soloed, fallback look, Locate, warnings); Blackout stays red and Freeze blue, as ADR-0090 says.
+Answer:: Amber = attention, as recommended; Blackout red, Freeze blue.
+Answered by:: drjost, 2026-12-28
+Applied in:: <<ADR-0160>>, <<FR-1482>>, <<FR-1484>>
+
+[#Q-766]
+== Q-766: Which colour do effects have, and which the group targets of Live?
+Status:: answered
+Traces to:: <<FR-1483>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-7)
+Recommended:: Effect teal in Live and Session as in the FR-1104 legend; group, fixture and attribute targets mint like group channels.
+Answer:: Teal everywhere, as recommended; targets mint.
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1483>>, <<FR-1482>>, <<ADR-0160>>
+
+[#Q-767]
+== Q-767: One letter for two mutes?
+Status:: answered
+Traces to:: <<FR-1478>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-8)
+Recommended:: Keep "M" for the mute of a source and of a fixture or group, and tell them apart by tooltip, aria-label and the Signal flow help.
+Answer:: Keep M for both, with precise tooltips.
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1478>>, <<FR-1479>>
+
+[#Q-768]
+== Q-768: What replaces "Not linked"?
+Status:: answered
+Traces to:: <<FR-1476>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-9)
+Recommended:: "No target" ("No target or action" for a button with neither), in the wide and the phone layout.
+Answer:: "No target".
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1476>>
+
+[#Q-769]
+== Q-769: What replaces the Palettes mode "Apply"?
+Status:: answered
+Traces to:: <<FR-1477>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-10)
+Recommended:: "Use" / "Edit"; "Apply" stays for committing a form.
+Answer:: "Use".
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1477>>
+
+[#Q-770]
+== Q-770: How do Scene amber and the attention amber stay apart?
+Status:: answered
+Traces to:: <<FR-1482>>, <<ADR-0160>>
+Asked:: 2026-12-28, agent (UI terms spec)
+Recommended:: Keep the agreed FR-1104 legend hues (Scene #e8a33d, By hand #f5c26b) and give By hand its own variable instead of `--warn-text`; show attention only as a shape -- a filled mark with dark ink (lit M, "Muted" chip), a notice band or the ⚠ sign -- never as plain text colour, so a scene name in amber text and an attention mark differ by form. Alternative: move Scene to another hue, which changes the agreed legend of FR-1104.
+Answer:: As recommended: keep the FR-1104 legend hues, By hand gets its own variable, attention is shown only as a shape (filled mark with dark ink, notice band or ⚠), never as plain text colour.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1482>>, <<ADR-0160>>
+
+[#Q-771]
+== Q-771: Does the "Effect library" keep its name, now that its entries are definitions?
+Status:: answered
+Traces to:: <<FR-1470>>, <<FR-1473>>
+Asked:: 2026-12-28, agent (UI terms spec)
+Recommended:: Keep "Effect library", and "From library" and "Store in library" inside Effects (FR-1295, FR-1296): it is the common name for a collection of effects, and the empty state can say "Definitions stored on this server for every project". Alternative: "Definition library", which is precise but unusual.
+Answer:: As recommended: keep "Effect library", "From library" and "Store in library".
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1470>>, <<FR-1473>>
+
+[#Q-780]
+== Q-780: Which way should the server send state changes (ADR-0170)?
+Status:: answered
+Traces to:: <<FR-1500>>, <<ADR-0170>>
+Asked:: 2026-12-28, agent (state updates)
+Recommended:: Own numbered path changes (ADR-0170 option 5): set and remove entries by path, numbered per server run, built once per state and shared by devices; no new dependency. Other options: (a) changed top-level fields whole, simpler but a fader step still sends all universes (about 8 KB); (b) JSON Patch RFC 6902, standard but needs a Rust crate and an npm package and is longer; (c) keep full states, only coalesce and compress; (d) do nothing.
+Answer:: ADR-0170 option 5, own numbered path changes, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1500>>, <<ADR-0170>>
+
+[#Q-781]
+== Q-781: How often should the server send the full state besides on connect and on request?
+Status:: answered
+Traces to:: <<FR-1503>>
+Asked:: 2026-12-28, agent (state updates)
+Recommended:: Every 30 s per device (counted from the last full state it got). With numbered changes a missed change is noticed anyway (FR-1502); the interval only guards against faults in building or applying changes, and costs the size of one full state per 30 s (a few KB per second for the demo show). Options: every 10 s, every 30 s, every 60 s, never (only on connect, request and gaps).
+Answer:: Every 10 s (not 30 s as recommended).
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1503>>, <<ADR-0170>>
+
+[#Q-782]
+== Q-782: At most one state update per device in how many milliseconds?
+Status:: answered
+Traces to:: <<FR-1504>>, <<NFR-131>>
+Asked:: 2026-12-28, agent (state updates)
+Recommended:: 50 ms (20 updates per second): half the updates of today's bound of one frame period, still smooth to watch, and well inside NFR-004 (200 ms). The newest state always goes out at the end of the window. Options: one frame period (25 ms at 40 frames per second, as today), 50 ms, 100 ms (the report cycle).
+Answer:: 50 ms, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1504>>
+
+[#Q-783]
+== Q-783: How often should a device send the moves of one fader, knob, pad or colour wheel?
+Status:: answered
+Traces to:: <<FR-1505>>
+Asked:: 2026-12-28, agent (state updates)
+Recommended:: Once per frame period of the show (25 ms at 40 frames per second, 22.7 ms at 44), as one batch per control, the newest position always and the release position at once. The engine applies commands once per frame, so more often never reaches the output. Options: once per frame period, once per screen refresh (about 16 ms, depends on the device), every 50 ms.
+Answer:: Once per frame period of the show, one batch per control, release position at once, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1505>>
+
+[#Q-784]
+== Q-784: Should messages to devices also be compressed?
+Status:: answered
+Traces to:: <<NFR-130>>, <<ADR-0170>>
+Asked:: 2026-12-28, agent (state updates)
+Recommended:: Not now; measure after FR-1500 with TC-350. With changes only, the remaining big messages are the rare full states. If wanted later: permessage-deflate of the websocket (browsers do it themselves) only if the websocket library offers it without a new crate; otherwise a new dependency, which needs drjost's approval. A third way needs no new crate: deflate only full states with `flate2` (already a dependency) and unpack them in the browser with `DecompressionStream`; it costs CPU on a Raspberry Pi. Options: not now, permessage-deflate (possibly a new dependency), own deflate of full states.
+Answer:: Not now, measure first, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<ADR-0170>>
+
+[#Q-785]
+== Q-785: Are the targets of NFR-130, NFR-131 and NFR-133 right?
+Status:: answered
+Traces to:: <<NFR-130>>, <<NFR-131>>, <<NFR-133>>
+Asked:: 2026-12-28, agent (state updates)
+Recommended:: Yes: during a fader sweep on the demo show with 5 devices at most 64 KB per second per device and at most 5 % of today's bytes (NFR-130); another device holds each position within 150 ms at the 95th percentile (NFR-131); building and sending updates at most 10 % of one Raspberry Pi 4 core (NFR-133). Today's bytes are measured first (TC-350); if today is already far lower than expected, the 5 % becomes the relevant figure.
+Answer:: Yes, the targets as drafted.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<NFR-130>>, <<NFR-131>>, <<NFR-133>>
+
+[#Q-786]
+== Q-786: Should Settings > Performance show the bytes sent to each device?
+Status:: answered
+Traces to:: <<FR-1507>>, <<FR-1191>>
+Asked:: 2026-12-28, agent (state updates)
+Recommended:: Yes, as a "could" (FR-1507): bytes per second per device over the last 10 s and the count of full states, beside the frame numbers of FR-1191. It lets NFR-130 be checked on a Raspberry Pi without a network tool. Options: yes, no (measure with tools only).
+Answer:: Yes, as could, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1507>>
