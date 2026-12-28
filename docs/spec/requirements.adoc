@@ -3597,6 +3597,8 @@ routing and other channel values unchanged.
 
 The Setup tree and Signal flow offer mute and solo per fixture (Q-248).
 
+Refined by:: FR-1478 (tooltip and aria-label of the fixture and group mute; Q-767, drjost 2026-12-28)
+
 Source:: Q-226, prototype boards Setup (group header "M") and Flow (fixture "M"), Q-248
 
 [#FR-367]
@@ -4792,6 +4794,8 @@ If a channel of the fixture chosen in the connection matrix is driven by more
 than one control, then the system shall show a warning that names the
 channel, its address, every control that drives it and the rule of FR-371
 to FR-373 that decides its value.
+
+Refined by:: FR-1480 (the warning names the mix rule of the channel, FR-1037) (UI audit 2026-12-28)
 
 Source:: Q-225 (mixing rule), prototype board Connections (warning in the fixture detail)
 
@@ -6161,6 +6165,8 @@ layout, the system shall offer Projects and Settings there, where the output
 state in the top bar opens Settings > Output and the phone layout offers
 Projects and Settings under More.
 
+Refined by:: FR-1475 (the menu at the project name; Q-763, drjost 2026-12-28)
+
 Source:: Q-241, ADR-0063
 
 [#FR-512]
@@ -7076,7 +7082,7 @@ Priority:: should
 
 While the wide layout shows Signal flow, the system shall show in the ? popover of the view bar the description of the chosen sub-view, for By fixture "Every fixture channel with its sources in priority order (drag to change) and its mix rule. Set by hand always wins. M mutes a fixture, S solos it." and for By control that each card lists the output channels a fader, scene or effect instance is connected to, with whether it drives each now, and that a row opens to all sources of that channel, together with the legend of the colours of Scene, Control, Effect, By hand and Processing, and show the column headings inside every open card, SOURCES · TOP = HIGHER PRIORITY, MIX RULE, PROCESSING, MASTERS and DMX OUTPUT in By fixture and OUTPUT CHANNEL · VIA, ADDRESS, STATUS, SENDS and OUTPUT in By control.
 
-Refined by:: FR-1402 (the output column of By fixture is headed OUTPUT instead of DMX OUTPUT; review 2026-12-28, ADR-0150)
+Refined by:: FR-1402 (the output column of By fixture is headed OUTPUT instead of DMX OUTPUT; review 2026-12-28, ADR-0150); FR-1479 (description of By fixture names both mutes, By control says control, scene or effect) and FR-1483 (the legend colours hold in every view) (UI audit 2026-12-28)
 
 Source:: drjost, 2026-12-27 (via the coordinator: FR-641 no longer fits the By fixture and By control design; write its replacement, legend and hint into the ? popover, nothing dropped); ADR-0126; replaces FR-641 together with FR-1097 and FR-1103. The title naming the traced fixture or control of FR-641 has no successor since By fixture and By control show all fixtures and controls as cards, each card naming its own fixture or control with group and address (FR-1032, FR-1045); the view itself is named by the top-bar tab and the sub-view (FR-1103, Q-567). The hint "Pick a fixture … / Pick a control …" of FR-641 described the picking of the old design and becomes the description of each sub-view above.
 
@@ -8222,6 +8228,8 @@ button shows "Palettes" and the name of the master palette, the system
 shall show a Palettes panel with the modes Apply and Edit and without the
 position pad, which opens from a button of its own.
 
+Refined by:: FR-1477 (the modes are Use and Edit; Q-769, drjost 2026-12-28)
+
 Source:: drjost, 2026-12-26 (chat: palettes get their own Live panel); prototype docs/prototypes/palettes/Main.dc.html (top bar "Palettes · Warm show"); Q-537
 
 [#FR-938]
@@ -9007,6 +9015,8 @@ fixture with its name, fixture type, group, address range, number of
 channels and its mute and solo buttons, its channel cards when it is open,
 and when it is folded one line naming each channel with its value and the
 source that counts, such as "Dimmer 80% from Fader 1 · Red 100% from Scenes".
+
+Refined by:: FR-1472 and FR-1474 (example "Intensity 80% from Fader 1 · Red 100% from Scenes"; Q-761, Q-764, drjost 2026-12-28)
 
 Source:: drjost, 2026-12-27 ("for the by fixture view we also dont need the left sidebar"); prototype Main.dc.html (fixture cards, M and S as today, folded summary)
 
@@ -9874,6 +9884,8 @@ For example, a button with "Recall scene Chorus", "Start effect Strobe" and
 "Set channel Haze to 40 %" does all three with one press. A button may hold
 actions of any kinds; there is no limit on their number. This takes the
 place of the one behaviour for all targets of FR-393 and FR-399 for buttons.
+
+Refined by:: FR-1472 (example "Set channel Haze to 40%"; Q-764, drjost 2026-12-28)
 
 Source:: drjost, 2026-12-27 (item 1 of the agent's list: "several actions per button"); ADR-0125
 
@@ -11507,7 +11519,7 @@ their contents unchanged.
 
 Today Palettes draws a head of its own and a wider panel, and Scenes and
 Position float as a card; all three get the one head and place. The modes
-Apply and Edit of Palettes move below the head. Below 1280 CSS pixels the
+Use and Edit of Palettes (FR-1477) move below the head. Below 1280 CSS pixels the
 panel is a drawer and on the phone a sheet, as FR-502 says.
 
 Source:: drjost, 2026-12-27 (review remark 4: "scene, position, palettes all behave differently when opening the details. lets just use the right side bar for all, like the other panel (setup)"); refines FR-1094, FR-525, FR-937, FR-1132
@@ -11922,6 +11934,8 @@ The system shall show "+ New effect" and "From library" at the bottom of the
 effects tree and carry them out as they are carried out from the view bar of
 Definitions today (FR-1100).
 
+Refined by:: FR-1473 ("+ New definition" in place of "+ New effect"; Q-760, drjost 2026-12-28)
+
 Source:: drjost, 2026-12-27 (review remark 8, prototype); takes the place of FR-1100
 
 [#FR-1296]
@@ -11982,6 +11996,8 @@ sub-view In the show does today.
 
 Effects opens with the selection it was left with on this device, at first
 with All instances (Q-653).
+
+Refined by:: FR-1473 ("All effects" in place of "All instances"; Q-760, drjost 2026-12-28)
 
 Source:: drjost, 2026-12-27 (review remark 8, prototype); Q-653; refines FR-981
 
@@ -12363,7 +12379,7 @@ While a fader or knob has rows, the system shall show on the control the
 attribute or effect setting of its first row in front of its value, followed
 by "+" and the number of further rows when it has more than one.
 
-Example: "Red +1 · 60 %". The label stays as the operator wrote it; on a
+Example: "Red +1 · 60%" (FR-1472). The label stays as the operator wrote it; on a
 phone the control shows only its label and value (Q-635).
 
 Source:: agent, 2026-12-27 (follows from FR-1237: the caption of FR-401 named the one attribute)
@@ -13079,3 +13095,394 @@ A MIDI button linked to a Live button with the action runs it by FR-1069
 (Q-711: both).
 
 Source:: drjost, 2026-12-28 (review remark 11); Q-711; refines FR-031, FR-032
+
+== UI names, wording and colours
+
+From the UI audit of naming, wording and colouring of 2026-12-28 (reviewer
+agent, read only; 58 findings) and drjost's answers to its ten questions on
+2026-12-28 (Q-760 to Q-769). The audit was made on main together with the
+unmerged pull requests #163, #166, #167 and #168; findings that exist only
+in those branches follow once they are merged. FR-1104 (the Signal flow
+legend) is the agreed reference for the colours of the source kinds.
+
+In the spec the model terms stay "effect definition" and "effect instance"
+(as in the architecture glossary); the UI shows them as "definition" and
+"effect" (FR-1473). Quantities in spec prose stay written as "80 %"; FR-1472
+sets how the UI writes them.
+
+[#FR-1470]
+=== FR-1470: One set of terms in every UI text
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+The system shall name each thing in every UI text of the wide and the phone
+layout -- labels, buttons, tabs, headings, menu items, tooltips, aria-labels,
+placeholders, notices and messages -- with its term of the table below, and
+use none of the words of the column "Not for this" for that thing.
+
+[cols="2,2,5",options="header"]
+|===
+|Term |Not for this |Meaning
+|fixture |light, device, unit |One patched lamp with a fixture type and mode. "light" only for the light it gives ("gives no light").
+|fixture type |model, profile |Manufacturer and name from the fixture library.
+|fixture library |library (alone, outside Setup) |Built-in and imported fixture types; "Add to fixture library" in Projects.
+|effect library |library (alone, outside Effects) |Definitions stored on the server for every project; "From library" and "Store in library" inside Effects (Q-771).
+|group |– |Named set of fixtures.
+|group channel |group attribute; "Group ch." only as a narrow column head with a tooltip |A channel of a group that passes its value on to the fixtures.
+|group master |group intensity, group level |The intensity scale of a group; also the name of the group target and its row.
+|grand master |GM, except in the phone masters bar with the aria-label "Grand master" |The master of the whole rig.
+|channel |raw channel, except for a channel without an attribute |One DMX channel of a fixture; "Channel" is the target type, "Channel value" its row.
+|Intensity |Dimmer, except where a fixture file names its own channel so (FR-1474) |The attribute.
+|attribute |function (for channels) |Intensity, Red, Pan …; attribute names are written with a capital letter.
+|Live |desk, desktop page |The view with pages of controls; the heading of the page editor too.
+|layout |– |A named set of pages.
+|page |Live page, control page (as names of a thing) |One page of 8 × 6 cells of a layout.
+|Page editor |Live page editor, Control pages, edit mode |Editing the pages of Live, with the same name in More and in hints.
+|control |widget; fader (as the general word); for MIDI hardware |Any item on a page; fader, button, knob, XY pad, colour picker … are its kinds. A new control is named after its kind in the drawer ("Colour picker 1", "XY pad 1").
+|display |– |A read-only control (Fixture colours, Fixture plan, Level meter, Status).
+|target |link (for the thing linked) |What a control operates (scene, group, fixture, channel …).
+|Link panel |Control properties, properties |The panel that gives a control its targets and rows; its close button says "Close Link".
+|row |drive |One line of a target in the Link panel: what it drives, with its send amount.
+|send amount |send (lower case), amount |The share of a control that reaches a row; the label is "Send".
+|action |function (for button lists) |One entry in the press or release list of a button; the drawer tab Functions lists the same names word for word.
+|knob stripe |colour stripe in the knob, indicator, source (alone) |The coloured stripe in a fader or knob cap (FR-902).
+|scene |cue, look (as the name of a scene) |Stored snapshot of the controls and the look.
+|look |– |The fixture values of a scene; "fallback look".
+|palette |– |A set of named colours.
+|master palette |active palette, current palette |The palette that colour names resolve through.
+|colour name |swatch name |"Primary 1" …, shared by all palettes.
+|definition |effect (for the recipe), effect type |The recipe of an effect: inputs, steps and outputs (FR-1473).
+|effect |instance, effect instance, clip, animation |A running copy of a definition on targets that runs, stops and mutes (FR-1473).
+|source |– |Anything that gives a channel a value: Scene, Control, Effect, By hand (FR-1104).
+|By hand |manual, hand-set, programmer |The source kind; the state of a channel is "Set by hand".
+|release |for Freeze ("switch Freeze off") |Give a channel set by hand back to its sources.
+|mix rule |rule (alone) |Top of list wins, Last changed wins, Highest wins, Lowest wins, Add up, Average.
+|mute |disable |Of a source: it leaves the mix (FR-1278). Of a fixture or group: no light after the mix, the programming stays (FR-366). Both are marked M (FR-1478).
+|solo |– |Only soloed fixtures and groups give light.
+|output |DMX output (in the top bar) |Sending DMX.
+|universe |output (for a universe) |512 channels, numbered from 1.
+|node |DMX node, Art-Net node (mixed) |Network device that turns Art-Net or sACN into DMX.
+|device |for the server or for MIDI hardware |The computer, tablet or phone that shows dmx-studio (as in master device).
+|server |device (for the Raspberry Pi) |The computer that runs dmx-studio.
+|MIDI controller |MIDI device, controller (alone) |MIDI hardware; its parts are faders, knobs and buttons, never controls.
+|project |show (for the stored thing) |What the operator opens, imports and exports (FR-1475).
+|Position (panel of Live) |– |Keeps its name until the position library decides it (Q-762).
+|Amber |the attention colour |Only the light attribute and the control colour; the attention colour is called so (FR-1482).
+|No target |Not linked |A control without a target (FR-1476).
+|Filter … |Search, Find (for a field that hides rows) |A field that hides the rows that do not match (Channels, Setup, Effects), with the same label and placeholder in the wide and the phone layout.
+|Search … |Filter, Find (for a field that finds items to add) |A field that finds items to add (library, target picker, step list).
+|delete |remove (for destroying) |Destroys an object (FR-1485).
+|remove |delete (for taking out) |Takes an item out of a list without destroying it (target from a control, fixture from a group, colour from a palette).
+|+ New … |Create, Make |Makes a new named object ("+ New layout", "+ New group channel" in both places); "Make controls" becomes "Add controls to Live".
+|+ Add … |– |Puts an existing thing into a list or a group.
+|===
+
+Source:: UI audit 2026-12-28 (glossary, findings N-03, N-04, N-07 to N-16, N-20, W-16, W-17, C-15); drjost, 2026-12-28 ("have an agent run through the naming convention for the ui making everything uniform", wording precise, colouring included); Q-760 to Q-769
+
+[#FR-1471]
+=== FR-1471: Capitalisation and punctuation of UI texts
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+The system shall write every UI text in sentence case except proper names,
+with a referred button or a name given by the operator in curly double
+quotes, an ellipsis without a space before it, " · " between the parts of
+one line, an en dash only for ranges and an empty value, a colon before an
+explanation, no em dash, column heads that look upper case in normal case
+with the capitals set by the style, and every message as a full sentence
+without the prefix "Error:".
+
+Proper names keep their case: Signal flow, By fixture, By control, Live,
+Setup, Channels, Effects, Settings, Projects, Blackout, Freeze, Art-Net,
+sACN, MIDI, DMX, Wi-Fi. Examples: press “Save” again; Delete the scene
+“Intro”?; Loading…; Choose…; Next scene…; Differs · unchanged; "Set by hand
+· Release"; "A lane “x” already exists."; "An effect has at most 16 steps.".
+The ellipsis is used only for a menu item that opens a choice, a placeholder
+option or an ongoing state. Texts shown in both layouts use neutral verbs
+(Press, Choose, Select); "Tap" only in texts shown only on the phone, and
+"Click" in none. British spelling throughout ("Centre out"). In the spec,
+"…" inside a quoted text marks a left-out part or a placeholder.
+
+Source:: UI audit 2026-12-28 (2.2, findings W-01, W-05, W-06, W-09, W-10, W-11, W-14, W-15, W-20, N-22); the column heads of FR-1104 keep their look
+
+[#FR-1472]
+=== FR-1472: Numbers and units in UI texts
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+The system shall write in every UI text a percentage as the number directly
+followed by "%" without a space, a time in a field in seconds with the label
+"(s)", a time in a sentence as "1 s" and as "500 ms" only below one second,
+DMX values as "0–255" or "0–65535", one address as "U1 · 5", the address
+range of a fixture as "U1 · 5–12", a 16-bit coarse and fine pair as
+"U1 · 5+6", a count of channels as "12 ch", the number of a channel in a
+fixture as "Ch 3" and a tempo as "120 BPM".
+
+Examples: "80%", "Grand master 80%", "Pan 50% · Tilt 30%", "Fade (s)" also
+for the fade of an effect (today "Fade (ms)"). One helper formats every
+percentage. Ranges in sentences are written "1 to 512".
+
+This refines the quoted texts of FR-1050 ("Set channel Haze to 40%"), of
+FR-1238 (edited in place, draft) and the example of FR-1032 ("Intensity 80%
+from Fader 1 · Red 100% from Scenes", FR-1474). Percentages in the prose of
+other requirements are quantities, not UI texts, and stay as written.
+
+Source:: drjost, 2026-12-28 (Q-764: "80%" without a space, not the recommendation); UI audit 2026-12-28 (2.3, findings W-12, W-13, N-19, N-20)
+
+[#FR-1473]
+=== FR-1473: Definition and effect in the UI
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-002>>
+Priority:: should
+
+The system shall call an effect definition "definition" and an effect
+instance "effect" in every UI text of the wide and the phone layout, and
+show the word "instance" in none of them.
+
+So the foot of the effects tree shows "+ New definition" in place of
+"+ New effect" (FR-1295), the tree entry "All instances" becomes
+"All effects" (FR-1299), "+ Effect" and its drop target "+ New effect on …"
+keep their names because they make an effect (FR-986, FR-1300), the
+definition editor's "Make instance" becomes "+ Effect", and "Running
+effects" and "Stop all effects" stay, and so do "Effect library", "From
+library" and "Store in library" (Q-771). Empty states: "No definition yet. A
+definition is built once from inputs, steps and outputs and then used on
+any group. Start with “+ New definition”." and "No effect yet. “+ Effect”
+makes one from a definition."; on the phone "No effect yet." and the More
+entry "Definitions and their effects"; the tree's aria-label "Definitions
+and effects".
+
+Source:: drjost, 2026-12-28 (Q-760: definition = the recipe, effect = the running copy; not the recommendation of the audit); UI audit 2026-12-28 (finding N-01)
+
+[#FR-1474]
+=== FR-1474: Intensity, not Dimmer
+Status:: draft
+Traces to:: <<NEED-020>>, <<NEED-002>>
+Priority:: should
+
+The system shall label the attribute Intensity "Intensity" in every view of
+the wide and the phone layout, including the fader of the wide Channels
+view, and show "Dimmer" only as the name a fixture file gives one of its
+channels.
+
+The example of FR-1032 reads "Intensity 80% from Fader 1 · Red 100% from
+Scenes".
+
+Source:: drjost, 2026-12-28 (Q-761: Intensity, as Eos, ChamSys MagicQ, QLC+ and the Open Fixture Library; grandMA and GDTF say Dimmer); UI audit 2026-12-28 (finding N-02)
+
+[#FR-1475]
+=== FR-1475: Project, not show
+Status:: draft
+Traces to:: <<NEED-031>>, <<NEED-002>>
+Priority:: should
+
+The system shall call the stored thing the operator opens, imports and
+exports "project" in every UI text, such as "Copy into project", "Projects
+keep their copies", "in this project" and the aria-label of the top-bar menu
+"{project}, project menu", and not "show".
+
+The menu of FR-526 is the menu at the project name.
+
+Source:: drjost, 2026-12-28 (Q-763: Project); UI audit 2026-12-28 (finding N-06)
+
+[#FR-1476]
+=== FR-1476: A control without a target says "No target"
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-002>>
+Priority:: should
+
+While a control has no target, the system shall show "No target" on it in
+the wide and the phone layout, and "No target or action" on a button that
+has neither a target nor an action.
+
+A button whose scene saving is switched off shows "Scene saving is off
+(Settings › Scenes)" instead of "Saving not allowed".
+
+Source:: drjost, 2026-12-28 (Q-768: "No target"); UI audit 2026-12-28 (findings W-07, N-22)
+
+[#FR-1477]
+=== FR-1477: The modes Use and Edit of Palettes
+Status:: draft
+Traces to:: <<NEED-077>>, <<NEED-019>>
+Priority:: should
+
+The system shall name the two modes of the Palettes panel "Use" and "Edit".
+
+"Apply" stays the word for committing a form. FR-1267 (draft) is edited in
+place.
+
+Source:: drjost, 2026-12-28 (Q-769: "Use"); UI audit 2026-12-28 (finding W-19)
+
+[#FR-1478]
+=== FR-1478: Tooltips of mute and solo
+Status:: draft
+Traces to:: <<NEED-045>>, <<NEED-002>>
+Priority:: should
+
+The system shall mark both the mute of a source and the mute of a fixture or
+group with "M" and tell them apart by tooltip and aria-label: "Mute this
+source: it leaves the mix" on a source, "Mute: no light from this fixture
+(programming stays)" or "Mute: no light from this group (programming
+stays)" on a fixture or group, "Muted: press to unmute" while muted, and
+"Solo: only soloed groups and fixtures give light" on every solo button.
+
+The aria-labels name the thing, such as "Mute group Front" and "Solo group
+Front". The lit M looks the same everywhere (FR-1482).
+
+Source:: drjost, 2026-12-28 (Q-767: keep M for both, precise tooltips); UI audit 2026-12-28 (findings N-05, C-05); refines FR-366, FR-1281
+
+[#FR-1479]
+=== FR-1479: Help texts of Signal flow
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-002>>
+Priority:: should
+
+While the wide layout shows Signal flow, the system shall show in the ?
+popover as the description of By fixture "Every fixture channel with its
+sources in priority order (drag to change) and its mix rule. Set by hand
+always wins. M on a fixture mutes its light, S solos it; M on a source row
+takes that source out of the mix." and for By control that each card lists
+the output channels a control, scene or effect is connected to.
+
+The rest of FR-1104 (legend, column heads) stays.
+
+Source:: UI audit 2026-12-28 (findings W-03, N-05); refines FR-1104 (agreed, drjost 2026-12-28)
+
+[#FR-1480]
+=== FR-1480: The Connections warning names the mix rule of the channel
+Status:: draft
+Traces to:: <<NEED-048>>, <<NEED-078>>
+Priority:: should
+
+If a channel of the fixture chosen in Connections is driven by more than one
+control, then the system shall name in the warning the mix rule of that
+channel (FR-1037) as "{channel} uses {mix rule}: {why}", with the texts of
+the mix rules of Signal flow By fixture, and no requirement ID.
+
+The sentence "The higher value wins for intensity; for other attributes the
+last one moved wins." goes: it describes the rule of FR-371 to FR-373 that
+FR-1037 replaced.
+
+Source:: UI audit 2026-12-28 (finding W-02); refines FR-438
+
+[#FR-1481]
+=== FR-1481: A universe without a node points to Universe settings
+Status:: draft
+Traces to:: <<NEED-024>>, <<NEED-002>>
+Priority:: should
+
+If a universe has fixtures but no node, then the system shall offer in its
+notice in Setup the button "Universe settings", which opens Settings ›
+Universes.
+
+Today the button says "Output settings" and opens Settings › Output, where
+no node is assigned (inventory of the view bar, Setup).
+
+Source:: UI audit 2026-12-28 (finding W-04)
+
+[#FR-1482]
+=== FR-1482: One colour per meaning
+Status:: draft
+Traces to:: <<NEED-056>>, <<NEED-002>>
+Priority:: should
+
+The system shall show each meaning of the table below in its one colour in
+every view of the wide and the phone layout, taken from its one CSS variable
+of `client/src/app.css`, and use that colour for no other meaning.
+
+[cols="3,3,2",options="header"]
+|===
+|Meaning |CSS variable |Value today
+|Background and surfaces |`--bg`, `--surface`, `--surface-2`, `--surface-3` |#0e1014, #12151b, #161a20, #1b2028
+|Text, label, muted text, faint text |`--text`, `--label`, `--muted`, `--faint` |#e6e9ee, #c4cad3, #a0a8b4, #7f8896
+|Accent: selection, focus, primary button, Freeze, Solo, Flash, edit mode |`--accent`, `--accent-bg`, `--accent-line`, `--accent-text`, `--accent-bright` |#4c9aff, #1c2b44, #2b4a7a, #8ab8ff, #b8d4ff
+|Attention, shown only as a shape -- a filled mark with dark ink, a notice band or ⚠, never as plain text colour: a master below 100%, the lit M, not soloed, fallback look, Locate, warnings; the logo (ADR-0160, Q-770) |`--warn`, `--warn-bg`, `--warn-text`; ink on a lit M `--warn-ink` |#f5a524, #3a2a10, #f5c26b
+|OK: output on, connected |`--ok`, `--ok-bg`, `--ok-line` |#3fcf8e, #12301f, #2f9e6b
+|Danger: errors, destructive buttons, connection lost, output off |`--danger`, `--danger-bg`, `--danger-line` |#ff8a80, #2a1515, #c8484d
+|Blackout: button, lit button, notice, Signal flow chip |`--blackout`, `--blackout-on` |#ff8a80; #8a2e2e with white text
+|Source Scene |`--kind-scene` |#e8a33d
+|Source Control |`--kind-control` |#8ab8ff
+|Source Effect |`--kind-effect` |#3fb8af (teal)
+|Source By hand |`--kind-hand` (its own, not `--warn-text`) |#f5c26b
+|Processing |`--kind-processing` |#4c6a96
+|Group channel; group, fixture and attribute targets |`--kind-group-channel` |#7fd8a8 (mint)
+|Palette and colour targets |`--kind-palette` |#e86a8a
+|The six control colours (FR-396) |`--control-amber` … `--control-grey` |#e8a33d, #8ab8ff, #3fb8af, #e86a8a, #b57cf0, #7f8896
+|Light colours of attributes (Red, Green, Blue, Amber, White, UV, Intensity), wide and phone alike |`--attr-red` … `--attr-intensity` |the set of the wide Channels view
+|Group identity colours |`--group-1` … `--group-12` |as today
+|Disabled |`--dim-disabled` |opacity 0.5
+|Muted source |`--dim-muted` |one opacity for every view
+|===
+
+The six control colours stay a free choice of the operator, also where one
+equals a kind colour (FR-396). Scene and By hand keep the hues of the FR-1104
+legend; the attention colour stays apart from them by its shape (Q-770).
+
+Source:: drjost, 2026-12-28 (Q-765: amber = attention; Q-766: effects teal everywhere, targets mint; "include coloring as well"); UI audit 2026-12-28 (colour table, findings C-01 to C-09, C-12, C-13, C-15); ADR-0160
+
+[#FR-1483]
+=== FR-1483: Source kinds in the colours of the Signal flow legend everywhere
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-048>>
+Priority:: should
+
+The system shall colour the source kinds Scene, Control, Effect and By hand
+and group channels in the colours of the legend of FR-1104 in Signal flow,
+in the source line of Channels, in the targets and the drawer of Live, in
+Session and in Connections, and colour the group, fixture and attribute
+targets of Live in the colour of group channels.
+
+So effects are teal and no longer coral in Live and Session, and Channels
+shows a control source in the Control colour and no longer as a scene.
+
+Source:: drjost, 2026-12-28 (Q-766: teal everywhere, targets mint; FR-1104 agreed); UI audit 2026-12-28 (findings C-01, C-02, C-04)
+
+[#FR-1484]
+=== FR-1484: Status colours agree
+Status:: draft
+Traces to:: <<NEED-056>>, <<NEED-023>>
+Priority:: should
+
+The system shall show a lost connection and output off in the danger colour
+in the top bar, in Settings and in their notices, and Locate in the
+attention colour in its notice and in Signal flow.
+
+Source:: UI audit 2026-12-28 (finding C-08); Q-765 (Locate is attention)
+
+[#FR-1485]
+=== FR-1485: Delete asks in the page
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+When the operator chooses Delete for a project, scene, palette, fixture,
+group, definition, effect, page or layout, the system shall ask for
+confirmation in the page, naming the object, before it deletes it, and draw
+the Delete button in the danger style and the confirming button in the solid
+danger style.
+
+Today "Delete layout" deletes without asking, Projects and Scenes ask in a
+browser dialog, and "Remove" deletes fixtures and effects.
+
+Source:: UI audit 2026-12-28 (findings W-17, W-18, C-07)
+
+[#NFR-120]
+=== NFR-120: No colour literal outside app.css
+Status:: draft
+Quality:: maintainability
+Traces to:: <<NEED-056>>
+Priority:: should
+
+The client source shall hold 0 colour literals (hex, rgb(), hsl()) outside
+`client/src/app.css`, except the stored values of the six control colours
+and the group identity colours, each defined once, as counted by a test that
+scans `client/src` (today 300 literals, 106 distinct values).
+
+Styles use the CSS variables of FR-1482; scripts pass variable names such as
+"var(--kind-effect)" instead of values. Upper- and lower-case copies of one
+value go with it.
+
+Source:: UI audit 2026-12-28 (findings C-10, C-16)
