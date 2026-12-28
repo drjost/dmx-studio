@@ -4846,7 +4846,7 @@ Source:: prototype board Live (target picker: role tree, multi-select, Escape)
 
 [#FR-440]
 === FR-440: Session page among the control pages
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-015>>
 Priority:: should
@@ -6073,7 +6073,7 @@ Source:: Q-236, prototype board Phone
 
 [#FR-506]
 === FR-506: Scene rows as launch buttons on the phone
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-003>>, <<NEED-004>>, <<NEED-002>>
 To be replaced by:: FR-1260 (no Session page on the phone); becomes obsolete when FR-1260 is implemented (review 2026-12-27, ADR-0137)
@@ -6086,7 +6086,7 @@ Source:: Q-236, prototype board Phone
 
 [#FR-507]
 === FR-507: One Session column at a time on the phone
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-002>>
 To be replaced by:: FR-1260 (no Session page on the phone); becomes obsolete when FR-1260 is implemented (review 2026-12-27, ADR-0137)
@@ -11360,7 +11360,8 @@ again if the page comes back (Q-642).
 
 [#FR-1260]
 === FR-1260: No way to open the Session page
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-050>>, <<NEED-002>>
 Priority:: should
 
@@ -11377,7 +11378,8 @@ Source:: drjost, 2026-12-27 (review remark 2: "remove session view from ui, but 
 
 [#FR-1261]
 === FR-1261: No Session targets offered
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-050>>
 Priority:: should
 
@@ -11391,7 +11393,8 @@ Source:: drjost, 2026-12-27 (review remark 2); refines FR-458, FR-950, FR-1062
 
 [#FR-1262]
 === FR-1262: Session targets a show already holds
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-050>>, <<NEED-003>>
 Priority:: should
 
@@ -11406,7 +11409,8 @@ Source:: drjost, 2026-12-27 (review remark 2: "keep code"); Q-640; refines FR-45
 
 [#FR-1263]
 === FR-1263: Tempo and launch quantisation without the Session bar
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-009>>, <<NEED-004>>
 Priority:: should
 
@@ -11421,7 +11425,8 @@ Source:: drjost, 2026-12-27 (review remark 2); FR-1090 (no function removed with
 
 [#FR-1264]
 === FR-1264: Rename a group in place
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-018>>, <<NEED-040>>
 Priority:: should
 
@@ -11437,7 +11442,8 @@ Source:: drjost, 2026-12-27 (review remark 3: "setup view: make group renaming m
 
 [#FR-1265]
 === FR-1265: Finish or cancel a rename in place
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-018>>
 Priority:: should
 
@@ -11449,7 +11455,8 @@ Source:: drjost, 2026-12-27 (review remark 3); Q-643 (focus away renames); refin
 
 [#FR-1266]
 === FR-1266: Refuse an empty or taken name in place
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-018>>
 Priority:: should
 
@@ -11500,7 +11507,8 @@ Source:: drjost, 2026-12-27 (review remark 4); FR-1087; refines FR-1094
 
 [#FR-1269]
 === FR-1269: Next and previous page buttons in Live
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-012>>
 Priority:: should
 
@@ -11512,7 +11520,8 @@ Source:: drjost, 2026-12-27 (review remark 5: "add next/prev live control panel 
 
 [#FR-1270]
 === FR-1270: Step through the pages in a circle
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-012>>
 Priority:: should
 
@@ -11528,7 +11537,8 @@ Source:: drjost, 2026-12-27 (review remark 5: "circular motion")
 
 [#FR-1271]
 === FR-1271: Next and previous page as button actions
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-015>>
 Priority:: should
 
@@ -11544,7 +11554,8 @@ Source:: drjost, 2026-12-27 (review remark 5); refines FR-1062, FR-1070
 
 [#FR-1272]
 === FR-1272: Next and previous page from a MIDI button
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-012>>, <<NEED-015>>
 Priority:: should
 

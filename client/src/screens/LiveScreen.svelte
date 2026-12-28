@@ -1,18 +1,17 @@
 <script lang="ts">
   // Live (ADR-0063): the fixed strip with the masters next to the control
   // pages on wide screens; on the phone the masters are in the shell's bar.
-  // Scenes, palettes and the position pad open as panels (FR-525, FR-937, Q-277); the Session page is
-  // a Live page beside the control pages (FR-440, ADR-0061).
+  // Scenes, palettes and the position pad open as panels (FR-525, FR-937, Q-277). The Session page
+  // is hidden, its code stays (FR-1260, ADR-0137).
   import { setContext, untrack } from "svelte";
   import ControlPages from "../ControlPages.svelte";
-  import SessionBar from "../SessionBar.svelte";
   import Masters from "../Masters.svelte";
   import Palettes from "../Palettes.svelte";
   import PositionPad from "../PositionPad.svelte";
   import Scenes from "../Scenes.svelte";
-  import Session from "../Session.svelte";
+  import TempoLaunch from "../components/TempoLaunch.svelte";
   import Panel from "./Panel.svelte";
-  import { storedRight, storeRight, storedTab } from "../lib/viewbar";
+  import { storedRight, storeRight } from "../lib/viewbar";
   import { OPEN_VIEW, type OpenView, type ScreenContext } from "./context";
   import { LIVE_PANELS as PANELS, type LivePanel } from "../lib/session";
   import { paletteButtonLabel } from "../lib/palettes";
@@ -33,9 +32,7 @@
     panel = next;
     if (ctx.panels === "side") storeRight("Live", next ?? "");
   }
-  /** Whether the Session page is shown instead of the control pages (the last page tab). */
-  // @req FR-1082
-  let session = $state(storedTab("Live") === "session");
+  let tempo = $state(false);
 
   // @req FR-1094, FR-937
   const toggles = $derived(
@@ -88,25 +85,20 @@
     <Masters show={ctx.show} send={ctx.send} place="strip" />
   {/if}
   <div class="pages">
-    <!-- @req FR-440, FR-435, FR-545 -->
+    <!-- @req FR-435, FR-545 -->
     <ControlPages
       show={ctx.show}
       selection={ctx.selection}
       send={ctx.send}
       phone={!wide}
-      bind:session
+      ontempo={wide ? () => (tempo = true) : undefined}
       onconnections={() => ctx.open("Connections")}
       {toggles}
       panel={panel ? sidePanel : undefined}
-    >
-      {#snippet sessionBar()}
-        <SessionBar show={ctx.show} send={ctx.send} />
-      {/snippet}
-      {#snippet sessionBody()}
-        <!-- @req FR-440, FR-506, FR-507 -->
-        <Session show={ctx.show} send={ctx.send} phone={!wide} />
-      {/snippet}
-    </ControlPages>
+    />
+    {#if tempo && wide}
+      <TempoLaunch show={ctx.show} send={ctx.send} onclose={() => (tempo = false)} />
+    {/if}
   </div>
 </div>
 
@@ -120,6 +112,7 @@
     min-height: 0;
   }
   .pages {
+    position: relative;
     flex: 1;
     min-width: 0;
     min-height: 0;

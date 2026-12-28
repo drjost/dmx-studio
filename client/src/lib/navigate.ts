@@ -1,9 +1,13 @@
 // "Go to page" of a button (FR-1062): the page is shown on the device on
 // which the button was pressed. The screen that shows pages listens here.
 
-/** A page of the shown layout by name; without one the Session page. */
+/**
+ * A page of the shown layout by name, or the page before or after the shown
+ * one; with neither the hidden Session page (FR-1260).
+ */
 export interface PageRequest {
   page?: string;
+  step?: 1 | -1;
 }
 
 const listeners = new Set<(request: PageRequest) => void>();

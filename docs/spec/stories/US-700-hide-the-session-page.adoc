@@ -1,6 +1,6 @@
 [#US-700]
 = US-700: Hide the Session page
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1260>>, <<FR-1261>>, <<FR-1262>>, <<FR-1263>>
 
 As a lighting operator, I want the Session page out of my way, so that Live
