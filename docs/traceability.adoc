@@ -2856,10 +2856,10 @@
 |<<FR-1284,FR-1284>> |Show a muted source |draft |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |– |– |–
 |<<FR-1285,FR-1285>> |Keep the mute of a source in the show |draft |<<NEED-011,NEED-011>>, <<NEED-045,NEED-045>> |<<US-706,US-706>> |<<ADR-0137,ADR-0137>> |– |–
 |<<FR-1286,FR-1286>> |Source mute and fixture mute together |draft |<<NEED-045,NEED-045>> |<<US-706,US-706>> |– |– |–
-|<<FR-1287,FR-1287>> |A knob without a fader |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-707,US-707>> |– |– |–
-|<<FR-1288,FR-1288>> |Drag a knob up and down |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-707,US-707>> |– |– |–
-|<<FR-1289,FR-1289>> |A knob drag holds the pointer |draft |<<NEED-002,NEED-002>> |<<US-707,US-707>> |– |– |–
-|<<FR-1290,FR-1290>> |Change a knob with the keyboard |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-707,US-707>> |– |– |–
+|<<FR-1287,FR-1287>> |A knob without a fader |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-707,US-707>> |– |`+client/tests/knobdrag.test.ts+` |`+client/src/components/LiveControl.svelte+`
+|<<FR-1288,FR-1288>> |Drag a knob up and down |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-707,US-707>> |– |`+client/tests/knobdrag.test.ts+` |`+client/src/components/LiveControl.svelte+`
+|<<FR-1289,FR-1289>> |A knob drag holds the pointer |implemented |<<NEED-002,NEED-002>> |<<US-707,US-707>> |– |`+client/tests/knobdrag.test.ts+` |`+client/src/components/LiveControl.svelte+`
+|<<FR-1290,FR-1290>> |Change a knob with the keyboard |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-707,US-707>> |– |`+client/tests/knobdrag.test.ts+` |`+client/src/components/LiveControl.svelte+`
 |<<FR-1291,FR-1291>> |Effects tree as the left panel of Effects |implemented |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-708,US-708>> |<<ADR-0137,ADR-0137>> |`+client/tests/effects-tree.test.ts+` |`+client/src/effects/EffectsTree.svelte+` +
 `+client/src/effects/InstanceList.svelte+`
 |<<FR-1292,FR-1292>> |Start and stop an instance in the effects tree |implemented |<<NEED-050,NEED-050>>, <<NEED-070,NEED-070>> |<<US-708,US-708>> |– |`+client/tests/effects-tree.test.ts+` |`+client/src/effects/EffectsTree.svelte+`

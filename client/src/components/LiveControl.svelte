@@ -201,11 +201,63 @@
       ? undefined
       : `linear-gradient(to top, transparent calc(${at} - 1px), var(--text) 0 calc(${at} + 2px), transparent 0)`,
   );
-  function fade(event: Event) {
-    const value = Number((event.target as HTMLInputElement).value);
+  function setLevel(value: number) {
     moved = value;
     send(positionMessage(control, value));
     sendAll(levelMessages(control, show, selection, value));
+  }
+  function fade(event: Event) {
+    setLevel(Number((event.target as HTMLInputElement).value));
+  }
+
+  // A knob is turned by dragging up and down: the full travel over 200 px (FR-1288).
+  const KNOB_PIXELS = 200;
+  const locked = $derived(missing || idle);
+  let turning: { pointer: number; y: number; value: number; sent: number } | undefined;
+  // @req FR-1288, FR-1289
+  function grabKnob(event: PointerEvent) {
+    if (event.button !== 0 || locked || turning) return;
+    // No text selection and no scrolling; the focus is set by hand then.
+    event.preventDefault();
+    const card = event.currentTarget as HTMLElement;
+    card.focus();
+    card.setPointerCapture?.(event.pointerId);
+    turning = { pointer: event.pointerId, y: event.clientY, value: level, sent: level };
+  }
+  // @req FR-1288
+  function turnKnob(event: PointerEvent) {
+    if (!turning || event.pointerId !== turning.pointer) return;
+    const travel = travelOf(control);
+    const step = ((turning.y - event.clientY) * travel) / KNOB_PIXELS;
+    turning.y = event.clientY;
+    turning.value = Math.max(
+      0,
+      Math.min(travel, turning.value + step * (event.shiftKey ? 0.1 : 1)),
+    );
+    const next = Math.round(turning.value);
+    if (next === Math.round(turning.sent)) return;
+    turning.sent = next;
+    setLevel(next);
+  }
+  function freeKnob(event: PointerEvent) {
+    if (event.pointerId === turning?.pointer) turning = undefined;
+  }
+  // @req FR-1290: the keys of a fader, in percent of the travel.
+  function keyKnob(event: KeyboardEvent) {
+    const percent = {
+      ArrowUp: 1,
+      ArrowRight: 1,
+      ArrowDown: -1,
+      ArrowLeft: -1,
+      PageUp: 10,
+      PageDown: -10,
+      Home: -100,
+      End: 100,
+    }[event.key];
+    if (percent === undefined || locked) return;
+    event.preventDefault();
+    const travel = travelOf(control);
+    setLevel(Math.max(0, Math.min(travel, Math.round(level + (percent * travel) / 100))));
   }
   const crossNumber = $derived.by(() => {
     const t = targets.find((t) => t.type === "Crossfader");
@@ -432,8 +484,25 @@
         <span class="sub">{sub}</span>
       </label>
     {:else if control.kind === "Knob"}
-      <!-- @req FR-402 -->
-      <label class="card knob">
+      <!-- @req FR-402, FR-1287, FR-1289: the whole card is the knob, without a fader. -->
+      <div
+        class="card knob"
+        role="slider"
+        tabindex={locked ? -1 : 0}
+        aria-label={label}
+        aria-valuemin="0"
+        aria-valuemax={travelOf(control)}
+        aria-valuenow={Math.round(level)}
+        aria-valuetext={missing ? "Scene missing" : valueText(control, level, false, show)}
+        aria-disabled={locked}
+        onpointerdown={grabKnob}
+        onpointermove={turnKnob}
+        onpointerup={freeKnob}
+        onpointercancel={freeKnob}
+        onlostpointercapture={freeKnob}
+        onkeydown={keyKnob}
+        oncontextmenu={(e) => e.preventDefault()}
+      >
         <span class="name">
           {label}
           <span class="mono value">
@@ -470,16 +539,7 @@
             stroke-linecap="round"
           ></line>
         </svg>
-        <input
-          type="range"
-          min="0"
-          max={travelOf(control)}
-          step="1"
-          value={level}
-          disabled={missing || idle}
-          oninput={fade}
-        />
-      </label>
+      </div>
     {:else if control.kind === "PositionPad" || control.kind === "ColourPicker"}
       <!-- @req FR-403, FR-404 -->
       <div class="card surface">
@@ -859,6 +919,14 @@
     justify-content: center;
     gap: 2px;
     padding: 4px;
+    cursor: ns-resize;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .knob[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.55;
   }
   .knob .name {
     font-size: 12px;
@@ -866,11 +934,6 @@
   .knob .value {
     font-size: 12px;
     font-weight: 600;
-  }
-  .knob input {
-    width: 88%;
-    accent-color: var(--kind);
-    --fader-fill: var(--kind);
   }
   .cross {
     justify-content: center;

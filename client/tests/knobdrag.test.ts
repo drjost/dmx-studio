@@ -25,7 +25,9 @@ function knob(patch: Partial<Control> = {}, at = 20, state: Partial<State> = {})
     w: 1,
     h: 1,
     name: "Speed",
-    targets: [{ type: "Group", name: "Pars" }],
+    label: "Speed",
+    behaviour: "Size",
+    targets: [{ type: "Effect", name: "Strobe" }],
     ...patch,
   } as Control;
   const sent: ClientMessage[] = [];
@@ -40,6 +42,8 @@ function knob(patch: Partial<Control> = {}, at = 20, state: Partial<State> = {})
   });
   flushSync();
   const dial = must(document.querySelector<HTMLElement>('[role="slider"]'));
+  // jsdom knows no active pointer for an event made by a test.
+  dial.setPointerCapture = () => {};
   return { dial, sent };
 }
 
