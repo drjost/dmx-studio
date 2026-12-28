@@ -160,6 +160,13 @@ describe("terms", () => {
       "../src/screens/setup/AddressView.svelte",
     ])
       expect(sources[file]).toContain("Universe settings");
+    // The button opens Settings › Universes, not Settings › Output.
+    const setup = sources["../src/screens/SetupScreen.svelte"] ?? "";
+    expect(setup).toContain('ctx.open("Settings", "Universes")');
+    expect(setup).not.toContain('ctx.open("Settings", "Output")');
+    expect(sources["../src/screens/SettingsScreen.svelte"]).toContain(
+      'ctx.section === "Universes"',
+    );
   });
 });
 

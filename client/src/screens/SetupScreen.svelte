@@ -484,7 +484,7 @@
               {unrouted.join(", ")}
               {unrouted.length === 1 ? "has" : "have"} no node: the added fixtures get no light there.
             </span>
-            <button type="button" onclick={() => ctx.open("Settings", "Output")}>
+            <button type="button" onclick={() => ctx.open("Settings", "Universes")}>
               Universe settings
             </button>
             <button type="button" onclick={() => (unrouted = [])}>Dismiss</button>
@@ -535,7 +535,7 @@
               selection={selected}
               select={ctx.select}
               nodes={ctx.nodes}
-              onoutput={() => ctx.open("Settings", "Output")}
+              onoutput={() => ctx.open("Settings", "Universes")}
             />
           {:else}
             <!-- @req FR-034, FR-035, FR-527 -->
@@ -661,7 +661,7 @@
         {unrouted.join(", ")}
         {unrouted.length === 1 ? "has" : "have"} no node: the added fixtures get no light there.
       </span>
-      <button type="button" onclick={() => ctx.open("Settings", "Output")}>
+      <button type="button" onclick={() => ctx.open("Settings", "Universes")}>
         Universe settings
       </button>
       <button type="button" onclick={() => (unrouted = [])}>Dismiss</button>
@@ -755,7 +755,7 @@
           selection={selected}
           select={ctx.select}
           nodes={ctx.nodes}
-          onoutput={() => ctx.open("Settings", "Output")}
+          onoutput={() => ctx.open("Settings", "Universes")}
         />
       {:else}
         <!-- @req FR-034, FR-035, FR-527 -->

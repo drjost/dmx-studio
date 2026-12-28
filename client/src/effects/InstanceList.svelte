@@ -232,7 +232,7 @@
 
   function outside(event: PointerEvent) {
     const target = event.target as Element;
-    if (target.closest(".pop, [aria-expanded], .picker")) return;
+    if (target.closest(".pop, [aria-expanded], .picker, .shade")) return;
     open = undefined;
     picking = undefined;
   }
