@@ -150,9 +150,7 @@ describe("the effects tree", () => {
 
   // @req US-708, FR-1294
   it("makes a new instance with + and shows it selected", () => {
-    // Without a fixture in two groups, which "Apply to" cannot list yet.
-    const groups = [{ name: "Wash", fixtures: [1, 2, 3, 4] }];
-    const show = two({ groups });
+    const show = two();
     const { sent, update } = open(show);
     pick("Flat 1");
     click("New instance of Chase", tree());
@@ -161,7 +159,7 @@ describe("the effects tree", () => {
       instance: { name: "Chase", definition: "Chase", targets: [] },
     });
     const made = make({ name: "Chase", targets: [], order: [] });
-    update(state([...(show.effects?.instances ?? []), made], { groups }));
+    update(state([...(show.effects?.instances ?? []), made]));
     expect(instances()).toContain("Chase");
     expect(rows()).toEqual(["Chase", "Back chase", "Wash chase"]);
     expect(chosenRow()).toBe("Chase");
@@ -310,5 +308,18 @@ describe("the effects tree", () => {
     expect(rows()).toEqual([]);
     search("");
     expect(nodes()).toEqual(["Chase 2", "Flat 1"]);
+  });
+});
+
+describe("Apply to of an instance", () => {
+  // Wash 1 is in Wash and in Front: it stands under both, and the list
+  // once failed with each_key_duplicate.
+  // @req FR-960
+  it("lists a fixture under each of its groups", () => {
+    open();
+    click("Choose targets of Wash chase");
+    const items = all(".pop.targets .item .grow").map(text);
+    expect(items.filter((label) => label === "Wash 1")).toHaveLength(2);
+    expect(items).toContain("Front");
   });
 });

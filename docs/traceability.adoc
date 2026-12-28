@@ -2058,8 +2058,10 @@
 |<<FR-960,FR-960>> |Several targets of an instance |implemented |<<NEED-018,NEED-018>>, <<NEED-070,NEED-070>> |<<US-625,US-625>> |<<ADR-0122,ADR-0122>> |`+client/tests/effects-editor.test.ts+` +
 `+client/tests/effects-screen.test.ts+` +
 `+client/tests/effects-targets.test.ts+` +
+`+client/tests/effects-tree.test.ts+` +
 `+server/tests/it/effects_protocol.rs+` +
 `+server/tests/it/effects_targets.rs+` |`+client/src/effects/DefinitionEditor.svelte+` +
+`+client/src/effects/InstancePopup.svelte+` +
 `+client/src/lib/effects.ts+` +
 `+client/src/lib/effectscreen.ts+` +
 `+client/src/lib/mixing.ts+` +
