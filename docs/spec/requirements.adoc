@@ -3077,7 +3077,7 @@ system shall show each channel as a vertical fader with its address, its value
 from 0 to 255 and its value in percent, both before the masters, and a mark on
 the fader while a master lowers the output of that channel.
 
-Refined by:: FR-1404 (percent and the 0 to 255 value beside the phone sliders; Q-700)
+Refined by:: FR-1404 (percent and the 0 to 255 value beside the phone sliders; Q-700), FR-1560 (percent prominent, DMX value small, 16-bit as coarse/fine)
 
 Source:: Q-210, Q-213, prototype board Channels, Q-254
 
@@ -12838,6 +12838,8 @@ below it.
 Today the phone row shows only the value from 0 to 255, while FR-330 asks
 for both values (Q-700: yes).
 
+Refined by:: FR-1560 (a 16-bit value shows as coarse/fine, not 0 to 65535; drjost, 2026-12-28)
+
 Source:: agent, 2026-12-28 (found while checking remark 1 in PhoneChannels.svelte); Q-700; refines FR-330 for the phone layout
 
 [#FR-1405]
@@ -13836,3 +13838,19 @@ The Session page is hidden (FR-1260), so the action does not open it.
 Refines FR-1262, which carries the other Session links out as before.
 
 Source:: drjost, 2026-12-28 (PR #162: "Do nothing, marked", in chat with the coordinator); Q-833
+
+[#FR-1560]
+=== FR-1560: Percent first, DMX value small
+Status:: approved
+Approved by:: drjost, 2026-12-28
+Traces to:: <<NEED-044>>, <<NEED-020>>
+Priority:: should
+
+The system shall show every level of a control or channel as a whole percent
+in the prominent place and the DMX value (0–255, or coarse/fine for 16-bit)
+small beside or below it, in every view; Speed is excepted until it is
+reworked.
+
+Refines FR-330 and FR-1404.
+
+Source:: drjost, 2026-12-28 (remark 14, in chat with the coordinator)
