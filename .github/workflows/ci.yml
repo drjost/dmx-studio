@@ -69,10 +69,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # The allow list of FR-1308; MPL-2.0 only for build tools, which the
+      # notices check refuses in the program (ADR-0139).
       - uses: actions/dependency-review-action@v5.0.1
+        id: review
         with:
           fail-on-severity: high
-          deny-licenses: AGPL-3.0-only, AGPL-3.0-or-later, GPL-3.0-only, GPL-3.0-or-later
+          allow-licenses: MIT, Apache-2.0, Apache-2.0 WITH LLVM-exception, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, Zlib, Unicode-3.0, BSL-1.0, Unlicense, CC0-1.0, MIT-0, BlueOak-1.0.0, MPL-2.0
+      # The action only warns about a licence it cannot tell. GitHub Actions
+      # themselves carry no licence in the dependency graph.
+      - name: Refuse unknown or missing licences
+        env:
+          CHANGES: ${{ steps.review.outputs.invalid-license-changes }}
+        run: |
+          unknown=$(echo "$CHANGES" | jq -r '[.unlicensed[]?, .unresolved[]?]
+            | map(select(.manifest | startswith(".github/") | not))
+            | map("\(.name) \(.version)") | unique | .[]')
+          [ -z "$unknown" ] || { echo "::error::no known licence: $unknown"; exit 1; }
 
   docs:
     name: Specification document
@@ -122,6 +135,10 @@ jobs:
 
       - name: Setup
         run: python3 tools/sdd_profile.py run setup
+      # rust-ts: THIRD_PARTY_LICENSES.txt matches the lock files (ADR-0139).
+      - if: steps.profile.outputs.name == 'rust-ts'
+        name: Third-party notices are current
+        run: python3 tools/third_party_licences.py --check
       - name: Lint
         run: python3 tools/sdd_profile.py run lint
       - name: Test

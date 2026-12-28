@@ -1,6 +1,7 @@
-//! Builds the built-in fixture library from checkouts of Open Fixture
-//! Library and QLC+ through the server's importers (ADR-0094). The server
-//! itself never calls this; `examples/build_library.rs` does at release time.
+//! Builds a fixture library from checkouts of Open Fixture Library and QLC+
+//! through the server's importers (ADR-0094). The result stays on the
+//! maintainer's computer: it never goes into git or a release (ADR-0138). The
+//! server itself never calls this; `examples/build_library.rs` does.
 
 use std::collections::{BTreeMap, HashSet};
 use std::io::Write;
@@ -29,7 +30,6 @@ pub struct SourceList {
 
 impl SourceList {
     /// Whether the checkout in `folder` is at the pinned tag.
-    // @req FR-170
     pub fn check_tag(&self, folder: &Path) -> Result<(), String> {
         let Some(tag) = &self.tag else {
             return Err(format!(
@@ -80,7 +80,7 @@ pub struct Built {
 
 /// Imports every fixture file of the checkouts `ofl` and `qlc`. One type per
 /// manufacturer and name is kept, the one of Open Fixture Library first.
-// @req FR-170, FR-175
+// @req FR-175
 pub fn build(sources: &Sources, ofl: &Path, qlc: &Path) -> Result<Built, String> {
     let ofl_root = ofl.join("fixtures");
     let ofl_files = fixture_files(&ofl_root, "json")?;
@@ -123,9 +123,33 @@ pub fn build(sources: &Sources, ofl: &Path, qlc: &Path) -> Result<Built, String>
     Ok(Built { types, report })
 }
 
+/// Where the library build may write: `out` if it is given and lies outside
+/// the working tree `repository`, so that no converted library is committed.
+// @req FR-1312
+pub fn output_path(out: Option<PathBuf>, repository: &Path) -> Result<PathBuf, String> {
+    let Some(out) = out else {
+        return Err("give the file to write with --out, outside the repository".into());
+    };
+    let failed = |e: std::io::Error| format!("cannot resolve {}: {e}", out.display());
+    let absolute = std::path::absolute(&out).map_err(failed)?;
+    // The deepest folder that exists is resolved, the rest does not exist yet.
+    let existing = absolute
+        .ancestors()
+        .find(|p| p.exists())
+        .ok_or_else(|| format!("cannot resolve {}", out.display()))?;
+    let resolved = existing.canonicalize().map_err(failed)?;
+    if resolved.starts_with(repository.canonicalize().map_err(failed)?) {
+        return Err(format!(
+            "{} is inside the repository; a converted library must not be committed",
+            out.display()
+        ));
+    }
+    Ok(out)
+}
+
 /// Writes the library as gzip JSON to `out` and the report as `REPORT.md`
 /// beside it, and gives the size of the library in bytes.
-// @req FR-170, NFR-031
+// @req NFR-031
 pub fn write(built: &Built, out: &Path) -> Result<usize, String> {
     let failed = |e: std::io::Error| format!("cannot write {}: {e}", out.display());
     let json = serde_json::to_vec(&built.types).map_err(|e| e.to_string())?;

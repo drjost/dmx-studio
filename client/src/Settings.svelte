@@ -3,7 +3,8 @@
   import type { ClientMessage } from "./protocol/ClientMessage";
   import type { NodeList } from "./protocol/NodeList";
   import { nodeOutputs, routeToNode, warningText } from "./lib/nodes";
-  import { untrack } from "svelte";
+  import { onDestroy, onMount, untrack } from "svelte";
+  import type { HotspotPassword } from "./protocol/HotspotPassword";
   import { describeRoute, universesToShow } from "./lib/settings";
   import {
     applyUniverse,
@@ -62,11 +63,32 @@
 
   let password = $state("");
 
-  // @req FR-139
+  /** The password of this device; `undefined` until the server has answered. */
+  let current: string | null | undefined = $state();
+  let reread: ReturnType<typeof setTimeout> | undefined;
+
+  // @req FR-1319
+  async function readPassword() {
+    try {
+      const response = await fetch("/api/hotspot");
+      if (response.ok) current = ((await response.json()) as HotspotPassword).password;
+    } catch {
+      current = undefined;
+    }
+  }
+
+  onMount(() => {
+    if (part !== "universes") void readPassword();
+  });
+  onDestroy(() => clearTimeout(reread));
+
+  // @req FR-1318, FR-1319
   function setPassword(event: SubmitEvent) {
     event.preventDefault();
     send({ type: "SetHotspotPassword", password });
     password = "";
+    // The server answers over the socket only if it refuses; ask what it has now.
+    reread = setTimeout(() => void readPassword(), 500);
   }
 
   function apply(event: SubmitEvent) {
@@ -188,8 +210,16 @@
     <h2>Fallback Wi-Fi</h2>
     <p class="hint">
       On a Raspberry Pi without a network 2 minutes after start, the server opens the Wi-Fi
-      "dmx-studio". Its password is "dmx-studio" until you change it.
+      "dmx-studio". Each device has a password of its own.
     </p>
+    {#if current}
+      <!-- @req FR-1319 -->
+      <p>Password: <code>{current}</code></p>
+    {:else if current === null}
+      <p class="hint">
+        This server has no hotspot password yet: it makes one on a device with Wi-Fi.
+      </p>
+    {/if}
     <form onsubmit={setPassword}>
       <label>
         New password

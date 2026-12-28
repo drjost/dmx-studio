@@ -5,6 +5,7 @@
   import MasterDevice from "../MasterDevice.svelte";
   import MidiLinks from "../MidiLinks.svelte";
   import Settings from "../Settings.svelte";
+  import About from "../screens/settings/About.svelte";
   import { SETTINGS_SECTIONS, settingsSection, settingsState } from "../lib/phonesettings";
   import type { ScreenContext } from "../screens/context";
   import MixDefaults from "../screens/settings/MixDefaults.svelte";
@@ -56,6 +57,9 @@
       <NodeList nodes={ctx.nodes} send={ctx.send} />
     {:else if section === "Network"}
       <NetworkSettings network={ctx.network} send={ctx.send} />
+    {:else if section === "About"}
+      <!-- @req FR-1309 -->
+      <About />
     {:else if ctx.midi}
       <MidiLinks
         show={ctx.show}

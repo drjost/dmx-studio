@@ -297,12 +297,14 @@
 |<<FR-055,FR-055>> |Maintain groups |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0050,ADR-0050>> |`+server/tests/it/effect_sources.rs+` +
 `+server/tests/it/groups.rs+` +
 `+server/tests/it/palettes.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/link_rows.rs+` +
 `+server/src/web.rs+`
 |<<FR-056,FR-056>> |Confirm deleting a group in use |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0050,ADR-0050>> |`+client/tests/groups.test.ts+` +
 `+server/tests/it/effects_targets.rs+` +
 `+server/tests/it/groups.rs+` |`+client/src/lib/groups.ts+` +
 `+server/src/engine.rs+` +
-`+server/src/engine/effects.rs+`
+`+server/src/engine/effects.rs+` +
+`+server/src/engine/link_rows.rs+`
 |<<FR-057,FR-057>> |Save a colour palette |obsolete |<<NEED-019,NEED-019>> |<<US-026,US-026>> |<<ADR-0047,ADR-0047>>, <<ADR-0050,ADR-0050>> |– |–
 |<<FR-058,FR-058>> |Apply a palette colour |implemented |<<NEED-019,NEED-019>> |<<US-026,US-026>> |<<ADR-0050,ADR-0050>> |`+server/tests/it/palettes.rs+` |`+client/src/screens/LiveScreen.svelte+` +
 `+server/src/engine.rs+`
@@ -502,11 +504,7 @@
 `+server/src/output.rs+`
 |<<FR-138,FR-138>> |Open a fallback hotspot |implemented |<<NEED-017,NEED-017>> |<<US-056,US-056>> |– |<<TC-021,TC-021>> +
 `+server/tests/it/hotspot.rs+` |`+server/src/hotspot.rs+`
-|<<FR-139,FR-139>> |Set the hotspot password |implemented |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-056,US-056>> |– |<<TC-021,TC-021>> +
-`+server/tests/it/hotspot.rs+` |`+client/src/Settings.svelte+` +
-`+server/src/hotspot.rs+` +
-`+server/src/store.rs+` +
-`+server/src/web.rs+`
+|<<FR-139,FR-139>> |Set the hotspot password |obsolete |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |– |– |– |–
 |<<FR-140,FR-140>> |Keep controls when columns are reduced |obsolete |<<NEED-015,NEED-015>> |<<US-052,US-052>> |– |– |–
 |<<FR-141,FR-141>> |Show the running animations |obsolete |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>> |<<US-057,US-057>> |– |– |–
 |<<FR-142,FR-142>> |Stop all animations |obsolete |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>> |<<US-057,US-057>> |– |– |–
@@ -588,9 +586,7 @@
 `+client/src/lib/projects.ts+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
-|<<FR-170,FR-170>> |Built-in fixture library |implemented |<<NEED-084,NEED-084>> |<<US-080,US-080>> |<<ADR-0043,ADR-0043>>, <<ADR-0044,ADR-0044>>, <<ADR-0046,ADR-0046>>, <<ADR-0094,ADR-0094>> |`+server/tests/it/fixture_library.rs+` +
-`+server/tests/it/library_build.rs+` |`+server/src/library.rs+` +
-`+server/src/library_build.rs+`
+|<<FR-170,FR-170>> |Built-in fixture library |obsolete |<<NEED-084,NEED-084>> |<<US-080,US-080>> |<<ADR-0043,ADR-0043>>, <<ADR-0044,ADR-0044>>, <<ADR-0046,ADR-0046>>, <<ADR-0094,ADR-0094>> |– |–
 |<<FR-171,FR-171>> |Search the fixture library |implemented |<<NEED-084,NEED-084>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |`+client/tests/fixtures.test.ts+` +
 `+server/tests/it/fixture_library.rs+` +
 `+server/tests/it/project_files.rs+` |`+client/src/lib/fixtures.ts+` +
@@ -2882,24 +2878,45 @@
 |<<FR-1302,FR-1302>> |Search effects and instances |implemented |<<NEED-070,NEED-070>> |<<US-708,US-708>> |– |`+client/tests/effects-tree.test.ts+` +
 `+client/tests/viewbar-live.test.ts+` |`+client/src/effects/EffectsTree.svelte+` +
 `+client/src/effects/InstanceList.svelte+`
-|<<FR-1303,FR-1303>> |Third-party notices in every release archive |draft |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |– |–
-|<<FR-1304,FR-1304>> |Content of the third-party notices |draft |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |– |–
-|<<FR-1305,FR-1305>> |Generate the notices with an own tool |draft |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |– |–
-|<<FR-1306,FR-1306>> |Refuse components without a known licence |draft |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |– |–
-|<<FR-1307,FR-1307>> |Keep the notices current |draft |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |– |–
-|<<FR-1308,FR-1308>> |Allow list for dependency licences |draft |<<NEED-083,NEED-083>> |<<US-712,US-712>> |<<ADR-0139,ADR-0139>> |– |–
-|<<FR-1309,FR-1309>> |Show the licences in the app |draft |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |– |–
-|<<FR-1310,FR-1310>> |The built-in library holds only dmx-studio's own fixture types |draft |<<NEED-083,NEED-083>>, <<NEED-084,NEED-084>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |– |–
-|<<FR-1311,FR-1311>> |Guard the repository against converted library data |draft |<<NEED-083,NEED-083>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |– |–
-|<<FR-1312,FR-1312>> |The library build writes outside the repository |draft |<<NEED-083,NEED-083>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |– |–
-|<<FR-1313,FR-1313>> |Embed a local library in a local build |draft |<<NEED-083,NEED-083>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |– |–
-|<<FR-1314,FR-1314>> |Copyright line and licence fields |draft |<<NEED-083,NEED-083>> |<<US-712,US-712>> |– |– |–
-|<<FR-1315,FR-1315>> |Trademark notice in the README |draft |<<NEED-083,NEED-083>> |<<US-712,US-712>> |– |– |–
-|<<FR-1316,FR-1316>> |The README describes fixture libraries as imports |draft |<<NEED-083,NEED-083>> |<<US-712,US-712>> |<<ADR-0138,ADR-0138>> |– |–
-|<<FR-1317,FR-1317>> |Credit arc42 in the architecture description |draft |<<NEED-083,NEED-083>> |<<US-712,US-712>> |– |– |–
-|<<FR-1318,FR-1318>> |A random hotspot password per device |draft |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-711,US-711>> |<<ADR-0140,ADR-0140>> |– |–
-|<<FR-1319,FR-1319>> |Show the hotspot password |draft |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-711,US-711>> |<<ADR-0140,ADR-0140>> |– |–
-|<<FR-1320,FR-1320>> |Hotspot password on the boot partition |draft |<<NEED-017,NEED-017>> |<<US-711,US-711>> |<<ADR-0140,ADR-0140>> |– |–
+|<<FR-1303,FR-1303>> |Third-party notices in every release archive |implemented |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |`+server/tests/it/licences.rs+` |`+server/src/licences.rs+`
+|<<FR-1304,FR-1304>> |Content of the third-party notices |implemented |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |`+client/tests/about.test.ts+` +
+`+server/tests/it/licences.rs+` |`+server/src/licences.rs+`
+|<<FR-1305,FR-1305>> |Generate the notices with an own tool |implemented |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |`+client/tests/about.test.ts+` +
+`+server/tests/it/licences.rs+` |`+server/src/licences.rs+`
+|<<FR-1306,FR-1306>> |Refuse components without a known licence |implemented |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |`+server/tests/it/licences.rs+` |`+server/src/licences.rs+`
+|<<FR-1307,FR-1307>> |Keep the notices current |implemented |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |`+server/tests/it/licences.rs+` |`+server/src/licences.rs+`
+|<<FR-1308,FR-1308>> |Allow list for dependency licences |implemented |<<NEED-083,NEED-083>> |<<US-712,US-712>> |<<ADR-0139,ADR-0139>> |`+server/tests/it/licences.rs+` |`+server/src/licences.rs+`
+|<<FR-1309,FR-1309>> |Show the licences in the app |implemented |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |`+client/tests/about.test.ts+` +
+`+server/tests/it/licences.rs+` |`+client/src/phone/PhoneSettings.svelte+` +
+`+client/src/screens/SettingsScreen.svelte+` +
+`+client/src/screens/settings/About.svelte+` +
+`+server/src/licences.rs+` +
+`+server/src/web.rs+`
+|<<FR-1310,FR-1310>> |The built-in library holds only dmx-studio's own fixture types |implemented |<<NEED-083,NEED-083>>, <<NEED-084,NEED-084>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |`+server/tests/it/local_library.rs+` |`+server/src/library.rs+`
+|<<FR-1311,FR-1311>> |Guard the repository against converted library data |implemented |<<NEED-083,NEED-083>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |`+server/tests/it/local_library.rs+` |`+server/src/library.rs+`
+|<<FR-1312,FR-1312>> |The library build writes outside the repository |implemented |<<NEED-083,NEED-083>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |`+server/tests/it/local_library.rs+` |`+server/src/library_build.rs+`
+|<<FR-1313,FR-1313>> |Embed a local library in a local build |implemented |<<NEED-083,NEED-083>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |`+server/tests/it/fixture_library.rs+` +
+`+server/tests/it/local_library.rs+` |`+server/src/library.rs+`
+|<<FR-1314,FR-1314>> |Copyright line and licence fields |implemented |<<NEED-083,NEED-083>> |<<US-712,US-712>> |– |`+server/tests/it/licences.rs+` |`+server/src/licences.rs+`
+|<<FR-1315,FR-1315>> |Trademark notice in the README |implemented |<<NEED-083,NEED-083>> |<<US-712,US-712>> |– |`+server/tests/it/licences.rs+` |`+server/src/licences.rs+`
+|<<FR-1316,FR-1316>> |The README describes fixture libraries as imports |implemented |<<NEED-083,NEED-083>> |<<US-712,US-712>> |<<ADR-0138,ADR-0138>> |`+server/tests/it/licences.rs+` |`+server/src/licences.rs+`
+|<<FR-1317,FR-1317>> |Credit arc42 in the architecture description |implemented |<<NEED-083,NEED-083>> |<<US-712,US-712>> |– |`+server/tests/it/licences.rs+` |`+server/src/licences.rs+`
+|<<FR-1318,FR-1318>> |A random hotspot password per device |implemented |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-056,US-056>>, <<US-711,US-711>> |<<ADR-0140,ADR-0140>> |<<TC-021,TC-021>> +
+`+server/tests/it/hotspot.rs+` |`+client/src/Settings.svelte+` +
+`+server/src/hotspot.rs+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
+|<<FR-1319,FR-1319>> |Show the hotspot password |implemented |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-711,US-711>> |<<ADR-0140,ADR-0140>> |<<TC-021,TC-021>> +
+`+client/tests/hotspot.test.ts+` +
+`+server/tests/it/hotspot.rs+` |`+client/src/Settings.svelte+` +
+`+server/src/hotspot.rs+` +
+`+server/src/main.rs+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
+|<<FR-1320,FR-1320>> |Hotspot password on the boot partition |implemented |<<NEED-017,NEED-017>> |<<US-711,US-711>> |<<ADR-0140,ADR-0140>> |<<TC-021,TC-021>> +
+`+server/tests/it/hotspot.rs+` |`+server/src/hotspot.rs+` +
+`+server/src/main.rs+` +
+`+server/src/web.rs+`
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/it/large_patch.rs+` +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`

@@ -6,6 +6,7 @@
   import MidiLinks from "../MidiLinks.svelte";
   import Settings from "../Settings.svelte";
   import type { ScreenContext } from "./context";
+  import About from "./settings/About.svelte";
   import MixDefaults from "./settings/MixDefaults.svelte";
   import NetworkSettings from "./settings/NetworkSettings.svelte";
   import NodeList from "./settings/NodeList.svelte";
@@ -52,3 +53,5 @@
 {#if ctx.midi}
   <MidiLinks show={ctx.show} send={ctx.send} router={ctx.midi.router} version={ctx.midi.version} />
 {/if}
+<!-- @req FR-1309 -->
+<About />
