@@ -35,10 +35,11 @@ use crate::engine::{
     PROGRAMMER, PaletteChange, Percent, Processing, Quantise, Rgb, RowKey, ScenePart, SceneTiming,
     State, ValuesQuery, ValuesReport,
 };
-use crate::hotspot::HotspotSettings;
+use crate::hotspot::{self, HotspotSettings};
 use crate::import;
 use crate::layouts::{Layout, Link, LinkRow, OutputValue, StoredPosition};
 use crate::library::{self, Found, Library};
+use crate::licences::{self, About};
 use crate::mdns::{HostName, check_host_name};
 use crate::midi::{MidiInput, MidiLink};
 use crate::network::{self, HostSystem, NetworkSettings, NetworkStatus, NetworkTrial, System};
@@ -1747,6 +1748,8 @@ impl WebServer {
             .route("/api/projects/{name}/file", get(download))
             .route("/api/projects/files", post(upload))
             .route("/api/library/files/{name}", post(import_fixture_file))
+            .route("/api/about", get(about))
+            .route("/api/hotspot", get(hotspot_password))
             .fallback(get(file))
             .with_state(app);
         if let Some(network) = &network {
@@ -1812,6 +1815,32 @@ impl Drop for WebServer {
             let _ = thread.join();
         }
     }
+}
+
+/// What Settings shows about the fallback hotspot.
+#[derive(Clone, Debug, Serialize, TS)]
+#[ts(export)]
+pub struct HotspotPassword {
+    /// `None` before this device has one.
+    pub password: Option<String>,
+}
+
+// @req FR-1319
+async fn hotspot_password(Shared(app): Shared<App>) -> axum::Json<HotspotPassword> {
+    let password = match app.projects {
+        Some(projects) => blocking(move || Ok::<_, ProjectError>(projects.store().hotspot()))
+            .await
+            .ok()
+            .flatten()
+            .map(|settings| settings.password().to_string()),
+        None => None,
+    };
+    axum::Json(HotspotPassword { password })
+}
+
+// @req FR-1309
+async fn about() -> axum::Json<About> {
+    axum::Json(licences::about())
 }
 
 // @req FR-008
@@ -2189,13 +2218,16 @@ async fn project_message(
                 .await
                 .map_err(|e| e.to_string())?;
         }
-        // @req FR-139
+        // @req FR-1318, FR-1320
         ClientMessage::SetHotspotPassword { password } => {
-            let mut settings = HotspotSettings::default();
-            settings.set_password(&password).map_err(|e| e.0)?;
-            blocking(move || shared.store().set_hotspot(&settings))
-                .await
-                .map_err(|e| e.to_string())?;
+            let settings = HotspotSettings::new(&password).map_err(|e| e.0)?;
+            blocking(move || {
+                shared.store().set_hotspot(&settings)?;
+                hotspot::keep_boot_file(std::path::Path::new("/"), settings.password());
+                Ok::<_, ProjectError>(())
+            })
+            .await
+            .map_err(|e| e.to_string())?;
         }
         _ => return Err("not a project message".into()),
     }

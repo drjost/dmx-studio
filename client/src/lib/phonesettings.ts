@@ -17,6 +17,7 @@ export const SETTINGS_SECTIONS = [
   { id: "Nodes", name: "Nodes" },
   { id: "Network", name: "Network" },
   { id: "Midi", name: "MIDI" },
+  { id: "About", name: "About" },
 ] as const;
 
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number]["id"];
@@ -73,6 +74,8 @@ export function settingsState(section: SettingsSection, ctx: ScreenContext): str
       const port = `port ${status.settings.web_port}`;
       return status.host_name === null ? port : `${status.host_name}.local · ${port}`;
     }
+    case "About":
+      return "Version and licences";
     case "Midi":
       return ctx.midi?.router.attached
         ? count(ctx.midi.router.devices().length, "controller")

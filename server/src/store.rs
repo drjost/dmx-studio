@@ -11,7 +11,7 @@
 //! Each project row holds the project in the project file format, so the
 //! database and the files share one mapping and one upgrade path.
 
-use std::io;
+use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, mpsc};
 use std::thread::{self, JoinHandle};
@@ -25,7 +25,7 @@ use crate::effects::EffectDefinition;
 use crate::engine::{
     FixtureKey, FixtureType, MuteSolo, Percent, Scene, SceneTiming, SceneValue, Source, State,
 };
-use crate::hotspot::HotspotSettings;
+use crate::hotspot::{self, HotspotSettings};
 use crate::library;
 use crate::mdns::{DEFAULT_HOST_NAME, check_host_name};
 use crate::network::NetworkSettings;
@@ -767,18 +767,32 @@ impl ProjectStore {
         self.set_setting(SWITCH_FADE_MS, &fade.as_millis().to_string())
     }
 
-    /// The hotspot settings of the server; the default password until the
-    /// operator changes it.
-    // @req FR-139
-    pub fn hotspot(&self) -> HotspotSettings {
-        let mut settings = HotspotSettings::default();
-        if let Some(password) = self.setting(HOTSPOT_PASSWORD) {
-            let _ = settings.set_password(&password);
-        }
-        settings
+    /// The hotspot settings of this device; `None` before a password was
+    /// generated or set.
+    // @req FR-1318, FR-1319
+    pub fn hotspot(&self) -> Option<HotspotSettings> {
+        self.setting(HOTSPOT_PASSWORD)
+            .and_then(|password| HotspotSettings::new(&password).ok())
     }
 
-    // @req FR-139
+    /// The hotspot settings of this device; if there are none, a password read
+    /// from `random` is generated and kept.
+    // @req FR-1318
+    pub fn hotspot_or_generate(
+        &mut self,
+        random: &mut impl Read,
+    ) -> Result<HotspotSettings, ProjectError> {
+        if let Some(settings) = self.hotspot() {
+            return Ok(settings);
+        }
+        let failed = |e: String| ProjectError::Io(format!("no hotspot password: {e}"));
+        let password = hotspot::generate_password(random).map_err(|e| failed(e.to_string()))?;
+        let settings = HotspotSettings::new(&password).map_err(|e| failed(e.0))?;
+        self.set_hotspot(&settings)?;
+        Ok(settings)
+    }
+
+    // @req FR-1318
     pub fn set_hotspot(&mut self, settings: &HotspotSettings) -> Result<(), ProjectError> {
         self.set_setting(HOTSPOT_PASSWORD, settings.password())
     }

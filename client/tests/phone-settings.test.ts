@@ -141,6 +141,7 @@ describe("Settings on the phone", () => {
       "Nodes",
       "Network",
       "MIDI",
+      "About",
     ]);
     for (const r of rows) expect(r.querySelector(".sub")?.textContent.trim()).not.toBe("");
   });
@@ -186,6 +187,7 @@ describe("Settings on the phone", () => {
     ["Nodes", ["Confirm", "Add node"], ["Network"]],
     ["Network", ["Rename", "Apply", "Web port"], ["Nodes"]],
     ["Midi", ["Use MIDI on this device"], ["Nodes"]],
+    ["About", ["MIT, copyright drjost"], ["Network"]],
   ])("shows the controls of the section %s and no other section", (section, has, not) => {
     settings(section);
     for (const t of has) expect(text()).toContain(t);

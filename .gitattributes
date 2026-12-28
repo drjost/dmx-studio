@@ -1,1 +1,2 @@
 server/tests/data/golden/*.frames binary
+THIRD_PARTY_LICENSES.txt text eol=lf

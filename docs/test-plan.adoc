@@ -149,17 +149,22 @@ follows the faders again after it is switched on.
 
 [#TC-021]
 === TC-021: Fallback hotspot on a Raspberry Pi
-Traces to:: <<FR-138>>, <<FR-139>>, <<US-056>>
+Traces to:: <<FR-138>>, <<FR-1318>>, <<FR-1319>>, <<FR-1320>>, <<US-056>>
 
-Steps:: Start the server on a Raspberry Pi 4 with Raspberry Pi OS, Wi-Fi on
-and no known network in range. Wait 2 minutes. Join the network "dmx-studio"
-with a phone using the password "dmx-studio" and open dmx-studio.local. Set
-the hotspot password to "venue-2027" in Setup, restart the Raspberry Pi
-without a network and join again, first with "dmx-studio", then with
-"venue-2027". Repeat the start with a known network in range.
-Expected:: The network "dmx-studio" appears with WPA2 after 2 minutes; the
-user interface opens; after the change only "venue-2027" is accepted; with a
-known network in range no hotspot opens.
+Steps:: Start the server with a new show file on a Raspberry Pi 4 with
+Raspberry Pi OS, Wi-Fi on and no known network in range. Note the password
+from the console and compare it with `dmx-studio-hotspot.txt` on the boot
+partition. Wait 2 minutes. Join the network "dmx-studio" with a phone, first
+with "dmx-studio", then with that password, and open dmx-studio.local; compare
+the password that Settings shows. Set the hotspot password to "venue-2027",
+restart the Raspberry Pi without a network and join again, first with the old
+password, then with "venue-2027". Repeat the start with a known network in
+range.
+Expected:: The network "dmx-studio" appears with WPA2 after 2 minutes;
+"dmx-studio" is refused and the generated password accepted; console, Settings
+and the file on the boot partition show the same password; the user interface
+opens; after the change only "venue-2027" is accepted; with a known network in
+range no hotspot opens.
 
 [#TC-055]
 === TC-055: Screen of the master device stays on
@@ -207,11 +212,13 @@ node shows "Work light".
 === TC-045: Fixture search on a Raspberry Pi 4
 Traces to:: <<NFR-030>>, <<US-080>>
 
-Steps:: Build the full built-in library with
-`cargo run --release --manifest-path server/Cargo.toml --example build_library -- --ofl <checkout> --qlc <checkout>`
-(see `server/examples/build_library.rs`) and run the test that needs it:
+Steps:: Build a full local library outside the repository with
+`cargo run --release --manifest-path server/Cargo.toml --example build_library -- --ofl <checkout> --qlc <checkout> --out <file>`
+(see `server/examples/build_library.rs`), set the environment variable
+`DMX_STUDIO_LIBRARY=<file>` and run the test that needs it:
 `cargo test --manifest-path server/Cargo.toml --test it fixture_library:: -- --ignored`;
-it must pass before the searches are timed (FR-170).
+it must pass before the searches are timed. Build the server with the same
+variable set (FR-1313).
 Run a release build of the server on a Raspberry Pi 4 with the
 built-in library filled up to 10,000 fixture types (built-in and own ones).
 Open the fixture library on a phone in the same network and type 20
