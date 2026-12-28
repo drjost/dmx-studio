@@ -2841,7 +2841,7 @@
 |<<FR-1275,FR-1275>> |View bar of Signal flow while Connections is shown |draft |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |<<US-704,US-704>> |– |– |–
 |<<FR-1276,FR-1276>> |Open Connections in Signal flow |draft |<<NEED-048,NEED-048>> |<<US-704,US-704>> |– |– |–
 |<<FR-1277,FR-1277>> |No view of its own for Connections |draft |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |<<US-704,US-704>> |<<ADR-0137,ADR-0137>> |– |–
-|<<FR-1278,FR-1278>> |A muted source contributes nothing |implemented |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |<<ADR-0137,ADR-0137>> |`+client/tests/source-mute.test.ts+` +
+|<<FR-1278,FR-1278>> |A muted source contributes nothing |approved |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |<<ADR-0137,ADR-0137>> |`+client/tests/source-mute.test.ts+` +
 `+server/tests/it/source_mute.rs+` |`+client/src/lib/mute.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/effects.rs+` +
@@ -2856,7 +2856,7 @@
 `+client/src/lib/flowfixture.ts+` +
 `+client/src/lib/mute.ts+` +
 `+server/src/web.rs+`
-|<<FR-1282,FR-1282>> |Mute on the Live control |implemented |<<NEED-015,NEED-015>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |– |`+client/tests/source-mute.test.ts+` |`+client/src/components/LiveControl.svelte+` +
+|<<FR-1282,FR-1282>> |Mute on the Live control |approved |<<NEED-015,NEED-015>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |– |`+client/tests/source-mute.test.ts+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/components/MuteButton.svelte+` +
 `+client/src/lib/mute.ts+` +
 `+server/src/engine/source_mute.rs+` +

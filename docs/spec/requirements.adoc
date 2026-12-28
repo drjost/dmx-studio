@@ -11637,7 +11637,7 @@ Source:: drjost, 2026-12-27 (review remark 6: "it is no longer its own view"); t
 
 [#FR-1278]
 === FR-1278: A muted source contributes nothing
-Status:: implemented
+Status:: approved
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>, <<NEED-044>>
 Priority:: should
@@ -11651,6 +11651,14 @@ inputs (fader, knob, crossfader, XY pad, colour mixer, colour picker,
 positions, gobo wheel, colour grid; Q-648 for buttons) or an effect instance.
 Because the source drops out, the next source in the order counts, which a
 level of zero would not do under Last changed wins.
+
+Not built yet (review of PR #168, 2026-12-28): a crossfader that feeds no
+effect input, positions, the gobo wheel and what a colour picker sends to
+fixtures cannot be muted: these values are plain changes of the Scenes row
+or of the scenes on the crossfader, not a source of their own in the
+channel stacks. Faders, knobs, XY pads, colour mixers, colour grids, the
+"Colour channels" of a picker and every control that feeds an effect input
+can.
 
 Source:: drjost, 2026-12-27 (review remark 7: "a muted source contributes nothing: it drops out of every channel stack as if not linked"); ADR-0137
 
@@ -11698,7 +11706,7 @@ Source:: drjost, 2026-12-27 (review remark 7: "on Signal flow source rows (By fi
 
 [#FR-1282]
 === FR-1282: Mute on the Live control
-Status:: implemented
+Status:: approved
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>, <<NEED-015>>
 Priority:: should
@@ -11709,6 +11717,9 @@ button in the top right corner of every Live control that is a source
 
 A long press is not used: on touch it opens the menu of an item (FR-515) and
 it would clash with moving a fader. The control properties offer no mute.
+
+Not built yet (review of PR #168, 2026-12-28): the "M" is missing on the
+controls that cannot be muted yet (FR-1278).
 
 Source:: drjost, 2026-12-27 (review remark 7: "on the Live control itself (e.g. a corner button or long-press)", "NOT in control properties"); Q-647
 
