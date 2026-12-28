@@ -5,7 +5,6 @@ import type { Component } from "svelte";
 import type { View } from "../lib/shell";
 import type { ScreenContext } from "./context";
 import ChannelsScreen from "./ChannelsScreen.svelte";
-import ConnectionsScreen from "./ConnectionsScreen.svelte";
 import EffectsScreen from "./EffectsScreen.svelte";
 import LiveScreen from "./LiveScreen.svelte";
 import ProjectsScreen from "./ProjectsScreen.svelte";
@@ -21,5 +20,4 @@ export const SCREENS: Record<View, Component<{ ctx: ScreenContext }>> = {
   Effects: EffectsScreen,
   Settings: SettingsScreen,
   Projects: ProjectsScreen,
-  Connections: ConnectionsScreen,
 };

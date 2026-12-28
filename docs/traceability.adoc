@@ -1241,21 +1241,21 @@
 `+client/src/lib/targetpicker.ts+`
 |<<FR-434,FR-434>> |Leave the target picker without changes |implemented |<<NEED-015,NEED-015>> |<<US-170,US-170>> |– |`+client/tests/targetpicker-tree.test.ts+` |`+client/src/components/TargetPicker.svelte+` +
 `+client/src/lib/targetpicker.ts+`
-|<<FR-435,FR-435>> |Show the connection matrix |implemented |<<NEED-015,NEED-015>>, <<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/linking.ts+` +
-`+client/src/screens/ConnectionsScreen.svelte+` +
+|<<FR-435,FR-435>> |Show the connection matrix |implemented |<<NEED-015,NEED-015>>, <<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` |`+client/src/SignalFlowConnections.svelte+` +
+`+client/src/lib/linking.ts+` +
 `+client/src/screens/LiveScreen.svelte+` +
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-436,FR-436>> |Name in each cell what a control drives |implemented |<<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` +
 `+client/tests/livecard.test.ts+` +
-`+client/tests/rawroutenames.test.ts+` |`+client/src/lib/linking.ts+` +
-`+client/src/screens/ConnectionsScreen.svelte+`
+`+client/tests/rawroutenames.test.ts+` |`+client/src/SignalFlowConnections.svelte+` +
+`+client/src/lib/linking.ts+`
 |<<FR-437,FR-437>> |Show everything that affects a fixture |implemented |<<NEED-020,NEED-020>>, <<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` +
-`+client/tests/rawroutenames.test.ts+` |`+client/src/lib/linking.ts+` +
-`+client/src/screens/ConnectionsScreen.svelte+`
-|<<FR-438,FR-438>> |Warn about a channel driven by several controls |implemented |<<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/linking.ts+` +
-`+client/src/screens/ConnectionsScreen.svelte+`
-|<<FR-439,FR-439>> |Show everything a control drives |implemented |<<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/linking.ts+` +
-`+client/src/screens/ConnectionsScreen.svelte+`
+`+client/tests/rawroutenames.test.ts+` |`+client/src/SignalFlowConnections.svelte+` +
+`+client/src/lib/linking.ts+`
+|<<FR-438,FR-438>> |Warn about a channel driven by several controls |implemented |<<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` |`+client/src/SignalFlowConnections.svelte+` +
+`+client/src/lib/linking.ts+`
+|<<FR-439,FR-439>> |Show everything a control drives |implemented |<<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` |`+client/src/SignalFlowConnections.svelte+` +
+`+client/src/lib/linking.ts+`
 |<<FR-440,FR-440>> |Session page among the control pages |obsolete |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |– |–
 |<<FR-441,FR-441>> |Columns and rows of the session grid |implemented |<<NEED-003,NEED-003>>, <<NEED-018,NEED-018>>, <<NEED-050,NEED-050>> |<<US-174,US-174>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` +
 `+server/tests/it/session.rs+` |`+client/src/Session.svelte+` +
@@ -1931,8 +1931,8 @@
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/mixing.rs+` +
 `+server/src/engine/scenes.rs+`
-|<<FR-917,FR-917>> |Show effect instances in the connection matrix |implemented |<<NEED-048,NEED-048>>, <<NEED-070,NEED-070>> |<<US-611,US-611>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/linking.ts+` +
-`+client/src/screens/ConnectionsScreen.svelte+`
+|<<FR-917,FR-917>> |Show effect instances in the connection matrix |implemented |<<NEED-048,NEED-048>>, <<NEED-070,NEED-070>> |<<US-611,US-611>> |– |`+client/tests/linking.test.ts+` |`+client/src/SignalFlowConnections.svelte+` +
+`+client/src/lib/linking.ts+`
 |<<FR-918,FR-918>> |Random writes chosen lanes, one or several |implemented |<<NEED-070,NEED-070>> |<<US-624,US-624>> |– |`+client/tests/effects-random.test.ts+` +
 `+server/tests/it/effects_random.rs+` |`+client/src/effects/StepHeader.svelte+` +
 `+client/src/lib/effects.ts+` +
@@ -2441,9 +2441,9 @@
 |<<FR-1080,FR-1080>> |One view bar below the top bar |implemented |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
 `+client/tests/viewbar-screens.test.ts+` +
 `+client/tests/viewbar.test.ts+` |`+client/src/ControlPages.svelte+` +
+`+client/src/SignalFlowConnections.svelte+` +
 `+client/src/components/ViewBar.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
-`+client/src/screens/ConnectionsScreen.svelte+` +
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-1081,FR-1081>> |Fixed order of the zones of the view bar |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
 `+client/tests/viewbar-screens.test.ts+` +
@@ -2453,10 +2453,10 @@
 `+client/tests/viewbar-screens.test.ts+` +
 `+client/tests/viewbar.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/SignalFlow.svelte+` +
+`+client/src/SignalFlowConnections.svelte+` +
 `+client/src/components/ViewBar.svelte+` +
 `+client/src/lib/viewbar.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
-`+client/src/screens/ConnectionsScreen.svelte+` +
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-1083,FR-1083>> |One search field in the same place and width |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
 `+client/tests/viewbar-screens.test.ts+` +
@@ -2475,19 +2475,19 @@
 |<<FR-1086,FR-1086>> |Legends and long hints in a ? popover |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
 `+client/tests/viewbar-screens.test.ts+` +
 `+client/tests/viewbar.test.ts+` |`+client/src/ControlPages.svelte+` +
+`+client/src/SignalFlowConnections.svelte+` +
 `+client/src/components/FlowHelp.svelte+` +
 `+client/src/components/ViewBar.svelte+` +
-`+client/src/screens/ChannelsScreen.svelte+` +
-`+client/src/screens/ConnectionsScreen.svelte+`
+`+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-1087,FR-1087>> |Panel toggles remembered per view |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>>, <<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/signalflow-connections.test.ts+` +
 `+client/tests/viewbar-live.test.ts+` +
 `+client/tests/viewbar-screens.test.ts+` +
 `+client/tests/viewbar.test.ts+` |`+client/src/SignalFlow.svelte+` +
+`+client/src/SignalFlowConnections.svelte+` +
 `+client/src/components/ViewBar.svelte+` +
 `+client/src/effects/InstanceList.svelte+` +
 `+client/src/lib/viewbar.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
-`+client/src/screens/ConnectionsScreen.svelte+` +
 `+client/src/screens/LiveScreen.svelte+` +
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-1088,FR-1088>> |The view bar stays one row |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
@@ -2501,10 +2501,10 @@
 `+client/tests/viewbar-screens.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/SignalFlowByControl.svelte+` +
 `+client/src/SignalFlowByFixture.svelte+` +
+`+client/src/SignalFlowConnections.svelte+` +
 `+client/src/effects/InstanceList.svelte+` +
 `+client/src/phone/PhoneLive.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
-`+client/src/screens/ConnectionsScreen.svelte+` +
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-1091,FR-1091>> |View bar of Setup |implemented |<<NEED-002,NEED-002>>, <<NEED-040,NEED-040>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/stageplan-place.test.ts+` +
 `+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/SetupScreen.svelte+`
@@ -2522,7 +2522,7 @@
 |<<FR-1098,FR-1098>> |Mix defaults as the right panel of Signal flow |implemented |<<NEED-044,NEED-044>>, <<NEED-078,NEED-078>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` |`+client/src/SignalFlow.svelte+`
 |<<FR-1099,FR-1099>> |View bar of Effects, In the show |obsolete |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |– |<<ADR-0126,ADR-0126>> |– |–
 |<<FR-1100,FR-1100>> |View bar of Effects, Definitions |obsolete |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |– |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1101,FR-1101>> |View bar of Connections |implemented |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |`+client/src/screens/ConnectionsScreen.svelte+`
+|<<FR-1101,FR-1101>> |View bar of Connections |obsolete |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |– |<<ADR-0126,ADR-0126>> |– |–
 |<<FR-1102,FR-1102>> |Settings and Projects without a view bar |implemented |<<NEED-016,NEED-016>>, <<NEED-031,NEED-031>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/ProjectsScreen.svelte+` +
 `+client/src/screens/SettingsScreen.svelte+`
 |<<FR-1103,FR-1103>> |No page title inside Signal flow and Effects |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` |`+client/src/SignalFlow.svelte+` +
@@ -2736,11 +2736,11 @@
 |<<FR-1229,FR-1229>> |Rows in Signal flow and the connection matrix |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>>, <<NEED-082,NEED-082>> |<<US-692,US-692>> |– |<<TC-132,TC-132>> +
 `+client/tests/linkoutputs.test.ts+` +
 `+client/tests/linkpanel.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
+`+client/src/SignalFlowConnections.svelte+` +
 `+client/src/lib/bycontrol.ts+` +
 `+client/src/lib/flowfixture.ts+` +
 `+client/src/lib/linking.ts+` +
-`+client/src/lib/linkpanel.ts+` +
-`+client/src/screens/ConnectionsScreen.svelte+`
+`+client/src/lib/linkpanel.ts+`
 |<<FR-1230,FR-1230>> |Rows of a DMX channel or a group channel |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>>, <<NEED-082,NEED-082>> |<<US-695,US-695>> |– |`+client/tests/linkpanel.test.ts+` +
 `+server/tests/it/link_rows.rs+` |`+client/src/components/LinkRows.svelte+` +
 `+client/src/lib/linking.ts+` +
@@ -2841,13 +2841,19 @@
 `+client/src/lib/pages.ts+` +
 `+client/src/phone/PhoneLive.svelte+` +
 `+server/src/layouts.rs+`
-|<<FR-1273,FR-1273>> |Connections as a sub-view of Signal flow |approved |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-704,US-704>> |<<ADR-0137,ADR-0137>> |`+client/tests/signalflow-connections.test.ts+` |–
-|<<FR-1274,FR-1274>> |Connections changes nothing |approved |<<NEED-048,NEED-048>> |<<US-704,US-704>> |– |`+client/tests/signalflow-connections.test.ts+` |–
-|<<FR-1275,FR-1275>> |View bar of Signal flow while Connections is shown |approved |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |<<US-704,US-704>> |– |`+client/tests/signalflow-connections.test.ts+` |–
-|<<FR-1276,FR-1276>> |Open Connections in Signal flow |approved |<<NEED-048,NEED-048>> |<<US-704,US-704>> |– |`+client/tests/signalflow-connections.test.ts+` +
+|<<FR-1273,FR-1273>> |Connections as a sub-view of Signal flow |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-704,US-704>> |<<ADR-0137,ADR-0137>> |`+client/tests/signalflow-connections.test.ts+` |`+client/src/SignalFlow.svelte+` +
+`+client/src/SignalFlowConnections.svelte+`
+|<<FR-1274,FR-1274>> |Connections changes nothing |implemented |<<NEED-048,NEED-048>> |<<US-704,US-704>> |– |`+client/tests/signalflow-connections.test.ts+` |`+client/src/SignalFlowConnections.svelte+`
+|<<FR-1275,FR-1275>> |View bar of Signal flow while Connections is shown |implemented |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |<<US-704,US-704>> |– |`+client/tests/signalflow-connections.test.ts+` |`+client/src/SignalFlow.svelte+` +
+`+client/src/SignalFlowConnections.svelte+`
+|<<FR-1276,FR-1276>> |Open Connections in Signal flow |implemented |<<NEED-048,NEED-048>> |<<US-704,US-704>> |– |`+client/tests/signalflow-connections.test.ts+` +
 `+client/tests/viewbar-live.test.ts+` +
-`+client/tests/viewbar-screens.test.ts+` |–
-|<<FR-1277,FR-1277>> |No view of its own for Connections |approved |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |<<US-704,US-704>> |<<ADR-0137,ADR-0137>> |`+client/tests/signalflow-connections.test.ts+` |–
+`+client/tests/viewbar-screens.test.ts+` |`+client/src/SignalFlow.svelte+` +
+`+client/src/screens/SetupScreen.svelte+` +
+`+client/src/screens/SignalFlowScreen.svelte+`
+|<<FR-1277,FR-1277>> |No view of its own for Connections |implemented |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |<<US-704,US-704>> |<<ADR-0137,ADR-0137>> |`+client/tests/signalflow-connections.test.ts+` |`+client/src/SignalFlow.svelte+` +
+`+client/src/SignalFlowConnections.svelte+` +
+`+client/src/lib/shell.ts+`
 |<<FR-1278,FR-1278>> |A muted source contributes nothing |draft |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |<<ADR-0137,ADR-0137>> |– |–
 |<<FR-1279,FR-1279>> |A muted source keeps its state |draft |<<NEED-045,NEED-045>> |<<US-705,US-705>> |– |– |–
 |<<FR-1280,FR-1280>> |Unmute a source |draft |<<NEED-045,NEED-045>> |<<US-705,US-705>> |– |– |–

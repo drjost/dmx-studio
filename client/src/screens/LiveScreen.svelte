@@ -92,7 +92,7 @@
       send={ctx.send}
       phone={!wide}
       ontempo={wide ? () => (tempo = true) : undefined}
-      onconnections={() => ctx.open("Connections")}
+      onconnections={() => ctx.open("Signal flow", "Connections")}
       {toggles}
       panel={panel ? sidePanel : undefined}
     />

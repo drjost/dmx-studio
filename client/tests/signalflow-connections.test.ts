@@ -135,15 +135,16 @@ describe("Connections as a sub-view of Signal flow", () => {
   // @req US-704, FR-1275
   it("shows one page and keeps that choice", async () => {
     connections();
-    const every = rows();
+    expect(rows()).toBeGreaterThan(0);
     const select = pageSelect();
-    select.value = "0";
+    // The second page has no control.
+    select.value = "1";
     select.dispatchEvent(new Event("change", { bubbles: true }));
     flushSync();
-    expect(rows()).toBeLessThan(every);
+    expect(matrix()).toBeNull();
     await leave();
     connections();
-    expect(pageSelect().value).toBe("0");
+    expect(pageSelect().value).toBe("1");
   });
 
   // @req US-704, FR-1275
@@ -198,13 +199,15 @@ describe("the ways to Connections", () => {
   });
 
   // @req US-704, FR-1276
-  it("opens it from ⋯ of Setup and from the Connections link of Setup", () => {
+  it("opens it from ⋯ of Setup and from the Connections link of Setup", async () => {
     const { opened } = open(SetupScreen);
     click("More actions", bar());
     click("Connections", bar());
-    must(
-      all("button.link").find((b) => text(b) === "Connections") as HTMLElement | undefined,
-    ).click();
+    await leave();
+    // The link is in the toolbar of Setup on the phone.
+    const phone = open(SetupScreen, { layout: "phone", width: 390, panels: "sheet" });
+    click("Connections", must(document.querySelector(".toolbar")));
+    opened.push(...phone.opened);
     expect(opened).toEqual([
       ["Signal flow", "Connections"],
       ["Signal flow", "Connections"],

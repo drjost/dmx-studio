@@ -11,7 +11,7 @@ import type { ClientMessage } from "../src/protocol/ClientMessage";
 import type { State } from "../src/protocol/State";
 import { forgetSearches } from "../src/lib/viewbar";
 import { liveProps } from "./fixtures/props.svelte";
-import { fixture, layout, show } from "./fixtures/show";
+import { fixture, show } from "./fixtures/show";
 import { all, button, click, key, text, must } from "./fixtures/dom";
 
 let mounted: ReturnType<typeof mount> | undefined;
