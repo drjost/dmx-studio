@@ -405,6 +405,8 @@ describe("mute", () => {
     const m = must(muteButton());
     expect(m.disabled).toBe(true);
     expect(m.title).toBe("Mute is not available for this control yet");
+    // Some browsers show no tooltip on a disabled button: its wrapper has it.
+    expect(m.parentElement?.title).toBe(m.title);
   });
 
   // @req US-810, FR-1466, FR-1432
@@ -678,5 +680,27 @@ describe("faders", () => {
     });
     expect(knobStripe(f, show(), [], report)).toBe("rgb(255, 0, 0)");
     expect(knobStripe({ ...f, targets: [] }, show(), [], report)).toBeUndefined();
+  });
+});
+
+describe("bodies that fit their cards", () => {
+  // @req US-814, FR-1458, FR-1461
+  it("sizes the number badge of a one-row button by the box of its symbol", () => {
+    expect(cardRaw).toMatch(/\.rowsymbol \{[^}]*container-type: size;/);
+    expect(liveRaw).toMatch(/\.badge \{[^}]*box-sizing: border-box;/);
+    expect(liveRaw).toMatch(/\.badge \{[^}]*height: min\(32px, 100cqh\);/);
+    expect(liveRaw).not.toMatch(/\.badge \{[^}]*min-height/);
+  });
+
+  // @req US-813, FR-1447
+  it("sizes the cap of a mixer strip by the width of its strip", () => {
+    expect(liveRaw).toMatch(/\.strip-part \{[^}]*container-type: inline-size;/);
+    expect(liveRaw).toContain("--fader-knob-across: min(30px, 100cqw)");
+  });
+
+  // @req US-813
+  it("keeps B beside the choice and the XY pad inside its body", () => {
+    expect(liveRaw).toMatch(/\.ab \.b \{[^}]*flex-direction: row;/);
+    expect(liveRaw).toMatch(/\.area \{[^}]*box-sizing: border-box;/);
   });
 });

@@ -759,17 +759,18 @@
       animation: none;
     }
   }
+  /* @req FR-1457, FR-1458: never larger than the box it is drawn in. */
   .badge {
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: min(32px, 80cqh);
-    height: min(32px, 80cqh);
-    min-height: 18px;
+    min-width: min(32px, 100cqh);
+    height: min(32px, 100cqh);
     border: 2px solid currentColor;
     border-radius: 7px;
     font-weight: 800;
-    font-size: min(18px, 50cqh);
+    font-size: min(18px, 60cqh);
   }
   .drawing {
     width: auto;
@@ -848,10 +849,14 @@
     white-space: nowrap;
     text-overflow: ellipsis;
   }
+  /* "B ·" beside the choice: a card one cell high has no room for it above. */
   .ab .b {
     display: flex;
+    flex-direction: row;
     align-items: center;
     gap: 4px;
+    min-width: 0;
+    white-space: nowrap;
     color: var(--kind);
   }
   .ab select {
@@ -952,6 +957,7 @@
     gap: 2px;
     min-width: 0;
     min-height: 0;
+    container-type: inline-size;
   }
   .part {
     flex: none;
@@ -966,7 +972,7 @@
     padding: 0;
     writing-mode: vertical-lr;
     direction: rtl;
-    --fader-knob-across: min(30px, 100%);
+    --fader-knob-across: min(30px, 100cqw);
     --fader-knob-along: 12px;
   }
   .letter {
@@ -980,6 +986,7 @@
     color: var(--muted);
   }
   .area {
+    box-sizing: border-box;
     position: relative;
     flex: 1;
     width: 100%;
@@ -1045,12 +1052,21 @@
       width: min(100%, var(--touch));
       min-width: 34px;
     }
+    /* @req NFR-020: 44 px to touch in a card one cell high, so the two rows
+       lend their edges to each other; no ring, which the card would cut. */
+    :global(.live.Crossfader .cardbody) {
+      overflow: visible;
+    }
+    .cross {
+      gap: 0;
+    }
     .ab select {
       height: var(--touch);
+      margin-block: -8px;
+      box-shadow: none;
     }
-    /* "B ·" beside the choice: a card one cell high has no room for it above. */
-    .ab .b {
-      flex-direction: row;
+    .cross input {
+      margin-block: -8px;
     }
   }
 </style>

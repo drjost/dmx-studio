@@ -128,17 +128,21 @@
   </svelte:element>
   {#if mute}
     <!-- @req FR-1432, FR-1463, FR-1466 -->
-    <button
-      type="button"
-      class="mute"
-      aria-label={`Mute ${title}`}
-      aria-pressed={mute.muted}
-      disabled={!mute.can}
-      title={mute.can ? "Mute" : "Mute is not available for this control yet"}
-      onclick={mute.toggle}
-    >
-      M
-    </button>
+    {const hint = $derived(mute.can ? "Mute" : "Mute is not available for this control yet")}
+    <!-- Some browsers show no tooltip on a disabled button: the wrapper has it too. -->
+    <span class="mutewrap" title={hint}>
+      <button
+        type="button"
+        class="mute"
+        aria-label={`Mute ${title}`}
+        aria-pressed={mute.muted}
+        disabled={!mute.can}
+        title={hint}
+        onclick={mute.toggle}
+      >
+        M
+      </button>
+    </span>
   {/if}
 </div>
 
@@ -293,11 +297,14 @@
     letter-spacing: 0.02em;
     color: var(--kind);
   }
-  .mute {
+  .mutewrap {
     position: absolute;
     top: 6px;
     right: 6px;
     z-index: 2;
+    display: flex;
+  }
+  .mute {
     width: 24px;
     height: 20px;
     min-height: 0;
@@ -310,7 +317,8 @@
   }
   /* @req NFR-020: the hit area is larger than the drawing. */
   @media (pointer: coarse) {
-    .mute::after {
+    .mute::after,
+    .mutewrap::after {
       content: "";
       position: absolute;
       inset: -12px -10px;
@@ -323,6 +331,8 @@
   }
   .mute:disabled {
     opacity: 0.4;
+    /* The pointer reaches the wrapper, which shows the hint. */
+    pointer-events: none;
   }
   /* @req FR-1463: the frame and the "M" stay at full strength. */
   .live.muted .cardbody,
@@ -367,8 +377,11 @@
   }
   .rowsymbol {
     display: flex;
+    align-items: center;
+    justify-content: center;
     height: 20px;
     width: 20px;
+    container-type: size;
   }
   /* @req FR-1137 */
   .live.blink {
