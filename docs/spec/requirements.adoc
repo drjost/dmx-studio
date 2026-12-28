@@ -4202,7 +4202,7 @@ scenes and groups (FR-130), Attribute sets the one attribute chosen for the
 fader on its fixtures, and Speed and Size drive its effect instances as FR-916
 says.
 
-To be replaced by:: FR-1220, FR-1221, FR-1222, FR-1228, FR-1231 and FR-1237 (rows per target, no behaviour switch; ADR-0136); becomes obsolete when they are implemented
+To be replaced by:: FR-1220, FR-1221, FR-1222, FR-1228, FR-1231 and FR-1237 (rows per target, no behaviour switch; ADR-0136); the replacements are implemented, so this becomes obsolete (decided in the review of PR #163, 2026-12-28) in the first commit that removes its remaining @req markers from the code of controls without rows (client/src/lib/controls.ts, client/src/lib/livecard.ts, client/src/components/LiveControl.svelte and client/src/phone/PhoneControl.svelte) or moves them to the replacements
 
 Refined by:: FR-1430, FR-1442 and FR-1460 (card layout; value in percent; slim track with a cap that fits the card) (review 2026-12-28)
 
@@ -4220,7 +4220,7 @@ its targets by the behaviour of the knob as for a fader (FR-401): Attribute
 for one of zoom, focus, iris, gobo rotation, prism rotation or hue, Speed or
 Size.
 
-To be replaced by:: FR-1220 and FR-1237 (a knob gets the same rows as a fader; ADR-0136); becomes obsolete when they are implemented
+To be replaced by:: FR-1220 and FR-1237 (a knob gets the same rows as a fader; ADR-0136); the replacements are implemented, so this becomes obsolete (decided in the review of PR #163, 2026-12-28) in the first commit that removes its remaining @req markers from the code of controls without rows (client/src/lib/controls.ts, client/src/lib/livecard.ts and client/src/components/LiveControl.svelte) or moves them to the replacements
 
 Source:: prototype board Live
 
@@ -4436,7 +4436,7 @@ positions: pan and tilt; colour picker and colour row: colour channels;
 gobo wheel: gobo; fader set to level: intensity), the system shall show this
 attribute in the Link panel in place of an attribute choice.
 
-To be replaced by:: FR-1230, FR-1239 and FR-1242 (what a row or a target with a fixed meaning drives is shown on it; ADR-0136); becomes obsolete when they are implemented
+To be replaced by:: FR-1230, FR-1239 and FR-1242 (what a row or a target with a fixed meaning drives is shown on it; ADR-0136); the replacements are implemented, so this becomes obsolete (decided in the review of PR #163, 2026-12-28) in the first commit that removes its remaining @req markers from the code of controls without rows (client/src/lib/linking.ts and client/src/components/ControlProperties.svelte) or moves them to the replacements
 
 Source:: prototype board Live (Link panel, "Attribute: …")
 
@@ -4577,7 +4577,7 @@ amount.
 A new target starts at 100 %. A fixture reached both on its own and through a
 group takes the send amount of its own target.
 
-To be replaced by:: FR-1227 (a send amount per row; ADR-0136); becomes obsolete when it is implemented
+To be replaced by:: FR-1227 (a send amount per row; ADR-0136); the replacements are implemented, so this becomes obsolete (decided in the review of PR #163, 2026-12-28) in the first commit that removes its remaining @req markers from the code of controls without rows (client/src/lib/linking.ts and client/src/components/ControlProperties.svelte) or moves them to the replacements
 
 Source:: Q-226 (sends with amounts in the Link panel), prototype board Live (page Ambient: Front soft, Back at 40 %)
 
@@ -4592,7 +4592,7 @@ While the operator edits the links of a control, the system shall show the
 send amount on every target, let the operator change it, and mark every
 amount below 100 % so that it stands out.
 
-To be replaced by:: FR-1227 (a send amount shown on each row); becomes obsolete when it is implemented
+To be replaced by:: FR-1227 (a send amount shown on each row); the replacements are implemented, so this becomes obsolete (decided in the review of PR #163, 2026-12-28) in the first commit that removes its remaining @req markers from the code of controls without rows (client/src/lib/linking.ts and client/src/components/ControlProperties.svelte) or moves them to the replacements
 
 Source:: Q-226, prototype board Live (target chips with "send … %")
 
@@ -10434,6 +10434,8 @@ the tempo are not parts, and buttons are not parts: the effect instances,
 palette and channel values they switch are (Q-584). A scene holds no Live
 page and no scene fader.
 
+Refined by:: FR-1520 and FR-1521 (the outputs of an XY pad, a colour mixer and the white, amber and UV of a colour picker with link rows are parts too) (decided by drjost, 2026-12-28)
+
 Source:: drjost, 2026-12-27 ("they describe a predefined state of everything: fader settings, color palettes, effect status, etc."; "values set by hand on the Channels page are part of a scene's look"; "a scene does not store which Live page is shown"); prototype docs/prototypes/scenes-live; one look part per fixture is an agent proposal that keeps storing chosen fixtures only (FR-012, Q-583)
 
 [#FR-1121]
@@ -10451,6 +10453,18 @@ For example, the operator raised the fader Haze by hand and recalls Chorus,
 which holds no part for Haze: Haze stays where it is. A recall never
 switches the shown Live page. This refines FR-013 and replaces the fading
 out of what only the replaced scene holds in FR-521 and FR-819.
+
+A scene sets only the controls it has saved; nothing else changes
+(drjost, 2026-12-28, Q-801). So a scene "Blackout" darkens only what it
+holds: to pull every light down it holds every fader, knob, pad and mixer
+that sends light, at 0, and the looks of the fixtures. A control the scene
+does not hold keeps its position and keeps sending. A recalled control is a
+source like a moved one (FR-1228): where its channel mixes by "highest
+wins", another source that the scene does not hold can keep the channel up.
+A channel set by hand keeps its hand value over every recalled control
+(FR-371) unless the look of the scene holds that channel (FR-1148); a
+control part does not release the hand-set hold on the channels its rows
+drive. The global Blackout and the grand master still darken everything.
 
 Source:: drjost, 2026-12-27 ("it should only affect the parts that are saved within a scene ... the fader stays"); ADR-0127
 
@@ -12072,6 +12086,10 @@ to six attributes, this drops that limit. Each target appears once in the
 panel, with its name and type ("group · 4 fixtures"), and its rows under it
 in the order they were added.
 
+A crossfader, a palette or a function that is a target of a fader or knob
+with rows is not driven by it: only the rows act. Crossfaders get
+reworked later; until then this stays as it is (drjost, 2026-12-28, Q-803).
+
 Source:: drjost, 2026-12-27 (interview: "Where first, then what"; "One per target"; knobs "Same as faders"; "group those who belong to the same entity together")
 
 [#FR-1221]
@@ -12269,7 +12287,9 @@ and apply Speed and Size to the instance as FR-916 says.
 
 The travel of every fader and knob is 0 to 100 %; a Speed row maps it to 0
 to 200 % speed, 100 % speed at the middle, so rows of different ranges
-share one control (Q-634). Today a Speed fader has a travel of 200 %.
+share one control (Q-634). Today a Speed fader has a travel of 200 %. The fader shows its travel as 0
+to 100 % like every fader (FR-1442), so 50 % is normal speed (drjost,
+2026-12-28, Q-805).
 
 Source:: drjost, 2026-12-27 (interview: Speed and Size "On the effect/scene row"); Q-634
 
@@ -12323,6 +12343,8 @@ offer no other way to add a target in the Link panel.
 The list "+ Add a target (or drag one onto the control)" goes. A scene
 dropped on a fader or knob is not added (Q-631). Positions
 and the colour picker show "Fixtures & channels" only. Refines FR-392.
+
+Refined by:: FR-1522 (the Effects list of an XY pad or colour mixer feeds inputs of the effect) and FR-1523 (a chooser for palettes and functions, so a drop is no longer the only other way) (decided by drjost, 2026-12-28)
 
 Source:: drjost, 2026-12-27 (interview: "Keep picker + drag only")
 
@@ -13374,3 +13396,97 @@ place of the description, keep the mark on the track, and show the
 description again when they match.
 
 Source:: drjost, 2026-12-28 (answer to Q-739: "Replaces the description")
+
+== Decisions of 2026-12-28 on the Link panel: scene parts of pads and mixers, effect inputs, chooser
+
+drjost's decisions on PR #163 (in chat with the coordinator, 2026-12-28).
+The values of an XY pad, a colour mixer and the sliders of a colour picker
+become scene parts; a pad or mixer linked to an effect sets inputs of the
+effect; palettes and functions get a chooser in the Link panel next to drag
+and drop. Show format 4 is not released yet, so these join it without a new
+format.
+
+[#FR-1520]
+=== FR-1520: Scene parts of an XY pad, a colour mixer and a colour picker
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-082>>, <<NEED-003>>
+Priority:: should
+
+The system shall keep as a part of a scene, beside the level of each fader
+and knob, the value of each output of every XY pad (X and Y), every colour
+mixer (each output of its colour channels mode) and the white, amber and UV
+sliders of every colour picker (FR-1244) that has at least one link row.
+
+Such a part is listed, offered and marked like the part of a fader: in the
+contents of a scene with its stored outputs, such as "X 40% · Y 75%"
+(FR-1134), among the changed controls not in the scene (FR-1130), on the
+Live page (FR-1135), and stored by Save and Save as new (FR-1129, FR-1131).
+A control without link rows works on the selected fixtures; what it sets
+goes into the look as today (FR-1141). The colour wheel of a colour picker
+stays in the look of its fixtures (Q-808). Refines FR-1120.
+
+Source:: drjost, 2026-12-28 (decision 1 on PR #163: "Add as scene parts", in chat with the coordinator); Q-800
+
+[#FR-1521]
+=== FR-1521: Recall the outputs of an XY pad, a colour mixer and a colour picker
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-082>>, <<NEED-003>>
+Priority:: should
+
+When the operator recalls a scene that holds the outputs of an XY pad, a
+colour mixer or a colour picker, the system shall move each held output from
+its present value to the stored value over the fade time of the scene along
+its curve, feed the rows of the control on the way as a move of the control
+does (FR-1239, FR-1245), and show the control at its values on every device.
+
+As for faders (FR-1122): a move of the control by the operator during the
+fade ends the fade of that control at the hand position, and outputs the
+scene does not hold stay (FR-1121). A crossfader moves these parts like
+fader parts (FR-1145), as Q-806 recommends.
+
+Source:: drjost, 2026-12-28 (decision 1 on PR #163); fade and crossfade as for faders: agent proposal (Q-806)
+
+[#FR-1522]
+=== FR-1522: An XY pad or colour mixer feeds inputs of an effect
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-070>>, <<NEED-014>>
+Priority:: should
+
+When the operator adds an effect instance to an XY pad or a colour mixer,
+the system shall add for each output of the control, in their order, one row
+"output → input" that feeds the next input of the instance that is not a
+Switch input, as far as the instance has such inputs, and feed each input
+from its output as a row of a fader feeds an input (FR-1232).
+
+Example: an XY pad on the Move instance "Circle", whose inputs are Centre
+pan and Centre tilt, gets X → Centre pan and Y → Centre tilt. The operator
+changes the output and the input on the row, Duplicate adds a row for the
+same output with the next unused input and Remove removes one row, as
+FR-1241, FR-1225 and FR-1226 say. An output from 0 to 100 % covers the range
+of the input; the input takes the place of its previous source and keeps the
+last value when the row goes (FR-1232, Q-638). An instance without such
+inputs is listed with "No inputs to feed". These controls give an effect no
+Speed or Size row. Pairing by name: Q-807. The colour picker keeps no
+Effects list: Q-808. Refines FR-1234 and FR-1239.
+
+Source:: drjost, 2026-12-28 (decision 3 on PR #163, in chat with the coordinator: a control sets the input value of an effect); Q-802; rows in order: agent proposal (Q-807)
+
+[#FR-1523]
+=== FR-1523: Choose palettes and functions in the Link panel
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-015>>
+Priority:: should
+
+When the operator chooses "Choose palettes and functions…" in the Link
+panel of a fader, knob, XY pad, colour mixer, positions control or colour
+picker, the system shall open the target picker with the palettes and the
+functions of the drawer, search and ticks as FR-426 to FR-434 say and every
+item ticked that is a target of the control, and add each newly ticked item
+as a drop of it on the control adds it (FR-392) and remove each unticked one.
+
+The button stands below the lists of FR-1234; the chosen targets are listed
+under "What it operates" as dropped ones are. Drag and drop stays. Scenes
+are not offered (Q-631). What such a target does on these controls: Q-809.
+Refines FR-1234, which offered no way but the two lists and a drop.
+
+Source:: drjost, 2026-12-28 (decision 5a on PR #163: "Add a chooser too", in chat with the coordinator); Q-804

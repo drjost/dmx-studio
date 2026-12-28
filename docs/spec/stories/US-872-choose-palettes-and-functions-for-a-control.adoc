@@ -1,0 +1,16 @@
+[#US-872]
+= US-872: Choose palettes and functions for a control
+Status:: draft
+Traces to:: <<FR-1523>>
+
+As a lighting operator, I want to pick palettes and functions for a control
+from a list in its Link panel, so that I do not have to drag them from the
+drawer, which is awkward on a small screen.
+
+== Acceptance criteria
+
+* Given a fader selected in edit mode, when the operator chooses "Choose palettes and functions…", then the target picker lists the palettes and the functions of the drawer with a search field, and none is ticked.
+* Given the picker, when the operator ticks the palette "Venue" and "Stop all effects" and confirms, then both are listed under "What it operates" as if they had been dropped on the fader.
+* Given a fader with "Stop all effects" as target, when the operator opens the chooser, then "Stop all effects" is ticked; unticking it and confirming removes it.
+* Given the chooser, then it offers no scenes.
+* Given a palette dragged from the drawer onto the fader, then it is added as before.

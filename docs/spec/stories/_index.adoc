@@ -523,3 +523,9 @@ include::US-812-coloured-buttons-with-symbols-that-show-on-and-off.adoc[leveloff
 include::US-813-colour-strips-for-the-parts-the-fixtures-have.adoc[leveloffset=+1]
 
 include::US-814-a-slim-fader-with-a-cap-in-the-track-colour.adoc[leveloffset=+1]
+
+include::US-870-scenes-keep-pads-mixers-and-picker-sliders.adoc[leveloffset=+1]
+
+include::US-871-a-pad-or-mixer-sets-inputs-of-an-effect.adoc[leveloffset=+1]
+
+include::US-872-choose-palettes-and-functions-for-a-control.adoc[leveloffset=+1]
