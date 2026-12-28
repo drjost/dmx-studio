@@ -734,7 +734,8 @@ on that server.
 
 [#NEED-090]
 === NEED-090: Read every Live control at a glance
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<STK-001>>
 Priority:: should
 Source:: drjost, 2026-12-28 (review remarks 4, 5 and 6; prototype "Live controls unified card", answers Q1 to Q12 and N1 to N4)

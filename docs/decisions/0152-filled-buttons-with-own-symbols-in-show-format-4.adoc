@@ -1,8 +1,8 @@
 [#ADR-0152]
 = ADR-0152: Filled buttons with own symbols, kept in show format 4
-:status: proposed
+:status: accepted
 :date: 2026-12-28
-:decision-makers: drjost (prototype decisions Q5, Q6, Q7, Q10, Q12, N2 and N4, 2026-12-28; acceptance of this ADR still open)
+:decision-makers: drjost (accepted 2026-12-28)
 
 Status:: {status}
 Traces to:: <<FR-1437>>, <<FR-1452>>, <<FR-1453>>, <<FR-1454>>, <<FR-1455>>, <<FR-1456>>, <<FR-1457>>, <<FR-1465>>, <<NEED-090>>

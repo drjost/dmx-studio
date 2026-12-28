@@ -1,8 +1,8 @@
 [#ADR-0151]
 = ADR-0151: One card layout for every Live control
-:status: proposed
+:status: accepted
 :date: 2026-12-28
-:decision-makers: drjost (prototype decisions Q1 to Q12 and N1 to N4, 2026-12-28; acceptance of this ADR still open)
+:decision-makers: drjost (accepted 2026-12-28)
 
 Status:: {status}
 Traces to:: <<FR-1430>>, <<FR-1432>>, <<FR-1433>>, <<FR-1434>>, <<FR-1438>>, <<FR-1441>>, <<FR-1459>>, <<FR-1460>>, <<FR-1461>>, <<FR-1462>>, <<FR-1466>>, <<FR-1467>>, <<FR-1468>>, <<FR-1469>>, <<NEED-090>>
