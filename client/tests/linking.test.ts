@@ -124,7 +124,7 @@ describe("send amounts", () => {
   const front: Link = { type: "Group", name: "Pars" };
   const spots: Link = { type: "Group", name: "Spots" };
 
-  // @req US-168, FR-424, FR-425
+  // @req US-168, FR-1227
   it("starts at 100 % and scales the target, a fixture on its own keeping its own amount", () => {
     let c = fader([front, spots]);
     expect(sendOf(c, front)).toBe(100);
@@ -156,7 +156,7 @@ describe("send amounts", () => {
     });
   });
 
-  // @req US-168, FR-424
+  // @req US-168, FR-1227
   it("scales a group channel and a group master", () => {
     const channel: Link = { type: "GroupChannel", group: "Pars", channel: "Warmth" };
     const c = setSend(control("Fader", [channel]), channel, 50);
@@ -201,7 +201,7 @@ describe("the Link panel table", () => {
     expect(at(rows, 2).note).toBe("not on this fixture");
   });
 
-  // @req US-165, FR-415
+  // @req US-165, FR-1242
   it("names the attribute a control kind fixes", () => {
     expect(fixedAttribute(control("PositionPad", []))).toBe("Pan and tilt");
     expect(fixedAttribute(control("ColourPicker", []))).toBe("Colour channels");

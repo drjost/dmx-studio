@@ -1,6 +1,6 @@
 [#US-870]
 = US-870: Scenes keep the XY pads, colour mixers and picker sliders
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1520>>, <<FR-1521>>
 
 As a lighting operator, I want a scene to keep what my XY pads, colour

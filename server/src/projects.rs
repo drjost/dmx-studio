@@ -757,6 +757,9 @@ mod v1 {
         /// The parts of the scene (FR-1120, ADR-0127).
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         pub controls: BTreeMap<String, f32>,
+        /// The outputs of pads, mixers and picker sliders (FR-1520).
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        pub outputs: BTreeMap<String, BTreeMap<crate::layouts::RowOutput, f32>>,
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         pub effects: BTreeMap<String, SceneEffect>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1025,6 +1028,7 @@ fn to_v1(project: &Project) -> v1::File {
                 clips: s.clips.clone(),
                 timing: s.timing,
                 controls: s.controls.clone(),
+                outputs: s.outputs.clone(),
                 effects: s.effects.clone(),
                 palette: s.palette.clone(),
                 looks: s.looks.iter().map(|f| f.0).collect(),
@@ -1251,6 +1255,7 @@ fn from_v1(mut file: v1::File) -> Result<Project, ProjectError> {
                 clips: s.clips,
                 timing: s.timing,
                 controls: s.controls,
+                outputs: s.outputs,
                 effects: s.effects,
                 palette: s.palette,
                 looks: s.looks.into_iter().map(FixtureId).collect(),

@@ -14,6 +14,7 @@
     derivedLevel,
     rememberedLevel,
     mixerMessages,
+    OUTPUT_OF,
     pickerMessages,
     pickerPartMessages,
     presetMessage,
@@ -54,7 +55,15 @@
   import { channelMark } from "../lib/channelvalue";
   import { hueSaturation, remoteColour } from "../lib/groupcolour";
   import { linkMissing } from "../lib/controlpages";
-  import { controlTag, recallSceneMessage, sceneMark, sceneSummary } from "../lib/scenes";
+  import {
+    controlTag,
+    isScenePart,
+    recallSceneMessage,
+    sceneMark,
+    sceneSummary,
+  } from "../lib/scenes";
+  import { hasOutputRows } from "../lib/rows";
+  import type { RowOutput } from "../protocol/RowOutput";
   import { scenesView } from "../lib/scenesview.svelte";
   import { useStripe } from "../lib/stripe.svelte";
   import { createHold } from "../lib/hold.svelte";
@@ -188,7 +197,7 @@
   );
   // @req FR-1135: what the Scenes panel shows about this control.
   const tag = $derived(
-    scenesView.selected && (control.kind === "Fader" || control.kind === "Knob")
+    scenesView.selected && isScenePart(control)
       ? controlTag(show, scenesView.selected, control.name)
       : null,
   );
@@ -239,6 +248,28 @@
   }
   const next = $derived(show.crossfaders?.find((c) => c.number === crossNumber)?.next ?? "");
 
+  // @req FR-1521: what the server holds of an output, which every device shows.
+  const reportedOutput = (output: RowOutput) =>
+    show.control_outputs
+      ?.find((c) => c.control === control.name)
+      ?.outputs.find((o) => o.output === output)?.level;
+  /** The same for a colour part, on the 0 to 255 of its slider. */
+  const reportedPart = (part: MixerChannel) => {
+    const level = reportedOutput(OUTPUT_OF[part]);
+    return level === undefined ? undefined : Math.round(level * 2.55);
+  };
+  /** The sliders of the parts: the server's value, held while moved here. */
+  // @req FR-1506, FR-1521
+  function sliders(local: Partial<Record<MixerChannel, number>>) {
+    const shown = { ...local };
+    if (!hasOutputRows(control)) return shown;
+    for (const part of Object.keys(OUTPUT_OF) as MixerChannel[]) {
+      const value = positions.show(`out:${part}`, reportedPart(part));
+      if (value !== undefined) shown[part] = value;
+    }
+    return shown;
+  }
+
   // XY pad (FR-403) and colour picker (FR-404): a point in a square or a wheel.
   let point: { x: number; y: number } | undefined = $state();
   /** The colour last picked on this device (the small swatch beside the wheel). */
@@ -278,7 +309,12 @@
     const y = Math.min(1, Math.max(0, (event.clientY - box.top) / box.height));
     if (!wheel) {
       point = { x, y };
-      sendAll(xyMessages(control, show, selection, Math.round(x * 100), Math.round((1 - y) * 100)));
+      const [pan, tilt] = [Math.round(x * 100), Math.round((1 - y) * 100)];
+      if (hasOutputRows(control)) {
+        positions.move("out:X", pan, () => reportedOutput("X"));
+        positions.move("out:Y", tilt, () => reportedOutput("Y"));
+      }
+      sendAll(xyMessages(control, show, selection, pan, tilt));
       return;
     }
     const dx = x - 0.5;
@@ -294,18 +330,32 @@
     sendAll(pickerMessages(control, show, selection, Math.round(hue), Math.round(radius * 100)));
   }
 
+  // @req FR-1521: the point of the pad as the server holds it.
+  const padPoint = $derived.by(() => {
+    if (!hasOutputRows(control)) return point;
+    const x = positions.show("out:X", reportedOutput("X"));
+    const y = positions.show("out:Y", reportedOutput("Y"));
+    return x === undefined || y === undefined ? point : { x: x / 100, y: 1 - y / 100 };
+  });
+
   // Colour mixer (FR-407).
   let mix: Partial<Record<MixerChannel, number>> = $state({});
+  const mixShown = $derived(sliders(mix));
   function setMix(channel: MixerChannel, event: Event) {
-    mix = { ...mix, [channel]: Number((event.target as HTMLInputElement).value) };
+    const value = Number((event.target as HTMLInputElement).value);
+    // The other parts go on from what is shown, not from what was moved here.
+    mix = { ...mixShown, [channel]: value };
+    positions.move(`out:${channel}`, value, () => reportedPart(channel));
     sendAll(mixerMessages(control, show, selection, mix));
   }
 
   // @req FR-1244: white, amber and UV beside the colour wheel.
   let extra: Partial<Record<MixerChannel, number>> = $state({});
+  const extraShown = $derived(sliders(extra));
   function setPart(channel: MixerChannel, event: Event) {
     const value = Number((event.target as HTMLInputElement).value);
     extra = { ...extra, [channel]: value };
+    positions.move(`out:${channel}`, value, () => reportedPart(channel));
     sendAll(pickerPartMessages(control, show, selection, channel, value));
   }
 
@@ -364,11 +414,11 @@
       case "Button":
         return stateText ? { full: stateText } : undefined;
       case "PositionPad":
-        return xyValue(control, (point?.x ?? 0.5) * 100, (1 - (point?.y ?? 0.5)) * 100);
+        return xyValue(control, (padPoint?.x ?? 0.5) * 100, (1 - (padPoint?.y ?? 0.5)) * 100);
       case "ColourPicker":
-        return pickerValue(huePoint, extra, parts, wheelSwatch);
+        return pickerValue(huePoint, extraShown, parts, wheelSwatch);
       case "ColourMixer":
-        return mixerValue(mix, parts);
+        return mixerValue(mixShown, parts);
       case "Positions":
         return active === undefined ? undefined : named(presetsOf(control)[active]?.name);
       case "GoboWheel":
@@ -543,7 +593,7 @@
         />
       </div>
     {:else if control.kind === "Fader"}
-      <!-- @req FR-401, FR-1460 -->
+      <!-- @req FR-1228, FR-1460 -->
       <div class="track">
         <input
           class="fader-vertical"
@@ -560,7 +610,7 @@
         />
       </div>
     {:else if control.kind === "Knob"}
-      <!-- @req FR-402 -->
+      <!-- @req FR-1237 -->
       <div class="dial">
         <svg viewBox="0 0 48 48" aria-hidden="true">
           <circle
@@ -636,7 +686,7 @@
               min="0"
               max="255"
               step="1"
-              value={extra[part] ?? 0}
+              value={extraShown[part] ?? 0}
               style:--fader-fill={MIXER_LOOK[part].colour}
               aria-label={part}
               oninput={(e) => setPart(part, e)}
@@ -644,7 +694,7 @@
             <span class="letter" style:color={MIXER_LOOK[part].colour}>
               {MIXER_LOOK[part].letter}
             </span>
-            <span class="mono level">{partPercent(extra[part] ?? 0)}</span>
+            <span class="mono level">{partPercent(extraShown[part] ?? 0)}</span>
           </label>
         {/each}
       </div>
@@ -655,7 +705,7 @@
         role="slider"
         tabindex="0"
         aria-label={`${label}: pan and tilt`}
-        aria-valuenow={point ? Math.round(point.x * 100) : 50}
+        aria-valuenow={padPoint ? Math.round(padPoint.x * 100) : 50}
         onpointerdown={(e) => pointer(e, false)}
         onpointermove={(e) => pointer(e, false)}
       >
@@ -663,8 +713,8 @@
         <span class="cross-v" aria-hidden="true"></span>
         <span
           class="dot"
-          style:left={`${(point?.x ?? 0.5) * 100}%`}
-          style:top={`${(point?.y ?? 0.5) * 100}%`}
+          style:left={`${(padPoint?.x ?? 0.5) * 100}%`}
+          style:top={`${(padPoint?.y ?? 0.5) * 100}%`}
         ></span>
       </div>
     {:else if control.kind === "GoboWheel"}
@@ -698,7 +748,7 @@
               min="0"
               max="255"
               step="1"
-              value={mix[channel] ?? 0}
+              value={mixShown[channel] ?? 0}
               style:--fader-fill={MIXER_LOOK[channel].colour}
               aria-label={channel}
               oninput={(e) => setMix(channel, e)}
@@ -706,7 +756,7 @@
             <span class="letter" style:color={MIXER_LOOK[channel].colour}>
               {MIXER_LOOK[channel].letter}
             </span>
-            <span class="mono level">{partPercent(mix[channel] ?? 0)}</span>
+            <span class="mono level">{partPercent(mixShown[channel] ?? 0)}</span>
           </label>
         {/each}
       </div>

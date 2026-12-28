@@ -31,7 +31,7 @@ import { clampTempo, createShowTap, tapTempoMessage } from "./tempo";
 import type { Action } from "../protocol/Action";
 
 /** The behaviour of a control: the one set, else the one its kind and first target suggest. */
-// @req FR-393, FR-399, FR-401
+// @req FR-393, FR-399, FR-1228
 export function behaviourOf(control: Control): Behaviour {
   // @req FR-1237: on a fader or knob the rows say what it does.
   if (drivenByRows(control)) return rowBehaviour(control);
@@ -731,7 +731,7 @@ export function travelOf(control: Control): number {
  * channels take the level as 0 to 255. Speed and Size send only their
  * position, which the server applies to the effect instances (FR-916).
  */
-// @req FR-401, FR-402, FR-410, FR-412, FR-1223
+// @req FR-1228, FR-1237, FR-410, FR-412, FR-1223
 export function levelMessages(
   control: Control,
   show: State,
@@ -850,13 +850,13 @@ function hasNewFixtureTargets(control: Control): boolean {
 }
 
 /** The message that makes the server keep the position of a fader or knob for every device (FR-401, FR-009). */
-// @req FR-401, FR-009
+// @req FR-1228, FR-009
 export function positionMessage(control: Control, level: number): ClientMessage {
   return { type: "SetControlLevel", control: control.name, level };
 }
 
 /** The last position of a fader or knob that any device moved, if the server has it. */
-// @req FR-401, FR-009
+// @req FR-1228, FR-009
 export function rememberedLevel(control: Control, show: State): number | undefined {
   // The faders of a channel share its value, not their own positions (FR-722).
   if (behaviourOf(control) === "ChannelValue") return undefined;
@@ -895,7 +895,7 @@ export function derivedLevel(
   if (show.recalled_controls?.includes(control.name)) return undefined;
   // A Level fader drives the group master of its groups (Q-302), so the
   // intensity of their fixtures does not tell where it stands.
-  // @req FR-401, FR-541, FR-009
+  // @req FR-1228, FR-541, FR-009
   const group = behaviour === "Level" ? onlyGroups(control) : undefined;
   if (group !== undefined) {
     const plain = !control.shape && sendOf(control, group) === 100;
@@ -941,7 +941,7 @@ const ATTRIBUTE_ORDER: Attribute[] = [
 ];
 
 /** The attributes a knob offers (FR-402); hue waits for the attribute model (Q-303). */
-// @req FR-402, FR-708, FR-709
+// @req FR-1237, FR-708, FR-709
 const KNOB_ATTRIBUTES: Attribute[] = ["Zoom", "Focus", "Iris", "GoboRotation", "PrismRotation"];
 
 /**
@@ -1163,7 +1163,7 @@ export function pickerParts(control: Control): MixerChannel[] {
   return mixerChannels(control.mixer ?? "Rgb").slice(3);
 }
 
-const OUTPUT_OF: Record<MixerChannel, RowOutput> = {
+export const OUTPUT_OF: Record<MixerChannel, RowOutput> = {
   Red: "Red",
   Green: "Green",
   Blue: "Blue",

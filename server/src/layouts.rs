@@ -599,7 +599,7 @@ pub struct TargetSend {
 
 /// One output of an XY pad, a colour mixer or a colour picker (FR-1239,
 /// FR-1245).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, TS, PartialOrd, Ord)]
 #[ts(export)]
 pub enum RowOutput {
     X,
@@ -664,6 +664,12 @@ pub enum RowDrive {
     },
     /// The group master, after the mix (FR-1222, Q-632).
     GroupMaster,
+    /// One output of an XY pad or colour mixer to an input of an effect
+    /// instance (FR-1522).
+    Feed {
+        output: RowOutput,
+        name: String,
+    },
 }
 
 /// One link row of a control: a target, what the control drives on it and the
@@ -706,6 +712,8 @@ impl LinkRow {
                     RowDrive::Attribute { attribute: a } | RowDrive::Output { attribute: a, .. },
                     RowDrive::Attribute { attribute: b } | RowDrive::Output { attribute: b, .. },
                 ) => a == b,
+                // An input has one source, whichever output feeds it.
+                (RowDrive::Feed { name: a, .. }, RowDrive::Feed { name: b, .. }) => a == b,
                 (RowDrive::Value | RowDrive::ChannelValue, RowDrive::Value)
                 | (RowDrive::Value | RowDrive::ChannelValue, RowDrive::ChannelValue) => true,
                 (a, b) => a == b,
@@ -729,7 +737,7 @@ impl LinkRow {
             RowDrive::ChannelValue => "Channel value".into(),
             RowDrive::Speed => "Speed".into(),
             RowDrive::Size => "Size".into(),
-            RowDrive::Input { name } => name.clone(),
+            RowDrive::Input { name } | RowDrive::Feed { name, .. } => name.clone(),
             RowDrive::GroupMaster => "Group master".into(),
         };
         format!("{target} · {drive}")
@@ -1003,8 +1011,11 @@ impl Control {
             let picker = self.kind == ControlKind::ColourPicker;
             let targets = &self.targets;
             self.rows.retain(|r| {
-                matches!(r.drive, RowDrive::Output { output, .. } if parts.contains(&output))
-                    && (!picker || targets.contains(&r.target))
+                matches!(
+                    r.drive,
+                    RowDrive::Output { output, .. } | RowDrive::Feed { output, .. }
+                        if parts.contains(&output)
+                ) && (!picker || targets.contains(&r.target))
             });
         }
         if !self.has_rows() {

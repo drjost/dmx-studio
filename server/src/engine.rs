@@ -20,7 +20,7 @@ use crate::effects::{
 use crate::fade::fade_point;
 use crate::layouts::{
     self, Action, ControlKind, Display, Indicator, Layout, Link, LinkRow, MeterSource, Named,
-    OutputValue, StoredPosition,
+    OutputValue, RowOutput, StoredPosition,
 };
 use crate::library;
 use crate::midi::{self, MidiInput, MidiLink};
@@ -450,6 +450,12 @@ pub struct Scene {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     #[ts(as = "Option<BTreeMap<String, f32>>", optional)]
     pub controls: BTreeMap<String, f32>,
+    /// The outputs of XY pads, colour mixers and picker sliders the scene
+    /// holds, by control name (FR-1520).
+    // @req FR-1520
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    #[ts(as = "Option<BTreeMap<String, BTreeMap<RowOutput, f32>>>", optional)]
+    pub outputs: BTreeMap<String, BTreeMap<RowOutput, f32>>,
     /// The effect instances the scene holds, by name.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     #[ts(as = "Option<BTreeMap<String, SceneEffect>>", optional)]
@@ -862,6 +868,8 @@ struct Crossfader {
     from: HashMap<(FixtureId, Attribute), f32>,
     /// The positions of the controls of the next scene then.
     controls: BTreeMap<String, f32>,
+    /// Their outputs then (FR-1521).
+    outputs: BTreeMap<String, BTreeMap<RowOutput, f32>>,
 }
 
 /// The attribute types that a scene can time on their own (FR-110).
@@ -1006,6 +1014,9 @@ pub struct Engine {
     sends: Vec<GroupSend>,
     /// The last position of each fader and knob, by control name (FR-1228, FR-009).
     control_levels: BTreeMap<String, f32>,
+    /// The last values of the outputs of XY pads and colour controls with
+    /// link rows, by control name (FR-1520).
+    control_outputs: BTreeMap<String, BTreeMap<RowOutput, f32>>,
     /// The values of the faders with the behaviour Channel value (FR-721).
     channel_values: BTreeMap<ValueChannel, f32>,
     /// The groups and fixtures that are muted or soloed (FR-366, FR-367).
@@ -1745,6 +1756,18 @@ impl Engine {
             .map(|(control, &level)| ControlLevel {
                 control: control.clone(),
                 level,
+            })
+            .collect()
+    }
+
+    /// The values of the outputs of each XY pad and colour control.
+    // @req FR-1521
+    pub fn control_outputs(&self) -> Vec<ControlOutputs> {
+        self.control_outputs
+            .iter()
+            .map(|(control, values)| ControlOutputs {
+                control: control.clone(),
+                outputs: output_values(values),
             })
             .collect()
     }
@@ -2758,6 +2781,8 @@ impl Engine {
         self.keep_control_mutes(&mut layout);
         let old = self.rows_by_control();
         self.add_new_parts(&mut layout);
+        // @req FR-1522
+        self.add_effect_feeds(&mut layout);
         match self.layouts.iter_mut().find(|l| l.name == layout.name) {
             Some(existing) => *existing = layout,
             None => self.layouts.push(layout),
@@ -3000,7 +3025,10 @@ impl Engine {
             || self.columns.values().any(|run| run.playing() == Some(name))
             || self.scenes.iter().any(|s| {
                 s.name == name
-                    && !(s.controls.is_empty() && s.effects.is_empty() && s.palette.is_none())
+                    && !(s.controls.is_empty()
+                        && s.outputs.is_empty()
+                        && s.effects.is_empty()
+                        && s.palette.is_none())
             });
         on.then_some(name)
     }
@@ -3113,6 +3141,7 @@ impl Engine {
         self.controls.clear();
         self.sends.clear();
         self.control_levels.clear();
+        self.control_outputs.clear();
         self.channel_values.clear();
         // @req FR-536
         self.hand.clear();
@@ -3701,12 +3730,14 @@ impl Engine {
             })
             .collect();
         let controls = self.control_positions(&scene);
+        let outputs = self.output_positions(&scene);
         self.crossfaders.insert(
             crossfader,
             Crossfader {
                 next: scene.name,
                 from,
                 controls,
+                outputs,
             },
         );
         Ok(())
@@ -3774,6 +3805,8 @@ impl Engine {
         }
         // @req FR-1145
         self.crossfade_controls(&scene, &fader.controls, share, now);
+        // @req FR-1521
+        self.crossfade_outputs(&scene, &fader.outputs, share);
         Ok(())
     }
 
@@ -4813,6 +4846,10 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<ControlLevel>>")]
     pub control_levels: Vec<ControlLevel>,
+    /// The values of the outputs of XY pads and colour controls (FR-1521).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<ControlOutputs>>")]
+    pub control_outputs: Vec<ControlOutputs>,
     /// The channel values of the faders with that behaviour (FR-722).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<ChannelValue>>")]
@@ -4880,6 +4917,23 @@ pub struct State {
 pub struct ControlLevel {
     pub control: String,
     pub level: f32,
+}
+
+/// The outputs of an XY pad or colour control, as devices show them.
+// @req FR-1521
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ControlOutputs {
+    pub control: String,
+    pub outputs: Vec<OutputValue>,
+}
+
+/// The outputs as the messages name them.
+fn output_values(values: &BTreeMap<RowOutput, f32>) -> Vec<OutputValue> {
+    values
+        .iter()
+        .map(|(&output, &level)| OutputValue { output, level })
+        .collect()
 }
 
 /// A crossfader and its next scene, as devices show it.
@@ -5978,6 +6032,7 @@ impl Worker {
                 .collect(),
             group_hand: self.engine.group_channels_by_hand(),
             control_levels: self.engine.control_levels(),
+            control_outputs: self.engine.control_outputs(),
             channel_values: self.engine.channel_values(Instant::now()),
             session: self.engine.session_state(Instant::now()),
             effects: self.engine.effects().clone(),

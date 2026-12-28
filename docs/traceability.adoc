@@ -1127,14 +1127,8 @@
 `+server/tests/it/layouts.rs+` |`+client/src/lib/controls.ts+` +
 `+client/src/lib/livecard.ts+` +
 `+server/src/engine/scenes.rs+`
-|<<FR-401,FR-401>> |Behaviours of a fader |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-161,US-161>> |– |`+client/tests/controls.test.ts+` +
-`+client/tests/livecard.test.ts+` |`+client/src/components/LiveControl.svelte+` +
-`+client/src/lib/controls.ts+` +
-`+client/src/lib/livecard.ts+`
-|<<FR-402,FR-402>> |Behaviours of a knob |implemented |<<NEED-004,NEED-004>>, <<NEED-014,NEED-014>>, <<NEED-015,NEED-015>> |<<US-161,US-161>> |– |`+client/tests/controls.test.ts+` +
-`+client/tests/livecard.test.ts+` |`+client/src/components/LiveControl.svelte+` +
-`+client/src/lib/controls.ts+` +
-`+client/src/lib/livecard.ts+`
+|<<FR-401,FR-401>> |Behaviours of a fader |obsolete |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-161,US-161>> |– |– |–
+|<<FR-402,FR-402>> |Behaviours of a knob |obsolete |<<NEED-004,NEED-004>>, <<NEED-014,NEED-014>>, <<NEED-015,NEED-015>> |<<US-161,US-161>> |– |– |–
 |<<FR-403,FR-403>> |Aim fixtures with an XY pad control |implemented |<<NEED-014,NEED-014>>, <<NEED-015,NEED-015>> |<<US-163,US-163>> |– |<<TC-106,TC-106>> +
 `+client/tests/controls.test.ts+` +
 `+client/tests/linkoutputs.test.ts+` |`+client/src/components/LiveControl.svelte+` +
@@ -1175,8 +1169,7 @@
 |<<FR-414,FR-414>> |Show the channels a control reaches per fixture |implemented |<<NEED-015,NEED-015>>, <<NEED-048,NEED-048>> |<<US-165,US-165>> |– |<<TC-107,TC-107>> +
 `+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
-|<<FR-415,FR-415>> |Show the attribute a control kind fixes |implemented |<<NEED-015,NEED-015>> |<<US-165,US-165>> |– |`+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
-`+client/src/lib/linking.ts+`
+|<<FR-415,FR-415>> |Show the attribute a control kind fixes |obsolete |<<NEED-015,NEED-015>> |<<US-165,US-165>> |– |– |–
 |<<FR-416,FR-416>> |Limit a control to a range |implemented |<<NEED-015,NEED-015>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
 `+client/tests/controls.test.ts+` +
 `+client/tests/linking.test.ts+` +
@@ -1210,12 +1203,8 @@
 `+client/src/lib/linking.ts+`
 |<<FR-423,FR-423>> |Leave members without a route alone |implemented |<<NEED-018,NEED-018>> |<<US-165,US-165>> |– |`+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
-|<<FR-424,FR-424>> |Scale a target by its send amount |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-168,US-168>> |<<ADR-0060,ADR-0060>>, <<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
-`+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
-`+client/src/lib/linking.ts+`
-|<<FR-425,FR-425>> |Show the send amount of each target |implemented |<<NEED-015,NEED-015>>, <<NEED-048,NEED-048>> |<<US-168,US-168>> |– |<<TC-107,TC-107>> +
-`+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
-`+client/src/lib/linking.ts+`
+|<<FR-424,FR-424>> |Scale a target by its send amount |obsolete |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-168,US-168>> |<<ADR-0060,ADR-0060>>, <<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> |–
+|<<FR-425,FR-425>> |Show the send amount of each target |obsolete |<<NEED-015,NEED-015>>, <<NEED-048,NEED-048>> |<<US-168,US-168>> |– |<<TC-107,TC-107>> |–
 |<<FR-426,FR-426>> |Open the target picker with the current targets |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-169,US-169>> |– |<<TC-107,TC-107>> +
 `+client/tests/targetpicker-tree.test.ts+` |`+client/src/lib/targetpicker.ts+`
 |<<FR-427,FR-427>> |Show targets as a tree |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-169,US-169>> |– |`+client/tests/rawgroupnames.test.ts+` +
@@ -2552,7 +2541,8 @@
 |<<FR-1132,FR-1132>> |The Scenes toggle shows the current scene |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |`+client/tests/viewbar-live.test.ts+` |`+client/src/lib/scenes.ts+` +
 `+client/src/screens/LiveScreen.svelte+`
 |<<FR-1133,FR-1133>> |List and recall scenes in the Scenes panel |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |`+client/tests/scenes-live.test.ts+` |`+client/src/Scenes.svelte+`
-|<<FR-1134,FR-1134>> |Contents of the selected scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |`+client/tests/scenes-live.test.ts+` +
+|<<FR-1134,FR-1134>> |Contents of the selected scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |`+client/tests/scene-outputs.test.ts+` +
+`+client/tests/scenes-live.test.ts+` +
 `+server/tests/it/scene_parts.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+` +
@@ -2581,7 +2571,8 @@
 |<<FR-1142,FR-1142>> |Refuse show files of the format before scene parts |implemented |<<NEED-030,NEED-030>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/scene_parts.rs+` |`+server/src/projects.rs+`
 |<<FR-1143,FR-1143>> |Scene faders of older shows |obsolete |<<NEED-030,NEED-030>>, <<NEED-081,NEED-081>> |– |– |– |–
 |<<FR-1144,FR-1144>> |Flash and fallback use the look of a scene |implemented |<<NEED-023,NEED-023>>, <<NEED-036,NEED-036>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |– |`+server/tests/it/scene_parts.rs+` |`+server/src/engine.rs+`
-|<<FR-1145,FR-1145>> |Crossfade to a scene with parts |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |– |`+server/tests/it/scene_parts.rs+` |`+server/src/engine.rs+` +
+|<<FR-1145,FR-1145>> |Crossfade to a scene with parts |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |– |`+server/tests/it/scene_outputs.rs+` +
+`+server/tests/it/scene_parts.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-1146,FR-1146>> |Status display names the current scene |implemented |<<NEED-075,NEED-075>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |– |`+client/tests/scenes-live.test.ts+` |`+client/src/lib/displays.ts+`
 |<<FR-1147,FR-1147>> |Keep only the selected fixtures in a scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/scene_devices.rs+` +
@@ -2689,6 +2680,8 @@
 `+server/src/engine/link_rows.rs+` +
 `+server/src/layouts.rs+`
 |<<FR-1225,FR-1225>> |Duplicate a row with the next unused attribute |implemented |<<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-691,US-691>> |– |`+client/tests/linkpanel.test.ts+` +
+`+client/tests/scene-outputs.test.ts+` +
+`+server/tests/it/link_feed.rs+` +
 `+server/tests/it/link_rows.rs+` |`+client/src/components/LinkRows.svelte+` +
 `+client/src/lib/linkpanel.ts+` +
 `+server/src/engine.rs+` +
@@ -2697,18 +2690,24 @@
 `+server/tests/it/link_rows.rs+` |`+client/src/components/LinkRows.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/link_rows.rs+`
-|<<FR-1227,FR-1227>> |A send amount on each row |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>>, <<NEED-048,NEED-048>>, <<NEED-082,NEED-082>> |<<US-691,US-691>> |<<ADR-0136,ADR-0136>> |`+client/tests/linkoutputs.test.ts+` +
+|<<FR-1227,FR-1227>> |A send amount on each row |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>>, <<NEED-048,NEED-048>>, <<NEED-082,NEED-082>> |<<US-691,US-691>> |<<ADR-0136,ADR-0136>> |`+client/tests/linking.test.ts+` +
+`+client/tests/linkoutputs.test.ts+` +
 `+client/tests/linkpanel.test.ts+` +
 `+server/tests/it/link_rows.rs+` +
-`+server/tests/it/linking.rs+` |`+client/src/components/LinkRows.svelte+` +
+`+server/tests/it/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/components/LinkRows.svelte+` +
 `+client/src/lib/linking.ts+` +
 `+server/src/engine/link_rows.rs+` +
 `+server/src/layouts.rs+`
 |<<FR-1228,FR-1228>> |Each row is a source of the channels it drives |implemented |<<NEED-001,NEED-001>>, <<NEED-078,NEED-078>>, <<NEED-082,NEED-082>> |<<US-692,US-692>> |<<ADR-0136,ADR-0136>> |<<TC-132,TC-132>> +
+`+client/tests/controls.test.ts+` +
 `+client/tests/linkpanel.test.ts+` +
+`+client/tests/livecard.test.ts+` +
 `+server/tests/it/control_levels.rs+` +
 `+server/tests/it/link_rows.rs+` +
-`+server/tests/it/state_slot.rs+` |`+client/src/lib/controls.ts+` +
+`+server/tests/it/state_slot.rs+` |`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/controls.ts+` +
+`+client/src/lib/livecard.ts+` +
 `+client/src/lib/midi.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/link_rows.rs+` +
@@ -2735,6 +2734,7 @@
 `+server/src/engine/link_rows.rs+` +
 `+server/src/layouts.rs+`
 |<<FR-1232,FR-1232>> |A row that feeds an input of an effect |implemented |<<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-693,US-693>> |<<ADR-0136,ADR-0136>> |`+client/tests/linkpanel.test.ts+` +
+`+server/tests/it/link_feed.rs+` +
 `+server/tests/it/link_rows.rs+` |`+client/src/components/LinkRows.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/effects.rs+` +
@@ -2752,7 +2752,11 @@
 |<<FR-1236,FR-1236>> |Apply the picker to the rows |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>>, <<NEED-082,NEED-082>> |<<US-694,US-694>> |– |`+client/tests/linkoutputs.test.ts+` +
 `+client/tests/linkpanel.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linkpanel.ts+`
-|<<FR-1237,FR-1237>> |No behaviour switch on faders and knobs |implemented |<<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-690,US-690>> |– |`+client/tests/linkpanel.test.ts+` |`+client/src/lib/controls.ts+`
+|<<FR-1237,FR-1237>> |No behaviour switch on faders and knobs |implemented |<<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-690,US-690>> |– |`+client/tests/controls.test.ts+` +
+`+client/tests/linkpanel.test.ts+` +
+`+client/tests/livecard.test.ts+` |`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/controls.ts+` +
+`+client/src/lib/livecard.ts+`
 |<<FR-1238,FR-1238>> |What a fader shows with several rows |implemented |<<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-691,US-691>> |– |`+client/tests/linkpanel.test.ts+` |`+client/src/lib/linkpanel.ts+` +
 `+client/src/lib/livecard.ts+`
 |<<FR-1239,FR-1239>> |Output rows of an XY pad and a colour mixer |implemented |<<NEED-001,NEED-001>>, <<NEED-014,NEED-014>>, <<NEED-082,NEED-082>> |<<US-696,US-696>> |<<ADR-0136,ADR-0136>> |`+client/tests/linkoutputs.test.ts+` +
@@ -2772,7 +2776,10 @@
 `+client/src/lib/linkpanel.ts+` +
 `+server/src/engine/link_rows.rs+`
 |<<FR-1242,FR-1242>> |Positions and colour picker link targets only |implemented |<<NEED-001,NEED-001>>, <<NEED-014,NEED-014>>, <<NEED-082,NEED-082>> |<<US-697,US-697>> |– |<<TC-133,TC-133>> +
-`+client/tests/linkoutputs.test.ts+` |`+client/src/components/LinkRows.svelte+` +
+`+client/tests/linking.test.ts+` +
+`+client/tests/linkoutputs.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/components/LinkRows.svelte+` +
+`+client/src/lib/linking.ts+` +
 `+client/src/lib/linkpanel.ts+`
 |<<FR-1243,FR-1243>> |Colour channels of a colour picker |implemented |<<NEED-001,NEED-001>>, <<NEED-082,NEED-082>> |<<US-697,US-697>> |– |`+client/tests/linkoutputs.test.ts+` +
 `+server/tests/it/link_rows.rs+` |`+client/src/components/ControlProperties.svelte+` +
@@ -2925,7 +2932,8 @@
 `+server/src/engine/mixing.rs+`
 |<<FR-1407,FR-1407>> |Save the state into the state slot |implemented |<<NEED-079,NEED-079>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |`+server/tests/it/state_slot.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
-|<<FR-1408,FR-1408>> |Recall the state slot |implemented |<<NEED-012,NEED-012>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |`+server/tests/it/state_slot.rs+` |`+server/src/engine.rs+` +
+|<<FR-1408,FR-1408>> |Recall the state slot |implemented |<<NEED-012,NEED-012>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |`+server/tests/it/scene_outputs.rs+` +
+`+server/tests/it/state_slot.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-1409,FR-1409>> |Short notice on save and on an empty slot |implemented |<<NEED-081,NEED-081>> |<<US-802,US-802>> |– |`+client/tests/state-slot.test.ts+` +
 `+server/tests/it/state_slot.rs+` |`+client/src/App.svelte+` +
@@ -3143,9 +3151,21 @@
 `+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+` +
 `+server/src/layouts.rs+`
-|<<FR-1520,FR-1520>> |Scene parts of an XY pad, a colour mixer and a colour picker |draft |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>>, <<NEED-082,NEED-082>> |<<US-870,US-870>> |– |– |–
-|<<FR-1521,FR-1521>> |Recall the outputs of an XY pad, a colour mixer and a colour picker |draft |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>>, <<NEED-082,NEED-082>> |<<US-870,US-870>> |– |– |–
-|<<FR-1522,FR-1522>> |An XY pad or colour mixer feeds inputs of an effect |draft |<<NEED-014,NEED-014>>, <<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-871,US-871>> |– |– |–
+|<<FR-1520,FR-1520>> |Scene parts of an XY pad, a colour mixer and a colour picker |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>>, <<NEED-082,NEED-082>> |<<US-870,US-870>> |– |`+client/tests/scene-outputs.test.ts+` +
+`+server/tests/it/scene_outputs.rs+` |`+client/src/lib/scenes.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/scenes.rs+`
+|<<FR-1521,FR-1521>> |Recall the outputs of an XY pad, a colour mixer and a colour picker |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>>, <<NEED-082,NEED-082>> |<<US-870,US-870>> |– |`+client/tests/scene-outputs.test.ts+` +
+`+server/tests/it/scene_outputs.rs+` |`+client/src/components/LiveControl.svelte+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/link_rows.rs+` +
+`+server/src/engine/scenes.rs+`
+|<<FR-1522,FR-1522>> |An XY pad or colour mixer feeds inputs of an effect |implemented |<<NEED-014,NEED-014>>, <<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-871,US-871>> |– |`+client/tests/scene-outputs.test.ts+` +
+`+server/tests/it/link_feed.rs+` |`+client/src/components/LinkRows.svelte+` +
+`+client/src/lib/linkpanel.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/effects.rs+` +
+`+server/src/engine/link_rows.rs+`
 |<<FR-1523,FR-1523>> |Choose palettes and functions in the Link panel |draft |<<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-872,US-872>> |– |– |–
 |<<FR-1550,FR-1550>> |Keep the hotspot password in the data folder |draft |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-875,US-875>> |– |– |–
 |<<FR-1551,FR-1551>> |The old default hotspot password counts as not set |draft |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-875,US-875>> |– |– |–

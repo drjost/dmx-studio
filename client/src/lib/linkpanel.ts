@@ -80,6 +80,8 @@ export function driveName(drive: RowDrive): string {
       return "Channel value";
     case "Output":
       return `${outputName(drive.output)} → ${drive.attribute}`;
+    case "Feed":
+      return `${outputName(drive.output)} → ${drive.name}`;
     default:
       return drive.to;
   }
@@ -131,7 +133,8 @@ function sameDrive(a: RowDrive, b: RowDrive): boolean {
   if (a.to === "Output") {
     return b.to === "Output" && a.output === b.output && a.attribute === b.attribute;
   }
-  return a.to === b.to && (a.to !== "Input" || a.name === (b as { name: string }).name);
+  const input = a.to === "Input" || a.to === "Feed";
+  return a.to === b.to && (!input || a.name === (b as { name: string }).name);
 }
 
 /** The fixtures of a row's target as the helpers of controls read them. */
@@ -153,23 +156,37 @@ function attributeOptions(show: State, control: Control, target: Link): Choice[]
   });
 }
 
+/** The inputs of an instance that a row can feed, in their order. */
+// @req FR-1231, FR-1522
+export function fedInputNames(show: State, name: string): string[] {
+  const instance = show.effects?.instances?.find((i) => i.name === name);
+  const definition = show.effects?.definitions?.find((d) => d.name === instance?.definition);
+  return (definition?.inputs ?? [])
+    .filter((i) => i.kind.type !== "Switch" && !i.builtin)
+    .map((i) => i.name);
+}
+
 /** Speed, Size and every input of the instance that is not a Switch input. */
 // @req FR-1231
 function effectOptions(show: State, name: string): Choice[] {
-  const instance = show.effects?.instances?.find((i) => i.name === name);
-  const definition = show.effects?.definitions?.find((d) => d.name === instance?.definition);
   const drives: RowDrive[] = [
     { to: "Speed" },
     { to: "Size" },
-    ...(definition?.inputs ?? [])
-      .filter((i) => i.kind.type !== "Switch" && !i.builtin)
-      .map((i): RowDrive => ({ to: "Input", name: i.name })),
+    ...fedInputNames(show, name).map((input): RowDrive => ({ to: "Input", name: input })),
   ];
   return drives.map((drive) => ({ drive, text: driveName(drive) }));
 }
 
 /** What the rows of this target can be set to, without the choices of channel rows. */
 function options(show: State, control: Control, row: LinkRow): Choice[] {
+  // @req FR-1522: a row of an output to an effect offers the inputs.
+  if (row.target.type === "Effect" && row.drive.to === "Feed") {
+    const { output } = row.drive;
+    return fedInputNames(show, row.target.name).map((name) => ({
+      drive: { to: "Feed", output, name },
+      text: name,
+    }));
+  }
   if (row.target.type === "Effect") return effectOptions(show, row.target.name);
   // @req FR-1241: a row of an output offers the attributes for that output.
   if (row.drive.to === "Output") {

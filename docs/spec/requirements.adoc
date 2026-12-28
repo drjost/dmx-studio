@@ -4206,7 +4206,8 @@ Source:: prototype board Live
 
 [#FR-401]
 === FR-401: Behaviours of a fader
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-1220>>, <<FR-1221>>, <<FR-1222>>, <<FR-1228>>, <<FR-1231>>, <<FR-1237>>
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-003>>, <<NEED-004>>, <<NEED-018>>
 
@@ -4216,15 +4217,14 @@ scenes and groups (FR-130), Attribute sets the one attribute chosen for the
 fader on its fixtures, and Speed and Size drive its effect instances as FR-916
 says.
 
-To be replaced by:: FR-1220, FR-1221, FR-1222, FR-1228, FR-1231 and FR-1237 (rows per target, no behaviour switch; ADR-0136); the replacements are implemented, so this becomes obsolete (decided in the review of PR #163, 2026-12-28) in the first commit that removes its remaining @req markers from the code of controls without rows (client/src/lib/controls.ts, client/src/lib/livecard.ts, client/src/components/LiveControl.svelte and client/src/phone/PhoneControl.svelte) or moves them to the replacements
-
 Refined by:: FR-1430, FR-1442 and FR-1460 (card layout; value in percent; slim track with a cap that fits the card) (review 2026-12-28)
 
 Source:: prototype board Live
 
 [#FR-402]
 === FR-402: Behaviours of a knob
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-1220>>, <<FR-1237>>
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-014>>, <<NEED-004>>
 Refined by:: FR-1287 to FR-1290 (no fader below the dial; vertical drag; keys) (review 2026-12-27); FR-1430 and FR-1442 (card layout; a value above 100% shown as it is) (review 2026-12-28)
@@ -4233,8 +4233,6 @@ When the operator turns a knob control, the system shall apply its position to
 its targets by the behaviour of the knob as for a fader (FR-401): Attribute
 for one of zoom, focus, iris, gobo rotation, prism rotation or hue, Speed or
 Size.
-
-To be replaced by:: FR-1220 and FR-1237 (a knob gets the same rows as a fader; ADR-0136); the replacements are implemented, so this becomes obsolete (decided in the review of PR #163, 2026-12-28) in the first commit that removes its remaining @req markers from the code of controls without rows (client/src/lib/controls.ts, client/src/lib/livecard.ts and client/src/components/LiveControl.svelte) or moves them to the replacements
 
 Source:: prototype board Live
 
@@ -4440,7 +4438,8 @@ Source:: Q-224, prototype board Live (Link panel table Fixture · Channel · Fun
 
 [#FR-415]
 === FR-415: Show the attribute a control kind fixes
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-1230>>, <<FR-1239>>, <<FR-1242>>
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 Priority:: should
@@ -4449,8 +4448,6 @@ Where the kind of a control fixes the attribute it drives (XY pad and
 positions: pan and tilt; colour picker and colour row: colour channels;
 gobo wheel: gobo; fader set to level: intensity), the system shall show this
 attribute in the Link panel in place of an attribute choice.
-
-To be replaced by:: FR-1230, FR-1239 and FR-1242 (what a row or a target with a fixed meaning drives is shown on it; ADR-0136); the replacements are implemented, so this becomes obsolete (decided in the review of PR #163, 2026-12-28) in the first commit that removes its remaining @req markers from the code of controls without rows (client/src/lib/linking.ts and client/src/components/ControlProperties.svelte) or moves them to the replacements
 
 Source:: prototype board Live (Link panel, "Attribute: …")
 
@@ -4579,7 +4576,8 @@ Source:: prototype board Live (Link panel, "… not routed: left alone")
 
 [#FR-424]
 === FR-424: Scale a target by its send amount
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-1227>>
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-018>>
 Priority:: should
@@ -4591,13 +4589,12 @@ amount.
 A new target starts at 100 %. A fixture reached both on its own and through a
 group takes the send amount of its own target.
 
-To be replaced by:: FR-1227 (a send amount per row; ADR-0136); the replacements are implemented, so this becomes obsolete (decided in the review of PR #163, 2026-12-28) in the first commit that removes its remaining @req markers from the code of controls without rows (client/src/lib/linking.ts and client/src/components/ControlProperties.svelte) or moves them to the replacements
-
 Source:: Q-226 (sends with amounts in the Link panel), prototype board Live (page Ambient: Front soft, Back at 40 %)
 
 [#FR-425]
 === FR-425: Show the send amount of each target
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-1227>>
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-048>>
 Priority:: should
@@ -4605,8 +4602,6 @@ Priority:: should
 While the operator edits the links of a control, the system shall show the
 send amount on every target, let the operator change it, and mark every
 amount below 100 % so that it stands out.
-
-To be replaced by:: FR-1227 (a send amount shown on each row); the replacements are implemented, so this becomes obsolete (decided in the review of PR #163, 2026-12-28) in the first commit that removes its remaining @req markers from the code of controls without rows (client/src/lib/linking.ts and client/src/components/ControlProperties.svelte) or moves them to the replacements
 
 Source:: Q-226, prototype board Live (target chips with "send … %")
 
@@ -14417,6 +14412,10 @@ of 8 on a window of 1440 × 900) and on the phone grid of FR-504 (rows of 54
 CSS pixels), where the body gives way before the title, the "M", the
 description and the value.
 
+On a one-cell crossfader card the B select can be touched over 28 px and the
+slider over 41 px, below the 44 px of NFR-020. This is postponed to the
+crossfader rework (drjost, 2026-12-28, in chat with the coordinator).
+
 Source:: drjost, 2026-12-28 ("the wide faders and controls overlap the control borders ... make everything fit together nicely. use the current grid size for example controls")
 
 [#FR-1462]
@@ -14561,7 +14560,7 @@ format.
 
 [#FR-1520]
 === FR-1520: Scene parts of an XY pad, a colour mixer and a colour picker
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-081>>, <<NEED-082>>, <<NEED-003>>
 Priority:: should
@@ -14583,7 +14582,7 @@ Source:: drjost, 2026-12-28 (decision 1 on PR #163: "Add as scene parts", in cha
 
 [#FR-1521]
 === FR-1521: Recall the outputs of an XY pad, a colour mixer and a colour picker
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-081>>, <<NEED-082>>, <<NEED-003>>
 Priority:: should
@@ -14603,7 +14602,7 @@ Source:: drjost, 2026-12-28 (decision 1 on PR #163); fade and crossfade as for f
 
 [#FR-1522]
 === FR-1522: An XY pad or colour mixer feeds inputs of an effect
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-082>>, <<NEED-070>>, <<NEED-014>>
 Priority:: should

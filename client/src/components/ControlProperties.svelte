@@ -429,7 +429,7 @@
             onremove={removeListed}
           />
         {:else}
-          <!-- @req FR-410, FR-424, FR-425 -->
+          <!-- @req FR-410, FR-1227 -->
           <div class="chips">
             {#each picked as { t, i } (i)}
               <span class="chip">
@@ -483,7 +483,7 @@
         </button>
 
         {#if fixed && !rowed && !targetsOnly}
-          <!-- @req FR-415 -->
+          <!-- @req FR-1242 -->
           <span class="fixed">Attribute: <strong>{fixed}</strong></span>
         {/if}
 

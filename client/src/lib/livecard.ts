@@ -65,7 +65,7 @@ export function subText(control: Control, show?: State): string {
 }
 
 /** The value a fader shows: the attribute in front for the behaviour Attribute (FR-401). */
-// @req FR-401, FR-1238
+// @req FR-1228, FR-1238
 export function valueText(
   control: Control,
   level: number,
@@ -82,7 +82,7 @@ export function valueText(
 }
 
 /** The dial of a knob: the length of the arc (of 89.5, the 270 degrees of the dial) and the end of its needle. */
-// @req FR-402
+// @req FR-1237
 export function dial(level: number, travel = 100): { arc: string; x: number; y: number } {
   const value = Math.max(0, Math.min(100, (level / travel) * 100));
   const angle = ((225 - value * 2.7) * Math.PI) / 180;
@@ -148,7 +148,7 @@ export function chipLook(
 }
 
 /** The help line under a behaviour in the Link panel (FR-399, FR-401, FR-402). */
-// @req FR-399, FR-401, FR-402
+// @req FR-399, FR-1228, FR-1237
 export const BEHAVIOUR_HELP: Record<Behaviour, string> = {
   Go: "Recall the scene, start the effect.",
   Toggle: "Press to switch on, press again to switch off.",
@@ -225,7 +225,7 @@ function rowSetting(show: State, row: LinkRow): string {
     return `${target.group} · ${groupChannelLabel(show, target.group, target.channel)}`;
   }
   if (drive.to === "Value" || drive.to === "ChannelValue") return channelFunction(show, target);
-  const setting = drive.to === "Input" ? drive.name : driveName(drive);
+  const setting = drive.to === "Input" || drive.to === "Feed" ? drive.name : driveName(drive);
   return target.type === "Effect" ? `${target.name} · ${setting}` : setting;
 }
 
