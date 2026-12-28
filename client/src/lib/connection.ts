@@ -9,7 +9,6 @@ import type { ServerMessage } from "../protocol/ServerMessage";
 import type { State } from "../protocol/State";
 import type { ValuesReport } from "../protocol/ValuesReport";
 import type { MasterStatus } from "./master";
-import { sentLayout, shownLayout } from "./linkrows";
 
 /** connecting: first attempt; connected: state is current; outdated: connection lost. */
 export type Status = "connecting" | "connected" | "outdated";
@@ -93,12 +92,8 @@ export class Connection {
     };
     socket.onmessage = (event: MessageEvent<string>) => {
       const message = JSON.parse(event.data) as ServerMessage;
-      if (message.type === "State") {
-        const { layouts } = message.state;
-        this.handlers.state(
-          layouts ? { ...message.state, layouts: layouts.map(shownLayout) } : message.state,
-        );
-      } else if (message.type === "Error") this.handlers.error(message.message);
+      if (message.type === "State") this.handlers.state(message.state);
+      else if (message.type === "Error") this.handlers.error(message.message);
       else if (message.type === "Projects") this.handlers.projects?.(message);
       else if (message.type === "Flow") this.handlers.flow?.(message.report);
       else if (message.type === "Channels") this.handlers.channels?.(message.report);
@@ -136,10 +131,6 @@ export class Connection {
 
   // @req FR-001, FR-004
   send(message: ClientMessage): void {
-    this.socket.send(
-      JSON.stringify(
-        message.type === "SetLayout" ? { ...message, layout: sentLayout(message.layout) } : message,
-      ),
-    );
+    this.socket.send(JSON.stringify(message));
   }
 }

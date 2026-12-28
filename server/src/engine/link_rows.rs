@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, HashSet};
 use std::time::Instant;
 
 use super::mixing::ALL_ATTRIBUTES;
-use super::{Attribute, Engine, EngineError, FixtureId, Percent, shaped_level};
+use super::{Attribute, Engine, EngineError, FixtureId, Percent, Rgb, colour_extras, shaped_level};
 use crate::effects::{EffectConnection, LaneType};
 use crate::layouts::{Control, ControlKind, Link, LinkRow, OutputValue, RowDrive, RowOutput};
 
@@ -112,7 +112,8 @@ impl Engine {
     }
 
     /// Feeds the output rows of the XY pad or colour control `control` with
-    /// the values of its outputs.
+    /// the values of its outputs. A colour mixer also mixes white and amber
+    /// for fixtures without such a channel (FR-407, FR-1240).
     // @req FR-1239, FR-1241, FR-1228
     pub fn set_control_outputs(
         &mut self,
@@ -129,12 +130,96 @@ impl Engine {
             let value = outputs.iter().find(|o| o.output == output)?;
             Some((r, attribute, value.level.clamp(0.0, 100.0)))
         });
-        for (attribute, fixtures) in self.reach(fed) {
+        let mut reached = self.reach(fed);
+        let derived = if self.is_mixer(control) {
+            self.mix_colours(&mut reached)
+        } else {
+            Vec::new()
+        };
+        for (attribute, fixtures) in reached {
             for (fixture, value) in fixtures {
                 self.set_from(control, &[fixture], attribute, Percent(value));
             }
         }
+        for (fixture, attribute, value) in derived {
+            self.set_from(control, &[fixture], attribute, Percent(value));
+        }
         Ok(())
+    }
+
+    fn is_mixer(&self, name: &str) -> bool {
+        self.layouts
+            .iter()
+            .flat_map(|l| &l.pages)
+            .flat_map(|p| &p.controls)
+            .any(|c| c.name == name && c.kind == ControlKind::ColourMixer)
+    }
+
+    /// Adds the white and amber parts to red, green and blue on fixtures
+    /// without a channel for them, and gives the lime, cyan, magenta and
+    /// yellow that show the mixed colour (FR-407, FR-710).
+    // @req FR-407, FR-710
+    fn mix_colours(
+        &self,
+        reached: &mut [(Attribute, Vec<(FixtureId, f32)>)],
+    ) -> Vec<(FixtureId, Attribute, f32)> {
+        use Attribute::{Amber, Blue, Cyan, Green, Lime, Magenta, Red, White, Yellow};
+        /// How much green amber brings when mixed from red and green.
+        const AMBER_GREEN: f32 = 0.75;
+        let level = |reached: &[(Attribute, Vec<(FixtureId, f32)>)], a: Attribute, id| {
+            reached
+                .iter()
+                .find(|r| r.0 == a)
+                .and_then(|r| r.1.iter().find(|f| f.0 == id))
+                .map(|f| f.1)
+        };
+        let has = |id: FixtureId, a: Attribute| {
+            self.fixtures
+                .iter()
+                .any(|f| f.id == id && f.channels.contains(&a))
+        };
+        let mut mixed: BTreeMap<FixtureId, Rgb> = BTreeMap::new();
+        let mut added: Vec<(Attribute, FixtureId, f32)> = Vec::new();
+        for (attribute, fixtures) in reached.iter() {
+            for &(id, _) in fixtures {
+                if !matches!(*attribute, Red | Green | Blue) || mixed.contains_key(&id) {
+                    continue;
+                }
+                let part = |a| level(reached, a, id).unwrap_or(0.0);
+                let (w, a) = (part(White), part(Amber));
+                mixed.insert(
+                    id,
+                    Rgb {
+                        red: (part(Red) + a + w).min(100.0),
+                        green: (part(Green) + a * AMBER_GREEN + w).min(100.0),
+                        blue: (part(Blue) + w).min(100.0),
+                    },
+                );
+                let own_w = if has(id, White) { 0.0 } else { w };
+                let own_a = if has(id, Amber) { 0.0 } else { a };
+                added.push((Red, id, own_a + own_w));
+                added.push((Green, id, own_a * AMBER_GREEN + own_w));
+                added.push((Blue, id, own_w));
+            }
+        }
+        for (attribute, id, more) in added {
+            if let Some(entry) = reached
+                .iter_mut()
+                .filter(|r| r.0 == attribute)
+                .find_map(|r| r.1.iter_mut().find(|f| f.0 == id))
+            {
+                entry.1 = (entry.1 + more).min(100.0);
+            }
+        }
+        mixed
+            .into_iter()
+            .flat_map(|(id, colour)| {
+                colour_extras(colour)
+                    .into_iter()
+                    .filter(|&(a, _)| matches!(a, Lime | Cyan | Magenta | Yellow))
+                    .map(move |(a, value)| (id, a, value))
+            })
+            .collect()
     }
 
     /// Gives every target of a colour mixer or colour picker rows for the
@@ -167,8 +252,11 @@ impl Engine {
             };
             targets.dedup();
             for target in targets {
+                // A colour picker's new target gets a row for every part.
+                let new_target =
+                    control.kind == ControlKind::ColourPicker && !before.targets.contains(&target);
                 for row in control.first_rows(&target) {
-                    let added = matches!(row.drive, RowDrive::Output { output, .. } if !had.contains(&output));
+                    let added = matches!(row.drive, RowDrive::Output { output, .. } if new_target || !had.contains(&output));
                     if added && !control.rows.iter().any(|r| r.same_drive(&row)) {
                         control.rows.push(row);
                     }
@@ -207,8 +295,25 @@ impl Engine {
                     RowDrive::Attribute { attribute } | RowDrive::Output { attribute, .. },
                     target,
                 ) => {
+                    let colour = matches!(
+                        row.drive,
+                        RowDrive::Output { output, .. }
+                            if !matches!(output, RowOutput::X | RowOutput::Y)
+                    );
                     for fixture in self.row_fixtures(target) {
                         driven.channels.insert((fixture, *attribute));
+                        // What a mixer derives beside its rows goes with them.
+                        if colour {
+                            driven.channels.extend(
+                                [
+                                    Attribute::Lime,
+                                    Attribute::Cyan,
+                                    Attribute::Magenta,
+                                    Attribute::Yellow,
+                                ]
+                                .map(|a| (fixture, a)),
+                            );
+                        }
                     }
                 }
                 (RowDrive::Value, Link::GroupChannel { group, channel }) => {

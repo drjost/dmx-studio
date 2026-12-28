@@ -1,6 +1,6 @@
 [#US-696]
 = US-696: Output rows of an XY pad and a colour mixer
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1239>>, <<FR-1240>>, <<FR-1241>>
 
 As a lighting operator, I want an XY pad or colour mixer to fill the usual

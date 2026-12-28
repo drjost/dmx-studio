@@ -1,5 +1,4 @@
-// The rows of the Link panel of a fader or knob (FR-1220 to FR-1238,
-// ADR-0136): how they are grouped and worded, what the choice of a row
+// The rows of the Link panel (FR-1220 to FR-1245, ADR-0136): how they are grouped and worded, what the choice of a row
 // offers, what Duplicate takes next and what the picker makes of them. The
 // server drives and changes the rows; this is free of the DOM.
 import type { Attribute } from "../protocol/Attribute";
@@ -14,7 +13,7 @@ import { channelName } from "./channelnames";
 import { attributeChoices, leftAlone } from "./controls";
 import { groupChannelLabel } from "./mixing";
 import { targetName } from "./pages";
-import { rowTargets, sameTarget } from "./rows";
+import { outputName, rowTargets, sameTarget } from "./rows";
 
 /** The two lists of the panel (FR-1234). */
 export type TargetList = "fixtures" | "effects";
@@ -32,10 +31,18 @@ export interface TargetRows {
   rows: { row: LinkRow; index: number }[];
 }
 
-// @req FR-1234
+// A fader or knob lists the targets of its rows; an XY pad or colour mixer
+// also those without a row; positions and a colour picker their targets.
+// @req FR-1234, FR-1242
 export function targetGroups(control: Control, show: State, list: TargetList): TargetRows[] {
   const rows = control.rows ?? [];
-  return rowTargets(rows)
+  const level = control.kind === "Fader" || control.kind === "Knob";
+  const targetsOnly = control.kind === "Positions" || control.kind === "ColourPicker";
+  const own = level ? [] : (control.targets ?? []).filter((t) => PICKABLE.includes(t.type));
+  const found = targetsOnly
+    ? own
+    : [...rowTargets(rows), ...own.filter((t) => !rows.some((r) => sameTarget(r.target, t)))];
+  return found
     .filter((target) => listOf(target) === list)
     .map((target) => ({
       target,
@@ -72,7 +79,7 @@ export function driveName(drive: RowDrive): string {
     case "ChannelValue":
       return "Channel value";
     case "Output":
-      return `${drive.output} → ${drive.attribute}`;
+      return `${outputName(drive.output)} → ${drive.attribute}`;
     default:
       return drive.to;
   }
@@ -121,6 +128,9 @@ function sameDrive(a: RowDrive, b: RowDrive): boolean {
     return b.to === "Value" || b.to === "ChannelValue";
   }
   if (a.to === "Attribute") return b.to === "Attribute" && a.attribute === b.attribute;
+  if (a.to === "Output") {
+    return b.to === "Output" && a.output === b.output && a.attribute === b.attribute;
+  }
   return a.to === b.to && (a.to !== "Input" || a.name === (b as { name: string }).name);
 }
 
@@ -161,6 +171,14 @@ function effectOptions(show: State, name: string): Choice[] {
 /** What the rows of this target can be set to, without the choices of channel rows. */
 function options(show: State, control: Control, row: LinkRow): Choice[] {
   if (row.target.type === "Effect") return effectOptions(show, row.target.name);
+  // @req FR-1241: a row of an output offers the attributes for that output.
+  if (row.drive.to === "Output") {
+    const { output } = row.drive;
+    return attributeOptions(show, control, row.target).map(({ drive, text }) => ({
+      drive: { to: "Output", output, attribute: (drive as { attribute: Attribute }).attribute },
+      text,
+    }));
+  }
   if (row.drive.to !== "Attribute" && row.drive.to !== "GroupMaster") return [];
   const master: Choice[] =
     row.target.type === "Group" ? [{ drive: { to: "GroupMaster" }, text: "Group master" }] : [];
@@ -183,11 +201,13 @@ export function rowChoices(show: State, control: Control, row: LinkRow): Choice[
   }
   const found = options(show, control, row);
   if (found.some((c) => sameDrive(c.drive, row.drive))) return found;
+  const fixtures = row.drive.to === "Attribute" || row.drive.to === "Output";
   const none =
-    row.drive.to === "Attribute" && row.target.type === "Group"
+    fixtures && row.target.type === "Group"
       ? ` · 0 of ${show.groups.find((g) => g.name === (row.target as { name: string }).name)?.fixtures.length ?? 0}`
       : "";
-  return [{ drive: row.drive, text: `${driveName(row.drive)}${none}` }, ...found];
+  const text = row.drive.to === "Output" ? row.drive.attribute : driveName(row.drive);
+  return [{ drive: row.drive, text: `${text}${none}` }, ...found];
 }
 
 /**
@@ -210,7 +230,7 @@ export function nextDrive(show: State, control: Control, row: LinkRow): RowDrive
 /** The fixtures a row leaves alone, in words; empty where it drives them all. */
 // @req FR-1223
 export function leftAloneText(show: State, control: Control, row: LinkRow): string {
-  if (row.drive.to !== "Attribute") return "";
+  if (row.drive.to !== "Attribute" && row.drive.to !== "Output") return "";
   const attribute: Attribute = row.drive.attribute;
   const names = leftAlone(only(control, row.target), show, [], attribute);
   if (names.length === 0) return "";
@@ -243,9 +263,10 @@ export function applyRows(control: Control, list: TargetList, ticked: Link[]): P
 
 /** The targets ticked when the picker of a list opens. */
 export function tickedTargets(control: Control, list: TargetList): Link[] {
-  return [...rowTargets(control.rows ?? []), ...(control.targets ?? [])].filter(
-    (t) => PICKABLE.includes(t.type) && listOf(t) === list,
-  );
+  const all = [...rowTargets(control.rows ?? []), ...(control.targets ?? [])];
+  return all
+    .filter((t, i) => all.findIndex((other) => sameTarget(other, t)) === i)
+    .filter((t) => PICKABLE.includes(t.type) && listOf(t) === list);
 }
 
 const members = (show: State, target: Link): number[] =>

@@ -2,7 +2,7 @@
 // pages, the drawer, dropping items, moving, resizing and styling controls.
 // Free of the DOM so that it can be tested; every function returns the new
 // layout, which the page sends with SetLayout while in edit mode.
-import { drivenByRows, rowTargets } from "./rows";
+import { drivenByRows, isOutputControl, rowTargets, sameTarget } from "./rows";
 import type { Control } from "../protocol/Control";
 import type { ControlColour } from "../protocol/ControlColour";
 import type { ControlKind } from "../protocol/ControlKind";
@@ -116,6 +116,12 @@ export function targetsOf(control: Control): Link[] {
   // @req FR-1220: a fader or knob names its targets on its rows.
   if (drivenByRows(control)) {
     return [...rowTargets(control.rows ?? []), ...(control.targets ?? [])];
+  }
+  // @req FR-1239: so do an XY pad and a colour mixer; a new target has no row yet.
+  if (isOutputControl(control) && control.rows?.length) {
+    const found = rowTargets(control.rows);
+    const rest = (control.targets ?? []).filter((t) => !found.some((f) => sameTarget(f, t)));
+    return [...found, ...rest];
   }
   if (control.targets && control.targets.length > 0) return control.targets;
   return control.link ? [control.link] : [];
@@ -590,8 +596,10 @@ export function dropItem(
 }
 
 /** The targets of a control without those its rows name. */
-const ownTargets = (control: Control) =>
-  drivenByRows(control) ? (control.targets ?? []) : targetsOf(control);
+export const ownTargets = (control: Control) =>
+  drivenByRows(control) || (isOutputControl(control) && control.rows?.length)
+    ? (control.targets ?? [])
+    : targetsOf(control);
 
 /**
  * The control with the dropped target added. On a fader or knob a group,

@@ -12127,7 +12127,7 @@ Source:: drjost, 2026-12-27 ("make them individually deleteable")
 
 [#FR-1227]
 === FR-1227: A send amount on each row
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-015>>, <<NEED-018>>, <<NEED-048>>
 Priority:: should
@@ -12256,7 +12256,7 @@ Source:: drjost, 2026-12-27 (interview: scene level "On the effect/scene row")
 
 [#FR-1234]
 === FR-1234: Two lists, filled by the picker or by a drop
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-015>>
 Priority:: must
@@ -12339,7 +12339,7 @@ Source:: agent, 2026-12-27 (follows from FR-1237: the caption of FR-401 named th
 
 [#FR-1239]
 === FR-1239: Output rows of an XY pad and a colour mixer
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-014>>, <<NEED-001>>
 Priority:: must
@@ -12356,7 +12356,7 @@ Source:: drjost, 2026-12-27 (interview: "Output → attribute rows")
 
 [#FR-1240]
 === FR-1240: Linking a target fills the usual pairs
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-014>>, <<NEED-001>>
 Priority:: must
@@ -12375,7 +12375,7 @@ Source:: drjost, 2026-12-27 (interview); prototype "XY pad", "Colour mixer"
 
 [#FR-1241]
 === FR-1241: Change the output and the attribute of a row
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-014>>
 Priority:: should
@@ -12392,7 +12392,7 @@ Source:: drjost, 2026-12-27 (interview: the output is also chosen on the row)
 
 [#FR-1242]
 === FR-1242: Positions and colour picker link targets only
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-014>>, <<NEED-001>>
 Priority:: must
@@ -12410,7 +12410,7 @@ Source:: drjost, 2026-12-27 (interview: "Targets only")
 
 [#FR-1243]
 === FR-1243: Colour channels of a colour picker
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-001>>
 Priority:: should
@@ -12423,7 +12423,7 @@ Source:: drjost, 2026-12-27 ("for color control add a remark to also allow (via 
 
 [#FR-1244]
 === FR-1244: Sliders for white, amber and UV under the colour wheel
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-001>>
 Priority:: should
@@ -12441,7 +12441,7 @@ Source:: drjost, 2026-12-27 (as FR-1243)
 
 [#FR-1245]
 === FR-1245: Extra parts of a colour picker are output rows
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-001>>
 Priority:: should

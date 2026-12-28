@@ -17,6 +17,8 @@
     mixerChannels,
     mixerMessages,
     pickerMessages,
+    pickerPartMessages,
+    pickerParts,
     presetMessage,
     presetsOf,
     presetTable,
@@ -273,6 +275,14 @@
     sendAll(mixerMessages(control, show, selection, mix));
   }
 
+  // @req FR-1244: white, amber and UV beside the colour wheel.
+  let extra: Partial<Record<MixerChannel, number>> = $state({});
+  function setPart(channel: MixerChannel, event: Event) {
+    const value = Number((event.target as HTMLInputElement).value);
+    extra = { ...extra, [channel]: value };
+    sendAll(pickerPartMessages(control, show, selection, channel, value));
+  }
+
   // Positions (FR-408): the preset pressed last on this device is marked.
   let active: number | undefined = $state();
   /** The gobo slot chosen last on this device. */
@@ -500,6 +510,25 @@
             </div>
             {#if wheelSwatch}<span class="picked" style:background={wheelSwatch}></span>{/if}
           </div>
+          <!-- @req FR-1244 -->
+          {#each pickerParts(control) as part (part)}
+            <label class="part">
+              <span class="letter" style:color={MIXER_LOOK[part].colour}>
+                {MIXER_LOOK[part].letter}
+              </span>
+              <input
+                type="range"
+                min="0"
+                max="255"
+                step="1"
+                value={extra[part] ?? 0}
+                style:accent-color={MIXER_LOOK[part].colour}
+                aria-label={part}
+                oninput={(e) => setPart(part, e)}
+              />
+              <span class="mono sub">{extra[part] ?? 0}</span>
+            </label>
+          {/each}
         {:else}
           <div
             class="area"
@@ -927,6 +956,21 @@
   .slots .preset.on svg {
     color: var(--kind);
   }
+  .part {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 24px;
+    flex: none;
+  }
+  .part input {
+    flex: 1;
+    min-width: 0;
+  }
+  /* The wheel gives room to the sliders under it. */
+  .surface:has(.part) .area.wheel {
+    min-height: 0;
+  }
   .mixer .title {
     gap: 8px;
   }
@@ -964,6 +1008,10 @@
   @media (pointer: coarse) {
     .channels label {
       flex: 1;
+    }
+    .part,
+    .part input {
+      min-height: var(--touch);
     }
     .channels input {
       width: min(100%, var(--touch));

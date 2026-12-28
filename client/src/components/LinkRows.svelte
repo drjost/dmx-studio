@@ -1,17 +1,23 @@
 <script lang="ts">
-  // The rows of one list of the Link panel of a fader or knob (FR-1220 to
-  // FR-1234): per target what the control drives on it, each row with its send
-  // amount, Duplicate and Remove. The server changes the rows.
+  // The rows of one list of the Link panel (FR-1220 to FR-1245): per target
+  // what the control drives on it, each row with its send amount, Duplicate and
+  // Remove. A target of positions or a colour picker has a fixed meaning, one
+  // of an XY pad or colour mixer may be left without rows. The server changes
+  // the rows.
   import type { ClientMessage } from "../protocol/ClientMessage";
   import type { Control } from "../protocol/Control";
   import type { Layout } from "../protocol/Layout";
+  import type { Link } from "../protocol/Link";
   import type { LinkRow } from "../protocol/LinkRow";
   import type { RowDrive } from "../protocol/RowDrive";
   import type { State } from "../protocol/State";
   import { connectionText } from "../lib/effects";
   import { targetColour, typeName } from "../lib/livecard";
+  import { outputName, outputsOf } from "../lib/rows";
+  import type { RowOutput } from "../protocol/RowOutput";
   import {
     channelFunction,
+    driveName,
     leftAloneText,
     nextDrive,
     rowChoices,
@@ -25,12 +31,18 @@
     show,
     list,
     send,
+    fixed = null,
+    onremove,
   }: {
     layout: Layout;
     control: Control;
     show: State;
     list: TargetList;
     send: (message: ClientMessage) => void;
+    /** What a target of positions or a colour picker is driven with. */
+    fixed?: string | null;
+    /** Removes a target that has no rows or a fixed meaning. */
+    onremove?: (target: Link) => void;
   } = $props();
 
   const groups = $derived(targetGroups(control, show, list));
@@ -79,6 +91,21 @@
     send({ type: "SetRow", ...at(index), row: { ...row, drive } });
   }
 
+  // @req FR-1241: the server may refuse; the choice follows what it sends back.
+  function chooseOutput(event: Event, index: number, row: LinkRow) {
+    const select = event.target as HTMLSelectElement;
+    const { drive } = row;
+    if (drive.to !== "Output") return;
+    const output = select.value as RowOutput;
+    select.value = drive.output;
+    send({ type: "SetRow", ...at(index), row: { ...row, drive: { ...drive, output } } });
+  }
+
+  const outputs = (current: RowOutput) => {
+    const found = outputsOf(control);
+    return found.includes(current) ? found : [current, ...found];
+  };
+
   function amount(event: Event, index: number, row: LinkRow) {
     const input = event.target as HTMLInputElement;
     const value = Math.min(100, Math.max(0, Number(input.value) || 0));
@@ -92,14 +119,31 @@
   }
 </script>
 
-<!-- @req FR-1220, FR-1224, FR-1234 -->
+<!-- @req FR-1220, FR-1224, FR-1234, FR-1239, FR-1242, FR-1245 -->
 {#each groups as g (JSON.stringify(g.target))}
   <div class="target" role="group" aria-label={g.name}>
     <div class="head">
       <span class="mark" style:background={targetColour(g.target)}></span>
       <strong>{g.name}</strong>
       <small>{g.target.type === "Group" ? "Group" : typeName(g.target)}</small>
+      {#if fixed || g.rows.length === 0}
+        <button
+          type="button"
+          class="plain act"
+          aria-label={`Remove ${g.name}`}
+          title="Remove this target"
+          onclick={() => onremove?.(g.target)}
+        >
+          ×
+        </button>
+      {/if}
     </div>
+    {#if fixed}
+      <!-- @req FR-1242 -->
+      <span class="meaning">{fixed}</span>
+    {:else if g.rows.length === 0}
+      <p class="note">No rows: nothing of this target is driven.</p>
+    {/if}
     {#each g.rows as { row, index } (index)}
       {const choices = $derived(rowChoices(show, control, row))}
       {const current = $derived(
@@ -107,11 +151,27 @@
       )}
       {const reduced = $derived((row.send ?? 100) < 100)}
       {const channel = $derived(row.drive.to === "Value" || row.drive.to === "ChannelValue")}
-      {const name = $derived(`${g.name} · ${choices[current]?.text ?? ""}`)}
+      {const name = $derived(
+        `${g.name} · ${row.drive.to === "Output" ? driveName(row.drive) : (choices[current]?.text ?? "")}`,
+      )}
       <div class="line">
         <!-- @req FR-1230: the function of a channel stands where an attribute is chosen. -->
         {#if channel}
           <span class="function">{channelFunction(show, row.target)}</span>
+        {/if}
+        <!-- @req FR-1239, FR-1241 -->
+        {#if row.drive.to === "Output"}
+          <select
+            class="output"
+            aria-label={`Output of ${name}`}
+            value={row.drive.output}
+            onchange={(e) => chooseOutput(e, index, row)}
+          >
+            {#each outputs(row.drive.output) as o (o)}
+              <option value={o}>{outputName(o)}</option>
+            {/each}
+          </select>
+          <span aria-hidden="true">→</span>
         {/if}
         <!-- @req FR-1222, FR-1231, FR-1232 -->
         <select
@@ -216,6 +276,14 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
+  }
+  .output {
+    min-height: 36px;
+    font-size: 13px;
+  }
+  .meaning {
+    font-size: 13px;
+    color: var(--muted);
   }
   .function {
     flex-basis: 100%;

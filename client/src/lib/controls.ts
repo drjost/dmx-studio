@@ -1,6 +1,6 @@
 // Operating the controls of a page (FR-393, FR-399 to FR-413): what each
 // kind and behaviour sends for all of its targets. Free of the DOM.
-import { attributeOf, drivenByRows, rowBehaviour } from "./rows";
+import { attributeOf, drivenByRows, hasOutputRows, rowBehaviour } from "./rows";
 import { DEFAULT_SCENE } from "./scenes";
 import type { Attribute } from "../protocol/Attribute";
 import type { Behaviour } from "../protocol/Behaviour";
@@ -10,6 +10,8 @@ import type { FixtureState } from "../protocol/FixtureState";
 import type { Link } from "../protocol/Link";
 import type { Function as ControlFunction } from "../protocol/Function";
 import type { MixerMode } from "../protocol/MixerMode";
+import type { OutputValue } from "../protocol/OutputValue";
+import type { RowOutput } from "../protocol/RowOutput";
 import type { PaletteColour } from "../protocol/PaletteColour";
 import type { PositionPreset } from "../protocol/PositionPreset";
 import type { Rgb } from "../protocol/Rgb";
@@ -940,8 +942,16 @@ export function leftAlone(
     .map((f) => f.name);
 }
 
+/** The values of outputs for the rows of an XY pad or colour control (FR-1239). */
+const outputsMessage = (control: Control, outputs: OutputValue[]): ClientMessage => ({
+  type: "SetControlOutputs",
+  control: control.name,
+  outputs,
+});
+
 /** Pan from the horizontal and tilt from the vertical position (0 to 100 %, 100 at the top) on fixtures with both (FR-403). */
-// @req FR-403
+// With rows, the server feeds what they say from X and Y.
+// @req FR-403, FR-1239
 export function xyMessages(
   control: Control,
   show: State,
@@ -949,6 +959,14 @@ export function xyMessages(
   pan: number,
   tilt: number,
 ): ClientMessage[] {
+  if (hasOutputRows(control)) {
+    return [
+      outputsMessage(control, [
+        { output: "X", level: pan },
+        { output: "Y", level: tilt },
+      ]),
+    ];
+  }
   const fixtures = fixtureStates(show, fixturesOf(control, show, selection))
     .filter((f) => f.channels.includes("Pan") && f.channels.includes("Tilt"))
     .map((f) => f.id);
@@ -1055,14 +1073,23 @@ function rgbMessages(fixtures: number[], colour: Rgb): ClientMessage[] {
 
 /** Red, green and blue on every fixture and the extra colour channels where a fixture has them (FR-710). */
 // @req FR-710
-function colourMessages(show: State, fixtures: number[], colour: Rgb): ClientMessage[] {
-  return [...rgbMessages(fixtures, colour), ...extraMessages(show, fixtures, colourExtras(colour))];
+function colourMessages(
+  show: State,
+  fixtures: number[],
+  colour: Rgb,
+  withSliders: MixerChannel[] = [],
+): ClientMessage[] {
+  const extras: Partial<Record<ColourExtra, number>> = colourExtras(colour);
+  if (withSliders.includes("Amber")) delete extras.Amber;
+  if (withSliders.includes("UV")) delete extras.UV;
+  return [...rgbMessages(fixtures, colour), ...extraMessages(show, fixtures, extras)];
 }
 
 /** Hue and saturation of the picked point on every fixture of the colour picker, as red, green and blue (FR-404). */
 // A picker linked to the colour of a group sends channel values of red, green
 // and blue there and leaves the selection alone (FR-726).
-// @req FR-404, FR-710, FR-726
+// A part that has a slider under the wheel is left to the slider (Q-636).
+// @req FR-404, FR-710, FR-726, FR-1244
 export function pickerMessages(
   control: Control,
   show: State,
@@ -1074,8 +1101,57 @@ export function pickerMessages(
   const own = colourLinks(control).length === 0 || hasFixtureTargets(control);
   return [
     ...colourValueMessages(control, colour),
-    ...(own ? colourMessages(show, fixturesOf(control, show, selection), colour) : []),
+    ...(own
+      ? colourMessages(show, fixturesOf(control, show, selection), colour, pickerParts(control))
+      : []),
   ];
+}
+
+/** The parts of a colour picker that have a slider under the wheel (FR-1244). */
+// @req FR-1243, FR-1244
+export function pickerParts(control: Control): MixerChannel[] {
+  return mixerChannels(control.mixer ?? "Rgb").slice(3);
+}
+
+const OUTPUT_OF: Record<MixerChannel, RowOutput> = {
+  Red: "Red",
+  Green: "Green",
+  Blue: "Blue",
+  White: "White",
+  Amber: "Amber",
+  UV: "Uv",
+};
+
+/** A part from 0 to 255 in percent. */
+const partLevel = (value: number | undefined) =>
+  Math.round((Math.min(255, Math.max(0, value ?? 0)) / 255) * 1000) / 10;
+
+/**
+ * The messages of a slider under the colour wheel at `value` (0 to 255): the
+ * rows of the part where the picker names fixtures, else that channel of the
+ * selected fixtures that have it.
+ */
+// @req FR-1244, FR-1245
+export function pickerPartMessages(
+  control: Control,
+  show: State,
+  selection: number[],
+  part: MixerChannel,
+  value: number,
+): ClientMessage[] {
+  const level = partLevel(value);
+  if (hasFixtureTargets(control)) {
+    const output = OUTPUT_OF[part];
+    const fed = (control.rows ?? []).some(
+      (r) => r.drive.to === "Output" && r.drive.output === output,
+    );
+    return fed ? [outputsMessage(control, [{ output, level }])] : [];
+  }
+  if (colourLinks(control).length > 0) return [];
+  const fixtures = fixtureStates(show, selection)
+    .filter((f) => f.channels.includes(part))
+    .map((f) => f.id);
+  return fixtures.length > 0 ? [{ type: "Set", fixtures, attribute: part, level }] : [];
 }
 
 /** The named slots of the gobo wheels of the control's fixtures (FR-405). */
@@ -1246,16 +1322,21 @@ const AMBER_GREEN = 0.75;
  * yellow follow the mixed colour (red, green and blue with white and amber
  * mixed in) as `colourExtras` derives them (FR-710).
  */
-// @req FR-407, FR-710
+// With rows, the server feeds what they say and mixes white and amber for
+// fixtures without such a channel.
+// @req FR-407, FR-710, FR-1239
 export function mixerMessages(
   control: Control,
   show: State,
   selection: number[],
   values: Partial<Record<MixerChannel, number>>,
 ): ClientMessage[] {
-  const pct = (v: number | undefined) =>
-    Math.round((Math.min(255, Math.max(0, v ?? 0)) / 255) * 1000) / 10;
+  const pct = partLevel;
   const parts = mixerChannels(control.mixer ?? "Rgb");
+  if (hasOutputRows(control)) {
+    const outputs = parts.map((p) => ({ output: OUTPUT_OF[p], level: pct(values[p]) }));
+    return [outputsMessage(control, outputs)];
+  }
   const r = pct(values.Red);
   const g = pct(values.Green);
   const b = pct(values.Blue);

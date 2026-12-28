@@ -540,3 +540,56 @@ fn a_colour_picker_has_rows_for_the_parts_its_colour_channels_add() {
     engine.set_layout(layout(picker)).unwrap();
     assert!(rows_of(&engine).is_empty());
 }
+
+// @req US-696, FR-1239, FR-1240, FR-1227
+#[test]
+fn a_mixer_mixes_white_and_amber_for_fixtures_without_them() {
+    let (mut engine, _) = rig();
+    let mut mixer = control(ControlKind::ColourMixer, Vec::new());
+    mixer.mixer = Some(MixerMode::Rgbaw);
+    engine.set_layout(layout(mixer)).unwrap();
+    engine.add_row("Desk", "F", front()).unwrap();
+    let value = |output, level| OutputValue { output, level };
+
+    engine
+        .set_control_outputs(
+            "F",
+            &[
+                value(RowOutput::Red, 0.0),
+                value(RowOutput::Green, 0.0),
+                value(RowOutput::Blue, 0.0),
+                value(RowOutput::White, 20.0),
+                value(RowOutput::Amber, 40.0),
+            ],
+        )
+        .unwrap();
+
+    // The pars have neither channel: amber is red and three quarters of green.
+    assert_eq!(
+        [dmx(&engine, 2), dmx(&engine, 3), dmx(&engine, 4)],
+        [153, 128, 51]
+    );
+}
+
+// @req US-697, FR-1245
+#[test]
+fn a_target_added_to_a_colour_picker_gets_a_row_for_every_part() {
+    let (mut engine, _) = rig();
+    let mut picker = control(ControlKind::ColourPicker, Vec::new());
+    picker.mixer = Some(MixerMode::Rgbw);
+    engine.set_layout(layout(picker.clone())).unwrap();
+
+    picker.targets = vec![front()];
+    engine.set_layout(layout(picker.clone())).unwrap();
+
+    let white = RowDrive::Output {
+        output: RowOutput::White,
+        attribute: Attribute::White,
+    };
+    assert_eq!(rows_of(&engine), [row(front(), white)]);
+
+    // A row the operator removed does not come back with the next edit.
+    engine.remove_row("Desk", "F", 0).unwrap();
+    engine.set_layout(layout(picker)).unwrap();
+    assert!(rows_of(&engine).is_empty());
+}

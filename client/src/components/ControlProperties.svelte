@@ -33,6 +33,7 @@
     duplicateControl,
     kindInfo,
     labelOf,
+    ownTargets,
     removeTarget,
     resizeControlBy,
     setColour,
@@ -45,7 +46,7 @@
   } from "../lib/pages";
   import { targetColour, typeName } from "../lib/livecard";
   import { applyRows, tickedTargets, type TargetList } from "../lib/linkpanel";
-  import { drivenByRows } from "../lib/rows";
+  import { isOutputControl, sameTarget } from "../lib/rows";
   import LinkRows from "./LinkRows.svelte";
   import {
     currentLevel,
@@ -101,6 +102,10 @@
   const behaviour = $derived(behaviourOf(control));
   /** A fader or knob says on rows what it drives (FR-1220). */
   const level = $derived(control.kind === "Fader" || control.kind === "Knob");
+  /** Faders, knobs, XY pads and colour mixers have the two lists of rows (FR-1234). */
+  const rowed = $derived(level || isOutputControl(control));
+  /** Positions and a colour picker link targets with a fixed meaning (FR-1242). */
+  const targetsOnly = $derived(control.kind === "Positions" || control.kind === "ColourPicker");
   const MIXER_MODES: MixerMode[] = ["Rgb", "Rgbw", "Rgba", "Rgbaw", "RgbawUv"];
   const COLOUR_NAMES = Object.keys(COLOURS) as ControlColour[];
 
@@ -126,7 +131,7 @@
   /** The picker sets the groups, fixtures and channels; other targets stay, send amounts stay with their targets (FR-433). */
   // @req FR-410, FR-433, FR-1236
   function applyPicked(links: Link[]) {
-    if (level) {
+    if (rowed) {
       onedit(updateControl(layout, page, index, applyRows(control, picking ?? "fixtures", links)));
       picking = undefined;
       return;
@@ -198,9 +203,16 @@
   const operated = $derived(
     level
       ? // Those that stand on no row, such as a palette dropped on a fader.
-        (drivenByRows(control) ? (control.targets ?? []) : targets).map((t, i) => ({ t, i }))
-      : targets.flatMap((t, i) => (PICKED.includes(t.type) ? [] : [{ t, i }])),
+        ownTargets(control).map((t, i) => ({ t, i }))
+      : ownTargets(control).flatMap((t, i) =>
+          PICKED.includes(t.type) || (rowed && t.type === "Effect") ? [] : [{ t, i }],
+        ),
   );
+  /** Removes a target that stands on a list of rows without rows of its own. */
+  function removeListed(target: Link) {
+    const at = ownTargets(control).findIndex((t) => sameTarget(t, target));
+    onedit(removeTarget(layout, page, index, at));
+  }
   const picked = $derived(targets.flatMap((t, i) => (PICKED.includes(t.type) ? [{ t, i }] : [])));
   /** Controls that show the box of fixtures and channels. */
   const reaching = $derived(
@@ -266,7 +278,7 @@
         {send}
         onset={(change) => onedit(setDisplay(layout, page, index, change))}
       />
-    {:else if control.kind !== "Label" && (!level || operated.length > 0)}
+    {:else if control.kind !== "Label" && (!(rowed || targetsOnly) || operated.length > 0)}
       <!-- @req FR-392, FR-393, FR-458 -->
       <div class="field">
         {#if hasLists}
@@ -347,8 +359,8 @@
             {/each}
           </select>
         {/if}
-        <!-- @req FR-1234: a fader or knob takes its targets by picker or drop only. -->
-        {#if !hasLists && !level}
+        <!-- @req FR-1234: these take their targets by picker or drop only. -->
+        {#if !hasLists && !rowed && !targetsOnly}
           <select
             class="add"
             aria-label="Add a target"
@@ -382,8 +394,16 @@
             Connection matrix
           </button>
         </div>
-        {#if level}
-          <LinkRows {layout} {control} {show} {send} list="fixtures" />
+        {#if rowed || targetsOnly}
+          <LinkRows
+            {layout}
+            {control}
+            {show}
+            {send}
+            list="fixtures"
+            fixed={targetsOnly ? fixed : null}
+            onremove={removeListed}
+          />
         {:else}
           <!-- @req FR-410, FR-424, FR-425 -->
           <div class="chips">
@@ -438,7 +458,7 @@
           Choose groups, fixtures, channels…
         </button>
 
-        {#if fixed && !level}
+        {#if fixed && !rowed && !targetsOnly}
           <!-- @req FR-415 -->
           <span class="fixed">Attribute: <strong>{fixed}</strong></span>
         {/if}
@@ -565,21 +585,21 @@
       </div>
     {/if}
 
-    {#if level}
+    {#if rowed}
       <!-- @req FR-1234, FR-1235 -->
       <div class="box">
         <div class="boxhead">
           <span class="caption">Effects</span>
         </div>
-        <LinkRows {layout} {control} {show} {send} list="effects" />
+        <LinkRows {layout} {control} {show} {send} list="effects" onremove={removeListed} />
         <button type="button" class="dashed" onclick={() => (picking = "effects")}>
           Choose effects…
         </button>
       </div>
     {/if}
 
-    {#if control.kind === "ColourMixer"}
-      <!-- @req FR-407 -->
+    {#if control.kind === "ColourMixer" || control.kind === "ColourPicker"}
+      <!-- @req FR-407, FR-1243 -->
       <label class="field">
         Colour channels
         <select
@@ -987,7 +1007,7 @@
 {#if picking}
   <TargetPicker
     {show}
-    chosen={level
+    chosen={rowed
       ? tickedTargets(control, picking)
       : targets.filter((t) => PICKED.includes(t.type))}
     title={`What “${labelOf(control, show)}” operates`}
