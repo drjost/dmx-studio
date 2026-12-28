@@ -241,3 +241,58 @@ describe("ping", () => {
     vi.useRealTimers();
   });
 });
+
+/** A worker whose ticks the test sends; browsers do not hold back its timer. */
+class FakeWorker {
+  static all: FakeWorker[] = [];
+  onmessage: (() => void) | null = null;
+  posted: unknown[] = [];
+  terminated = false;
+  constructor() {
+    FakeWorker.all.push(this);
+  }
+  postMessage(message: unknown) {
+    this.posted.push(message);
+  }
+  terminate() {
+    this.terminated = true;
+  }
+}
+
+describe("ping of a browser in the background", () => {
+  // @req FR-075, FR-076, FR-210
+  it("keeps pinging while the browser holds back the timers of the page", () => {
+    // The timers of the page are never advanced, as in a hidden tab.
+    vi.useFakeTimers();
+    FakeWorker.all = [];
+    vi.stubGlobal("Worker", FakeWorker);
+    new Connection("ws://x/ws", { state: () => {}, error: () => {}, status: () => {} });
+    const socket = FakeSocket.last;
+    socket.onopen?.();
+
+    for (const worker of FakeWorker.all) for (let i = 0; i < 3; i++) worker.onmessage?.();
+
+    expect(socket.sent).toEqual(Array(3).fill('{"type":"Ping"}'));
+    expect(FakeWorker.all.map((w) => w.posted)).toEqual([[1000]]);
+    socket.close();
+    expect(FakeWorker.all[0]?.terminated).toBe(true);
+    vi.useRealTimers();
+  });
+
+  // @req FR-075, FR-210
+  it("ticks from its worker at the interval it is given", async () => {
+    vi.useFakeTimers();
+    const scope = {
+      onmessage: null as ((event: { data: number }) => void) | null,
+      postMessage: vi.fn(),
+    };
+    vi.stubGlobal("self", scope);
+    await import("../src/lib/ticker.worker");
+
+    scope.onmessage?.({ data: 1000 });
+    vi.advanceTimersByTime(3000);
+
+    expect(scope.postMessage).toHaveBeenCalledTimes(3);
+    vi.useRealTimers();
+  });
+});

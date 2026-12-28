@@ -60,10 +60,28 @@ export function serverUrl(location: { protocol: string; host: string }): string 
   return `${scheme}//${location.host}/ws`;
 }
 
+/**
+ * Runs `tick` every `ms` milliseconds until the returned function is called,
+ * also while the browser is in the background: the clock is a worker, whose
+ * timers the browser does not hold back. A page that the browser suspends,
+ * as on a locked phone, stops ticking and counts as lost (ADR-0051).
+ */
+// @req FR-075, FR-210
+function every(ms: number, tick: () => void): () => void {
+  if (typeof Worker === "undefined") {
+    const timer = setInterval(tick, ms);
+    return () => clearInterval(timer);
+  }
+  const worker = new Worker(new URL("./ticker.worker.ts", import.meta.url), { type: "module" });
+  worker.onmessage = tick;
+  worker.postMessage(ms);
+  return () => worker.terminate();
+}
+
 export class Connection {
   private socket!: WebSocket;
   private status: Status = "connecting";
-  private pings: ReturnType<typeof setInterval> | undefined;
+  private stopPings: (() => void) | undefined;
 
   constructor(
     private readonly url: string,
@@ -87,8 +105,8 @@ export class Connection {
       }
       // @req FR-210
       // The server ends this device's flashes after 5 s without a ping (Q-196).
-      clearInterval(this.pings);
-      this.pings = setInterval(() => socket.send(JSON.stringify({ type: "Ping" })), PING_MS);
+      this.stopPings?.();
+      this.stopPings = every(PING_MS, () => socket.send(JSON.stringify({ type: "Ping" })));
     };
     socket.onmessage = (event: MessageEvent<string>) => {
       const message = JSON.parse(event.data) as ServerMessage;
@@ -118,7 +136,7 @@ export class Connection {
         this.handlers.library?.(message);
     };
     socket.onclose = () => {
-      clearInterval(this.pings);
+      this.stopPings?.();
       if (this.status === "connected") this.setStatus("outdated");
       setTimeout(() => this.open(), RETRY_MS);
     };

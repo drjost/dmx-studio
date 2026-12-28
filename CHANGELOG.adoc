@@ -59,6 +59,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Fixed
 
+* The master device no longer counts as lost, and the fallback look no longer starts, while its browser is minimised, covered or on another tab: the ping to the server is timed by a worker, which the browser does not slow down. A page that the browser suspends, as on a locked phone, still counts as lost (FR-075, FR-076, FR-210).
 * A Level fader on a group shows the group master that it drives, not the intensity of the fixtures; before, it jumped back to 0 while it was moved (FR-401, FR-541, FR-009).
 * Effects: switching between "In the show" and "Definitions" no longer moves the sub-views of the view bar, and the list of definitions is the left column (FR-1081, FR-1100).
 * The hints of the effect definition editor, the effect library and the empty stage plan name the buttons and places that exist today (FR-1100, FR-034).

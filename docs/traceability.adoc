@@ -348,7 +348,10 @@
 `+client/src/screens/SettingsScreen.svelte+` +
 `+server/src/web.rs+`
 |<<FR-075,FR-075>> |Fallback look on loss of the master device |implemented |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |<<TC-056,TC-056>> +
-`+server/tests/it/master_loss.rs+` |`+server/src/engine.rs+` +
+`+client/tests/connection.test.ts+` +
+`+server/tests/it/master_loss.rs+` |`+client/src/lib/connection.ts+` +
+`+client/src/lib/ticker.worker.ts+` +
+`+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-076,FR-076>> |Warn before the fallback look |implemented |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |<<TC-056,TC-056>> +
 `+client/tests/connection.test.ts+` +
@@ -662,6 +665,7 @@
 |<<FR-210,FR-210>> |End a flash when the device is lost |implemented |<<NEED-036,NEED-036>> |<<US-091,US-091>> |– |<<TC-066,TC-066>> +
 `+client/tests/connection.test.ts+` +
 `+server/tests/it/flash.rs+` |`+client/src/lib/connection.ts+` +
+`+client/src/lib/ticker.worker.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-211,FR-211>> |No flash during blackout |implemented |<<NEED-006,NEED-006>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+server/tests/it/flash.rs+` |`+server/src/engine.rs+`
