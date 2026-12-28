@@ -107,6 +107,7 @@ mod session;
 mod settings;
 mod setup_patch;
 mod signal_flow;
+mod source_mute;
 mod stageplan;
 mod startup;
 mod store;

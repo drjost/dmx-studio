@@ -1,0 +1,237 @@
+// Mute of a Live control or an effect instance on the Live control, in the
+// Signal flow and in Effects (US-705, ADR-0137).
+import { flushSync, mount, unmount } from "svelte";
+import { afterEach, describe, expect, it } from "vitest";
+import LiveControl from "../src/components/LiveControl.svelte";
+import SignalFlow from "../src/SignalFlow.svelte";
+import SignalFlowByControl from "../src/SignalFlowByControl.svelte";
+import FlowPhoneChannel from "../src/components/FlowPhoneChannel.svelte";
+import EffectsScreen from "../src/screens/EffectsScreen.svelte";
+import PhoneEffects from "../src/phone/PhoneEffects.svelte";
+import { isSource } from "../src/lib/mute";
+import { forgetSearches } from "../src/lib/viewbar";
+import type { ScreenContext } from "../src/screens/context";
+import type { ClientMessage } from "../src/protocol/ClientMessage";
+import type { Control } from "../src/protocol/Control";
+import type { State } from "../src/protocol/State";
+import { desk, flows } from "./fixtures/bycontrol";
+import { channel, flowReport, flowShow, source } from "./fixtures/flow";
+import { make, state } from "./fixtures/effectscreen";
+import { liveProps } from "./fixtures/props.svelte";
+import { show } from "./fixtures/show";
+import { all, button, click, must, text } from "./fixtures/dom";
+
+let mounted: ReturnType<typeof mount> | undefined;
+let sent: ClientMessage[] = [];
+const send = (m: ClientMessage) => void sent.push(m);
+
+afterEach(async () => {
+  if (mounted) await unmount(mounted);
+  mounted = undefined;
+  sent = [];
+  document.body.innerHTML = "";
+  localStorage.clear();
+  forgetSearches();
+});
+
+const fader: Control = {
+  name: "Front",
+  kind: "Fader",
+  x: 1,
+  y: 1,
+  w: 1,
+  h: 3,
+  rows: [
+    {
+      target: { type: "Group", name: "Front" },
+      drive: { type: "Attribute", attribute: "Intensity" },
+      send: 100,
+    },
+  ],
+};
+
+function rig(controls: Control[], patch: Partial<State> = {}): State {
+  return show({
+    layouts: [{ name: "Desk", columns: 8, rows: 6, pages: [{ name: "Show", controls }] }],
+    ...patch,
+  });
+}
+
+function live(control: Control, patch: Partial<State> = {}) {
+  mounted = mount(LiveControl, {
+    target: document.body,
+    props: { control, show: rig([control], patch), selection: [], send },
+  });
+  flushSync();
+}
+
+const badge = (within: ParentNode = document) => within.querySelector('[aria-label="muted"]');
+
+describe("mute on the Live control", () => {
+  // @req US-705, FR-1282
+  it("offers a small M that mutes the control", () => {
+    live(fader);
+    const mute = button("Mute Front");
+    expect([text(mute), mute.getAttribute("aria-pressed")]).toEqual(["M", "false"]);
+    click("Mute Front");
+    expect(sent).toContainEqual({ type: "SetControlMute", control: "Front", on: true });
+  });
+
+  // @req US-705, FR-1282, FR-1284
+  it("shows a muted control dimmed with its badge and unmutes it", () => {
+    live({ ...fader, muted: true });
+    expect(document.querySelector(".muted")).not.toBeNull();
+    expect(document.querySelector('input[type="range"]')).not.toBeNull();
+    click("Mute Front");
+    expect(sent).toContainEqual({ type: "SetControlMute", control: "Front", on: false });
+  });
+
+  // @req US-705, FR-1278
+  it("offers no mute on a control that is no source", () => {
+    const button: Control = { name: "Go", kind: "Button", x: 1, y: 1, w: 1, h: 1 };
+    const tempo: Control = {
+      ...fader,
+      name: "Pace",
+      rows: [{ target: { type: "Effect", name: "Beat" }, drive: { type: "Speed" }, send: 100 }],
+    };
+    const crossfader: Control = { name: "X", kind: "Crossfader", x: 1, y: 1, w: 3, h: 1 };
+    const fed = state([
+      make({ inputs: { Level: { type: "Control", control: "X" } } }),
+    ]) as State;
+    expect(isSource(rig([button]), button)).toBe(false);
+    expect(isSource(rig([tempo]), tempo)).toBe(false);
+    expect(isSource(rig([crossfader]), crossfader)).toBe(false);
+    expect(isSource(fed, crossfader)).toBe(true);
+    expect(isSource(rig([fader]), fader)).toBe(true);
+    live(button);
+    expect(document.querySelector('[aria-label="Mute Go"]')).toBeNull();
+  });
+});
+
+describe("mute in the Signal flow", () => {
+  const report = () => {
+    const found = flowReport();
+    found.fixtures[1]!.channels[0] = channel("Intensity", 41, 30, [
+      source("Fader 1", "Muted", 80),
+      source("Fader 9", "Counts", 30),
+    ]);
+    return found;
+  };
+  const mutedShow = () => {
+    const found = flowShow();
+    const control = found.layouts[0]!.pages[0]!.controls[0]!;
+    control.muted = true;
+    control.targets = [{ type: "Group", name: "Front wash" }];
+    return found;
+  };
+
+  // @req US-705, FR-1281, FR-1284
+  it("shows a muted row in its place, dimmed with a badge, and mutes from the row", () => {
+    mounted = mount(SignalFlow, {
+      target: document.body,
+      props: {
+        show: mutedShow(),
+        send,
+        report: report(),
+        connected: true,
+        phone: false,
+        open: () => {},
+      },
+    });
+    flushSync();
+    all('button[aria-label^="Show the sources"], button[aria-expanded="false"]').forEach((b) =>
+      (b as HTMLElement).click(),
+    );
+    flushSync();
+    const rows = all("li.source.muted");
+    expect(rows.length).toBeGreaterThan(0);
+    const row = rows[0] as HTMLElement;
+    expect(text(row)).toContain("muted");
+    click("Mute Fader 1", row);
+    expect(sent).toContainEqual({ type: "SetControlMute", control: "Fader 1", on: false });
+  });
+
+  // @req US-705, FR-1281
+  it("offers the toggle on the source rows of the phone", () => {
+    mounted = mount(FlowPhoneChannel, {
+      target: document.body,
+      props: {
+        show: mutedShow(),
+        fixture: 2,
+        channel: report().fixtures[1]!.channels[0]!,
+        open: true,
+        ontoggle: () => {},
+        send,
+      } as never,
+    });
+    flushSync();
+    click("Mute Fader 9");
+    expect(sent).toContainEqual({ type: "SetControlMute", control: "Fader 9", on: true });
+  });
+
+  // @req US-705, FR-1281, FR-1284
+  it("offers the toggle in the head of each card of a control in By control", () => {
+    const show = desk();
+    show.layouts[0]!.pages[0]!.controls[0]!.muted = true;
+    mounted = mount(SignalFlowByControl, {
+      target: document.body,
+      props: liveProps({
+        show,
+        send,
+        connected: true,
+        report: { query: { Fixtures: { fixtures: [1, 2, 3] } }, fixtures: flows() },
+        onopenfixture: () => {},
+      }),
+    });
+    flushSync();
+    const card = must(document.querySelector('article[aria-label="Fader 1"]'));
+    expect(card.classList.contains("muted")).toBe(true);
+    click("Mute Fader 1", card);
+    expect(sent).toContainEqual({ type: "SetControlMute", control: "Fader 1", on: false });
+  });
+});
+
+const effects = () => state([make({ muted: true }), make({ name: "Other" })]);
+
+function context(patch: Partial<ScreenContext> = {}): ScreenContext {
+  return {
+    show: effects(),
+    send,
+    layout: "wide",
+    width: 1440,
+    height: 900,
+    panels: "side",
+    selection: [],
+    select: () => {},
+    open: () => {},
+    connected: true,
+    section: undefined,
+    ...patch,
+  } as unknown as ScreenContext;
+}
+
+describe("mute in Effects", () => {
+  // @req US-705, FR-1283, FR-1284
+  it("mutes an instance from its row and dims its row and tree entry", () => {
+    mounted = mount(EffectsScreen, { target: document.body, props: { ctx: context() } });
+    flushSync();
+    const row = must(document.querySelector('article[aria-label="Wash chase"]'));
+    expect(row.classList.contains("muted")).toBe(true);
+    const entry = must(document.querySelector('[data-instance="Wash chase"]'));
+    expect(entry.classList.contains("muted")).toBe(true);
+    expect(badge(entry)).not.toBeNull();
+    expect(badge(must(document.querySelector('[data-instance="Other"]')))).toBeNull();
+    click("Mute Other");
+    click("Mute Wash chase");
+    expect(sent).toContainEqual({ type: "SetEffectMute", instance: "Other", on: true });
+    expect(sent).toContainEqual({ type: "SetEffectMute", instance: "Wash chase", on: false });
+  });
+
+  // @req US-705, FR-1283
+  it("offers the toggle on the instance rows of the phone", () => {
+    mounted = mount(PhoneEffects, { target: document.body, props: { ctx: context() } });
+    flushSync();
+    click("Mute Wash chase");
+    expect(sent).toContainEqual({ type: "SetEffectMute", instance: "Wash chase", on: false });
+  });
+});

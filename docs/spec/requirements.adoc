@@ -11637,7 +11637,8 @@ Source:: drjost, 2026-12-27 (review remark 6: "it is no longer its own view"); t
 
 [#FR-1278]
 === FR-1278: A muted source contributes nothing
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>, <<NEED-044>>
 Priority:: should
 
@@ -11655,7 +11656,8 @@ Source:: drjost, 2026-12-27 (review remark 7: "a muted source contributes nothin
 
 [#FR-1279]
 === FR-1279: A muted source keeps its state
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>
 Priority:: should
 
@@ -11667,7 +11669,8 @@ Source:: drjost, 2026-12-27 (review remark 7: "its position or running state sta
 
 [#FR-1280]
 === FR-1280: Unmute a source
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>
 Priority:: should
 
@@ -11679,7 +11682,8 @@ Source:: drjost, 2026-12-27 (review remark 7); Q-649 (at once, no fade)
 
 [#FR-1281]
 === FR-1281: Mute in the Signal flow
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>, <<NEED-044>>
 Priority:: should
 
@@ -11694,7 +11698,8 @@ Source:: drjost, 2026-12-27 (review remark 7: "on Signal flow source rows (By fi
 
 [#FR-1282]
 === FR-1282: Mute on the Live control
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>, <<NEED-015>>
 Priority:: should
 
@@ -11709,7 +11714,8 @@ Source:: drjost, 2026-12-27 (review remark 7: "on the Live control itself (e.g. 
 
 [#FR-1283]
 === FR-1283: Mute on an effect instance
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>, <<NEED-070>>
 Priority:: should
 
@@ -11724,7 +11730,8 @@ Source:: drjost, 2026-12-27 (review remark 7: "on each instance row in the Effec
 
 [#FR-1284]
 === FR-1284: Show a muted source
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>, <<NEED-044>>
 Priority:: should
 
