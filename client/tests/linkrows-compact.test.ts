@@ -1,0 +1,80 @@
+import { flushSync, mount, unmount } from "svelte";
+import { afterEach, describe, expect, it } from "vitest";
+import LinkRows from "../src/components/LinkRows.svelte";
+import source from "../src/components/LinkRows.svelte?raw";
+import type { Control } from "../src/protocol/Control";
+import type { LinkRow } from "../src/protocol/LinkRow";
+import { must } from "./fixtures/dom";
+import { show } from "./fixtures/show";
+
+let mounted: ReturnType<typeof mount> | undefined;
+afterEach(async () => {
+  if (mounted) await unmount(mounted);
+  mounted = undefined;
+  document.body.innerHTML = "";
+});
+
+function render(rows: LinkRow[], kind: Control["kind"] = "Fader") {
+  const control: Control = { name: "Level", kind, x: 1, y: 1, w: 1, h: 2, rows };
+  mounted = mount(LinkRows, {
+    target: document.body,
+    props: {
+      layout: { name: "Desk", columns: 8, rows: 6, pages: [] },
+      control,
+      show: show(),
+      list: rows[0]?.target.type === "Effect" ? "effects" : "fixtures",
+      send: () => undefined,
+    },
+  });
+  flushSync();
+  return must(document.querySelector<HTMLElement>(".target"));
+}
+
+describe("link rows in the 340 px panel", () => {
+  // @req US-873, FR-1530
+  it("keeps system choices, amount and icon actions on one line", () => {
+    const target = { type: "Group", name: "Pars" } as const;
+    const group = render([{ target, drive: { to: "GroupMaster" }, send: 75 }]);
+    const line = must(group.querySelector<HTMLElement>(".line"));
+    expect(must(line.querySelector<HTMLSelectElement>(".drive")).selectedOptions[0]?.text).toBe(
+      "Group master",
+    );
+    expect(line.textContent).not.toContain("send");
+    expect(must(line.querySelector<HTMLInputElement>(".send input")).value).toBe("75");
+    expect(must(line.querySelector<HTMLElement>(".send")).textContent).toContain("%");
+    expect(must(line.querySelector<HTMLElement>(".send")).title).toBe("Send amount");
+    const actions = [...line.querySelectorAll<HTMLButtonElement>("button")];
+    expect(actions.map((button) => button.textContent?.trim())).toEqual(["⧉", "×"]);
+    expect(actions.map((button) => button.title)).toEqual(["Duplicate", "Remove"]);
+    expect(actions.map((button) => button.getAttribute("aria-label"))).toEqual([
+      "Duplicate Pars · Group master",
+      "Remove Pars · Group master",
+    ]);
+    expect(source).toMatch(/\.line \{[^}]*flex-wrap: nowrap;/);
+    expect(source).toMatch(/\.head \{[^}]*white-space: nowrap;/);
+  });
+
+  // @req US-873, FR-1530
+  it("shows Channel value in full without a send amount", () => {
+    const target = { type: "Group", name: "Pars" } as const;
+    const group = render([{ target, drive: { to: "ChannelValue" } }]);
+    const line = must(group.querySelector<HTMLElement>(".line"));
+    expect(must(line.querySelector<HTMLSelectElement>(".drive")).selectedOptions[0]?.text).toBe(
+      "Channel value",
+    );
+    expect(line.querySelector(".send")).toBeNull();
+  });
+
+  // @req US-873, FR-1530
+  it("shortens an operator name and keeps its full text in tooltips", () => {
+    const name = "Centre tilt of the big circle";
+    const target = { type: "Effect", name: "Circle effect with a long name" } as const;
+    const group = render([{ target, drive: { to: "Input", name } }], "Knob");
+    const drive = must(group.querySelector<HTMLSelectElement>(".drive"));
+    expect(drive.selectedOptions[0]?.text).toContain("…");
+    expect(drive.title).toContain(name);
+    const head = must(group.querySelector<HTMLElement>(".head strong"));
+    expect(head.title).toBe(target.name);
+    expect(source).toMatch(/\.drive \{[^}]*min-width: 0;/);
+  });
+});

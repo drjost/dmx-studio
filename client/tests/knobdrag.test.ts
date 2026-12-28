@@ -2,7 +2,7 @@
 import { flushSync, mount, unmount } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import LiveControl from "../src/components/LiveControl.svelte";
-import source from "../src/components/LiveControl.svelte?raw";
+import cardSource from "../src/components/LiveCard.svelte?raw";
 import type { ClientMessage } from "../src/protocol/ClientMessage";
 import type { Control } from "../src/protocol/Control";
 import type { State } from "../src/protocol/State";
@@ -41,7 +41,7 @@ function knob(patch: Partial<Control> = {}, at = 20, state: Partial<State> = {})
     },
   });
   flushSync();
-  const dial = must(document.querySelector<HTMLElement>('[role="slider"]'));
+  const dial = must(document.querySelector<HTMLElement>('.live.Knob .frame[role="slider"]'));
   // jsdom knows no active pointer for an event made by a test.
   dial.setPointerCapture = () => {};
   return { dial, sent };
@@ -77,9 +77,9 @@ describe("a knob card", () => {
   it("shows the dial with its name and value and no fader", () => {
     const { dial } = knob();
     expect(all("input")).toEqual([]);
-    expect(document.querySelector(".knob svg")).not.toBeNull();
-    expect(text(document.querySelector(".knob .name"))).toContain("Speed");
-    expect(text(document.querySelector(".knob .value"))).toContain("20");
+    expect(document.querySelector(".live.Knob .dial svg")).not.toBeNull();
+    expect(text(document.querySelector(".live.Knob .cardtitle"))).toContain("Speed");
+    expect(text(document.querySelector(".live.Knob .val"))).toContain("20");
     expect(dial.getAttribute("aria-label")).toBe("Speed");
     expect(dial.getAttribute("aria-valuemin")).toBe("0");
     expect(dial.getAttribute("aria-valuemax")).toBe("100");
@@ -88,6 +88,15 @@ describe("a knob card", () => {
 });
 
 describe("a drag on a knob", () => {
+  // @req US-707, FR-1287, FR-1288
+  it("starts on the card title and continues over its value", () => {
+    const { dial, sent } = knob();
+    mouse(must(dial.querySelector(".cardtitle")), "pointerdown", 300);
+    mouse(must(dial.querySelector(".val")), "pointermove", 200);
+    expect(value(dial)).toBe(70);
+    expect(levels(sent)).toEqual([70]);
+  });
+
   // @req US-707, FR-1288
   it("changes the value by the full travel over 200 px, up raises", () => {
     const { dial, sent } = knob();
@@ -162,7 +171,7 @@ describe("a drag on a knob", () => {
     const down = mouse(dial, "pointerdown", 300);
     expect(captured).toHaveLength(1);
     expect(down.defaultPrevented).toBe(true);
-    expect(/\n {2}\.knob \{[^}]*touch-action: none;/.test(source)).toBe(true);
+    expect(/\.live\.Knob \.frame \{[^}]*touch-action: none;/.test(cardSource)).toBe(true);
     mouse(dial, "pointerleave", 200);
     mouse(dial, "pointermove", 200);
     expect(value(dial)).toBe(70);
