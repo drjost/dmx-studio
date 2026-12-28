@@ -13814,3 +13814,207 @@ The Session page is hidden (FR-1260), so the action does not open it.
 Refines FR-1262, which carries the other Session links out as before.
 
 Source:: drjost, 2026-12-28 (PR #162: "Do nothing, marked", in chat with the coordinator); Q-833
+
+== Container image (Docker) as a release target
+
+drjost's decision of 2026-12-28 (in chat with the coordinator: "yes prepare
+v0.1.0 after the merges, add new target docker", after asking for a "docker
+version for rpi5"). One multi-platform image for linux/arm64 (Raspberry Pi 4
+and 5 with 64-bit Raspberry Pi OS) and linux/amd64, made from the Linux
+programs that the release already builds (ADR-0021). How it is distributed
+is ADR-0180 (proposed). Open choices: Q-840, Q-841.
+
+[#NFR-140]
+=== NFR-140: Container image platforms
+Status:: draft
+Quality:: flexibility
+Traces to:: <<NEED-002>>, <<NEED-017>>
+Priority:: should
+
+The system shall provide the server as one container image for linux/arm64
+and linux/amd64, so that the same `docker run` command starts the matching
+program on 64-bit Raspberry Pi OS on a Raspberry Pi 4 or 5 and on 64-bit
+Debian 13 on a PC.
+
+There is no image for 32-bit Raspberry Pi OS (linux/arm/v7), as there is no
+32-bit program (ADR-0021). Linux hosts only: Docker Desktop on Windows and
+macOS does not pass broadcast and multicast to the venue network (FR-1576).
+Extends NFR-007; the programs of NFR-007 stay the main way to run the server.
+
+Source:: drjost, 2026-12-28 (in chat with the coordinator: "add new target docker"; "docker version for rpi5")
+
+[#FR-1570]
+=== FR-1570: A container image in every release
+Status:: draft
+Traces to:: <<NFR-140>>, <<NEED-002>>
+Priority:: should
+
+When the release workflow runs for a tag `vX.Y.Z`, the release workflow shall
+build one multi-platform container image for linux/arm64 and linux/amd64 from
+the `linux-aarch64` and `linux-x86_64` server programs built in the same run,
+without compiling the server again, and push it to `ghcr.io/drjost/dmx-studio`
+with the tags `X.Y.Z` and `latest`.
+
+The programs in the image are byte for byte those in the release archives.
+Whether the GitHub release waits for the image is Q-841.
+
+Source:: drjost, 2026-12-28 (in chat with the coordinator); ADR-0180
+
+[#FR-1571]
+=== FR-1571: A small base image
+Status:: draft
+Traces to:: <<NFR-140>>, <<NEED-002>>
+Priority:: should
+
+The container image shall contain only Debian 13 slim (`debian:trixie-slim`),
+the init program `tini` from Debian, the server program and the files of
+FR-1574, with the image of each platform at most 60 MB compressed.
+
+Debian 13 is a platform of NFR-007 and has the glibc 2.39 or newer that the
+Linux programs need (ADR-0021). Why not Alpine or distroless: ADR-0180.
+
+Source:: agent, 2026-12-28 (spec of the Docker target); ADR-0180
+
+[#FR-1572]
+=== FR-1572: The data folder on a volume
+Status:: draft
+Traces to:: <<NFR-140>>, <<NEED-003>>
+Priority:: should
+
+The container image shall keep the show file at `/data/dmx-studio-show.db`
+and the project folder at `/data/projects`, declare `/data` as a volume and
+run the server as an unprivileged user with user and group ID 1000 who owns
+`/data`, so that the show, the imported fixture library and the device
+settings stay when the container is replaced by one of a newer image.
+
+The image sets `DMX_STUDIO_SHOW=/data/dmx-studio-show.db`; the project folder
+follows the show file. User ID 1000 is the first user of Raspberry Pi OS, so a
+bind-mounted folder in that user's home works without `chown`; the user is
+pending Q-840.
+
+Source:: agent, 2026-12-28 (spec of the Docker target); Q-840
+
+[#FR-1573]
+=== FR-1573: The ports of the container
+Status:: draft
+Traces to:: <<NFR-140>>, <<NEED-002>>
+Priority:: should
+
+The container image shall declare port 8080/tcp, the web port of the user
+interface, as exposed.
+
+The README section of FR-1576 lists every port the server uses: 8080/tcp for
+the user interface (changeable as FR-045 says), 6454/udp for Art-Net and node
+discovery, 5568/udp for sACN and 5353/udp for the mDNS announcement of FR-050.
+
+Source:: agent, 2026-12-28 (spec of the Docker target)
+
+[#FR-1574]
+=== FR-1574: Licence files in the image
+Status:: draft
+Traces to:: <<NEED-083>>, <<NFR-140>>
+Priority:: must
+
+The container image shall contain `THIRD_PARTY_LICENSES.txt`, `LICENSE` and
+`README.adoc` of the release in the folder `/usr/share/doc/dmx-studio/`.
+
+The image passes the program on, like an archive does (FR-1303). The Debian
+packages of the base image bring their own notices in `/usr/share/doc`.
+Refines FR-1303.
+
+Source:: agent, 2026-12-28 (spec of the Docker target)
+
+[#FR-1575]
+=== FR-1575: Labels of the image
+Status:: draft
+Traces to:: <<NEED-083>>, <<NFR-140>>
+Priority:: should
+
+The container image shall carry the OCI labels
+`org.opencontainers.image.source` (`https://github.com/drjost/dmx-studio`),
+`org.opencontainers.image.version` (`X.Y.Z`),
+`org.opencontainers.image.licenses` (`MIT`),
+`org.opencontainers.image.revision` (the commit of the tag),
+`org.opencontainers.image.title` (`dmx-studio`) and
+`org.opencontainers.image.description`, on each platform image and as
+annotations on the multi-platform index.
+
+The source label links the package on GitHub to the repository. The index
+annotations let GitHub show the description of a multi-platform image.
+
+Source:: agent, 2026-12-28 (spec of the Docker target)
+
+[#FR-1576]
+=== FR-1576: Run the image with the host network
+Status:: draft
+Traces to:: <<NFR-140>>, <<NEED-017>>
+Priority:: should
+
+The README shall have a section "Docker" with a `docker run` command and a
+Docker Compose file that start the image with the host network
+(`--network host`, `network_mode: host`), a volume for `/data` and the restart
+policy `unless-stopped`, and that state why: Art-Net and sACN broadcast and
+multicast, node discovery and the mDNS announcement do not pass the address
+translation of a bridged Docker network.
+
+The section also says: Linux hosts with a 64-bit system only (NFR-140); the
+restart policy takes the place of `--install-autostart`, which does nothing
+useful in a container; the fallback Wi-Fi is not available in a container
+(FR-1578); the user interface opens at `http://<host>:8080`; the ports are
+those of FR-1573.
+
+Source:: drjost, 2026-12-28 (in chat with the coordinator); ADR-0180
+
+[#FR-1577]
+=== FR-1577: The container stops at once
+Status:: draft
+Traces to:: <<NFR-140>>, <<NEED-003>>
+Priority:: should
+
+When Docker stops the container, the system shall end the server within 2
+seconds of the stop signal and lose no change older than 1 second (NFR-006).
+
+The server as process 1 of a container ignores SIGTERM, so `docker stop` would
+wait 10 s and then kill it. `tini` (FR-1571) forwards the signal.
+
+Source:: agent, 2026-12-28 (spec of the Docker target)
+
+[#FR-1578]
+=== FR-1578: Say that the fallback Wi-Fi is not available
+Status:: draft
+Traces to:: <<NEED-017>>, <<NFR-140>>
+Priority:: should
+
+Where NetworkManager is not available to the server, such as in a container,
+the system shall open no hotspot, print "Fallback Wi-Fi not available:
+NetworkManager not found" once at start, and show in the section "Fallback
+Wi-Fi" of Settings that the fallback Wi-Fi is not available on this computer
+in place of the text that it opens on a Raspberry Pi, without an error
+message.
+
+NetworkManager counts as available when `nmcli networking connectivity check`
+runs and exits with 0 at start. Today the server finds out only 2 minutes
+after start and then gives up silently (FR-138), and in a container with the
+host network it still sees the host's Wi-Fi adapter, so it prints a hotspot
+password (FR-1319) for a hotspot that never opens. Settings still shows the
+password and lets the operator set it, for when the show file moves to a computer with
+NetworkManager. The same applies to a Debian computer without
+NetworkManager. Refines FR-138 and FR-1319.
+
+Source:: drjost, 2026-12-28 (in chat with the coordinator: the hotspot is a stated limit of the container); agent (behaviour without NetworkManager checked in server/src/hotspot.rs)
+
+[#FR-1579]
+=== FR-1579: Start the image before it is pushed
+Status:: draft
+Traces to:: <<NFR-140>>, <<NEED-002>>
+Priority:: should
+
+If the image of a platform, started by the release workflow with the host
+network and an empty `/data` volume before the push, does not serve the start
+page on port 8080 within 60 seconds, then the release workflow shall fail
+without pushing the container image.
+
+Every platform image is started before the push. Like `.github/scripts/smoke-server.sh` for the programs (ADR-0021). The arm64
+image runs under emulation if the job runs on an x86-64 runner (ADR-0180).
+
+Source:: agent, 2026-12-28 (spec of the Docker target); TC-360

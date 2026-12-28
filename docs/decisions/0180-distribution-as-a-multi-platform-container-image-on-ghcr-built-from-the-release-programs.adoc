@@ -1,0 +1,106 @@
+[#ADR-0180]
+= ADR-0180: Distribution as a multi-platform container image on GHCR, built from the release programs on Debian 13 slim, run with the host network
+:status: accepted
+:date: 2026-12-28
+:decision-makers: drjost (accepted 2026-12-28)
+
+Status:: {status}
+Traces to:: <<NFR-140>>, <<FR-1570>>, <<FR-1571>>, <<FR-1572>>, <<FR-1576>>, <<FR-1577>>, <<FR-1578>>, <<FR-1579>>, <<NFR-007>>, <<ADR-0021>>, <<ADR-0139>>
+Affects existing items:: <<FR-138>>, <<FR-1319>> (refined by FR-1578: say that the fallback Wi-Fi is not available); release workflow `.github/workflows/release.yml` (new job, `packages: write`)
+
+== Context and problem statement
+
+drjost decided on 2026-12-28 to add a Docker target to the first release
+v0.1.0, after asking for a "docker version for rpi5". Releases offer one
+program per platform (ADR-0021); a Raspberry Pi 5 runs the `linux-aarch64`
+program. Many Pi owners run their services with Docker and expect
+`docker compose up` with an image that updates by tag. Where is the image
+published, what is it built on and from, and how does it reach the venue
+network? This changes how dmx-studio is distributed, so drjost accepts it.
+
+== Decision drivers
+
+* NFR-140: one image for linux/arm64 (Raspberry Pi 4 and 5) and linux/amd64.
+* Art-Net and sACN use broadcast and multicast; node discovery (FR-085) and mDNS (FR-050) too.
+* NEED-083: pass the program on with its notices (FR-1303, FR-1574).
+* No new secret or account to maintain; no new dependency in the program.
+* Release time and cost: the repository is public, runners are free; native ARM runners exist (`ubuntu-24.04-arm`).
+* The program of the image is the one that was tested (ADR-0021 smoke test).
+
+== Considered options
+
+=== Registry
+
+. *GitHub Container Registry (GHCR)*, `ghcr.io/drjost/dmx-studio`.
+. *Docker Hub*, `docker.io/drjost/dmx-studio`.
+. Both.
+
+=== Base image
+
+. *Debian 13 slim* (`debian:trixie-slim`), about 30 MB compressed.
+. Alpine Linux: about 4 MB, but musl; the Linux programs are built for glibc, so the server would need a second, musl build.
+. Distroless (`gcr.io/distroless/cc-debian12`): about 25 MB, no shell, but Debian 12 has glibc 2.36, older than the 2.39 the programs need (ADR-0021); a Debian 13 variant is not yet the default.
+. `scratch`: needs a fully static (musl) program, the same second build as Alpine.
+
+=== Program in the image
+
+. *Copy the release programs* (`linux-aarch64`, `linux-x86_64`) of the same run into the image.
+. Multi-stage build: compile client and server inside a `rust` image per platform with buildx.
+
+=== Network
+
+. *Host network* (`--network host`, `network_mode: host`).
+. Bridged network with published ports (`-p 8080:8080 -p 6454:6454/udp ...`).
+. macvlan: the container gets its own address in the venue network.
+
+=== How the multi-platform image is made
+
+. *One job on `ubuntu-latest` with QEMU and buildx*: the Dockerfile only copies files and creates a user, so emulation costs seconds.
+. One job per platform on native runners (`ubuntu-latest`, `ubuntu-24.04-arm`), push by digest, then a merge job writes the index.
+
+== Decision outcome
+
+Recommended, one per question:
+
+* *Registry: GHCR*, because the workflow logs in with its own `GITHUB_TOKEN`
+  (`permissions: packages: write`), so no account, secret or token rotation is
+  needed; the package links to the repository by the source label (FR-1575);
+  pulls of public images are free and not rate-limited for anonymous users
+  the way Docker Hub is. Docker Hub can be added later as a second tag.
+* *Base: Debian 13 slim*, because Debian 13 is already a platform of NFR-007
+  with a new enough glibc, the release programs run unchanged, it has `tini`
+  as a package (FR-1577) and a shell for diagnosis, and it stays within 60 MB
+  (FR-1571). Alpine and scratch would need a second build that was never
+  tested; distroless lacks the glibc today.
+* *Program: the release programs*, because the image then holds exactly the
+  program that passed the smoke test and is in the archives; a multi-stage
+  Rust build would compile the server twice more (about 15 minutes for arm64
+  under QEMU) and could differ from the archives.
+* *Network: host*, because broadcast, multicast, ArtPoll replies to the
+  sender and mDNS do not pass Docker's address translation; with a bridged
+  network Art-Net reaches no node and no node is found. macvlan works but needs
+  network-specific settings that a venue operator should not have to make.
+* *Build: one job with QEMU*, because the Dockerfile has no compile step;
+  native runners pay off only for a multi-stage build. The smoke test of
+  FR-1579 runs the arm64 image under QEMU too.
+
+=== Consequences
+
+* Good, because a Pi owner runs `docker compose up -d` and updates with `docker compose pull`; the show stays on the `/data` volume.
+* Good, because no new secret, account or program dependency; the notices are in the image (FR-1574).
+* Bad, because the fallback hotspot does not work in a container: NetworkManager on the host is not reachable from it. The system says so instead of failing (FR-1578).
+* Bad, because the host network gives the container the host's network stack: port 8080 must be free on the host, and only Linux hosts work (NFR-140).
+* Bad, because GHCR makes a new package private: drjost sets the package `dmx-studio` to public once after the first push (package settings on GitHub).
+* Neutral: the release takes about 2 minutes longer.
+
+=== Confirmation
+
+FR-1579 in the release workflow starts every platform image before it is
+pushed; TC-360 on a Raspberry Pi 5 and a Debian PC; `docker image inspect`
+shows the labels of FR-1575; the image size is read from GHCR (FR-1571).
+
+== More information
+
+* Hotspot in a container: would need the host's D-Bus socket mounted and `nmcli` in the image; not planned.
+* Docker Hub, a `X.Y` tag or a 32-bit image: revisit when users ask.
+* Open: Q-840 (user in the container), Q-841 (does the release wait for the image).
