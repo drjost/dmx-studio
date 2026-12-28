@@ -1,6 +1,6 @@
 [#US-701]
 = US-701: Rename a group in place
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1264>>, <<FR-1265>>, <<FR-1266>>
 
 As a lighting operator, I want to rename a group right where its name is in

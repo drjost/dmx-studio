@@ -183,7 +183,7 @@ export function applyMessage(
  */
 // @req FR-940
 export function checkName(
-  kind: "palette" | "colour",
+  kind: "palette" | "colour" | "group",
   typed: string,
   current: string,
   taken: string[],

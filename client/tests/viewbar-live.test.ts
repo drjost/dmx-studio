@@ -87,17 +87,17 @@ const pointer = (target: Element, type: string) => {
 
 describe("the view bar of Live", () => {
   // @req US-644, FR-1080, FR-1081, FR-1090, FR-1094
-  it("holds the pages, Session, Edit page, Connections and the panel toggles", () => {
+  it("holds the pages, Edit page, the menu and the panel toggles", () => {
     const { opened } = open(LiveScreen);
     expect(all(".viewbar")).toHaveLength(1);
     expect(zones()).toEqual(["tabs", "actions", "menu", "right"]);
-    expect(names("tabs")).toEqual(["Show", "Page 2", "Session"]);
+    expect(names("tabs")).toEqual(["‹", "Show", "Page 2", "›"]);
     expect(names("actions")).toEqual(["Edit page"]);
     expect(names("right")).toEqual(["Scenes", "Palettes · Brand", "Position"]);
     // The masters stay in their strip, without a toggle (FR-380).
     expect(document.body.textContent).toContain("Blackout");
     expect(bar().textContent).not.toContain("Blackout");
-    press(must(menu()[0]));
+    press(must(menu().find((m) => text(m) === "Connections")));
     expect(opened).toEqual(["Connections"]);
   });
 
@@ -130,17 +130,8 @@ describe("the view bar of Live", () => {
   });
 
   // @req US-644, FR-1082, FR-1094
-  it("shows bar, beat, BPM and Launch on the Session page and keeps the sub-view", async () => {
+  it("keeps the sub-view", async () => {
     open(LiveScreen);
-    click("Session", bar());
-    const status = zone("status");
-    expect(status.querySelector('[aria-label^="Bar "]')).not.toBeNull();
-    expect(status.querySelector('[aria-label="Tempo in beats per minute"]')).not.toBeNull();
-    expect(status.querySelector('[aria-label="Launch quantisation"]')).not.toBeNull();
-    expect(zones()).not.toContain("actions");
-    await leave();
-    open(LiveScreen);
-    expect(button("Session").getAttribute("aria-selected")).toBe("true");
     click("Page 2", bar());
     await leave();
     open(LiveScreen);
@@ -159,7 +150,7 @@ describe("the view bar of Live", () => {
     vi.advanceTimersByTime(700);
     flushSync();
     expect(text(zone("status"))).toBe("Editing page");
-    expect(names("tabs")).toEqual(["Show", "Page 2", "Session", "+"]);
+    expect(names("tabs")).toEqual(["‹", "Show", "Page 2", "+", "›"]);
     expect(names("primary")).toEqual(["Done"]);
     expect(help()).toContain("Drag from the drawer onto an empty cell to add a control");
     expect(document.querySelector('[aria-label="Drawer"]')).not.toBeNull();
@@ -335,15 +326,15 @@ const running = () =>
     running_effects: ["Wash chase", "Second", "Third"],
   });
 
-describe("the view bar of Effects, In the show", () => {
-  // @req US-644, FR-1081, FR-1084, FR-1090, FR-1099, FR-1103
+describe("the view bar of Effects", () => {
+  // @req US-708, FR-1081, FR-1084, FR-1090, FR-1103, FR-1300
   it("holds everything of the old rows in one bar, without a title", () => {
     const { sent } = open(EffectsScreen, { show: running() });
     expect(all(".viewbar")).toHaveLength(1);
     expect(all("h1")).toEqual([]);
-    expect(zones()).toEqual(["left", "tabs", "search", "status", "actions", "primary"]);
-    expect(names("left")).toEqual(["Groups and fixtures"]);
-    expect(names("tabs")).toEqual(["In the show", "Definitions"]);
+    expect(zones()).toEqual(["left", "search", "status", "actions", "primary", "right"]);
+    expect(names("left")).toEqual(["Effects"]);
+    expect(names("right")).toEqual(["Groups and fixtures"]);
     expect(text(zone("status"))).toContain("3 of 3 in this show");
     expect(all('[aria-label$="(running list)"]', zone("status"))).toHaveLength(3);
     expect(names("primary")).toEqual(["+ Effect"]);
@@ -356,7 +347,7 @@ describe("the view bar of Effects, In the show", () => {
     expect(bar().querySelector('[aria-label="Definitions"][role="menu"]')).not.toBeNull();
   });
 
-  // @req US-644, FR-1099
+  // @req US-708, FR-1300
   it("opens the chips that do not fit from +N", async () => {
     vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(function (this: Element) {
       return this.classList.contains("chips") ? 100 : 0;
@@ -375,7 +366,7 @@ describe("the view bar of Effects, In the show", () => {
     expect(sent).toContainEqual({ type: "StopEffect", name: "Third" });
   });
 
-  // @req US-644, FR-1087, FR-1099
+  // @req US-708, FR-1087, FR-1301
   it("opens and closes Groups and fixtures with its toggle and remembers it", async () => {
     open(EffectsScreen, { show: running() });
     const list = () => document.querySelector('nav[aria-label="Groups and fixtures"]');
@@ -394,7 +385,7 @@ describe("the view bar of Effects, In the show", () => {
     expect(rows.filter((r) => r.startsWith("Wash 1"))).toHaveLength(2);
   });
 
-  // @req US-644, FR-1083, FR-1099
+  // @req US-708, FR-1083, FR-1302
   it("finds an effect by the search of the bar", () => {
     open(EffectsScreen, { show: running() });
     search("second");
@@ -402,67 +393,22 @@ describe("the view bar of Effects, In the show", () => {
   });
 });
 
-describe("the view bar of Effects, Definitions", () => {
-  // @req US-644, FR-1084, FR-1085, FR-1100
-  it("has From library, + New effect and the rare actions in ⋯", () => {
-    const { sent } = open(EffectsScreen, { show: running() });
-    click("Definitions", bar());
-    expect(all(".viewbar")).toHaveLength(1);
-    expect(names("actions")).toEqual(["From library"]);
-    expect(names("primary")).toEqual(["+ New effect"]);
-    const list = must(document.querySelector('nav[aria-label="Effects"]'));
-    expect(all("button", list).map(text)).toEqual(["Chase", "Flat"]);
-    const rare = menu();
-    expect(rare.map(text)).toEqual(["Store in library", "Rename", "Copy", "Delete"]);
-    expect(rare.every((i) => !i.disabled)).toBe(true);
-    press(must(rare[0]));
-    expect(sent).toContainEqual({ type: "SaveEffectToLibrary", name: "Chase" });
-    click("From library", bar());
-    expect(sent).toContainEqual({ type: "ListEffectLibrary" });
-  });
-
-  // Switching the sub-view moves neither the sub-views nor the left column.
-  // @req US-644, FR-1081, FR-1087, FR-1100
-  it("keeps the zone before the sub-views and the left column of In the show", () => {
-    open(EffectsScreen, { show: running() });
-    const start = () => [zones().slice(0, 2), names("left"), names("tabs")];
-    const before = start();
-    click("Definitions", bar());
-    expect(start()).toEqual(before);
-    const held = must(zone("left").querySelector("button"));
-    expect(held.disabled).toBe(true);
-    expect(held.getAttribute("aria-hidden")).toBe("true");
-    expect(held.classList.contains("vb-reserved")).toBe(true);
-    // The definitions are the left column, the editor stands beside it.
-    expect(document.querySelector('.defs > nav[aria-label="Effects"] + .scroll')).not.toBeNull();
-    expect(document.querySelector('.scroll nav[aria-label="Effects"]')).toBeNull();
-  });
+describe("the editor of a definition in Effects", () => {
+  const chase = () => {
+    const pick = all(".pick").find((b) => text(b).startsWith("Chase "));
+    press(must(pick));
+  };
 
   // The hint names only buttons that the editor has.
-  // @req FR-1100, FR-1000
+  // @req FR-1000
   it("describes the editor by the names of its buttons", () => {
     open(EffectsScreen, { show: running() });
-    click("Definitions", bar());
+    chase();
     const hint = text(must(document.querySelector(".editor .heading p")));
     const buttons = all(".editor button").map(text);
     for (const name of ["+ Channel", "+ Built-in", "+ Add step", "Publish"]) {
       expect(hint).toContain(name);
     }
     for (const name of ["+ Channel", "+ Built-in", "+ Add step"]) expect(buttons).toContain(name);
-  });
-
-  // @req FR-821, FR-1085, FR-1100
-  it("says where Store in library is when the library is empty", () => {
-    open(EffectsScreen, { show: running(), effectLibrary: [] });
-    click("Definitions", bar());
-    click("From library", bar());
-    expect(document.body.textContent).toContain("Store in library” in the ⋯ menu");
-  });
-
-  // @req US-644, FR-1085, FR-1100
-  it("disables the rare actions without a definition", () => {
-    open(EffectsScreen, { show: show() });
-    click("Definitions", bar());
-    expect(menu().map((i) => i.disabled)).toEqual([true, true, true, true]);
   });
 });

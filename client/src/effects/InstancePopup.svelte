@@ -153,7 +153,8 @@
   {#if hint}<p class="hint">{hint}</p>{/if}
 
   {#if popup.kind === "targets"}
-    {#each targetItems(show, instance) as t (t.key)}
+    <!-- @req FR-960: a fixture stands under each of its groups, so the key has the place. -->
+    {#each targetItems(show, instance) as t, place (`${place}:${t.key}`)}
       <button
         type="button"
         class={["item", { on: t.mark === "✓", child: t.depth === 1 }]}

@@ -10,6 +10,7 @@
     ACTION_KINDS,
     addAction,
     changeAction,
+    isSessionAction,
     moveAction,
     removeAction,
     setLatch,
@@ -41,7 +42,8 @@
     { section: "press", name: "Press" },
     { section: "release", name: "Release" },
   ];
-  const kinds = Object.entries(ACTION_KINDS);
+  // @req FR-1261
+  const kinds = Object.entries(ACTION_KINDS).filter(([, k]) => !k.session);
   const groups = [...new Set(kinds.map(([, k]) => k.group))];
 
   // @req FR-1074
@@ -109,6 +111,7 @@
         {const kind = $derived(ACTION_KINDS[action.type])}
         {const link = $derived(actionLink(action))}
         {const gone = $derived(missing(action))}
+        {const session = $derived(isSessionAction(action))}
         <li ondragover={(e) => e.preventDefault()} ondrop={(e) => drop(e, { section, index })}>
           <div class="head">
             <span
@@ -123,6 +126,11 @@
             <span class="mark" style:background={link ? targetColour(link) : "var(--line-strong)"}
             ></span>
             <strong>{kind.name}</strong>
+            {#if session}
+              <!-- @req FR-1262 -->
+              <small class="session-mark">Session</small>
+              <small>{actionName(action, show)}</small>
+            {/if}
             {#if gone}
               <small class="gone">{actionName(action, show)} (missing)</small>
             {/if}
@@ -135,7 +143,7 @@
               ×
             </button>
           </div>
-          {#each kind.fields as field (field.label)}
+          {#each session ? [] : kind.fields as field (field.label)}
             {#if !field.when || field.when(action)}
               {#if field.input === "choice"}
                 {const chosen = $derived(field.get(action))}
@@ -318,6 +326,12 @@
     color: var(--muted);
     font-size: var(--fs-button);
     font-weight: 400;
+  }
+  .session-mark {
+    padding: 0 6px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    color: var(--muted);
   }
   .gone {
     font-weight: 400;

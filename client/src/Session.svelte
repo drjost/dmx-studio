@@ -101,7 +101,6 @@
     if (launchable(cellOf(show, scene, column))) send(launchMessage(column.name, scene.name));
   }
 
-  // @req FR-507
   let swipeFrom: number | undefined;
   function swipeStart(event: PointerEvent) {
     swipeFrom = event.clientX;
@@ -242,7 +241,6 @@
       Make groups in Setup and save scenes from Live: groups become the columns, scenes the rows.
     </p>
   {:else if phone}
-    <!-- @req FR-506 -->
     <div class="rows" role="group" aria-label="Scene rows">
       {#each scenes as scene (scene.name)}
         <button type="button" class="row-launch" onclick={() => send(launchRowMessage(scene.name))}>
@@ -252,7 +250,6 @@
       {/each}
     </div>
     {#if phoneColumn}
-      <!-- @req FR-507 -->
       <div
         class="one-column"
         role="group"
@@ -299,7 +296,7 @@
     {/if}
   {:else}
     <div class="scroll">
-      <!-- @req FR-440, FR-441, FR-454 -->
+      <!-- @req FR-441, FR-454 -->
       <div class="sgrid" style:--columns={columns.length}>
         <span></span>
         {#each columns as column (column.name)}

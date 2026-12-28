@@ -82,6 +82,16 @@ export const FUNCTIONS: { function: ControlFunction; name: string }[] = [
   { function: "StopAllEffects", name: "Stop all effects" },
 ];
 
+/**
+ * The functions that change the page of this device: a MIDI control offers
+ * them (FR-1272), a button has them as actions of their own (FR-1271).
+ */
+// @req FR-1272
+export const PAGE_FUNCTIONS: { function: ControlFunction; name: string; step: 1 | -1 }[] = [
+  { function: "NextPage", name: "Next page", step: 1 },
+  { function: "PreviousPage", name: "Previous page", step: -1 },
+];
+
 /** The items of a drawer tab, each with the name it shows (FR-388). */
 // @req FR-388
 export function drawerItems(show: State, tab: DrawerTab): { name: string; item: DrawerItem }[] {
@@ -137,7 +147,10 @@ export function targetName(link: Link, show?: State): string {
       // @req FR-714
       return `${link.group} · ${show ? groupChannelLabel(show, link.group, link.channel) : link.channel}`;
     case "Function":
-      return FUNCTIONS.find((f) => f.function === link.function)?.name ?? link.function;
+      return (
+        [...FUNCTIONS, ...PAGE_FUNCTIONS].find((f) => f.function === link.function)?.name ??
+        link.function
+      );
     case "Crossfader":
       return `Crossfader ${link.number}`;
     case "Clip":
@@ -195,6 +208,10 @@ export function actionName(action: Action, show?: State): string {
       return targetName(action.target, show);
     case "GoToPage":
       return action.page ?? "Session page";
+    case "NextPage":
+      return "Next page";
+    case "PreviousPage":
+      return "Previous page";
     case "FlashSwitch":
       return "Switch input";
     case "NextPalette":

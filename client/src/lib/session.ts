@@ -209,14 +209,12 @@ export function tempoMessage(bpm: number): ClientMessage | undefined {
 }
 
 /** The column shown on the phone after a step of `delta`, kept in range (FR-507). */
-// @req FR-507
 export function stepColumn(index: number, count: number, delta: number): number {
   if (count <= 0) return 0;
   return Math.min(count - 1, Math.max(0, index + delta));
 }
 
 /** The step of a sideways swipe of `dx` pixels: left shows the next column (FR-507). */
-// @req FR-507
 export function swipeStep(dx: number, threshold = 40): -1 | 0 | 1 {
   if (dx <= -threshold) return 1;
   if (dx >= threshold) return -1;

@@ -17,6 +17,7 @@
     type Queued,
   } from "../../lib/setup";
   import { movedItems, onLongPress } from "../../lib/touch";
+  import { checkName } from "../../lib/palettes";
 
   let {
     show,
@@ -66,6 +67,8 @@
     found === null ? tree : tree.filter((s) => s.fixtures.some((f) => found.has(f.fixture.id))),
   );
   let renaming: { group: string; name: string } | undefined = $state();
+  /** The group whose name is a text field in its header (FR-1264). */
+  let inline: { group: string; name: string; error?: string | undefined } | undefined = $state();
   let over: string | undefined = $state();
   /** Groups folded in, and the group whose menu is open. */
   let folded = $state(new Set<string>());
@@ -130,6 +133,54 @@
     renaming = undefined;
   }
 
+  // @req FR-1264
+  function edit(group: string) {
+    inline = { group, name: group };
+  }
+
+  /** F2 anywhere on a header, or Enter on the name in it, starts the rename in place. */
+  // @req FR-1264
+  const renameKeys = (group: string | null) => (header: HTMLElement) => {
+    const press = (event: KeyboardEvent) => {
+      const onName = (event.target as Element).classList.contains("name");
+      if (group === null || inline || renaming) return;
+      if (event.key !== "F2" && !(event.key === "Enter" && onName)) return;
+      event.preventDefault();
+      edit(group);
+    };
+    header.addEventListener("keydown", press);
+    return () => header.removeEventListener("keydown", press);
+  };
+
+  /** Renames, or keeps the field open and says why the name is refused. */
+  // @req FR-1265, FR-1266
+  function finish() {
+    if (!inline) return;
+    const names = show.groups.map((g) => g.name);
+    const { error } = checkName("group", inline.name, inline.group, names);
+    if (error) {
+      inline.error = error;
+      return;
+    }
+    const message = renameGroupMessage(inline.group, inline.name);
+    if (message) send(message);
+    inline = undefined;
+  }
+
+  // @req FR-1265
+  function fieldKey(event: KeyboardEvent) {
+    if (event.key !== "Enter" && event.key !== "Escape") return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.key === "Enter") finish();
+    else inline = undefined;
+  }
+
+  function selectAll(field: HTMLInputElement) {
+    field.focus();
+    field.select();
+  }
+
   // @req FR-532
   function remove(group: string) {
     const first = deleteGroupMessages(show, group, false);
@@ -165,7 +216,7 @@
       ondragleave={() => (over = undefined)}
       ondrop={(e) => drop(e, section.group)}
     >
-      <div class={["header", { over: over === key }]}>
+      <div class={["header", { over: over === key }]} {@attach renameKeys(section.group)}>
         {#if renaming && renaming.group === section.group}
           <form class="rename" onsubmit={rename}>
             <!-- svelte-ignore a11y_autofocus -->
@@ -185,14 +236,38 @@
           </button>
           <span class="dot" aria-hidden="true"></span>
           <!-- @req FR-316 -->
-          <button
-            type="button"
-            class="name"
-            title="Select the whole group"
-            onclick={() => select(toggleGroup(show, selection, section.group))}
-          >
-            {section.group ?? "No group"}
-          </button>
+          {#if inline && inline.group === section.group}
+            <!-- @req FR-1264, FR-1265, FR-1266 -->
+            <span class="inline">
+              <input
+                aria-label="Group name"
+                aria-invalid={inline.error !== undefined}
+                value={inline.name}
+                oninput={(e) => (inline = { group: inline!.group, name: e.currentTarget.value })}
+                onkeydown={fieldKey}
+                onblur={finish}
+                {@attach selectAll}
+              />
+              {#if inline.error}
+                <small role="alert">{inline.error}</small>
+              {/if}
+            </span>
+          {:else}
+            <!-- The second click of a double click does not select again. -->
+            <button
+              type="button"
+              class="name"
+              title="Select the whole group; double-click to rename"
+              onclick={(e) => {
+                if (e.detail < 2) select(toggleGroup(show, selection, section.group));
+              }}
+              ondblclick={() => {
+                if (section.group !== null) edit(section.group);
+              }}
+            >
+              {section.group ?? "No group"}
+            </button>
+          {/if}
           <span class="meta">
             {ids.length}
             {ids.length === 1 ? "fixture" : "fixtures"} · {section.range === ""
@@ -463,6 +538,19 @@
 </div>
 
 <style>
+  /* A double tap renames; it does not zoom. */
+  .name {
+    touch-action: manipulation;
+  }
+  .inline {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .inline small {
+    color: var(--warn-text);
+  }
   .nomatch {
     margin: 0;
     padding: 16px;

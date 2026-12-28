@@ -1,20 +1,20 @@
 <script lang="ts">
   // Live on the phone (board Phone, FR-504 to FR-507): a row of page tabs, the
-  // controls of the page in four columns in the page order of the wide layout,
-  // and the Session page after the last tab. The masters stay in the bar of the shell.
+  // controls of the page in four columns in the page order of the wide layout.
+  // The masters stay in the bar of the shell.
   import { onPageRequest } from "../lib/navigate";
   import { setContext } from "svelte";
   import type { Layout } from "../protocol/Layout";
   import { OPEN_VIEW, type OpenView, type ScreenContext } from "../screens/context";
-  import { chooseLayout, chosenLayout, pageTabs, phoneGrid } from "../lib/controlpages";
+  import { chooseLayout, chosenLayout, pageTabs, phoneGrid, stepPage } from "../lib/controlpages";
   import { cardMinHeight, phoneSubtitle, phoneTempo } from "../lib/phone";
   import { displayMinHeight, isDisplay, phoneStatus, statusView } from "../lib/displays";
   import PhoneControl from "./PhoneControl.svelte";
   import PlacementMark from "../components/PlacementMark.svelte";
   import { placementCount } from "../lib/placements";
-  import PhoneSession from "./PhoneSession.svelte";
   import PhoneSheet from "./PhoneSheet.svelte";
   import Palettes from "../Palettes.svelte";
+  import TempoLaunch from "../components/TempoLaunch.svelte";
 
   let { ctx }: { ctx: ScreenContext } = $props();
 
@@ -27,21 +27,23 @@
     return chosenLayout(localStorage, ctx.show.layouts);
   });
   let page = $state(0);
-  /** Whether the Session page is shown instead of a control page. */
-  let session = $state(false);
   /** Whether the Palettes sheet is open (FR-949). */
   let palettes = $state(false);
+  /** Whether the Tempo and launch sheet is open (FR-1090, FR-444). */
+  let tempo = $state(false);
 
   // @req FR-1062: a button of this device asks for a page.
   $effect(() =>
     onPageRequest((request) => {
-      if (request.page === undefined) {
-        session = true;
+      // @req FR-1271, FR-1272
+      if (request.step !== undefined) {
+        step(request.step);
         return;
       }
+      // @req FR-1260: an old request for the Session page shows nothing.
+      if (request.page === undefined) return;
       const found = layout?.pages.findIndex((p) => p.name === request.page) ?? -1;
       if (found < 0) return;
-      session = false;
       page = found;
     }),
   );
@@ -59,7 +61,7 @@
   );
 
   // @req FR-914: tempo and beat of the first Status display in the top bar.
-  const hasStatus = $derived(!session && !!shown && !!phoneStatus(shown.controls));
+  const hasStatus = $derived(!!shown && !!phoneStatus(shown.controls));
   let now = $state(Date.now());
   $effect(() => {
     if (!hasStatus) return;
@@ -76,9 +78,14 @@
 
   // The header shows the page beside the title.
   $effect(() => {
-    phoneSubtitle.set(session ? "Session" : (shown?.name ?? ""));
+    phoneSubtitle.set(shown?.name ?? "");
     return () => phoneSubtitle.set("");
   });
+
+  // @req FR-1270
+  function step(delta: 1 | -1) {
+    page = stepPage(layout?.pages.length ?? 0, current, delta);
+  }
 
   function choose(name: string) {
     chooseLayout(localStorage, name);
@@ -102,24 +109,24 @@
     </select>
   {/if}
   {#if layout}
-    {#each pageTabs(layout) as { index, name } (name)}
-      <button
-        type="button"
-        role="tab"
-        aria-selected={!session && index === current}
-        onclick={() => {
-          page = index;
-          session = false;
-        }}
-      >
-        {name}
-      </button>
-    {/each}
+    <!-- @req FR-1269 -->
+    <button type="button" class="step" aria-label="Previous page" onclick={() => step(-1)}>
+      ‹
+    </button>
+    <div class="pagetabs noscroll">
+      {#each pageTabs(layout) as { index, name } (name)}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={index === current}
+          onclick={() => (page = index)}
+        >
+          {name}
+        </button>
+      {/each}
+    </div>
+    <button type="button" class="step" aria-label="Next page" onclick={() => step(1)}>›</button>
   {/if}
-  <!-- @req FR-440 -->
-  <button type="button" role="tab" aria-selected={session} onclick={() => (session = true)}>
-    Session
-  </button>
   <!-- @req FR-949 -->
   <button
     type="button"
@@ -129,7 +136,25 @@
   >
     Palettes
   </button>
+  <!-- @req FR-1090, FR-444: BPM, tap and launch quantisation stay reachable on
+       the phone now that the Session page is hidden, as "Tempo and launch" in
+       the menu of Live does on wide screens (FR-1263). -->
+  <button
+    type="button"
+    class="open-tempo"
+    aria-haspopup="dialog"
+    aria-label="Tempo and launch"
+    onclick={() => (tempo = true)}
+  >
+    Tempo
+  </button>
 </div>
+
+{#if tempo}
+  <PhoneSheet title="Tempo and launch" onclose={() => (tempo = false)}>
+    <TempoLaunch show={ctx.show} send={ctx.send} onclose={() => (tempo = false)} sheet />
+  </PhoneSheet>
+{/if}
 
 {#if palettes}
   <PhoneSheet title="Palettes" onclose={() => (palettes = false)}>
@@ -137,38 +162,34 @@
   </PhoneSheet>
 {/if}
 
-{#if session}
-  <PhoneSession show={ctx.show} send={ctx.send} />
-{:else}
-  <!-- @req FR-505: a page starts at its top, wherever the page before was scrolled to -->
-  {#key `${layout?.name}:${current}`}
-    <div class="scroll">
-      {#if !layout}
-        <p class="note">
-          No layout yet. Make one in the Live page editor under More; the controls then show here.
-        </p>
-      {:else}
-        <!-- @req FR-382, FR-504 -->
-        <div class="grid">
-          {#each placed as control (`${control.name}:${control.x}:${control.y}`)}
-            <div
-              class="cell"
-              style:grid-column={`${control.x} / span ${control.w}`}
-              style:grid-row={`${control.y} / span ${control.h}`}
-            >
-              <PhoneControl {control} show={ctx.show} selection={ctx.selection} send={ctx.send} />
-              <PlacementMark count={placementCount(ctx.show.layouts, control)} />
-            </div>
-          {/each}
-        </div>
-        <p class="note">
-          Controls follow the page order of the desktop page, 4 columns wide. Arrange pages on a
-          tablet or computer.
-        </p>
-      {/if}
-    </div>
-  {/key}
-{/if}
+<!-- @req FR-505: a page starts at its top, wherever the page before was scrolled to -->
+{#key `${layout?.name}:${current}`}
+  <div class="scroll">
+    {#if !layout}
+      <p class="note">
+        No layout yet. Make one in the Live page editor under More; the controls then show here.
+      </p>
+    {:else}
+      <!-- @req FR-382, FR-504 -->
+      <div class="grid">
+        {#each placed as control (`${control.name}:${control.x}:${control.y}`)}
+          <div
+            class="cell"
+            style:grid-column={`${control.x} / span ${control.w}`}
+            style:grid-row={`${control.y} / span ${control.h}`}
+          >
+            <PhoneControl {control} show={ctx.show} selection={ctx.selection} send={ctx.send} />
+            <PlacementMark count={placementCount(ctx.show.layouts, control)} />
+          </div>
+        {/each}
+      </div>
+      <p class="note">
+        Controls follow the page order of the desktop page, 4 columns wide. Arrange pages on a
+        tablet or computer.
+      </p>
+    {/if}
+  </div>
+{/key}
 
 <style>
   .tabs {
@@ -183,6 +204,17 @@
   }
   .noscroll::-webkit-scrollbar {
     display: none;
+  }
+  .pagetabs {
+    display: flex;
+    gap: 6px;
+    min-width: 6rem;
+    overflow-x: auto;
+  }
+  .tabs .step {
+    min-width: 40px;
+    padding: 0 8px;
+    font-size: 18px;
   }
   .tabs button {
     flex-shrink: 0;

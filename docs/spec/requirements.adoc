@@ -4846,7 +4846,7 @@ Source:: prototype board Live (target picker: role tree, multi-select, Escape)
 
 [#FR-440]
 === FR-440: Session page among the control pages
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-015>>
 Priority:: should
@@ -6073,7 +6073,7 @@ Source:: Q-236, prototype board Phone
 
 [#FR-506]
 === FR-506: Scene rows as launch buttons on the phone
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-003>>, <<NEED-004>>, <<NEED-002>>
 To be replaced by:: FR-1260 (no Session page on the phone); becomes obsolete when FR-1260 is implemented (review 2026-12-27, ADR-0137)
@@ -6086,7 +6086,7 @@ Source:: Q-236, prototype board Phone
 
 [#FR-507]
 === FR-507: One Session column at a time on the phone
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-002>>
 To be replaced by:: FR-1260 (no Session page on the phone); becomes obsolete when FR-1260 is implemented (review 2026-12-27, ADR-0137)
@@ -6998,11 +6998,11 @@ Source:: ADR-0126; prototype docs/prototypes/view-bar (right panel "Mix defaults
 
 [#FR-1099]
 === FR-1099: View bar of Effects, In the show
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
-To be replaced by:: FR-1300 to FR-1302 (one bar for Effects, tree, search of effects and instances); becomes obsolete when they are implemented (review 2026-12-27, ADR-0137)
+Replaced by:: <<FR-1300>>, <<FR-1301>>, <<FR-1302>>
 
 While the wide layout shows the sub-view In the show of Effects, the system shall show in its view bar the toggle "Groups and fixtures", the sub-views In the show and Definitions, the search field "Find an effect", the count of shown instances, the running instances as chips with a stop button each and "+N" opening the chips that do not fit, the action Stop all effects and the primary "+ Effect" with its menu of definitions and its drop target, and keep the warnings of refused and flashing effects below the view bar.
 
@@ -7010,11 +7010,11 @@ Source:: ADR-0126; prototype docs/prototypes/view-bar (Effects: "The second tool
 
 [#FR-1100]
 === FR-1100: View bar of Effects, Definitions
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
-To be replaced by:: FR-1295, FR-1296 and FR-1300 (tree with + New effect, From library and a ⋯ menu per effect); becomes obsolete when they are implemented (review 2026-12-27, ADR-0137)
+Replaced by:: <<FR-1295>>, <<FR-1296>>, <<FR-1300>>
 
 While the wide layout shows the sub-view Definitions of Effects, the system shall show in its view bar the sub-views, the action "From library", the primary "+ New effect" and a ⋯ menu with Store in library, Rename, Copy and Delete for the chosen definition, and keep the list of definitions as the left column.
 
@@ -11360,7 +11360,8 @@ again if the page comes back (Q-642).
 
 [#FR-1260]
 === FR-1260: No way to open the Session page
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-050>>, <<NEED-002>>
 Priority:: should
 
@@ -11377,7 +11378,8 @@ Source:: drjost, 2026-12-27 (review remark 2: "remove session view from ui, but 
 
 [#FR-1261]
 === FR-1261: No Session targets offered
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-050>>
 Priority:: should
 
@@ -11391,7 +11393,8 @@ Source:: drjost, 2026-12-27 (review remark 2); refines FR-458, FR-950, FR-1062
 
 [#FR-1262]
 === FR-1262: Session targets a show already holds
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-050>>, <<NEED-003>>
 Priority:: should
 
@@ -11406,7 +11409,8 @@ Source:: drjost, 2026-12-27 (review remark 2: "keep code"); Q-640; refines FR-45
 
 [#FR-1263]
 === FR-1263: Tempo and launch quantisation without the Session bar
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-009>>, <<NEED-004>>
 Priority:: should
 
@@ -11421,7 +11425,8 @@ Source:: drjost, 2026-12-27 (review remark 2); FR-1090 (no function removed with
 
 [#FR-1264]
 === FR-1264: Rename a group in place
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-018>>, <<NEED-040>>
 Priority:: should
 
@@ -11437,7 +11442,8 @@ Source:: drjost, 2026-12-27 (review remark 3: "setup view: make group renaming m
 
 [#FR-1265]
 === FR-1265: Finish or cancel a rename in place
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-018>>
 Priority:: should
 
@@ -11449,7 +11455,8 @@ Source:: drjost, 2026-12-27 (review remark 3); Q-643 (focus away renames); refin
 
 [#FR-1266]
 === FR-1266: Refuse an empty or taken name in place
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-018>>
 Priority:: should
 
@@ -11500,7 +11507,8 @@ Source:: drjost, 2026-12-27 (review remark 4); FR-1087; refines FR-1094
 
 [#FR-1269]
 === FR-1269: Next and previous page buttons in Live
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-012>>
 Priority:: should
 
@@ -11512,7 +11520,8 @@ Source:: drjost, 2026-12-27 (review remark 5: "add next/prev live control panel 
 
 [#FR-1270]
 === FR-1270: Step through the pages in a circle
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-012>>
 Priority:: should
 
@@ -11528,7 +11537,8 @@ Source:: drjost, 2026-12-27 (review remark 5: "circular motion")
 
 [#FR-1271]
 === FR-1271: Next and previous page as button actions
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-015>>
 Priority:: should
 
@@ -11544,7 +11554,8 @@ Source:: drjost, 2026-12-27 (review remark 5); refines FR-1062, FR-1070
 
 [#FR-1272]
 === FR-1272: Next and previous page from a MIDI button
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-012>>, <<NEED-015>>
 Priority:: should
 
@@ -11815,7 +11826,8 @@ Source:: drjost, 2026-12-27 (review remark 10: arrow keys and the value display 
 
 [#FR-1291]
 === FR-1291: Effects tree as the left panel of Effects
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
 
@@ -11832,7 +11844,8 @@ Source:: drjost, 2026-12-27 (review remark 8, prototype "Effects tree" approved:
 
 [#FR-1292]
 === FR-1292: Start and stop an instance in the effects tree
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-050>>
 Priority:: should
 
@@ -11845,7 +11858,8 @@ Source:: drjost, 2026-12-27 (review remark 8: "play/pause buttons in the treevie
 
 [#FR-1293]
 === FR-1293: Start and stop all instances of an effect
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-050>>
 Priority:: should
 
@@ -11860,7 +11874,8 @@ Source:: drjost, 2026-12-27 (review remark 8: "also at the definition to start/s
 
 [#FR-1294]
 === FR-1294: New instance from the effects tree
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -11872,7 +11887,8 @@ Source:: drjost, 2026-12-27 (review remark 8: "a plus symbol in the treeview to 
 
 [#FR-1295]
 === FR-1295: New effect and library at the foot of the tree
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-052>>
 Priority:: should
 
@@ -11884,7 +11900,8 @@ Source:: drjost, 2026-12-27 (review remark 8, prototype); takes the place of FR-
 
 [#FR-1296]
 === FR-1296: Menu of an effect node
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-052>>
 Priority:: should
 
@@ -11898,7 +11915,8 @@ Source:: drjost, 2026-12-27 (review remark 8: "Rename, Copy, Delete and Save to 
 
 [#FR-1297]
 === FR-1297: An effect node opens its definition
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -11914,7 +11932,8 @@ Source:: drjost, 2026-12-27 (review remark 8: "make sure that effect definition 
 
 [#FR-1298]
 === FR-1298: An instance node shows the instances of its effect
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -11926,7 +11945,8 @@ Source:: drjost, 2026-12-27 (review remark 8, prototype); refines FR-981, FR-990
 
 [#FR-1299]
 === FR-1299: All instances
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -11941,7 +11961,8 @@ Source:: drjost, 2026-12-27 (review remark 8, prototype); Q-653; refines FR-981
 
 [#FR-1300]
 === FR-1300: One view bar for Effects
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
 
@@ -11961,7 +11982,8 @@ Source:: drjost, 2026-12-27 (review remarks 8 and 9, prototype); Q-654; takes th
 
 [#FR-1301]
 === FR-1301: Groups and fixtures as the right panel of Effects
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: could
 
@@ -11973,7 +11995,8 @@ Source:: drjost, 2026-12-27 (review remark 8: the drag source for targets moves 
 
 [#FR-1302]
 === FR-1302: Search effects and instances
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
 

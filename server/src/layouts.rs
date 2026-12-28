@@ -189,6 +189,11 @@ pub enum Function {
     /// Stops every running effect instance (FR-991). Files of before the
     /// effects call it "Stop all animations".
     StopAllEffects,
+    /// Shows the next or previous page on the device that reads the MIDI
+    /// controller, in a circle (FR-1272).
+    // @req FR-1272
+    NextPage,
+    PreviousPage,
 }
 
 /// Pan and tilt of one fixture in percent, stored in a position preset.
@@ -434,6 +439,11 @@ pub enum Action {
         seconds: Option<f32>,
     },
     NextRecallInstantly,
+    /// Shows the next or previous page of the layout on the device that
+    /// pressed, in a circle (FR-1271).
+    // @req FR-1271
+    NextPage,
+    PreviousPage,
     /// Shows a page on the device that pressed; without a page the Session
     /// page (FR-1062).
     GoToPage {

@@ -1,40 +1,12 @@
 <script lang="ts">
-  // Effects: the list of instances (docs/prototypes/effect-targets) and the
-  // definitions they are made from (ADR-0110).
-  import Definitions from "../effects/Definitions.svelte";
+  // Effects: the effects tree with the instances and the definitions they are
+  // made from (ADR-0110, ADR-0137).
   import InstanceList from "../effects/InstanceList.svelte";
-  import type { Popup } from "../effects/popup";
-  import type { ViewTabs } from "../components/ViewBar.svelte";
   import { FLASH_WARNING } from "../lib/effects";
-  import { storeTab, storedTab } from "../lib/viewbar";
   import type { ScreenContext } from "./context";
   import "../effects/effects.css";
 
   let { ctx }: { ctx: ScreenContext } = $props();
-
-  // @req FR-1082
-  let tab = $state<"Effects" | "Definitions">(
-    storedTab("Effects") === "Definitions" ? "Definitions" : "Effects",
-  );
-  function pick(next: "Effects" | "Definitions") {
-    tab = next;
-    storeTab("Effects", next);
-  }
-  let focus: { name: string; popup: Popup } | undefined = $state();
-  function openInstance(name: string, panel: "menu" | "targets") {
-    focus = { name, popup: { kind: panel } };
-    pick("Effects");
-  }
-
-  const tabs: ViewTabs = $derived({
-    label: "Effects and definitions",
-    items: [
-      { id: "Effects", label: "In the show" },
-      { id: "Definitions", label: "Definitions" },
-    ],
-    chosen: tab,
-    onPick: (id) => pick(id === "Definitions" ? "Definitions" : "Effects"),
-  });
 </script>
 
 {#snippet warnings()}
@@ -48,13 +20,9 @@
   {/each}
 {/snippet}
 
-<!-- @req FR-981, FR-1099, FR-1100, FR-1103 -->
+<!-- @req FR-981, FR-1103, FR-1300 -->
 <div class="effect-screen">
-  {#if tab === "Effects"}
-    <InstanceList {ctx} {tabs} {warnings} {focus} focused={() => (focus = undefined)} />
-  {:else}
-    <Definitions {ctx} {tabs} {warnings} {openInstance} />
-  {/if}
+  <InstanceList {ctx} {warnings} />
 </div>
 
 <style>
