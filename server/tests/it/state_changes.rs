@@ -322,6 +322,7 @@ const BASELINE_BYTES: usize = 45_068_535;
 
 // @req NFR-130, NFR-131, FR-1500, FR-1504
 #[tokio::test(flavor = "multi_thread")]
+#[ignore = "real-time test: cargo test --test it a_fader_sweep -- --ignored, on an idle CPU"]
 async fn a_fader_sweep_costs_little_and_reaches_the_other_devices_quickly() {
     const SECONDS: usize = 30;
     const PER_SECOND: usize = 40;
@@ -595,7 +596,7 @@ async fn devices_end_at_the_server_state_after_random_commands() {
             3 => json!({"type": "DeleteGroup", "name": format!("G{}", i % 7), "confirmed": true}),
             4 => json!({"type": "RenameGroup", "from": format!("G{}", i % 7),
                         "to": format!("H{}", i % 5)}),
-            5 => json!({"type": "SetBlackout", "active": level % 2 == 0}),
+            5 => json!({"type": "SetBlackout", "active": level.is_multiple_of(2)}),
             6 => json!({"type": "SaveScene", "name": format!("S{}", i % 9),
                         "fixtures": [1, 3], "fade_ms": 0}),
             _ => json!({"type": "SetControlLevel", "control": format!("C{}", i % 4),
@@ -613,7 +614,13 @@ async fn devices_end_at_the_server_state_after_random_commands() {
             slow.full().await;
         }
     }
+    // A last change marks the end: the server is still working through the
+    // commands when the loop ends.
+    sender.send(master(33.5)).await;
     for device in [&mut sender, &mut slow, &mut late] {
+        while device.state["grand_master"] != 33.5 {
+            device.next().await;
+        }
         device.settle(Duration::from_millis(200)).await;
     }
     for device in [&mut sender, &mut slow, &mut late] {

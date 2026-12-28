@@ -116,7 +116,7 @@ export class Connection {
     this.open();
     // @req FR-1505: at release the newest position goes out at once.
     if (typeof window !== "undefined") {
-      for (const event of ["pointerup", "pointercancel", "change"])
+      for (const event of ["pointerup", "pointercancel", "keyup", "change"])
         window.addEventListener(event, () => this.flush());
     }
   }

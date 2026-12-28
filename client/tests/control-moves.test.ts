@@ -98,15 +98,18 @@ describe("control moves", () => {
   });
 
   // @req FR-1505
-  it.each(["pointerup", "pointercancel", "change"])("sends the position on %s", (event) => {
-    const { connection, socket } = connect();
-    connection.send(master(1));
-    connection.send(master(2));
+  it.each(["pointerup", "pointercancel", "keyup", "change"])(
+    "sends the position on %s",
+    (event) => {
+      const { connection, socket } = connect();
+      connection.send(master(1));
+      connection.send(master(2));
 
-    window.dispatchEvent(new Event(event));
+      window.dispatchEvent(new Event(event));
 
-    expect(socket.sent).toEqual([master(1), master(2)]);
-  });
+      expect(socket.sent).toEqual([master(1), master(2)]);
+    },
+  );
 
   // @req FR-1505
   it("sends a waiting batch before any other message, which goes out at once", () => {

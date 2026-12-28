@@ -776,6 +776,8 @@ Result:: passed on 2026-12-28 on the dev PC: about 427 KB per device in
 30.6 s (14 KB per second), 0.95 % of the baseline of 45 068 535 bytes (the
 least of any device with the same batches on main, 479dbea); 95th
 percentile 110 ms. Timing depends on the load of the machine.
+As a real-time test it is ignored by default: `cargo test --manifest-path
+server/Cargo.toml --test it a_fader_sweep -- --ignored`, on an idle CPU.
 
 [#TC-351]
 === TC-351: State updates on a Raspberry Pi 4 with a phone on Wi-Fi

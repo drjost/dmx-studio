@@ -21,7 +21,7 @@ function release(): void {
 }
 
 if (typeof window !== "undefined") {
-  for (const event of ["pointerup", "pointercancel", "change"])
+  for (const event of ["pointerup", "pointercancel", "keyup", "change"])
     window.addEventListener(event, release);
 }
 

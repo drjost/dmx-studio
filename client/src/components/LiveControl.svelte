@@ -220,6 +220,7 @@
   function pickNext(event: Event) {
     const value = (event.target as HTMLSelectElement).value;
     moved = 0;
+    positions.move("cross", 0, () => rememberedLevel(control, show));
     send(positionMessage(control, 0));
     send({ type: "SetNextScene", crossfader: crossNumber, scene: value === "" ? null : value });
   }
