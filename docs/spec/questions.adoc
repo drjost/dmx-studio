@@ -3876,3 +3876,103 @@ Recommended:: A fader of the behaviour Channel value shows "out 61%" today next 
 Answer:: As recommended: "out N%" takes the place of the description while the output differs; the mark on the track stays.
 Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
 Applied in:: <<FR-1469>>
+
+[#Q-800]
+== Q-800: Are the values of XY pads, colour mixers and colour picker sliders scene parts?
+Status:: answered
+Traces to:: <<FR-1520>>, <<FR-1521>>
+Asked:: 2026-12-28, agent (review of PR #163, decision 1)
+Recommended:: With link rows (PR #163) these values have the control as their source and no longer go into the look, so a scene loses them. Add them as scene parts before show format 4 ships, so no new format is needed.
+Answer:: Add them as scene parts.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1520>>, <<FR-1521>>
+
+[#Q-801]
+== Q-801: Does a scene such as Blackout pull down a raised fader that it does not hold?
+Status:: answered
+Traces to:: <<FR-1121>>
+Asked:: 2026-12-28, agent (review of PR #163, decision 2)
+Recommended:: Options: (a) faders as scene parts at 0 in Blackout, (b) Intensity "latest change wins", (c) scenes ranked above controls, (d) group faders drive the group master.
+Answer:: "A scene just sets the controls it has saved. So a blackout scene needs to include all lights manually." Earlier part-answer: "Scenes should set the inputs in a desired way." Nothing else changes on a recall, as FR-1121 says.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1121>>
+
+[#Q-802]
+== Q-802: What does the Effects list of an XY pad or colour mixer drive?
+Status:: answered
+Traces to:: <<FR-1522>>, <<FR-1234>>
+Asked:: 2026-12-28, agent (review of PR #163, decision 3)
+Recommended:: FR-1234 gives these controls an Effects list, but nothing is defined for it and a linked effect does nothing. Drop the list, or define a meaning.
+Answer:: "Controls may set the input value of an effect."
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1522>>
+
+[#Q-803]
+== Q-803: Should a fader with rows also drive a crossfader or palette linked to it?
+Status:: answered
+Traces to:: <<FR-1220>>
+Asked:: 2026-12-28, agent (review of PR #163, decision 4)
+Recommended:: Today only the rows act; a crossfader or palette target of the same fader is ignored.
+Answer:: "Let's not do the Crossfader. We'll rework crossfaders later." It stays as it is.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1220>>
+
+[#Q-804]
+== Q-804: Are palettes and functions linked to a fader only by drag and drop?
+Status:: answered
+Traces to:: <<FR-1523>>, <<FR-1234>>
+Asked:: 2026-12-28, agent (review of PR #163, decision 5)
+Recommended:: "+ Add a target" is gone (FR-1234); palettes and functions reach a fader only by a drop. Also confirm: the fader face shows "Intensity · 60%" and a Channel value row has no send amount.
+Answer:: "Add a chooser too." The fader face and the Channel value row without send amount: OK.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1523>>
+
+[#Q-805]
+== Q-805: How does a Speed row map the fader travel?
+Status:: answered
+Traces to:: <<FR-1231>>
+Asked:: 2026-12-28, agent (review of PR #163, decision 5c)
+Recommended:: As built: travel 0 to 100 % maps to 0 to 200 % speed, so normal speed reads 50 %.
+Answer:: "All faders show 0 to 100%. So 50 percent maps to the speed of 100. That's fine."
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1231>>
+
+[#Q-806]
+== Q-806: Do pad, mixer and picker parts fade on a recall and follow a crossfader?
+Status:: answered
+Traces to:: <<FR-1521>>
+Asked:: 2026-12-28, agent (spec of drjost's decisions on PR #163)
+Recommended:: Yes, as fader parts do: each held output fades over the fade time of the scene (FR-1122) and moves with the position of a crossfader (FR-1145). FR-1521 is written this way; crossfaders get reworked later anyway (Q-803).
+Answer:: "Accept all (Recommended)": as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1521>>
+
+[#Q-807]
+== Q-807: Which input does each output of a pad or mixer feed when an effect is linked?
+Status:: answered
+Traces to:: <<FR-1522>>
+Asked:: 2026-12-28, agent (spec of drjost's decisions on PR #163)
+Recommended:: In order: the first output feeds the first input that is not a Switch input, the second the second, and so on; the operator changes the input on the row. Pairing by name (X to an input called "pan") is not reliable with names the operator chooses. FR-1522 is written this way.
+Answer:: "Accept all (Recommended)": as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1522>>
+
+[#Q-808]
+== Q-808: Does a colour picker get an Effects list, and where does its wheel colour go in a scene?
+Status:: answered
+Traces to:: <<FR-1520>>, <<FR-1522>>
+Asked:: 2026-12-28, agent (spec of drjost's decisions on PR #163)
+Recommended:: Not now. The picker shows "Fixtures & channels" only (FR-1234) and its wheel has no output rows (FR-1242), so an effect has nothing defined to take from it. Its wheel colour stays in the look of the fixtures as today; the white, amber and UV sliders are parts (FR-1520). A picker linked to the Colour group channel sends that channel as a source, so its wheel colour is in no scene; make the wheel a part when that case matters.
+Answer:: "Accept all (Recommended)": as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1520>>, <<FR-1522>>
+
+[#Q-809]
+== Q-809: What does a palette or function target do on a fader, knob, pad or mixer?
+Status:: answered
+Traces to:: <<FR-1523>>
+Asked:: 2026-12-28, agent (spec of drjost's decisions on PR #163)
+Recommended:: Today nothing: the functions of the drawer (Next scene, Release all channels, Stop all effects) and a palette act on a press, and a fader with rows drives only its rows (Q-803). Keep the chooser as decided, list such targets under "What it operates" with the note "Not driven by this control", and define a meaning together with the crossfader rework.
+Answer:: "Postpone the chooser": build the chooser together with the crossfader and palette rework; FR-1523 stays draft until then.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1523>> (postponed)
