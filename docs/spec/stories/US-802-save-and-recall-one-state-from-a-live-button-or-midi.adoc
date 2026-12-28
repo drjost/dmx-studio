@@ -1,5 +1,5 @@
 [#US-802]
-= US-802: Save and recall a state with one key
+= US-802: Save and recall one state from a Live button or MIDI
 Status:: draft
 Traces to:: <<FR-1407>>, <<FR-1408>>, <<FR-1409>>, <<FR-1410>>, <<FR-1411>>, <<FR-1412>>
 

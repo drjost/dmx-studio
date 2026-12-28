@@ -518,7 +518,7 @@ include::US-800-read-the-output-in-percent.adoc[leveloffset=+1]
 
 include::US-801-see-what-a-group-channel-really-sends.adoc[leveloffset=+1]
 
-include::US-802-save-and-recall-a-state-with-one-key.adoc[leveloffset=+1]
+include::US-802-save-and-recall-one-state-from-a-live-button-or-midi.adoc[leveloffset=+1]
 
 include::US-803-start-a-show-with-standard-colours.adoc[leveloffset=+1]
 
