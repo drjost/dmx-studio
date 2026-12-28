@@ -1,8 +1,8 @@
 [#ADR-0150]
 = ADR-0150: Signal flow and group faders show the resulting output in percent
-:status: proposed
+:status: accepted
 :date: 2026-12-28
-:decision-makers: drjost (to decide)
+:decision-makers: drjost (accepted 2026-12-28)
 
 Status:: {status}
 Traces to:: <<FR-1400>>, <<FR-1401>>, <<FR-1402>>, <<FR-1403>>, <<FR-1404>>, <<FR-1405>>, <<FR-1406>>, <<NEED-044>>, <<NEED-020>>, <<NEED-018>>
