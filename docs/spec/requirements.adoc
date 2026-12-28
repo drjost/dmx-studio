@@ -12730,7 +12730,8 @@ card on any computer.
 
 [#FR-1400]
 === FR-1400: Output in percent with the DMX value below in By fixture
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Priority:: should
 
@@ -12749,7 +12750,8 @@ Source:: drjost, 2026-12-28 (review remark 1: "Show the output in %, with the DM
 
 [#FR-1401]
 === FR-1401: Output in percent with the DMX value below in By control
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-044>>, <<NEED-048>>
 Priority:: should
 
@@ -12763,7 +12765,8 @@ Source:: drjost, 2026-12-28 (review remark 3: "keep the SENDS column as it is", 
 
 [#FR-1402]
 === FR-1402: Output column heading of By fixture
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-044>>
 Priority:: could
 
@@ -12778,7 +12781,8 @@ Source:: drjost, 2026-12-28 (review remark 1: check the "DMX OUTPUT" heading tex
 
 [#FR-1403]
 === FR-1403: Output in percent in the "Why this value?" sheet
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-044>>, <<NEED-020>>, <<NEED-002>>
 Priority:: should
 
@@ -12795,7 +12799,8 @@ Source:: drjost, 2026-12-28 (review remark 1; the coordinator found the same DMX
 
 [#FR-1404]
 === FR-1404: Percent and DMX value beside the phone channel sliders
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-020>>, <<NEED-002>>
 Priority:: could
 
@@ -12811,7 +12816,8 @@ Source:: agent, 2026-12-28 (found while checking remark 1 in PhoneChannels.svelt
 
 [#FR-1405]
 === FR-1405: Ghost mark of the output on group channel faders in the Channels view
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-018>>, <<NEED-020>>, <<NEED-044>>
 Priority:: should
 
@@ -12838,7 +12844,8 @@ Source:: drjost, 2026-12-28 (review remark 2, decision "ghost mark"); Q-701, Q-7
 
 [#FR-1406]
 === FR-1406: Ghost mark of the output on the group channel fader of the Groups page
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-018>>, <<NEED-020>>
 Priority:: should
 
