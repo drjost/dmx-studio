@@ -11443,6 +11443,8 @@ each with a Remove button.
 
 The pickers offer no new ones (FR-1261); shows that use them keep running (Q-640).
 
+Refined by:: FR-1553 (an action that goes to the hidden Session page does nothing) (decided by drjost, 2026-12-28)
+
 Source:: drjost, 2026-12-27 (review remark 2: "keep code"); Q-640; refines FR-458, FR-950
 
 [#FR-1263]
@@ -11458,6 +11460,8 @@ the launch quantisation (FR-444), which the Session bar showed so far.
 
 Effect instances still start on the beat or bar the launch quantisation sets
 (FR-818), so the setting stays reachable (FR-1090).
+
+Refined by:: FR-1552 (on the phone a Tempo button beside Palettes opens the same as a sheet; bar and beat show only on a placed Status display) (approved as built by drjost, 2026-12-28)
 
 Source:: drjost, 2026-12-27 (review remark 2); FR-1090 (no function removed without asking); Q-641; refines FR-444, FR-1094
 
@@ -12720,6 +12724,8 @@ random password of 12 characters that it generated once for this device and
 stored with the device's settings, never with a password that is the same
 on every device.
 
+Refined by:: FR-1550 (where the password is kept) and FR-1551 (the old default "dmx-studio" counts as not set) (decided by drjost, 2026-12-28)
+
 [#FR-1319]
 === FR-1319: Show the hotspot password
 Status:: implemented
@@ -12743,6 +12749,8 @@ When the server generates or changes the hotspot password on a Raspberry Pi
 with a boot partition, the system shall write the current password to the
 file `dmx-studio-hotspot.txt` on the boot partition, readable from the SD
 card on any computer.
+
+To be replaced by:: FR-1550 (the password stays in the data folder; nothing is written to the boot partition, which needs root on a Pi); dropped by drjost, 2026-12-28 (Q-830), so this becomes obsolete in the first commit that removes the write to the boot partition and its @req markers
 
 [#FR-1400]
 === FR-1400: Output in percent with the DMX value below in By fixture
@@ -13706,3 +13714,73 @@ on average, with frame times within NFR-102.
 
 Today each session serialises the whole state for its own device on every
 change. Measured with TC-351.
+
+== Decisions of 2026-12-28 on the hotspot password and the hidden Session page
+
+drjost's decisions on PR #162 and PR #164 (in chat with the coordinator,
+2026-12-28): the hotspot password is not written to the boot partition, an
+old default password counts as not set, and the phone Tempo sheet and the
+Session page buttons stay as built.
+
+[#FR-1550]
+=== FR-1550: Keep the hotspot password in the data folder
+Status:: draft
+Traces to:: <<NEED-017>>, <<NEED-016>>
+Priority:: should
+
+The system shall keep the hotspot password of the device, generated or set,
+only with the device's settings in its data folder, and write it to no file
+outside the data folder.
+
+The operator finds it in Settings and in the console output at every start
+(FR-1319). Writing it to the boot partition (FR-1320) needs root on a
+Raspberry Pi and is dropped. Refines FR-1318; replaces FR-1320.
+
+Source:: drjost, 2026-12-28 (PR #164: FR-1320 "Drop it", in chat with the coordinator); Q-830
+
+[#FR-1551]
+=== FR-1551: The old default hotspot password counts as not set
+Status:: draft
+Traces to:: <<NEED-017>>, <<NEED-016>>
+Priority:: should
+
+If the hotspot password saved on the device is "dmx-studio", the old default
+of every device, then the system shall treat the password as not set,
+generate a random password as FR-1318 says, keep it in place of the old one
+and show it as FR-1319 says.
+
+The check runs whenever the server reads the password, at every start. Settings
+accepts "dmx-studio"; it is replaced at the next start (Q-834). Refines FR-1318.
+
+Source:: drjost, 2026-12-28 (PR #164: "Old default = unset", in chat with the coordinator); Q-831
+
+[#FR-1552]
+=== FR-1552: Tempo and launch on the phone
+Status:: draft
+Traces to:: <<NEED-009>>, <<NEED-004>>, <<NEED-002>>
+Priority:: should
+
+While the phone layout shows Live, the system shall show a button "Tempo"
+beside "Palettes" that opens the sheet "Tempo and launch" with the BPM, tap
+tempo and the launch quantisation as FR-1263 says for the wide layout.
+
+Bar and beat show only on a Status display placed on a Live page (FR-913);
+nothing else shows them since the Session bar is hidden. Refines FR-1263.
+
+Source:: drjost, 2026-12-28 (PR #162: "Approve as built", in chat with the coordinator); Q-832
+
+[#FR-1553]
+=== FR-1553: An action that goes to the Session page does nothing
+Status:: draft
+Traces to:: <<NEED-050>>, <<NEED-015>>
+Priority:: should
+
+When the operator presses a button or moves a MIDI control whose action goes
+to the Session page, the system shall do nothing for that action, carry out
+the other actions of the button, and keep listing the action in the
+properties marked "Session" with its Remove button (FR-1262).
+
+The Session page is hidden (FR-1260), so the action does not open it.
+Refines FR-1262, which carries the other Session links out as before.
+
+Source:: drjost, 2026-12-28 (PR #162: "Do nothing, marked", in chat with the coordinator); Q-833
