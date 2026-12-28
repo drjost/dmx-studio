@@ -229,7 +229,7 @@
   <div class="heading">
     <div class="fx-grow">
       <h1>{definition.name} · effect definition</h1>
-      <!-- @req FR-1100: names only what the editor shows today. -->
+      <!-- @req FR-1000: names only what the editor shows today. -->
       <p>
         Each row is a lane, from Input through the steps to Output. Add an input with + Channel or +
         Built-in and a step with + Add step. Choose what a setting reads with its ▾ menu, drag the
