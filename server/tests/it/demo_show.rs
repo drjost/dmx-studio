@@ -849,7 +849,7 @@ async fn build(d: &mut Device) {
             "Movers XY",
             "PositionPad",
             (7, 1, 2, 3),
-            json!({ "label": "Movers", "caption": "Intensity", "colour": "Purple", "rows": output_rows("Movers", &[("X", "Pan"), ("Y", "Tilt")]) }),
+            json!({ "label": "Movers", "colour": "Purple", "rows": output_rows("Movers", &[("X", "Pan"), ("Y", "Tilt")]) }),
         ),
         ctl(
             "Colours",
