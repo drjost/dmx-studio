@@ -24,10 +24,12 @@ fn generic_type(name: &str, channels: &[Attribute]) -> FixtureType {
     }
 }
 
-/// The built-in fixture library, compressed (ADR-0046); written by
-/// `examples/build_library.rs` (ADR-0094).
-// @req FR-170, NFR-031
-pub const BUILTIN_LIBRARY: &[u8] = include_bytes!("../library/builtin.json.gz");
+/// The built-in fixture library, compressed (ADR-0046): the committed
+/// `library/builtin.json.gz` with dmx-studio's own types only, or in a local
+/// build the file that `DMX_STUDIO_LIBRARY` names, chosen by `build.rs`
+/// (ADR-0138).
+// @req FR-1310, FR-1311, FR-1313, NFR-031
+pub const BUILTIN_LIBRARY: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/builtin.json.gz"));
 
 /// The fixture types of [`BUILTIN_LIBRARY`], unpacked once.
 fn unpacked() -> &'static [FixtureType] {
@@ -42,7 +44,7 @@ fn unpacked() -> &'static [FixtureType] {
 }
 
 /// The fixture types of a compressed library file.
-// @req FR-170
+// @req FR-1310
 pub fn unpack(bytes: &[u8]) -> Result<Vec<FixtureType>, String> {
     let mut json = String::new();
     GzDecoder::new(bytes)
@@ -64,7 +66,7 @@ pub fn generic() -> Vec<FixtureType> {
 
 /// The fixture types that are available without an import: the generic
 /// ones, then those of the built-in fixture library.
-// @req FR-064, FR-170
+// @req FR-064, FR-1310
 pub fn builtin() -> Vec<FixtureType> {
     let mut types = generic();
     types.extend_from_slice(unpacked());

@@ -19,9 +19,9 @@ toc::[]
   and the priority and mix rule of each channel.
 * *Effects:* effect definitions built from steps and lanes, with instances
   that run on groups and fixtures.
-* *Fixture library:* built in from Open Fixture Library and QLC+; imports
-  Open Fixture Library (JSON), GDTF, QLC+ (`.qxf`) and DMXControl 3 (DDF)
-  files.
+* *Fixture library:* a few generic types of its own, and every fixture file
+  you import: Open Fixture Library (JSON), GDTF, QLC+ (`.qxf`) and DMXControl 3
+  (DDF). No third-party fixtures are built in.
 * *Output:* Art-Net and sACN, several universes, discovery of Art-Net
   nodes, adjustable frame rate.
 * *MIDI:* link controller buttons and faders to functions (Web MIDI in the
@@ -75,17 +75,31 @@ to open it.
 `npm --prefix client run dev` serves the client with live reload on port
 5173 and forwards the connection to a running server.
 
-=== Built-in fixture library
+=== Fixture library
 
-The server embeds `server/library/builtin.json.gz`, so a normal build needs
-no network. To refresh it, check out Open Fixture Library and QLC+ at the
-tags named in `server/library/sources.json` and build the library:
+The program holds only the fixture types made in dmx-studio
+(`server/library/builtin.json.gz`). Fixtures of Open Fixture Library, QLC+,
+GDTF and DMXControl 3 are files you import in the app.
+
+For your own computer you can build a full library from checkouts of Open
+Fixture Library and QLC+. It is a local tool: its output never goes into git
+or a release, so `--out` must name a file outside the repository. A local
+build embeds that file when `DMX_STUDIO_LIBRARY` names it:
 
 [source,bash]
 ----
 cargo run --release --manifest-path server/Cargo.toml --example build_library -- \
-    --ofl <checkout> --qlc <checkout>
+    --ofl <checkout> --qlc <checkout> --out <folder outside>/builtin.json.gz
+DMX_STUDIO_LIBRARY=<folder outside>/builtin.json.gz \
+    cargo run --release --manifest-path server/Cargo.toml
 ----
+
+=== Fallback hotspot
+
+A Raspberry Pi with Wi-Fi makes its own hotspot password on the first start.
+*Settings -> Fallback Wi-Fi* and the console show it, and it is written to
+`dmx-studio-hotspot.txt` on the boot partition of the SD card when the server
+may write there.
 
 == Repository
 
@@ -99,6 +113,15 @@ cargo run --release --manifest-path server/Cargo.toml --example build_library --
 |`CHANGELOG.adoc` |Changes per version
 |===
 
+== Trademarks
+
+Art-Net™ Designed by and Copyright Artistic Licence Holdings Ltd. sACN refers
+to ANSI E1.31 of ESTA. GDTF, QLC+, DMXControl, Open Fixture Library,
+Raspberry Pi, Windows, macOS, Linux and the other product names mentioned here
+are trademarks of their owners. dmx-studio is not affiliated with or endorsed
+by them.
+
 == License
 
-MIT, see link:LICENSE[].
+MIT, see link:LICENSE[]. The licences of the third-party code and fonts in the
+program are in link:THIRD_PARTY_LICENSES.txt[] and under *Settings -> About*.

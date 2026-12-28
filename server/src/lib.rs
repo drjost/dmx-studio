@@ -11,6 +11,7 @@ pub mod import;
 pub mod layouts;
 pub mod library;
 pub mod library_build;
+pub mod licences;
 pub mod mdns;
 pub mod midi;
 pub mod network;
