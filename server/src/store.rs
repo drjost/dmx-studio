@@ -772,10 +772,11 @@ impl ProjectStore {
     }
 
     /// The hotspot settings of this device; `None` before a password was
-    /// generated or set.
-    // @req FR-1318, FR-1319
+    /// generated or set, or while the old default is saved.
+    // @req FR-1318, FR-1319, FR-1551
     pub fn hotspot(&self) -> Option<HotspotSettings> {
         self.setting(HOTSPOT_PASSWORD)
+            .filter(|password| password != hotspot::OLD_DEFAULT_PASSWORD)
             .and_then(|password| HotspotSettings::new(&password).ok())
     }
 

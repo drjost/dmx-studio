@@ -1881,6 +1881,7 @@
 `+client/src/lib/displayvalues.svelte.ts+` +
 `+client/src/lib/displayvalues.ts+`
 |<<FR-913,FR-913>> |Status display |implemented |<<NEED-004,NEED-004>>, <<NEED-075,NEED-075>> |<<US-604,US-604>> |<<ADR-0120,ADR-0120>> |`+client/tests/displays.test.ts+` +
+`+client/tests/session-hidden.test.ts+` +
 `+server/tests/it/displays.rs+` |`+client/src/components/StatusDisplay.svelte+` +
 `+client/src/lib/displays.ts+` +
 `+server/src/engine.rs+` +
@@ -2910,10 +2911,7 @@
 `+server/src/main.rs+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
-|<<FR-1320,FR-1320>> |Hotspot password on the boot partition |implemented |<<NEED-017,NEED-017>> |<<US-711,US-711>> |<<ADR-0140,ADR-0140>> |<<TC-021,TC-021>> +
-`+server/tests/it/hotspot.rs+` |`+server/src/hotspot.rs+` +
-`+server/src/main.rs+` +
-`+server/src/web.rs+`
+|<<FR-1320,FR-1320>> |Hotspot password on the boot partition |obsolete |<<NEED-017,NEED-017>> |– |<<ADR-0140,ADR-0140>> |– |–
 |<<FR-1400,FR-1400>> |Output in percent with the DMX value below in By fixture |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-800,US-800>> |<<ADR-0150,ADR-0150>> |`+client/tests/output-percent.test.ts+` |`+client/src/components/FlowChannelCard.svelte+` +
 `+client/src/lib/flowboard.ts+`
 |<<FR-1401,FR-1401>> |Output in percent with the DMX value below in By control |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-800,US-800>> |<<ADR-0150,ADR-0150>> |`+client/tests/output-percent.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
@@ -3172,10 +3170,16 @@
 `+server/src/engine/link_rows.rs+`
 |<<FR-1523,FR-1523>> |Choose palettes and functions in the Link panel |draft |<<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-872,US-872>> |– |– |–
 |<<FR-1530,FR-1530>> |Link rows fit the right panel on one line |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-873,US-873>> |– |`+client/tests/linkrows-compact.test.ts+` |`+client/src/components/LinkRows.svelte+`
-|<<FR-1550,FR-1550>> |Keep the hotspot password in the data folder |draft |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-875,US-875>> |– |– |–
-|<<FR-1551,FR-1551>> |The old default hotspot password counts as not set |draft |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-875,US-875>> |– |– |–
-|<<FR-1552,FR-1552>> |Tempo and launch on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-004,NEED-004>>, <<NEED-009,NEED-009>> |<<US-876,US-876>> |– |– |–
-|<<FR-1553,FR-1553>> |An action that goes to the Session page does nothing |draft |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-876,US-876>> |– |– |–
+|<<FR-1550,FR-1550>> |Keep the hotspot password in the data folder |implemented |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-875,US-875>> |<<ADR-0140,ADR-0140>> |<<TC-021,TC-021>> +
+`+server/tests/it/hotspot.rs+` |`+server/src/hotspot.rs+` +
+`+server/src/main.rs+` +
+`+server/src/web.rs+`
+|<<FR-1551,FR-1551>> |The old default hotspot password counts as not set |implemented |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-875,US-875>> |<<ADR-0140,ADR-0140>> |<<TC-021,TC-021>> +
+`+server/tests/it/hotspot.rs+` |`+server/src/hotspot.rs+` +
+`+server/src/store.rs+`
+|<<FR-1552,FR-1552>> |Tempo and launch on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-004,NEED-004>>, <<NEED-009,NEED-009>> |<<US-876,US-876>> |– |`+client/tests/session-hidden.test.ts+` |`+client/src/phone/PhoneLive.svelte+`
+|<<FR-1553,FR-1553>> |An action that goes to the Session page does nothing |implemented |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-876,US-876>> |– |`+client/tests/session-hidden.test.ts+` |`+client/src/lib/buttonactions.ts+` +
+`+client/src/lib/controls.ts+`
 |<<FR-1570,FR-1570>> |A container image in every release |draft |<<NEED-002,NEED-002>> |<<US-880,US-880>> |<<ADR-0180,ADR-0180>> |<<TC-360,TC-360>> |–
 |<<FR-1571,FR-1571>> |A small base image |draft |<<NEED-002,NEED-002>> |<<US-880,US-880>> |<<ADR-0180,ADR-0180>> |– |–
 |<<FR-1572,FR-1572>> |The data folder on a volume |draft |<<NEED-003,NEED-003>> |<<US-880,US-880>> |<<ADR-0180,ADR-0180>> |<<TC-360,TC-360>> |–

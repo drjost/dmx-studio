@@ -5,14 +5,17 @@ import ButtonActions from "../src/components/ButtonActions.svelte";
 import PhoneLive from "../src/phone/PhoneLive.svelte";
 import LiveScreen from "../src/screens/LiveScreen.svelte";
 import type { ScreenContext } from "../src/screens/context";
-import { pressMessages } from "../src/lib/controls";
-import { functionName, midiFunctions } from "../src/lib/midi";
+import { operateButton, pressMessages } from "../src/lib/controls";
+import { functionName, midiFunctions, MidiRouter } from "../src/lib/midi";
 import { requestPage } from "../src/lib/navigate";
+import { phoneTempo } from "../src/lib/phone";
 import type { Action } from "../src/protocol/Action";
 import type { ClientMessage } from "../src/protocol/ClientMessage";
 import type { Control } from "../src/protocol/Control";
+import type { State } from "../src/protocol/State";
 import { all, button, click, must, text } from "./fixtures/dom";
 import { layout, show } from "./fixtures/show";
+import { get } from "svelte/store";
 
 let mounted: ReturnType<typeof mount> | undefined;
 
@@ -34,10 +37,10 @@ const withSession = () =>
     },
   });
 
-function open(screen: Component<{ ctx: ScreenContext }>, wide = true) {
+function open(screen: Component<{ ctx: ScreenContext }>, wide = true, state = withSession()) {
   const sent: ClientMessage[] = [];
   const ctx = {
-    show: withSession(),
+    show: state,
     send: (m: ClientMessage) => sent.push(m),
     layout: wide ? "wide" : "phone",
     width: wide ? 1440 : 390,
@@ -145,7 +148,7 @@ describe("no Session targets offered", () => {
 });
 
 describe("Session targets a show already holds", () => {
-  // @req US-700, FR-1262
+  // @req US-700, FR-1262, US-876, FR-1553
   it("lists them marked Session, without a choice and with Remove", () => {
     const { changes } = actions(sessionActions);
     const rows = all("li");
@@ -217,5 +220,83 @@ describe("tempo and launch without the Session bar", () => {
     ]);
     click("Close");
     expect(document.querySelector('[aria-label="Tempo and launch"][role="group"]')).toBeNull();
+  });
+});
+
+describe("an action that goes to the Session page", () => {
+  const cue: Control = {
+    name: "Cue",
+    kind: "Button",
+    x: 3,
+    y: 1,
+    w: 1,
+    h: 1,
+    press: [{ type: "GoToPage" }, { type: "TapTempo" }],
+  };
+  const selected = () => text(must(document.querySelector('[role="tab"][aria-selected="true"]')));
+  const byFinger = (state: State, send: (m: ClientMessage) => void) =>
+    operateButton(cue, state, [], true, send);
+  const byMidi = (state: State, send: (m: ClientMessage) => void) => {
+    const desk = must(state.layouts[0]);
+    const router = new MidiRouter(send);
+    router.update(
+      {
+        ...state,
+        layouts: [{ ...desk, pages: [{ name: "Show", controls: [cue] }] }],
+        midi_links: [
+          {
+            input: { device: "pad", kind: "Note", channel: 1, number: 41 },
+            link: { type: "Button", layout: desk.name, control: cue.name },
+          },
+        ],
+      },
+      [],
+    );
+    router.receive("pad", [0x90, 41, 100]);
+  };
+
+  // @req US-876, FR-1553
+  it.each([
+    ["wide, pressed", LiveScreen, true, byFinger],
+    ["phone, pressed", PhoneLive, false, byFinger],
+    ["wide, by MIDI", LiveScreen, true, byMidi],
+    ["phone, by MIDI", PhoneLive, false, byMidi],
+  ])("keeps the shown page and carries out the other actions (%s)", (_, screen, wide, press) => {
+    open(screen, wide);
+    click("Page 2");
+    const sent: ClientMessage[] = [];
+
+    press(withSession(), (m) => sent.push(m));
+    flushSync();
+
+    expect(selected()).toContain("Page 2");
+    expect(sent).toHaveLength(1);
+    expect(sent).toMatchObject([{ type: "SetShowTempo" }]);
+  });
+});
+
+describe("tempo and launch on the phone", () => {
+  // @req US-876, FR-1552
+  it("has the button Tempo beside Palettes", () => {
+    open(PhoneLive, false);
+    const palettes = button("Palettes");
+    const tempo = must(palettes.nextElementSibling);
+    expect(text(tempo)).toBe("Tempo");
+    expect(tempo.getAttribute("aria-label")).toBe("Tempo and launch");
+    expect(tempo.getAttribute("aria-haspopup")).toBe("dialog");
+  });
+
+  // @req US-876, FR-1552
+  it("gives bar and beat only to a Status display placed on the page", () => {
+    open(PhoneLive, false);
+    expect(get(phoneTempo)).toBeNull();
+  });
+
+  // @req US-876, FR-1552, FR-913
+  it("gives bar and beat of a placed Status display", () => {
+    const desk = layout(1);
+    must(desk.pages[0]).controls.push({ name: "Now", kind: "Status", x: 3, y: 1, w: 2, h: 2 });
+    open(PhoneLive, false, { ...withSession(), layouts: [desk] });
+    expect(get(phoneTempo)).toMatchObject({ beats: expect.any(Number) as number });
   });
 });

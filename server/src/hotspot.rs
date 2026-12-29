@@ -5,7 +5,7 @@
 
 use std::fs;
 use std::io::{self, Read};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::Command;
 use std::thread;
 use std::time::Duration;
@@ -26,8 +26,10 @@ pub const PASSWORD_LENGTH: usize = 12;
 const ALPHABET: &[u8; 32] = b"abcdefghijkmnpqrstuvwxyz23456789";
 /// Where the server reads random bytes; the hotspot is Linux only.
 pub const RANDOM_SOURCE: &str = "/dev/urandom";
-/// The file on the boot partition that holds the current password.
-const BOOT_FILE: &str = "dmx-studio-hotspot.txt";
+/// The password every device had before each got its own; a saved one counts
+/// as not set.
+// @req FR-1551
+pub const OLD_DEFAULT_PASSWORD: &str = "dmx-studio";
 
 /// WPA2 needs at least 8 characters.
 const MIN_PASSWORD: usize = 8;
@@ -95,36 +97,10 @@ pub fn has_wifi_adapter(root: &Path) -> bool {
         .any(|a| a.path().join("wireless").exists() || a.path().join("phy80211").exists())
 }
 
-/// Writes the password to the boot partition of a Raspberry Pi, which any
-/// computer can read from its SD card, and gives the file; `None` without such
-/// a partition.
-// @req FR-1320
-pub fn write_boot_file(root: &Path, password: &str) -> io::Result<Option<PathBuf>> {
-    // Raspberry Pi OS since Bookworm mounts it at /boot/firmware, before at /boot.
-    let Some(folder) = ["boot/firmware", "boot"]
-        .iter()
-        .map(|folder| root.join(folder))
-        .find(|folder| folder.join("config.txt").is_file())
-    else {
-        return Ok(None);
-    };
-    let file = folder.join(BOOT_FILE);
-    fs::write(&file, format!("Wi-Fi: {SSID}\r\nPassword: {password}\r\n"))?;
-    Ok(Some(file))
-}
-
-/// Writes the boot file of [`write_boot_file`] and reports a failure on the
-/// console: the hotspot works without the file.
-pub fn keep_boot_file(root: &Path, password: &str) {
-    if let Err(error) = write_boot_file(root, password) {
-        eprintln!("hotspot password not written to the boot partition: {error}");
-    }
-}
-
 /// What the server does about the password when it starts: on a device with a
-/// Wi-Fi adapter it generates it if there is none, writes it to the boot
-/// partition and gives the line for the console.
-// @req FR-1318, FR-1319, FR-1320
+/// Wi-Fi adapter it generates it if there is none and gives the line for the
+/// console. The password is kept only with the settings in the data folder.
+// @req FR-1318, FR-1319, FR-1550
 pub fn at_start(
     store: &mut ProjectStore,
     root: &Path,
@@ -136,7 +112,6 @@ pub fn at_start(
     let settings = store
         .hotspot_or_generate(random)
         .map_err(|e| e.to_string())?;
-    keep_boot_file(root, settings.password());
     Ok(Some(format!(
         "Wi-Fi hotspot '{SSID}', password: {}",
         settings.password()

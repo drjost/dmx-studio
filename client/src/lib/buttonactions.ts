@@ -461,7 +461,7 @@ export const ACTION_KINDS: Record<Action["type"], ActionKind> = {
 };
 
 /** Whether the action works on the hidden Session page (FR-1262). */
-// @req FR-1262
+// @req FR-1262, FR-1553
 export function isSessionAction(action: Action): boolean {
   if (action.type === "GoToPage") return action.page === undefined;
   return ACTION_KINDS[action.type].session ?? false;
