@@ -104,7 +104,10 @@ fn the_image_holds_the_licence_files() {
         .lines()
         .find(|l| l.contains("THIRD_PARTY_LICENSES.txt"))
         .expect("copies the notices");
-    assert_all(copy, &["${TARGETARCH}/LICENSE", "${TARGETARCH}/README.adoc"]);
+    assert_all(
+        copy,
+        &["${TARGETARCH}/LICENSE", "${TARGETARCH}/README.adoc"],
+    );
 }
 
 // @req US-880, FR-1575
@@ -140,8 +143,7 @@ fn the_image_and_its_index_carry_the_oci_labels() {
 #[test]
 fn tini_passes_the_stop_signal_to_the_server() {
     assert!(
-        dockerfile()
-            .contains(r#"ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/dmx-studio"]"#)
+        dockerfile().contains(r#"ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/dmx-studio"]"#)
     );
 }
 

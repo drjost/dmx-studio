@@ -1687,6 +1687,8 @@ struct App {
     nodes: Option<DiscoveryHandle>,
     /// The web port and the output interface (FR-045, FR-046).
     network: Option<Arc<NetworkControl>>,
+    /// No NetworkManager, so no fallback hotspot (FR-1578).
+    hotspot_unavailable: bool,
     /// The numbered states of this run (ADR-0170).
     publisher: Arc<Publisher>,
     /// What went to each device (FR-1507).
@@ -1801,6 +1803,7 @@ impl WebServer {
                 master: Arc::new(master),
                 nodes: parts.nodes,
                 network,
+                hotspot_unavailable: parts.hotspot_unavailable,
                 publisher: Arc::default(),
                 traffic: Arc::default(),
             },
@@ -1901,9 +1904,11 @@ impl Drop for WebServer {
 pub struct HotspotPassword {
     /// `None` before this device has one.
     pub password: Option<String>,
+    /// Whether this computer can open the fallback hotspot (FR-1578).
+    pub available: bool,
 }
 
-// @req FR-1319
+// @req FR-1319, FR-1578
 async fn hotspot_password(Shared(app): Shared<App>) -> axum::Json<HotspotPassword> {
     let password = match app.projects {
         Some(projects) => blocking(move || Ok::<_, ProjectError>(projects.store().hotspot()))
@@ -1913,7 +1918,10 @@ async fn hotspot_password(Shared(app): Shared<App>) -> axum::Json<HotspotPasswor
             .map(|settings| settings.password().to_string()),
         None => None,
     };
-    axum::Json(HotspotPassword { password })
+    axum::Json(HotspotPassword {
+        password,
+        available: !app.hotspot_unavailable,
+    })
 }
 
 // @req FR-1309
@@ -3191,6 +3199,8 @@ pub struct Parts {
     pub nodes: Option<DiscoveryHandle>,
     /// Lets devices change the web port and the output interface (FR-045).
     pub network: Option<NetworkOptions>,
+    /// No NetworkManager, so no fallback hotspot (FR-1578).
+    pub hotspot_unavailable: bool,
 }
 
 /// How the network settings start and are tried.

@@ -50,6 +50,60 @@ the server>:8080` on a phone, tablet or laptop in the same network. The
 server sends universe 1 as Art-Net universe 0 to the broadcast address;
 *Settings → Output* changes this per universe.
 
+=== Docker
+
+Every release publishes a container image for linux/arm64 (Raspberry Pi 4 and
+5) and linux/amd64 as `ghcr.io/drjost/dmx-studio`, tagged with the version and
+`latest`. It runs on Linux hosts with a 64-bit system only, such as 64-bit
+Raspberry Pi OS or Debian 13; there is no 32-bit image.
+
+[source,bash]
+----
+docker run -d --name dmx-studio --network host \
+    -v dmx-studio-data:/data --restart unless-stopped \
+    ghcr.io/drjost/dmx-studio:latest
+----
+
+Or as a Compose file `compose.yaml`, started with `docker compose up -d` and
+updated with `docker compose pull` and `docker compose up -d`:
+
+[source,yaml]
+----
+services:
+  dmx-studio:
+    image: ghcr.io/drjost/dmx-studio:latest
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - dmx-studio-data:/data
+
+volumes:
+  dmx-studio-data:
+----
+
+* The user interface opens at `http://<host>:8080`.
+* The host network is needed: Art-Net and sACN broadcast and multicast, node
+  discovery and the mDNS announcement do not pass the address translation of a
+  bridged Docker network.
+* The show, the imported fixtures and the settings are in the volume `/data`
+  and stay when the container is replaced. The server runs as user and group
+  ID 1000; a folder mounted on `/data` instead of the volume must be writable
+  for that user.
+* The restart policy takes the place of `--install-autostart`, which does
+  nothing useful in a container.
+* The fallback Wi-Fi is not available in a container.
+
+The server uses these ports, so they have to be free on the host:
+
+[cols="1,4",options="header"]
+|===
+|Port |Use
+|8080/tcp |User interface (changeable under *Settings -> Network*)
+|6454/udp |Art-Net and node discovery
+|5568/udp |sACN
+|5353/udp |mDNS announcement
+|===
+
 === Options
 
 [cols="2,5",options="header"]
@@ -98,7 +152,9 @@ DMX_STUDIO_LIBRARY=<folder outside>/builtin.json.gz \
 
 A Raspberry Pi with Wi-Fi makes its own hotspot password on the first start.
 *Settings -> Fallback Wi-Fi* and the console show it. It is kept with the
-settings in the data folder and written to no other file.
+settings in the data folder and written to no other file. Without
+NetworkManager, as in a container, there is no hotspot, and the console and
+Settings say so.
 
 == Repository
 
