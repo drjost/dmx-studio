@@ -438,12 +438,12 @@
       ? description(control, show)
       : { text: `out ${Math.round(mark)}%`, own: true },
   );
-  // @req FR-1432, FR-1466
+  // @req FR-1432, FR-1466, FR-1540, FR-1282
   const mute = $derived(
     !editing && hasMute(control)
       ? {
           muted: control.muted ?? false,
-          can: canMute(control),
+          can: canMute(control, show),
           toggle: () => send({ type: "SetControlMute", control: control.name, on: !control.muted }),
         }
       : undefined,

@@ -2834,7 +2834,7 @@
 |<<FR-1275,FR-1275>> |View bar of Signal flow while Connections is shown |draft |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |<<US-704,US-704>> |– |– |–
 |<<FR-1276,FR-1276>> |Open Connections in Signal flow |draft |<<NEED-048,NEED-048>> |<<US-704,US-704>> |– |– |–
 |<<FR-1277,FR-1277>> |No view of its own for Connections |draft |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |<<US-704,US-704>> |<<ADR-0137,ADR-0137>> |– |–
-|<<FR-1278,FR-1278>> |A muted source contributes nothing |approved |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |<<ADR-0137,ADR-0137>> |`+client/tests/source-mute.test.ts+` +
+|<<FR-1278,FR-1278>> |A muted source contributes nothing |implemented |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |<<ADR-0137,ADR-0137>> |`+client/tests/source-mute.test.ts+` +
 `+server/tests/it/source_mute.rs+` |`+client/src/lib/mute.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/effects.rs+` +
@@ -2849,7 +2849,9 @@
 `+client/src/lib/flowfixture.ts+` +
 `+client/src/lib/mute.ts+` +
 `+server/src/web.rs+`
-|<<FR-1282,FR-1282>> |Mute on the Live control |approved |<<NEED-015,NEED-015>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |– |`+client/tests/source-mute.test.ts+` |`+client/src/components/MuteButton.svelte+` +
+|<<FR-1282,FR-1282>> |Mute on the Live control |implemented |<<NEED-015,NEED-015>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |– |`+client/tests/source-mute.test.ts+` |`+client/src/components/LiveControl.svelte+` +
+`+client/src/components/MuteButton.svelte+` +
+`+client/src/lib/livecard.ts+` +
 `+client/src/lib/mute.ts+` +
 `+server/src/engine/source_mute.rs+` +
 `+server/src/web.rs+`
@@ -2870,7 +2872,8 @@
 `+client/src/lib/bycontrol.ts+` +
 `+client/src/phone/PhoneEffects.svelte+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-1285,FR-1285>> |Keep the mute of a source in the show |implemented |<<NEED-011,NEED-011>>, <<NEED-045,NEED-045>> |<<US-706,US-706>> |<<ADR-0137,ADR-0137>> |`+server/tests/it/source_mute_show.rs+` |`+server/src/effects.rs+` +
+|<<FR-1285,FR-1285>> |Keep the mute of a source in the show |implemented |<<NEED-011,NEED-011>>, <<NEED-045,NEED-045>> |<<US-706,US-706>> |<<ADR-0137,ADR-0137>> |`+server/tests/it/source_mute.rs+` +
+`+server/tests/it/source_mute_show.rs+` |`+server/src/effects.rs+` +
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/source_mute.rs+` +
 `+server/src/layouts.rs+`
@@ -3096,6 +3099,7 @@
 `+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/livecard.ts+` +
+`+client/src/lib/mute.ts+` +
 `+server/src/engine/source_mute.rs+` +
 `+server/src/layouts.rs+` +
 `+server/src/web.rs+`
@@ -3201,10 +3205,15 @@
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/link_rows.rs+`
 |<<FR-1523,FR-1523>> |Choose palettes and functions in the Link panel |draft |<<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-872,US-872>> |– |– |–
-|<<FR-1540,FR-1540>> |The Live controls that are sources for now |approved |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-874,US-874>> |– |`+client/tests/source-mute.test.ts+` +
-`+server/tests/it/source_mute.rs+` |–
-|<<FR-1541,FR-1541>> |A channel value shared by several faders |approved |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-874,US-874>> |– |`+server/tests/it/source_mute.rs+` |–
-|<<FR-1542,FR-1542>> |Muted values stay out of a saved look |approved |<<NEED-045,NEED-045>>, <<NEED-081,NEED-081>> |<<US-874,US-874>> |– |`+server/tests/it/source_mute.rs+` |–
+|<<FR-1540,FR-1540>> |The Live controls that are sources for now |implemented |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-874,US-874>> |– |`+client/tests/livecards.test.ts+` +
+`+client/tests/source-mute.test.ts+` +
+`+server/tests/it/source_mute.rs+` |`+client/src/components/LiveCard.svelte+` +
+`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/livecard.ts+` +
+`+client/src/lib/mute.ts+` +
+`+server/src/engine/source_mute.rs+`
+|<<FR-1541,FR-1541>> |A channel value shared by several faders |implemented |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-874,US-874>> |– |`+server/tests/it/source_mute.rs+` |`+server/src/engine/source_mute.rs+`
+|<<FR-1542,FR-1542>> |Muted values stay out of a saved look |implemented |<<NEED-045,NEED-045>>, <<NEED-081,NEED-081>> |<<US-874,US-874>> |– |`+server/tests/it/source_mute.rs+` |`+server/src/engine/scenes.rs+`
 |<<FR-1550,FR-1550>> |Keep the hotspot password in the data folder |draft |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-875,US-875>> |– |– |–
 |<<FR-1551,FR-1551>> |The old default hotspot password counts as not set |draft |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-875,US-875>> |– |– |–
 |<<FR-1552,FR-1552>> |Tempo and launch on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-004,NEED-004>>, <<NEED-009,NEED-009>> |<<US-876,US-876>> |– |– |–

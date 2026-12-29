@@ -11712,7 +11712,7 @@ Source:: drjost, 2026-12-27 (review remark 6: "it is no longer its own view"); t
 
 [#FR-1278]
 === FR-1278: A muted source contributes nothing
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>, <<NEED-044>>
 Priority:: should
@@ -11779,7 +11779,7 @@ Source:: drjost, 2026-12-27 (review remark 7: "on Signal flow source rows (By fi
 
 [#FR-1282]
 === FR-1282: Mute on the Live control
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>, <<NEED-015>>
 Priority:: should
@@ -14876,7 +14876,7 @@ muted values stay out of a newly saved look.
 
 [#FR-1540]
 === FR-1540: The Live controls that are sources for now
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-045>>, <<NEED-044>>
 Priority:: should
@@ -14908,7 +14908,7 @@ Source:: drjost, 2026-12-28 evening ("Greyed M with hint", in chat with the coor
 
 [#FR-1541]
 === FR-1541: A channel value shared by several faders
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-045>>, <<NEED-044>>
 Priority:: should
@@ -14925,7 +14925,7 @@ Source:: drjost, 2026-12-28 (PR #168: "OK", in chat with the coordinator); Q-822
 
 [#FR-1542]
 === FR-1542: Muted values stay out of a saved look
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-045>>, <<NEED-081>>
 Priority:: should

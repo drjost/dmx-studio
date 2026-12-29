@@ -90,7 +90,15 @@ describe("mute on the Live control", () => {
 
   // @req US-874, FR-1540, FR-1432, FR-1466
   it("shows an active M on sources and press controls, a greyed M on other controls, and no M on displays or labels", () => {
-    const pressControl: Control = { name: "Go", kind: "Button", x: 1, y: 1, w: 1, h: 1 };
+    const pressControl: Control = {
+      name: "Go",
+      label: "Go",
+      kind: "Button",
+      x: 1,
+      y: 1,
+      w: 1,
+      h: 1,
+    };
     const tempo: Control = {
       ...fader,
       name: "Pace",
@@ -103,13 +111,16 @@ describe("mute on the Live control", () => {
     expect(isSource(rig([crossfader]), crossfader)).toBe(false);
     expect(isSource(fed, crossfader)).toBe(true);
     expect(isSource(rig([fader]), fader)).toBe(true);
-    expect(canMute(fader)).toBe(true);
-    expect(canMute(pressControl)).toBe(true);
-    expect(canMute(tempo)).toBe(false);
+    expect(canMute(fader, rig([fader]))).toBe(true);
+    expect(canMute(pressControl, rig([pressControl]))).toBe(true);
+    expect(canMute(crossfader, rig([crossfader]))).toBe(false);
+    expect(canMute(crossfader, fed)).toBe(true);
+    expect(canMute(tempo, rig([tempo]))).toBe(false);
+    expect(canMute({ ...tempo, muted: true }, rig([tempo]))).toBe(true);
     for (const kind of ["Positions", "GoboWheel", "ColourPicker", "Fader"] as const) {
       const control: Control = { name: kind, kind, x: 1, y: 1, w: 1, h: 1 };
       expect(hasMute(control)).toBe(true);
-      expect(canMute(control)).toBe(false);
+      expect(canMute(control, rig([control]))).toBe(false);
     }
     for (const kind of ["Label", "LevelMeter"] as const) {
       const control: Control = { name: kind, kind, x: 1, y: 1, w: 1, h: 1 };
@@ -142,6 +153,7 @@ describe("mute on the phone", () => {
     const master: Control = {
       ...fader,
       name: "Master",
+      label: "Master",
       rows: [{ target: { type: "Group", name: "Front" }, drive: { to: "GroupMaster" }, send: 100 }],
     };
     mounted = mount(PhoneControl, {
@@ -169,6 +181,13 @@ describe("mute in the Signal flow", () => {
     const control = must(found.layouts[0]?.pages[0]?.controls[0]);
     control.muted = true;
     control.targets = [{ type: "Group", name: "Front wash" }];
+    control.rows = [
+      {
+        target: { type: "Group", name: "Front wash" },
+        drive: { to: "Attribute", attribute: "Intensity" },
+        send: 100,
+      },
+    ];
     must(found.layouts[0]?.pages[0]).controls.push({ ...control, name: "Fader 9", muted: false });
     return found;
   };

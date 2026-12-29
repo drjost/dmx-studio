@@ -1,10 +1,10 @@
 [#US-874]
 = US-874: Mute only what is a source
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1540>>, <<FR-1541>>, <<FR-1542>>
 
-As a lighting operator, I want the "M" only on controls whose mute takes
-their values out of the mix, so that a mute always does what it shows.
+As a lighting operator, I want an active "M" on controls that can mute and a
+greyed "M" on other controls, so that I know which mutes work now.
 
 == Acceptance criteria
 

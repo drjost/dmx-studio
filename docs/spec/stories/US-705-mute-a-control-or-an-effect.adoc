@@ -1,6 +1,6 @@
 [#US-705]
 = US-705: Mute a control or an effect instance
-Status:: approved
+Status:: implemented
 Traces to:: <<FR-1278>>, <<FR-1279>>, <<FR-1280>>, <<FR-1281>>, <<FR-1282>>, <<FR-1283>>, <<FR-1284>>
 
 As a lighting operator, I want to mute a single fader, control or effect

@@ -138,7 +138,10 @@ fn a_button_a_scene_list_and_a_colour_row_can_be_muted() {
     let mut engine = Engine::new();
     let mut fader = control("F", ControlKind::Fader, 4);
     fader.rows.push(LinkRow::new(
-        Link::Channel { universe: 1, channel: 1 },
+        Link::Channel {
+            universe: 1,
+            channel: 1,
+        },
         RowDrive::Value,
     ));
     engine

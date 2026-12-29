@@ -7,6 +7,7 @@ use std::collections::{BTreeSet, HashSet};
 
 use super::channel_value::{CHANNEL_VALUE, ValueChannel};
 use super::{Engine, EngineError};
+use crate::effects::EffectConnection;
 use crate::layouts::{Control, ControlKind, Layout, Link, RowDrive};
 
 /// What the muted controls take out of the mix.
@@ -88,12 +89,53 @@ impl Engine {
             .flat_map(|p| &p.controls)
     }
 
+    /// Whether this control currently contributes a value before masters.
+    // @req FR-1540
+    fn control_is_source(&self, control: &Control) -> bool {
+        if control.kind.is_display() || control.kind == ControlKind::Label || control.can_mute() {
+            return false;
+        }
+        let rows_drive = control.rows.iter().any(|row| {
+            !matches!(
+                &row.drive,
+                RowDrive::GroupMaster | RowDrive::Speed | RowDrive::Size
+            )
+        });
+        let rows_are_source = match control.kind {
+            ControlKind::Fader
+            | ControlKind::Knob
+            | ControlKind::PositionPad
+            | ControlKind::ColourMixer
+            | ControlKind::ColourPicker => rows_drive,
+            _ => false,
+        };
+        if rows_are_source
+            || control.kind == ControlKind::ColourGrid && !control.targets.is_empty()
+            || control.kind == ControlKind::ColourPicker && control.targets.iter().any(|target| {
+                matches!(target, Link::GroupChannel { channel, .. } if channel == "Colour")
+            })
+        {
+            return true;
+        }
+        self.effects.show.instances.iter().any(|instance| {
+            instance.inputs.values().any(|input| {
+                matches!(input, EffectConnection::Control { control: name } if name == &control.name)
+            })
+        })
+    }
+
+    fn control_can_mute(&self, control: &Control) -> bool {
+        !control.kind.is_display()
+            && control.kind != ControlKind::Label
+            && (control.can_mute() || control.muted || self.control_is_source(control))
+    }
+
     /// What is muted now.
-    // @req FR-1278
+    // @req FR-1278, FR-1541
     pub(super) fn source_mute(&self) -> Muted<'_> {
         let controls: HashSet<&str> = self
             .all_controls()
-            .filter(|c| c.muted && !c.kind.is_display() && c.kind != ControlKind::Button && c.kind != ControlKind::SceneList && c.kind != ControlKind::ColourRow)
+            .filter(|c| c.muted && self.control_is_source(c))
             .map(|c| c.name.as_str())
             .collect();
         if controls.is_empty() {
@@ -122,17 +164,14 @@ impl Engine {
             .any(|i| i.muted && i.name == name)
     }
 
-    /// Mutes or unmutes the control `name`, with every placement of it. A
-    /// button has one-off actions and a display sets nothing: neither is a
-    /// source (Q-648). Buttons, scene lists and colour rows mute presses.
-    // @req FR-1278, FR-1279, FR-1280, FR-1282, FR-1466
+    /// Mutes or unmutes the control `name`, with every placement of it.
+    /// Sources leave the mix; buttons, scene lists and colour rows ignore presses.
+    // @req FR-1278, FR-1279, FR-1280, FR-1282, FR-1466, FR-1540
     pub fn set_control_mute(&mut self, name: &str, on: bool) -> Result<(), EngineError> {
-        let source = self.all_controls().any(|c| {
-            c.name == name
-                && !c.kind.is_display()
-                && (c.can_mute() || c.muted || c.kind != ControlKind::Label)
-        });
-        if !source {
+        if !self
+            .all_controls()
+            .any(|c| c.name == name && self.control_can_mute(c))
+        {
             return Err(EngineError(format!("there is no control '{name}' to mute")));
         }
         self.layouts
@@ -153,13 +192,15 @@ impl Engine {
     }
 
     /// Gives the controls of a changed layout the mute the show has for their
-    /// name: it changes by its own command only.
+    /// name: it changes by its own command only. A name the show does not have
+    /// keeps what it brings, so that a renamed control stays muted.
     // @req FR-1285, FR-1466
     pub(super) fn keep_control_mutes(&self, layout: &mut Layout) {
         for control in layout.pages.iter_mut().flat_map(|p| &mut p.controls) {
             if let Some(old) = self.all_controls().find(|c| c.name == control.name) {
                 control.muted = old.muted;
             }
+            control.muted &= !control.kind.is_display() && control.kind != ControlKind::Label;
         }
     }
 }

@@ -3,17 +3,21 @@
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { Control } from "../protocol/Control";
 import type { State } from "../protocol/State";
+import { isDisplay } from "./displays";
 
 /**
  * Whether the control sends values to output channels or effect inputs
  * (FR-1278). Buttons, displays, group masters and Speed or Size rows are no
  * sources.
  */
-// @req FR-1278, FR-1282
+// @req FR-1278, FR-1282, FR-1540
 export function isSource(show: State, control: Control): boolean {
-  if (control.kind === "Button" || control.kind === "Label") return false;
+  if (["Button", "SceneList", "ColourRow", "Label"].includes(control.kind) || isDisplay(control))
+    return false;
   const rows = control.rows ?? [];
-  const sends = rows.some((r) => !["GroupMaster", "Speed", "Size"].includes(r.drive.to));
+  const sends =
+    ["Fader", "Knob", "PositionPad", "ColourMixer", "ColourPicker"].includes(control.kind) &&
+    rows.some((r) => !["GroupMaster", "Speed", "Size"].includes(r.drive.to));
   if (sends) return true;
   const targets = control.targets ?? [];
   if (control.kind === "ColourGrid" && targets.length > 0) return true;
@@ -46,19 +50,18 @@ export interface SourceMute {
 }
 
 /**
- * The mute of the control `name`; none for a button, a name no page holds or
- * a control whose rows only drive a group master, Speed or Size, which a mute
- * would not change (FR-1278). A mute that is on can always be switched off.
+ * The mute of the control `name`; none for a missing name or a non-source
+ * without a press mute. A mute that is on can always be switched off.
  */
-// @req FR-1281, FR-1278
+// @req FR-1281, FR-1278, FR-1466, FR-1540
 export function muteOfControl(show: State, name: string): SourceMute | undefined {
   const found = show.layouts
     .flatMap((l) => l.pages)
     .flatMap((p) => p.controls)
     .find((c) => c.name === name);
-  if (!found || found.kind === "Button" || found.kind === "Label") return undefined;
-  const rowsOnly = (found.rows ?? []).length > 0 && !isSource(show, found);
-  if (rowsOnly && !found.muted) return undefined;
+  if (!found || found.kind === "Label" || isDisplay(found)) return undefined;
+  const presses = ["Button", "SceneList", "ColourRow"].includes(found.kind);
+  if (!presses && !isSource(show, found) && !found.muted) return undefined;
   const muted = found.muted ?? false;
   return { name, muted, toggle: controlMute(name, !muted) };
 }

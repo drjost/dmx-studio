@@ -240,6 +240,20 @@ fn a_muted_control_feeds_no_input_of_an_instance() {
     assert_eq!(dmx(&engine), 255);
 }
 
+// @req US-705, FR-1285
+#[test]
+fn a_renamed_fader_stays_muted() {
+    let (mut engine, _) = rig();
+    desk(&mut engine, vec![fader("Front", 1, vec![intensity()])]);
+    engine.set_control_mute("Front", true).unwrap();
+
+    let mut renamed = engine.layouts()[0].clone();
+    renamed.pages[0].controls[0].name = "Wash".into();
+    engine.set_layout(renamed).unwrap();
+
+    assert!(engine.layouts()[0].pages[0].controls[0].muted);
+}
+
 // @req US-705, FR-1278
 #[test]
 fn buttons_can_mute_but_unknown_names_displays_and_labels_cannot() {
@@ -265,8 +279,16 @@ fn buttons_can_mute_but_unknown_names_displays_and_labels_cannot() {
 #[test]
 fn a_fader_without_source_rows_cannot_be_muted() {
     let (mut engine, _) = rig();
-    let master = LinkRow::new(Link::Group { name: "Front".into() }, RowDrive::GroupMaster);
-    desk(&mut engine, vec![fader("Empty", 1, vec![]), fader("Master", 2, vec![master])]);
+    let master = LinkRow::new(
+        Link::Group {
+            name: "Front".into(),
+        },
+        RowDrive::GroupMaster,
+    );
+    desk(
+        &mut engine,
+        vec![fader("Empty", 1, vec![]), fader("Master", 2, vec![master])],
+    );
 
     for name in ["Empty", "Master"] {
         assert_eq!(
@@ -310,13 +332,25 @@ fn a_channel_value_counts_until_every_fader_of_it_is_muted() {
 fn a_muted_fader_still_sets_its_group_master_row() {
     let (mut engine, ids) = rig();
     engine.set(&ids, Attribute::Intensity, Percent(50.0));
-    let master = LinkRow::new(Link::Group { name: "Front".into() }, RowDrive::GroupMaster);
-    desk(&mut engine, vec![fader("Front", 1, vec![intensity(), master])]);
+    let master = LinkRow::new(
+        Link::Group {
+            name: "Front".into(),
+        },
+        RowDrive::GroupMaster,
+    );
+    desk(
+        &mut engine,
+        vec![fader("Front", 1, vec![intensity(), master])],
+    );
     engine.set_control_level("Front", 40.0);
 
     engine.set_control_mute("Front", true).unwrap();
 
-    assert_eq!(dmx(&engine), 51, "the scene at 50% passes the 40% group master");
+    assert_eq!(
+        dmx(&engine),
+        51,
+        "the scene at 50% passes the 40% group master"
+    );
     assert_eq!(engine.control_level("Front"), Some(40.0));
 }
 
@@ -330,9 +364,18 @@ fn saving_a_scene_omits_a_muted_faders_values_but_keeps_its_position() {
 
     let name = engine.save_scene_as_new(Instant::now()).unwrap();
 
-    let scene = engine.scenes().iter().find(|scene| scene.name == name).unwrap();
+    let scene = engine
+        .scenes()
+        .iter()
+        .find(|scene| scene.name == name)
+        .unwrap();
     assert_eq!(scene.controls.get("Front"), Some(&80.0));
-    assert!(!scene.values.iter().any(|value| value.fixture == ids[0] && value.attribute == Attribute::Intensity));
+    assert!(
+        !scene
+            .values
+            .iter()
+            .any(|value| value.fixture == ids[0] && value.attribute == Attribute::Intensity)
+    );
 }
 
 // @req US-705, FR-1278
