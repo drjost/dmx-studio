@@ -223,10 +223,59 @@
   );
   function fade(event: Event) {
     const value = Number((event.target as HTMLInputElement).value);
+    setLevel(value);
+  }
+  function setLevel(value: number) {
     moved = value;
     positions.move("level", value, reported);
     send(positionMessage(control, value));
     sendAll(levelMessages(control, show, selection, value));
+  }
+  // @req FR-1287, FR-1288, FR-1289: the card captures a vertical drag.
+  const KNOB_PIXELS = 200;
+  const locked = $derived(missing || idle);
+  let turning: { pointer: number; y: number; value: number; sent: number } | undefined;
+  function grabKnob(event: PointerEvent) {
+    if (event.button !== 0 || locked || turning) return;
+    event.preventDefault();
+    const card = event.currentTarget as HTMLElement;
+    card.focus();
+    card.setPointerCapture?.(event.pointerId);
+    turning = { pointer: event.pointerId, y: event.clientY, value: level, sent: level };
+  }
+  function turnKnob(event: PointerEvent) {
+    if (!turning || event.pointerId !== turning.pointer) return;
+    const travel = travelOf(control);
+    const step = ((turning.y - event.clientY) * travel) / KNOB_PIXELS;
+    turning.y = event.clientY;
+    turning.value = Math.max(
+      0,
+      Math.min(travel, turning.value + step * (event.shiftKey ? 0.1 : 1)),
+    );
+    const next = Math.round(turning.value);
+    if (next === Math.round(turning.sent)) return;
+    turning.sent = next;
+    setLevel(next);
+  }
+  function freeKnob(event: PointerEvent) {
+    if (event.pointerId === turning?.pointer) turning = undefined;
+  }
+  // @req FR-1290
+  function keyKnob(event: KeyboardEvent) {
+    const percent = {
+      ArrowUp: 1,
+      ArrowRight: 1,
+      ArrowDown: -1,
+      ArrowLeft: -1,
+      PageUp: 10,
+      PageDown: -10,
+      Home: -100,
+      End: 100,
+    }[event.key];
+    if (percent === undefined || locked) return;
+    event.preventDefault();
+    const travel = travelOf(control);
+    setLevel(Math.max(0, Math.min(travel, Math.round(level + (percent * travel) / 100))));
   }
   const crossNumber = $derived.by(() => {
     const t = targets.find((t) => t.type === "Crossfader");
@@ -515,6 +564,20 @@
     {value}
     {mute}
     press={buttonCard ? pressHandlers : undefined}
+    slider={control.kind === "Knob"
+      ? {
+          max: travelOf(control),
+          now: Math.round(level),
+          text: missing ? "Scene missing" : (value?.full ?? ""),
+          disabled: locked,
+          onpointerdown: grabKnob,
+          onpointermove: turnKnob,
+          onpointerup: freeKnob,
+          onpointercancel: freeKnob,
+          onlostpointercapture: freeKnob,
+          onkeydown: keyKnob,
+        }
+      : undefined}
     {look}
     {onerow}
     symbol={look?.symbol ? symbolDrawing : undefined}
@@ -610,7 +673,7 @@
         />
       </div>
     {:else if control.kind === "Knob"}
-      <!-- @req FR-1237 -->
+      <!-- @req FR-1237, FR-1287 -->
       <div class="dial">
         <svg viewBox="0 0 48 48" aria-hidden="true">
           <circle
@@ -643,17 +706,6 @@
           ></line>
         </svg>
       </div>
-      <input
-        class="turn"
-        type="range"
-        min="0"
-        max={travelOf(control)}
-        step="1"
-        value={level}
-        disabled={missing || idle}
-        aria-label={label}
-        oninput={fade}
-      />
     {:else if control.kind === "ColourPicker"}
       <!-- @req FR-404, FR-1244, FR-1446 -->
       <div class="wheelrow">
@@ -878,19 +930,6 @@
     width: min(64px, 100cqw, 100cqh);
     height: min(64px, 100cqw, 100cqh);
     align-self: center;
-  }
-  .turn {
-    flex: none;
-    width: 100%;
-    height: 18px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    accent-color: var(--kind);
-    --fader-fill: var(--kind);
-    --fader-knob-across: 18px;
-    --fader-knob-along: 14px;
   }
   .cross {
     flex: 1;

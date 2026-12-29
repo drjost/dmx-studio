@@ -15,6 +15,7 @@
     value,
     mute,
     press,
+    slider,
     look,
     onerow = false,
     symbol,
@@ -31,6 +32,21 @@
     mute?: { muted: boolean; can: boolean; toggle: () => void } | undefined;
     /** The handlers of a button, whose whole card is pressed. */
     press?: HTMLButtonAttributes | undefined;
+    /** The whole frame of a knob is its vertical slider (FR-1287). */
+    slider?:
+      | {
+          max: number;
+          now: number;
+          text: string;
+          disabled: boolean;
+          onpointerdown: (event: PointerEvent) => void;
+          onpointermove: (event: PointerEvent) => void;
+          onpointerup: (event: PointerEvent) => void;
+          onpointercancel: (event: PointerEvent) => void;
+          onlostpointercapture: (event: PointerEvent) => void;
+          onkeydown: (event: KeyboardEvent) => void;
+        }
+      | undefined;
     /** The colours of a filled button (FR-1452 to FR-1455). */
     look?: { fill: string; ink: string; hatch: string | undefined } | undefined;
     /** A button one row high on the phone (FR-1458). */
@@ -91,8 +107,21 @@
   <svelte:element
     this={press ? "button" : "div"}
     class={["frame", { press: !!press }]}
-    role={press ? undefined : "group"}
+    role={press ? undefined : slider ? "slider" : "group"}
     aria-label={press ? undefined : title}
+    aria-valuemin={slider ? 0 : undefined}
+    aria-valuemax={slider?.max}
+    aria-valuenow={slider?.now}
+    aria-valuetext={slider?.text}
+    aria-disabled={slider?.disabled}
+    tabindex={slider ? (slider.disabled ? -1 : 0) : undefined}
+    onpointerdown={slider?.onpointerdown}
+    onpointermove={slider?.onpointermove}
+    onpointerup={slider?.onpointerup}
+    onpointercancel={slider?.onpointercancel}
+    onlostpointercapture={slider?.onlostpointercapture}
+    onkeydown={slider?.onkeydown}
+    oncontextmenu={slider ? (event: MouseEvent) => event.preventDefault() : undefined}
     {...press}
   >
     <!-- @req FR-1431: the title on one line, cut with an ellipsis. -->
@@ -147,6 +176,16 @@
 </div>
 
 <style>
+  /* @req FR-1287, FR-1289 */
+  .live.Knob .frame {
+    cursor: ns-resize;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .live.Knob .frame[aria-disabled="true"] {
+    cursor: default;
+  }
   /* @req FR-1430, FR-1461 */
   .live {
     position: relative;

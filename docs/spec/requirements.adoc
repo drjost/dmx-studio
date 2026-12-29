@@ -11544,7 +11544,8 @@ Source:: FR-226; drjost, 2026-12-27 (review remark 3)
 
 [#FR-1267]
 === FR-1267: Scenes, Palettes and Position as the right panel of Live
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-002>>
 Priority:: should
 
@@ -11563,7 +11564,8 @@ Source:: drjost, 2026-12-27 (review remark 4: "scene, position, palettes all beh
 
 [#FR-1268]
 === FR-1268: Open and close the right panel of Live like Setup
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-002>>
 Priority:: should
 
@@ -11850,7 +11852,8 @@ Source:: drjost, 2026-12-27 (review remark 7: "keep that and relate the two"); r
 
 [#FR-1287]
 === FR-1287: A knob without a fader
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-002>>
 Priority:: should
 
@@ -11863,7 +11866,8 @@ Source:: drjost, 2026-12-27 (review remark 10: "knob control does not need a fad
 
 [#FR-1288]
 === FR-1288: Drag a knob up and down
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-002>>
 Priority:: should
 
@@ -11880,7 +11884,8 @@ Source:: drjost, 2026-12-27 (review remark 10: "interaction should be clicking a
 
 [#FR-1289]
 === FR-1289: A knob drag holds the pointer
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -11892,7 +11897,8 @@ Source:: drjost, 2026-12-27 (review remark 10); a touch drag on a page would scr
 
 [#FR-1290]
 === FR-1290: Change a knob with the keyboard
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>, <<NEED-015>>
 Priority:: should
 
@@ -12830,6 +12836,36 @@ file `dmx-studio-hotspot.txt` on the boot partition, readable from the SD
 card on any computer.
 
 Replaced by:: <<FR-1550>> (the password stays in the data folder; nothing is written to the boot partition, which needs root on a Pi; dropped by drjost, 2026-12-28, Q-830)
+
+== Decisions of 2026-12-28 on the Live right panel: compact link rows
+
+drjost's decision on PR #167 (in chat with the coordinator, 2026-12-28):
+the Link panel keeps the width of the right panel of Setup (340 CSS pixels,
+FR-1267) and its rows become compact so that nothing wraps or is cut.
+
+[#FR-1530]
+=== FR-1530: Link rows fit the right panel on one line
+Status:: implemented
+Approved by:: drjost, 2026-12-28
+Traces to:: <<NEED-082>>, <<NEED-015>>, <<NEED-002>>
+Priority:: should
+
+While the Link panel is shown in the width of the right panel (340 CSS
+pixels), the system shall show each link row on one line with its output
+choice, its choice of what it drives showing the whole text of every choice
+the system names (such as "Group master", "Channel value", "Intensity"), its
+send amount, Duplicate and Remove, without wrapping any part to a second line
+and without cutting a text.
+
+Compact rows: Duplicate and Remove are icon buttons (⧉ and ×) with their
+names as tooltip and accessible name, the word "send" goes and the field
+shows the amount with "%" and the tooltip "Send amount", and the choice
+takes the room the row has left. A name the operator gave, such as an
+effect input, that does not fit is shortened with "…" and shown whole in
+the tooltip. The head of a target (name, type, Remove) stays on one line
+the same way. Refines FR-1220, FR-1227 and FR-1267.
+
+Source:: drjost, 2026-12-28 (PR #167: "Compact rows, removals OK", in chat with the coordinator); Q-810
 
 [#FR-1400]
 === FR-1400: Output in percent with the DMX value below in By fixture

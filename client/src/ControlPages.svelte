@@ -60,6 +60,8 @@
     phone = false,
     toggles = [],
     panel,
+    docked = false,
+    onproperties,
     ontempo,
     onconnections,
   }: {
@@ -72,6 +74,10 @@
     toggles?: PanelToggle[];
     /** The open right panel, beside the page. */
     panel?: Snippet | undefined;
+    /** The right panel stands beside the page and takes the place of the properties. */
+    docked?: boolean;
+    /** A control was selected in edit mode: its properties are to be shown (FR-1268). */
+    onproperties?: () => void;
     /** Opens "Tempo and launch" (FR-1263); without it the menu has no such entry. */
     ontempo?: (() => void) | undefined;
     /** Opens the connection matrix (FR-435). */
@@ -105,6 +111,16 @@
   // A drawer item chosen by a tap; the next tap on a cell drops it there.
   let armed: DrawerItem | undefined = $state();
   let confirmDelete = $state(false);
+
+  // @req FR-1268: one right panel at a time; an opened panel ends the selection.
+  $effect(() => {
+    if (docked && panel) untrack(() => (selected = undefined));
+  });
+
+  function select(index: number) {
+    selected = index;
+    onproperties?.();
+  }
 
   // @req FR-1062: a button of this device asks for a page.
   $effect(() =>
@@ -169,7 +185,8 @@
       send({ type: "SetLayout", layout: changed });
     }
     if (edit.page !== undefined) page = edit.page;
-    selected = edit.selected;
+    if (edit.selected === undefined) selected = undefined;
+    else select(edit.selected);
   }
 
   // @req FR-717
@@ -328,7 +345,7 @@
     if (!moved) {
       // A tap: arm a drawer item, or select a control.
       if (d.type === "item") armed = armed === d.item ? undefined : d.item;
-      else selected = d.index;
+      else select(d.index);
       return;
     }
     const cell = cellAt(event.clientX, event.clientY);
@@ -528,7 +545,7 @@
                           if (!armed) grabControl(e, i, control);
                         }}
                         onclick={() => {
-                          if (!dropArmed(control.x, control.y)) selected = i;
+                          if (!dropArmed(control.x, control.y)) select(i);
                         }}
                         onkeydown={(e) => keyControl(e, i, control)}
                       >
@@ -543,7 +560,7 @@
                         title="Drag to resize"
                         onpointerdown={(e) => {
                           e.stopPropagation();
-                          selected = i;
+                          select(i);
                           begin(e, { type: "resize", index: i });
                         }}
                       ></span>
@@ -629,7 +646,7 @@
             {/if}
           </div>
 
-          {#if editing}
+          {#if editing && !(docked && panel)}
             {#if selected !== undefined && shownPage?.controls[selected]}
               <ControlProperties
                 {layout}
@@ -969,7 +986,7 @@
   }
   .side {
     flex: none;
-    width: 360px;
+    width: 340px;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;

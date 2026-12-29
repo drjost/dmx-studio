@@ -1,6 +1,6 @@
 [#US-707]
 = US-707: Turn a knob by dragging up and down
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1287>>, <<FR-1288>>, <<FR-1289>>, <<FR-1290>>
 
 As a lighting operator, I want to turn a knob by pressing it and moving up or
