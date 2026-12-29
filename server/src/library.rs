@@ -3,6 +3,7 @@
 use crate::engine::Attribute::{Blue, Green, Intensity, Red, White};
 use crate::engine::{Attribute, FixtureKey, FixtureType, Mode, Source};
 use std::io::Read;
+use std::path::Path;
 use std::sync::OnceLock;
 
 use flate2::read::GzDecoder;
@@ -51,6 +52,15 @@ pub fn unpack(bytes: &[u8]) -> Result<Vec<FixtureType>, String> {
         .read_to_string(&mut json)
         .map_err(|e| e.to_string())?;
     serde_json::from_str(&json).map_err(|e| e.to_string())
+}
+
+/// Name of the library file next to the program or in the data folder.
+pub const LIBRARY_FILE: &str = "fixture-library.json.gz";
+
+/// The types of the library file and the line for the console; the error is
+/// the line for a file that cannot be read.
+pub fn read_file(_program: &Path, _data: &Path) -> Result<(Vec<FixtureType>, String), String> {
+    Ok((Vec::new(), String::new()))
 }
 
 /// The generic fixture types, which need no unpacking.

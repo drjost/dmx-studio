@@ -565,6 +565,9 @@ impl ProjectStore {
             .collect()
     }
 
+    /// The fixture types of the library file (FR-1580).
+    pub fn set_library_file(&mut self, _types: Vec<FixtureType>) {}
+
     /// The fixture types of the library of the server: the built-in ones and
     /// the own ones, which replace built-in ones of their key (ADR-0043).
     // @req FR-176, FR-177
