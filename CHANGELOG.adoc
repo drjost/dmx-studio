@@ -9,6 +9,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
+* Signal flow has a third sub-view Connections beside By fixture and By control: the connection matrix, which only shows and changes nothing. Connections is no view of its own any more, and More on the phone has no "Connection matrix" entry; Connections in the ⋯ menu of Live and Setup and the Connections link of Setup open Signal flow there. The page is chosen in a drop-down instead of tabs, and on the phone the matrix has the phone's view bar with page, layout, legend and Details in ⋯ (US-704: FR-1273, FR-1274, FR-1275, FR-1276, FR-1277; ADR-0137).
 * Link rows fit the 340 px right panel on one line, keep system names whole, shorten operator names with a tooltip, and show compact icon actions and send amounts (US-873: FR-1530).
 * Live: a knob is turned by pressing it and moving up or down (the full travel over 200 pixels, a tenth with Shift), with mouse or finger; the fader below the dial is gone, and arrows, Page Up and Down, Home and End still change it (US-707: FR-1287, FR-1288, FR-1289, FR-1290).
 * Live (tablet and computer): Scenes, Palettes and Position open as one right panel, as wide as the Properties panel of Setup and with its head (title, subtitle, Close); Apply and Edit of Palettes stand below the head. In edit mode the page and control properties are the same panel, one at a time (US-702: FR-1267, FR-1268; ADR-0137).
