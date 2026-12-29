@@ -16,6 +16,10 @@ export function cssColour(colour: Rgb): string {
   return `#${hex(colour.red)}${hex(colour.green)}${hex(colour.blue)}`;
 }
 
+/** Black and white as `cssColour` writes them, for colour fields and dark fixtures. */
+export const BLACK_HEX = cssColour({ red: 0, green: 0, blue: 0 });
+export const WHITE_HEX = cssColour({ red: 100, green: 100, blue: 100 });
+
 /** Red, green and blue in percent of a CSS colour `#rrggbb`. */
 export function rgbOf(css: string): Rgb {
   const part = (i: number) =>
@@ -60,12 +64,12 @@ export function paletteButtonLabel(show: State): string {
   return show.master_palette === undefined ? "Palettes" : `Palettes · ${show.master_palette}`;
 }
 
-export type PaletteMode = "Apply" | "Edit";
+export type PaletteMode = "Use" | "Edit";
 
 /** The modes of the panel: on a phone palettes are not edited. */
 // @req FR-937, FR-949
 export function paletteModes(phone: boolean): PaletteMode[] {
-  return phone ? ["Apply"] : ["Apply", "Edit"];
+  return phone ? ["Use"] : ["Use", "Edit"];
 }
 
 /** The colours of `palette` in the order of the colour names; null where it lacks one. */
@@ -139,10 +143,10 @@ export function footerText(
     return "Tap a palette to switch everything to it; tap a colour to set it. Palettes are edited on a tablet or computer.";
   }
   if (mode === "Edit") {
-    return "Every palette uses the same colour names. Tap a colour to change it, drag ⋮⋮ to reorder, type over a name to rename. A missing name is marked; until you add it, that colour keeps the one it had.";
+    return "Every palette uses the same colour names. Press a colour to change it, drag ⋮⋮ to reorder, type over a name to rename. A missing name is marked; until you add it, that colour keeps the one it had.";
   }
   const how = change.fade ? `fading over ${String(change.fade_ms / 1000)} s` : "at once";
-  return `Fixtures, scenes and effects remember the colour name, such as "${example}". Pick another master palette and everything that uses a name takes that palette’s colour of the same name (${how}).`;
+  return `Fixtures, scenes and effects remember the colour name, such as “${example}”. Pick another master palette and everything that uses a name takes that palette’s colour of the same name (${how}).`;
 }
 
 /** A target chip: the selection (`group` null) or a group. */
@@ -190,8 +194,8 @@ export function checkName(
 ): { name?: string; error?: string } {
   const name = typed.trim();
   if (name === current) return {};
-  if (name === "") return { error: `a ${kind} needs a name` };
-  if (taken.includes(name)) return { error: `a ${kind} named '${name}' already exists` };
+  if (name === "") return { error: `A ${kind} needs a name.` };
+  if (taken.includes(name)) return { error: `A ${kind} named “${name}” already exists.` };
   return { name };
 }
 
@@ -231,21 +235,21 @@ export interface Deletion {
 /** The controls and Session cells that switch to the palette, and the master. */
 // @req FR-948
 export function paletteDeletion(show: State, name: string): Deletion {
-  const users = show.master_palette === name ? ["the show as its master palette"] : [];
+  const users = show.master_palette === name ? ["the project as its master palette"] : [];
   for (const control of show.layouts.flatMap((l) => l.pages).flatMap((p) => p.controls)) {
     const links = usedLinks(control);
     if (links.some((l) => l.type === "MasterPalette" && l.palette === name)) {
-      users.push(`the control '${control.name}'`);
+      users.push(`the control “${control.name}”`);
     }
   }
   for (const scene of show.scenes) {
     for (const [column, cell] of Object.entries(scene.clips ?? {})) {
       if (cell?.type === "Palette" && cell.palette === name) {
-        users.push(`the Session cell of '${scene.name}' in '${column}'`);
+        users.push(`the Session cell of “${scene.name}” in “${column}”`);
       }
     }
   }
-  const question = users.length > 0 ? `Palette '${name}' is used by ${users.join(", ")}.` : null;
+  const question = users.length > 0 ? `Palette “${name}” is used by ${users.join(", ")}.` : null;
   return {
     question,
     message: { type: "DeletePalette", name, confirmed: question !== null },
@@ -257,17 +261,17 @@ export function paletteDeletion(show: State, name: string): Deletion {
 export function nameRemoval(show: State, name: string): Deletion {
   const users = show.scenes
     .filter((s) => s.colours?.some((c) => c.colour === name))
-    .map((s) => `the scene '${s.name}'`);
+    .map((s) => `the scene “${s.name}”`);
   for (const definition of show.effects?.definitions ?? []) {
     const named = (definition.steps ?? []).some((step) =>
       (step.colours ?? []).some(
         (c) => ("Name" in c && c.Name === name) || ("Palette" in c && c.Palette.colour === name),
       ),
     );
-    if (named) users.push(`the effect '${definition.name}'`);
+    if (named) users.push(`the effect “${definition.name}”`);
   }
   const question =
-    users.length > 0 ? `Colour name '${name}' is used by ${users.join(", ")}.` : null;
+    users.length > 0 ? `Colour name “${name}” is used by ${users.join(", ")}.` : null;
   return {
     question,
     message: { type: "RemoveColourName", name, confirmed: question !== null },

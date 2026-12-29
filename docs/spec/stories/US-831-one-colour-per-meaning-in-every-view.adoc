@@ -1,6 +1,6 @@
 [#US-831]
 = US-831: One colour per meaning in every view
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1482>>, <<FR-1483>>, <<FR-1484>>, <<NFR-120>>
 
 As an operator in a dark venue, I want a colour to mean the same in every

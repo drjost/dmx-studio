@@ -134,7 +134,17 @@
       <SceneBlock {show} {send} editable={false} />
     {/if}
     <label class={["master", { lowered: grandMaster < 100 }]}>
-      <span class="gm">GM <span class="mono value">{Math.round(grandMaster)}%</span></span>
+      <span class="gm">
+        <!-- @req FR-1470: GM only in the phone masters bar. -->
+        {#if place === "bar"}
+          <span title="Grand master">
+            <span aria-hidden="true">GM</span><span class="visually-hidden">Grand master</span>
+          </span>
+        {:else}
+          <span>Grand master</span>
+        {/if}
+        <span class="mono value">{Math.round(grandMaster)}%</span>
+      </span>
       <input
         type="range"
         min="0"
@@ -240,7 +250,7 @@
   }
   .blackout {
     border-color: var(--danger-line);
-    color: var(--danger);
+    color: var(--blackout);
     background: var(--danger-bg);
     font-weight: 700;
   }
@@ -250,9 +260,9 @@
     color: var(--accent-ink);
   }
   .blackout.on {
-    background: #8a2e2e;
-    border-color: var(--danger);
-    color: #fff;
+    background: var(--blackout-on);
+    border-color: var(--blackout);
+    color: var(--white);
   }
   .master {
     display: flex;
@@ -267,7 +277,7 @@
     white-space: nowrap;
   }
   .master .value {
-    color: var(--warn);
+    color: var(--text);
     font-weight: 600;
   }
   /* In the top bar the grand master is one pill: label, slider, value. */
@@ -288,6 +298,8 @@
     width: 96px;
     height: 24px;
     --fader-knob-across: 24px;
+  }
+  .masters.top .master.lowered input {
     accent-color: var(--warn);
     --fader-fill: var(--warn);
   }
@@ -300,8 +312,13 @@
     font-weight: 400;
     font-variant-numeric: tabular-nums;
   }
-  .master.lowered {
-    color: var(--warn);
+  /* Attention is a filled mark, never amber text (ADR-0160). */
+  .master.lowered .value,
+  .gmbox.lowered .gmvalue {
+    padding: 0 4px;
+    border-radius: 4px;
+    background: var(--warn);
+    color: var(--warn-ink);
   }
   .masters.top .master.lowered {
     border-color: var(--warn);
@@ -330,7 +347,7 @@
     flex: 1 1 0;
     min-width: 0;
     gap: 0;
-    font-size: 10px;
+    font-size: var(--fs-small);
     font-weight: 700;
     letter-spacing: 0.04em;
   }
@@ -343,6 +360,9 @@
     height: 26px;
     --fader-knob-across: 26px;
     margin: 0;
+  }
+  /* @req FR-1482: amber only while the grand master is below 100%. */
+  .bar .master.lowered input {
     accent-color: var(--warn);
     --fader-fill: var(--warn);
   }
@@ -351,7 +371,7 @@
     height: 48px;
     padding: 0;
     border-radius: 10px;
-    font-size: 11px;
+    font-size: var(--fs-small);
     font-weight: 800;
     line-height: 1.15;
     white-space: normal;
@@ -359,7 +379,7 @@
   .bar .blackout {
     width: 58px;
     border-width: 2px;
-    border-color: #8a2e2e;
+    border-color: var(--blackout-on);
   }
   .bar .freeze {
     width: 50px;
@@ -382,14 +402,14 @@
     gap: 0;
   }
   .bar .taplabel {
-    font-size: 10px;
+    font-size: var(--fs-small);
     font-weight: 700;
     color: var(--muted);
   }
   .bar .bpm {
     font-size: 14px;
     font-weight: 700;
-    color: var(--warn);
+    color: var(--text);
   }
 
   /* Sideways phone and Live: a strip along the edge. */
@@ -415,6 +435,15 @@
   }
   .right .master input {
     width: 100%;
+  }
+  /* @req FR-503, FR-1470: one line keeps Tap inside a 390 px sideways phone. */
+  .right .master .gm {
+    display: flex;
+    flex-direction: row;
+    gap: 2px;
+    font-size: 10px;
+    line-height: 16px;
+    white-space: nowrap;
   }
 
   /* The strip of Live and Session, from the board: 136 px wide, big targets. */
@@ -469,9 +498,6 @@
     accent-color: var(--warn);
     --fader-fill: var(--warn);
   }
-  .gmbox.lowered .gmvalue {
-    color: var(--warn);
-  }
   .strip .big {
     box-sizing: border-box;
     width: 100%;
@@ -503,7 +529,7 @@
     text-transform: none;
   }
   .stopall small {
-    font-size: 11px;
+    font-size: var(--fs-small);
     font-weight: 500;
     color: var(--muted);
   }
@@ -527,10 +553,10 @@
   .tapbox .bpm {
     font-size: 20px;
     font-weight: 700;
-    color: var(--warn);
+    color: var(--text);
   }
   .tapbox .unit {
-    font-size: 11px;
+    font-size: var(--fs-small);
     font-weight: 400;
     color: var(--muted);
   }

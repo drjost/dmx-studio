@@ -115,8 +115,8 @@ describe("renaming a group in place", () => {
 
   // @req US-701, FR-1266
   it.each([
-    ["", "a group needs a name"],
-    ["Spots", "a group named 'Spots' already exists"],
+    ["", "A group needs a name."],
+    ["Spots", "A group named “Spots” already exists."],
   ])("keeps the field open for %j and says why", (entered, why) => {
     const { sent } = tree();
     doubleClick(name());

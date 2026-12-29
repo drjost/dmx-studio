@@ -2,6 +2,7 @@
 // prototype board Flow: source chips, the mixing rule, processing chips,
 // master chips and the DMX output (ADR-0060, ADR-0093). The engine mixes;
 // this module only arranges.
+import { percentText } from "./format";
 import type { FlowChannel } from "../protocol/FlowChannel";
 import type { FlowMaster } from "../protocol/FlowMaster";
 import type { SourceKind } from "../protocol/SourceKind";
@@ -11,12 +12,12 @@ import { processingLabel } from "./mixing";
 /** The colour of a kind of source (the legend of the board). */
 // @req FR-374
 export const SOURCE_COLOURS = {
-  scene: "#e8a33d",
-  control: "#8ab8ff",
-  effect: "#3fb8af",
-  hand: "#f5c26b",
-  processing: "#4c6a96",
-  groupChannel: "#7fd8a8",
+  scene: "var(--kind-scene)",
+  control: "var(--kind-control)",
+  effect: "var(--kind-effect)",
+  hand: "var(--kind-hand)",
+  processing: "var(--kind-processing)",
+  groupChannel: "var(--kind-group-channel)",
 } as const;
 
 // @req FR-1104
@@ -46,12 +47,14 @@ export function kindColour(kind: SourceKind): string {
 
 /** What each sub-view shows, for the ? popover of the view bar. */
 // @req FR-1104
+// @req FR-1479, FR-1471
 export const FLOW_DESCRIPTION = {
   fixture:
     "Every fixture channel with its sources in priority order (drag to change) and its mix " +
-    "rule. Set by hand always wins. M mutes a fixture, S solos it.",
+    "rule. Set by hand always wins. M on a fixture mutes its light, S solos it; M on a source row " +
+    "takes that source out of the mix.",
   control:
-    "Each card lists the output channels a fader, scene or effect instance is connected to, " +
+    "Each card lists the output channels a control, scene or effect is connected to, " +
     "with whether it drives each now. A row opens to all sources of that channel.",
 };
 
@@ -64,7 +67,7 @@ export function flowSubtitle(
   kind?: string,
 ): string {
   if (by === "control") {
-    const picked = kind === "effect" ? "this effect instance" : "this control";
+    const picked = kind === "effect" ? "this effect" : "this control";
     return `Where ${picked} sends its value, and whether it counts on each channel`;
   }
   const f = show.fixtures.find((x) => x.id === fixture);
@@ -96,7 +99,7 @@ export function flowRule(channel: FlowChannel): { label: string; hint: string } 
     case "OneSource":
       return { label: "ONE SOURCE", hint: "" };
     case "Nothing":
-      return { label: "—", hint: "" };
+      return { label: "–", hint: "" };
   }
 }
 
@@ -128,7 +131,9 @@ export function flowSourceChips(
   const winner = channel.sources.find((s) => s.counts);
   const list = only ? channel.sources.filter((s) => s.name === only) : channel.sources;
   if (list.length === 0 && !only) {
-    return [{ name: "nothing sends", via: "", colour: "#3a414c", level: 0, winner: false }];
+    return [
+      { name: "nothing sends", via: "", colour: "var(--line-strong)", level: 0, winner: false },
+    ];
   }
   return list.map((s) => {
     const base =
@@ -173,7 +178,7 @@ export function flowChain(
     chips.push({
       name: via,
       title: "Group channel",
-      border: "#2c5a55",
+      border: "var(--kind-group-line)",
       fg: SOURCE_COLOURS.groupChannel,
     });
   }
@@ -184,7 +189,7 @@ export function flowChain(
         name: part,
         title: `Group channel ${channel.processing.group} › ${shownAs(channel.processing.group, channel.processing.channel)}`,
         border: SOURCE_COLOURS.processing,
-        fg: "#b8d4ff",
+        fg: "var(--accent-bright)",
       });
     }
   }
@@ -198,8 +203,8 @@ export interface MasterChip {
   fg: string;
 }
 
-const AMBER_CHIP = { bg: "#3a2a10", fg: "#f5c26b" };
-const GREY_CHIP = { bg: "#161a20", fg: "#a0a8b4" };
+const AMBER_CHIP = { bg: "var(--warn)", fg: "var(--warn-ink)" };
+const GREY_CHIP = { bg: "var(--surface-2)", fg: "var(--muted)" };
 
 /** The master chips of a channel: mute, solo, group and grand master, blackout. */
 // @req FR-376
@@ -213,35 +218,35 @@ export function flowMasters(channel: FlowChannel): MasterChip[] {
         case "NotSoloed":
           return { name: "Not soloed", ...AMBER_CHIP };
         case "Solo":
-          return { name: "Solo", bg: "#1c2b44", fg: "#8ab8ff" };
+          return { name: "Solo", bg: "var(--accent-bg)", fg: "var(--accent-text)" };
         case "GroupMaster":
           return {
-            name: `${m.group} ${Math.round(m.percent)} %`,
-            ...(m.percent < 100 ? { bg: "#2a2010", fg: "#f5a524" } : GREY_CHIP),
+            name: `${m.group} ${percentText(m.percent)}`,
+            ...(m.percent < 100 ? AMBER_CHIP : GREY_CHIP),
           };
         case "GrandMaster":
           return {
-            name: `GM ${Math.round(m.percent)} %`,
-            ...(m.percent < 100 ? { bg: "#2a2010", fg: "#f5a524" } : GREY_CHIP),
+            name: `Grand master ${percentText(m.percent)}`,
+            ...(m.percent < 100 ? AMBER_CHIP : GREY_CHIP),
           };
         case "Blackout":
-          return { name: "Blackout", bg: "#3a1515", fg: "#ff8a80" };
+          return { name: "Blackout", bg: "var(--blackout-on)", fg: "var(--white)" };
         case "Flash":
-          return { name: "Flash", bg: "#1c2b44", fg: "#8ab8ff" };
+          return { name: "Flash", bg: "var(--accent-bg)", fg: "var(--accent-text)" };
         case "Locate":
-          return { name: "Locate", bg: "#1c2b44", fg: "#8ab8ff" };
+          return { name: "Locate", bg: "var(--warn)", fg: "var(--warn-ink)" };
         case "Frozen":
-          return { name: "Frozen", bg: "#1c2b44", fg: "#8ab8ff" };
+          return { name: "Frozen", bg: "var(--accent-bg)", fg: "var(--accent-text)" };
       }
     });
 }
 
 const METER_COLOURS: Record<string, string> = {
-  Red: "#ff453a",
-  Green: "#32d74b",
-  Blue: "#2f8cff",
-  Amber: "#ff9f0a",
-  White: "#f2f2f7",
+  Red: "var(--attr-red)",
+  Green: "var(--attr-green)",
+  Blue: "var(--attr-blue)",
+  Amber: "var(--attr-amber)",
+  White: "var(--attr-white)",
 };
 
 /** What a channel sends: whole percent of full, and the DMX value, coarse and fine. */
@@ -265,7 +270,7 @@ export function flowOutput(channel: FlowChannel): {
   const wide = channel.addresses.length > 1;
   const [a0, a1] = channel.addresses;
   const address = `U${channel.universe} · ${a0 ?? ""}${wide ? `+${a1}` : ""}`;
-  const colour = METER_COLOURS[channel.attribute] ?? "#f5a524";
+  const colour = METER_COLOURS[channel.attribute] ?? "var(--muted)";
   const out = outputText(channel.dmx.slice(0, wide ? 2 : 1));
   return { address, value: `${out.percent}%`, dmx: out.dmx, meter: out.percent, colour, wide };
 }

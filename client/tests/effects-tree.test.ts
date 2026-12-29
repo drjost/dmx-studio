@@ -65,7 +65,7 @@ function open(show: State = two(), patch: Partial<ScreenContext> = {}) {
 
 const bar = () => must(document.querySelector<HTMLElement>(".viewbar"));
 const zones = () => all("[data-zone]", bar()).map((z) => z.getAttribute("data-zone"));
-const tree = () => must(document.querySelector('nav[aria-label="Effects and instances"]'));
+const tree = () => must(document.querySelector('nav[aria-label="Definitions and effects"]'));
 const groups = () => document.querySelector('nav[aria-label="Groups and fixtures"]');
 const nodes = () => all("[data-effect] > .node .pick", tree()).map(text);
 const instances = () => all("[data-instance] .pick", tree()).map(text);
@@ -79,7 +79,7 @@ const pick = (name: string) => {
   flushSync();
 };
 const search = (value: string) => {
-  const field = must(bar().querySelector<HTMLInputElement>('input[aria-label="Find an effect"]'));
+  const field = must(bar().querySelector<HTMLInputElement>('input[aria-label="Filter effects"]'));
   field.value = value;
   field.dispatchEvent(new Event("input", { bubbles: true }));
   flushSync();
@@ -105,10 +105,10 @@ describe("the effects tree", () => {
   it("is opened and closed by the toggle Effects of the view bar", async () => {
     open();
     click("Effects", bar());
-    expect(document.querySelector('nav[aria-label="Effects and instances"]')).toBeNull();
+    expect(document.querySelector('nav[aria-label="Definitions and effects"]')).toBeNull();
     await leave();
     open();
-    expect(document.querySelector('nav[aria-label="Effects and instances"]')).toBeNull();
+    expect(document.querySelector('nav[aria-label="Definitions and effects"]')).toBeNull();
     click("Effects", bar());
     expect(tree()).toBeTruthy();
   });
@@ -116,10 +116,10 @@ describe("the effects tree", () => {
   // @req US-708, FR-1291
   it("is a drawer below the width of the side panels, closed by a choice", () => {
     open(two(), { panels: "drawer" });
-    expect(document.querySelector('nav[aria-label="Effects and instances"]')).toBeNull();
+    expect(document.querySelector('nav[aria-label="Definitions and effects"]')).toBeNull();
     click("Effects", bar());
     pick("Chase 2");
-    expect(document.querySelector('nav[aria-label="Effects and instances"]')).toBeNull();
+    expect(document.querySelector('nav[aria-label="Definitions and effects"]')).toBeNull();
     expect(editor()).not.toBeNull();
   });
 
@@ -137,11 +137,11 @@ describe("the effects tree", () => {
   // @req US-708, FR-1293
   it("stops every running instance of an effect, else starts all", () => {
     const { sent, update } = open(two({ running_effects: ["Back chase"] }));
-    click("Stop all instances of Chase", tree());
+    click("Stop all effects of Chase", tree());
     expect(sent).toEqual([{ type: "StopEffect", name: "Back chase" }]);
     sent.length = 0;
     update(two());
-    click("Start all instances of Chase", tree());
+    click("Start all effects of Chase", tree());
     expect(sent).toEqual([
       { type: "StartEffect", name: "Wash chase" },
       { type: "StartEffect", name: "Back chase" },
@@ -153,7 +153,7 @@ describe("the effects tree", () => {
     const show = two();
     const { sent, update } = open(show);
     pick("Flat 1");
-    click("New instance of Chase", tree());
+    click("New effect of Chase", tree());
     expect(sent).toContainEqual({
       type: "SetEffectInstance",
       instance: { name: "Chase", definition: "Chase", targets: [] },
@@ -167,12 +167,12 @@ describe("the effects tree", () => {
   });
 
   // @req US-708, FR-1295
-  it("has + New effect and From library at its foot", () => {
+  it("has + New definition and From library at its foot", () => {
     const { sent } = open(two(), { effectLibrary: [] });
     click("From library", tree());
     expect(sent).toContainEqual({ type: "ListEffectLibrary" });
     expect(document.body.textContent).toContain("Store in library” in the ⋯ menu");
-    click("+ New effect", tree());
+    click("+ New definition", tree());
     const form = must(document.querySelector("form"));
     form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     flushSync();
@@ -190,7 +190,7 @@ describe("the effects tree", () => {
     items = menuOf("Flat");
     must(items[3]).click();
     flushSync();
-    expect(document.body.textContent).toContain("Delete “Flat” and its instances Still?");
+    expect(document.body.textContent).toContain("Delete “Flat” and its effects Still?");
     must(document.querySelector("form")).dispatchEvent(
       new Event("submit", { bubbles: true, cancelable: true }),
     );
@@ -250,14 +250,14 @@ describe("the effects tree", () => {
   });
 
   // @req US-708, FR-1299
-  it("shows every instance with All instances, and opens as it was left", async () => {
+  it("shows every instance with All effects, and opens as it was left", async () => {
     open();
     expect(rows()).toEqual(["Still", "Back chase", "Wash chase"]);
     pick("Flat 1");
     await leave();
     open();
     expect(editor()).not.toBeNull();
-    pick("All instances");
+    pick("All effects");
     expect(rows()).toHaveLength(3);
     pick("Wash chase");
     await leave();
@@ -270,12 +270,12 @@ describe("the effects tree", () => {
   it("has one view bar without sub-views whatever the main area shows", () => {
     open(two({ running_effects: ["Wash chase"] }));
     const expected = ["left", "search", "status", "actions", "primary", "right"];
-    for (const choose of ["All instances", "Chase 2", "Still"]) {
+    for (const choose of ["All effects", "Chase 2", "Still"]) {
       pick(choose);
       expect(all(".viewbar")).toHaveLength(1);
       expect(zones()).toEqual(expected);
       expect(bar().querySelector('[role="tablist"]')).toBeNull();
-      expect(text(bar())).toContain("in this show");
+      expect(text(bar())).toContain("in this project");
       expect(button("+ Effect", bar())).toBeTruthy();
     }
   });

@@ -199,14 +199,14 @@
     border-color: var(--line-strong);
   }
   .swatch[aria-pressed="true"] {
-    border: 3px solid #fff;
+    border: 3px solid var(--white);
   }
   .auto {
     min-height: 36px;
     font-size: 12px;
   }
   .auto[aria-pressed="true"] {
-    border: 2px solid #fff;
+    border: 2px solid var(--white);
   }
   .own {
     display: flex;
@@ -229,7 +229,7 @@
     flex: none;
     border-radius: 50%;
     background:
-      radial-gradient(circle, #fff 0%, transparent 70%),
+      radial-gradient(circle, var(--white) 0%, transparent 70%),
       conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
     touch-action: none;
     cursor: crosshair;

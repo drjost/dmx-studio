@@ -156,8 +156,14 @@
     {/if}
   </svelte:element>
   {#if mute}
-    <!-- @req FR-1432, FR-1463, FR-1466, FR-1540 -->
-    {const hint = $derived(mute.can ? "Mute" : "Mute is not available for this control yet")}
+    <!-- @req FR-1432, FR-1463, FR-1466, FR-1540, FR-1478 -->
+    {const hint = $derived(
+      !mute.can
+        ? "Mute is not available for this control yet"
+        : mute.muted
+          ? "Muted: press to unmute"
+          : "Mute this source: it leaves the mix",
+    )}
     <!-- Some browsers show no tooltip on a disabled button: the wrapper has it too. -->
     <span class="mutewrap" title={hint}>
       <button
@@ -364,9 +370,9 @@
     }
   }
   .mute[aria-pressed="true"] {
-    background: #e8a33d;
-    border-color: #e8a33d;
-    color: #0b0d10;
+    background: var(--warn);
+    border-color: var(--warn);
+    color: var(--warn-ink);
   }
   .mute:disabled {
     opacity: 0.4;
@@ -397,13 +403,13 @@
   /* @req FR-1454 */
   .live.filled.on {
     box-shadow:
-      inset 0 0 0 2px #fff,
+      inset 0 0 0 2px var(--white),
       0 0 12px var(--glow);
   }
   .live.filled.pushed {
     box-shadow:
-      inset 0 0 0 2px #fff,
-      inset 0 4px 10px rgba(0, 0, 0, 0.5);
+      inset 0 0 0 2px var(--white),
+      inset 0 4px 10px color-mix(in srgb, var(--black) 50%, transparent);
     transform: translateY(1px);
   }
   .symbol {

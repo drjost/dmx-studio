@@ -130,7 +130,7 @@
       <!-- @req FR-352, FR-353 -->
       {#if gstate && gstate.offered.length > 0}
         <div class="offered">
-          <span class="hint">Only some fixtures have these – add as group channel:</span>
+          <span class="hint">Only some fixtures have these. Add as group channel:</span>
           <div class="chips">
             {#each gstate.offered as offered (offered.attribute)}
               <button
@@ -177,7 +177,7 @@
                       route(current, r.fixture, { attribute: v === "" ? null : (v as Attribute) });
                     }}
                   >
-                    <option value="">— not routed</option>
+                    <option value="">Not routed</option>
                     <!-- @req FR-714 -->
                     {#each routeOptions(show, r.fixture) as o (o.value)}
                       <option value={o.value}>{o.label}</option>
@@ -230,7 +230,7 @@
                 value={current.processing.limit}
                 onchange={(e) => process(current, { limit: value(e) })}
               />
-              <output class="mono">{current.processing.limit} %</output>
+              <output class="mono">{current.processing.limit}%</output>
             </label>
             <label>
               Curve
@@ -389,12 +389,12 @@
     border-radius: 4px;
     font-size: 11px;
     font-weight: 700;
-    background: #1a2a22;
-    color: #7fd8a8;
+    background: var(--kind-group-bg);
+    color: var(--kind-group-channel);
   }
   .badge.own {
-    background: #2a2340;
-    color: #c9a8ff;
+    background: var(--own-bg);
+    color: var(--own-text);
   }
   .badge.changed {
     background: var(--warn-bg);
@@ -407,6 +407,9 @@
   }
   .routed.partial {
     color: var(--warn-text);
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--warn-bg);
   }
   .dashed {
     min-height: 40px;
@@ -448,7 +451,7 @@
     padding: 12px;
     border: 1px solid var(--line);
     border-radius: 10px;
-    background: #0f1217;
+    background: var(--surface-inset);
   }
   .rhead {
     display: flex;
@@ -514,7 +517,7 @@
     flex-direction: column;
     gap: 8px;
     padding: 10px;
-    border: 1px dashed #4c6a96;
+    border: 1px dashed var(--kind-processing);
     border-radius: var(--radius);
   }
   .phead {

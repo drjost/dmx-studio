@@ -16,7 +16,7 @@
 
 <style>
   mark {
-    background: #5a4a12;
+    background: var(--warn-line);
     color: inherit;
     border-radius: 3px;
   }

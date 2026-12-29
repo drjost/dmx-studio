@@ -1,5 +1,6 @@
 // Live displays (FR-906 to FR-915): read-only controls that show what the
 // lights send. Free of the DOM, so that it can be tested.
+import { addressText } from "./format";
 import { NO_SCENE } from "./scenes";
 import { targetsText } from "./effects";
 import type { Control } from "../protocol/Control";
@@ -52,7 +53,7 @@ export const DISPLAY_KINDS: DisplayKind[] = [
   {
     kind: "Status",
     name: "Status",
-    description: "Tempo and beat, scene, running effects, speed master.",
+    description: "Tempo and beat, current scene, running effects and the speed master.",
     w: 2,
     h: 2,
   },
@@ -276,7 +277,9 @@ function meterName(show: State, source: MeterSource): string {
           channel < f.address + f.channels.length,
       );
       const attribute = fixture?.channels[channel - fixture.address];
-      return fixture && attribute ? `${fixture.name} · ${attribute}` : `${universe}.${channel}`;
+      return fixture && attribute
+        ? `${fixture.name} · ${attribute}`
+        : addressText(universe, channel);
     }
     case "GroupChannel":
       return `${source.group} · ${groupChannelLabel(show, source.group, source.channel)}`;

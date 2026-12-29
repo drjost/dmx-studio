@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Confirm from "../../components/Confirm.svelte";
   // The patch as a tree of groups (US-134 to US-137): select fixtures and
   // whole groups, move them by drag and drop or a button in a header, make,
   // rename and delete groups, and see overlaps at a glance.
@@ -181,11 +182,26 @@
     field.select();
   }
 
-  // @req FR-532
+  /** The question asked in the page. */
+  let ask = $state<{
+    question: string;
+    action: string;
+    danger?: boolean;
+    value?: string;
+    yes: (typed: string) => void;
+  }>();
+
+  // @req FR-532, FR-1485
   function remove(group: string) {
     const first = deleteGroupMessages(show, group, false);
-    if (first.question !== null && !confirm(first.question)) return;
-    for (const message of deleteGroupMessages(show, group, true).messages) send(message);
+    ask = {
+      question: first.question ?? `Delete the group “${group}”?`,
+      action: "Delete",
+      danger: true,
+      yes: () => {
+        for (const message of deleteGroupMessages(show, group, true).messages) send(message);
+      },
+    };
   }
 
   /** Selected fixtures outside a section of the fixtures `ids`. */
@@ -257,7 +273,7 @@
             <button
               type="button"
               class="name"
-              title="Select the whole group; double-click to rename"
+              title="Select the whole group; press twice to rename"
               onclick={(e) => {
                 if (e.detail < 2) select(toggleGroup(show, selection, section.group));
               }}
@@ -292,10 +308,12 @@
               <!-- @req FR-366, FR-367 -->
               <button
                 type="button"
-                class={["ms", { on: isMuted(show, { kind: "Group", name: group }) }]}
+                class={["ms", "mute-toggle", { on: isMuted(show, { kind: "Group", name: group }) }]}
                 aria-pressed={isMuted(show, { kind: "Group", name: group })}
                 aria-label={`Mute group ${group}`}
-                title="Mute: the group gives no light (programming stays)"
+                title={isMuted(show, { kind: "Group", name: group })
+                  ? "Muted: press to unmute"
+                  : "Mute: no light from this group (programming stays)"}
                 onclick={() =>
                   send(
                     muteMessage(
@@ -308,10 +326,14 @@
               </button>
               <button
                 type="button"
-                class={["ms", "solo", { on: isSoloed(show, { kind: "Group", name: group }) }]}
+                class={[
+                  "ms",
+                  "solo-toggle",
+                  { on: isSoloed(show, { kind: "Group", name: group }) },
+                ]}
                 aria-pressed={isSoloed(show, { kind: "Group", name: group })}
                 aria-label={`Solo group ${group}`}
-                title="Solo: only soloed groups give light"
+                title="Solo: only soloed groups and fixtures give light"
                 onclick={() =>
                   send(
                     soloMessage(
@@ -537,6 +559,21 @@
   </div>
 </div>
 
+{#if ask}
+  <Confirm
+    question={ask.question}
+    action={ask.action}
+    danger={ask.danger}
+    value={ask.value}
+    onyes={(typed) => {
+      const asked = ask;
+      ask = undefined;
+      asked?.yes(typed);
+    }}
+    onno={() => (ask = undefined)}
+  />
+{/if}
+
 <style>
   /* A double tap renames; it does not zoom. */
   .name {
@@ -549,7 +586,7 @@
     min-width: 0;
   }
   .inline small {
-    color: var(--warn-text);
+    color: var(--danger);
   }
   .nomatch {
     margin: 0;
@@ -734,16 +771,6 @@
     color: var(--muted);
     font-weight: 800;
   }
-  .ms.on {
-    background: var(--warn);
-    border-color: var(--warn);
-    color: #1a1200;
-  }
-  .ms.solo.on {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-ink);
-  }
   .channels {
     padding: 0 10px;
   }
@@ -875,6 +902,9 @@
   }
   .note.overlap {
     color: var(--warn-text);
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--warn-bg);
   }
   .new {
     display: flex;

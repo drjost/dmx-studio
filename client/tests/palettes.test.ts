@@ -96,8 +96,8 @@ describe("Palettes panel on Live", () => {
     expect(changeOf(true, 1.5)).toEqual({ fade: true, fade_ms: 1500 });
     expect(changeOf(true, 0)).toEqual({ fade: true, fade_ms: 100 });
     expect(changeOf(true, 99)).toEqual({ fade: true, fade_ms: 30000 });
-    expect(footerText("Apply", { fade: true, fade_ms: 2000 })).toContain("fading over 2 s");
-    expect(footerText("Apply", { fade: false, fade_ms: 2000 })).toContain("at once");
+    expect(footerText("Use", { fade: true, fade_ms: 2000 })).toContain("fading over 2 s");
+    expect(footerText("Use", { fade: false, fade_ms: 2000 })).toContain("at once");
     expect(footerText("Edit", { fade: false, fade_ms: 2000 })).toContain("drag ⋮⋮ to reorder");
   });
 
@@ -123,9 +123,9 @@ describe("Palettes panel on Live", () => {
 
   // @req US-623, FR-949
   it("offers on a phone only Apply", () => {
-    expect(paletteModes(false)).toEqual(["Apply", "Edit"]);
-    expect(paletteModes(true)).toEqual(["Apply"]);
-    expect(footerText("Apply", { fade: true, fade_ms: 2000 }, true)).toContain(
+    expect(paletteModes(false)).toEqual(["Use", "Edit"]);
+    expect(paletteModes(true)).toEqual(["Use"]);
+    expect(footerText("Use", { fade: true, fade_ms: 2000 }, true)).toContain(
       "Palettes are edited on a tablet or computer.",
     );
   });
@@ -136,10 +136,10 @@ describe("Palettes panel on Live", () => {
     expect(checkName("palette", " Gala ", "Warm show", names)).toEqual({ name: "Gala" });
     expect(checkName("palette", "Warm show", "Warm show", names)).toEqual({});
     expect(checkName("palette", "Cold show", "Warm show", names)).toEqual({
-      error: "a palette named 'Cold show' already exists",
+      error: "A palette named “Cold show” already exists.",
     });
     expect(checkName("colour", "  ", "Accent", ["Accent"])).toEqual({
-      error: "a colour needs a name",
+      error: "A colour needs a name.",
     });
   });
 
@@ -209,7 +209,7 @@ describe("Palettes panel on Live", () => {
 
     const festivalGone = paletteDeletion(used, "Festival");
     expect(festivalGone.question).toBe(
-      "Palette 'Festival' is used by the control 'Cold', the Session cell of 'Night' in 'Wash'.",
+      "Palette “Festival” is used by the control “Cold”, the Session cell of “Night” in “Wash”.",
     );
     expect(festivalGone.message).toEqual({
       type: "DeletePalette",
@@ -233,7 +233,7 @@ describe("Palettes panel on Live", () => {
     } as unknown as Partial<State>);
 
     expect(nameRemoval(used, "Accent")).toEqual({
-      question: "Colour name 'Accent' is used by the scene 'Walk-in', the effect 'Chase'.",
+      question: "Colour name “Accent” is used by the scene “Walk-in”, the effect “Chase”.",
       message: { type: "RemoveColourName", name: "Accent", confirmed: true },
     });
     expect(nameRemoval(show(), "Accent")).toEqual({

@@ -2,6 +2,7 @@
 // effect instance with every output channel it is connected to, whether it
 // drives it now or could drive it and why not. The engine mixes and reports
 // (FR-1023); this module only arranges, words and searches.
+import { percentText } from "./format";
 import type { Attribute } from "../protocol/Attribute";
 import type { ChannelRule } from "../protocol/ChannelRule";
 import type { Control } from "../protocol/Control";
@@ -113,7 +114,6 @@ const WORDS: Record<RowState, string> = {
 const COUNTING: RowState[] = ["Counts", "Adds", "InAverage"];
 const NOT_SENDING = "This control is not sending";
 
-const percent = (level: number) => `${Math.round(level)}%`;
 const stateOf = (s: FlowSource): RowState => s.state ?? (s.counts ? "Counts" : "Lower");
 const sending = (s: FlowSource) => stateOf(s) !== "NotSending";
 
@@ -163,7 +163,7 @@ function judge(
   }
   const winner = sources.find((s) => stateOf(s) === "Counts" && !s.after_mix);
   const x = winner ? sourceName(show, channel, winner) : "Another source";
-  const at = winner ? ` (${percent(winner.level)})` : "";
+  const at = winner ? ` (${percentText(winner.level)})` : "";
   if (state === "Below") return could(`${x} is above it`);
   if (state === "Older") return could(`${x} changed later`);
   return could(`${x} is ${state === "Higher" ? "lower" : "higher"}${at}`);
@@ -286,7 +286,7 @@ function effectMember(show: State, name: string): Member {
     kind: "effect",
     source: name,
     name,
-    where: on ? `effect instance · on ${on}` : "effect instance",
+    where: on ? `effect · on ${on}` : "effect",
     colour: SOURCE_COLOURS.effect,
     pick: (_, __, sources) => best(sources.filter((s) => s.kind === "Effect" && s.name === name)),
   };
@@ -365,7 +365,7 @@ function output(
     addresses: channel.addresses,
     label: `Ch ${number} · U${channel.universe} · ${channel.addresses.join("+")}`,
     ...judged,
-    sends: other || !sending(mine) ? "—" : percent(mine.sent),
+    sends: other || !sending(mine) ? "–" : percentText(mine.sent),
     value: out.value,
     dmx: out.dmx,
     meter: out.meter,
@@ -375,7 +375,7 @@ function output(
       name: sourceName(show, channel, s),
       via: viaName(show, s),
       colour: kindColour(s.kind),
-      level: sending(s) ? percent(s.level) : "—",
+      level: sending(s) ? percentText(s.level) : "–",
       state: WORDS[stateOf(s)],
       counts: COUNTING.includes(stateOf(s)),
       mine: s === mine && !other,

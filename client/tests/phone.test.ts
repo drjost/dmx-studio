@@ -104,7 +104,7 @@ describe("More as a page", () => {
   // @req FR-511
   it("names the entries as the board does", () => {
     const names = MORE_LIST.map((m) => m.name);
-    expect(names).toContain("Live page editor");
+    expect(names).toContain("Page editor");
     expect(names).toContain("Patch from the library");
   });
 });
@@ -122,7 +122,7 @@ describe("control cards", () => {
         s,
       ),
     ).toBe("hold to flash");
-    expect(buttonSub(control("Button"), s)).toBe("not linked");
+    expect(buttonSub(control("Button"), s)).toBe("No target or action");
   });
 
   // @req FR-504
@@ -162,8 +162,8 @@ describe("control cards", () => {
 describe("channel rows", () => {
   // @req FR-331
   it("writes the range of a fixture under its name", () => {
-    expect(channelRange(1, 1, 8)).toBe("1.1–8");
-    expect(channelRange(2, 41, 5)).toBe("2.41–45");
+    expect(channelRange(1, 1, 8)).toBe("U1 · 1–8");
+    expect(channelRange(2, 41, 5)).toBe("U2 · 41–45");
   });
 
   // @req FR-335
@@ -237,5 +237,17 @@ describe("the masters bar of the phone", () => {
     expect(masters).toMatch(/TAP/);
     expect(masters).toMatch(/aria-label="Blackout"/);
     expect(masters).toMatch(/aria-label="Stop all effects"/);
+  });
+  // @req FR-503, FR-1470
+  it("keeps the sideways Grand master label on one line so Tap fits", () => {
+    expect(masters).toMatch(/\.right \.master \.gm\s*\{[^}]*flex-direction:\s*row;/);
+    expect(masters).toMatch(/\.right \.master \.gm\s*\{[^}]*white-space:\s*nowrap;/);
+    expect(masters).toMatch(/\.right \.master \.gm\s*\{[^}]*line-height:\s*16px;/);
+    expect(masters).toMatch(/<span>Grand master<\/span>/);
+  });
+  // @req FR-503, FR-1482
+  it("draws the phone grand master amber only while it is below 100%", () => {
+    expect(masters).not.toMatch(/\.bar \.master input\s*\{[^}]*var\(--warn\)/);
+    expect(masters).toMatch(/\.bar \.master\.lowered input\s*\{[^}]*accent-color:\s*var\(--warn\)/);
   });
 });

@@ -2,6 +2,7 @@
 // pages, the drawer, dropping items, moving, resizing and styling controls.
 // Free of the DOM so that it can be tested; every function returns the new
 // layout, which the page sends with SetLayout while in edit mode.
+import { addressText } from "./format";
 import { drivenByRows, isOutputControl, rowTargets, sameTarget } from "./rows";
 import type { Control } from "../protocol/Control";
 import type { ControlColour } from "../protocol/ControlColour";
@@ -164,7 +165,7 @@ export function targetName(link: Link, show?: State): string {
     case "Fixture":
       return show?.fixtures.find((f) => f.id === link.fixture)?.name ?? `Fixture ${link.fixture}`;
     case "Channel":
-      return `${link.universe}.${link.channel}`;
+      return addressText(link.universe, link.channel);
     case "GroupChannel":
       // @req FR-714
       return `${link.group} · ${show ? groupChannelLabel(show, link.group, link.channel) : link.channel}`;
@@ -230,7 +231,7 @@ export function actionName(action: Action, show?: State): string {
     case "SetChannel":
       return targetName(action.target, show);
     case "GoToPage":
-      return action.page ?? "Session page";
+      return action.page ?? "First page";
     case "SaveState":
       return "Save state";
     case "RecallState":
@@ -268,34 +269,35 @@ export function actionName(action: Action, show?: State): string {
 
 /** The CSS colours of the six control colours (prototype board Live). */
 export const COLOURS: Record<ControlColour, string> = {
-  Amber: "#E8A33D",
-  Blue: "#8AB8FF",
-  Teal: "#3FB8AF",
-  Pink: "#E86A8A",
-  Purple: "#B57CF0",
-  Grey: "#7F8896",
+  Amber: "var(--control-amber)",
+  Blue: "var(--control-blue)",
+  Teal: "var(--control-teal)",
+  Pink: "var(--control-pink)",
+  Purple: "var(--control-purple)",
+  Grey: "var(--control-grey)",
 };
 
 /** The colour of each type of target (prototype board Live). */
+// @req FR-1483
 const TARGET_COLOURS: Record<Link["type"], string> = {
-  Scene: COLOURS.Amber,
-  Flash: COLOURS.Amber,
-  Effect: "#ff7a90",
-  Group: COLOURS.Teal,
-  Fixture: COLOURS.Teal,
-  Attribute: COLOURS.Teal,
-  Palette: COLOURS.Pink,
-  MasterPalette: COLOURS.Pink,
-  Function: "#A0A8B4",
-  Blackout: "#A0A8B4",
-  Freeze: "#A0A8B4",
-  Crossfader: COLOURS.Amber,
-  Channel: "#E0C341",
-  GroupChannel: "#7FD8A8",
-  Clip: COLOURS.Amber,
-  Row: COLOURS.Amber,
-  StopColumn: "#A0A8B4",
-  Button: "#A0A8B4",
+  Scene: "var(--kind-scene)",
+  Flash: "var(--accent-text)",
+  Effect: "var(--kind-effect)",
+  Group: "var(--kind-group-channel)",
+  Fixture: "var(--kind-group-channel)",
+  Attribute: "var(--kind-group-channel)",
+  Palette: "var(--kind-palette)",
+  MasterPalette: "var(--kind-palette)",
+  Function: "var(--muted)",
+  Blackout: "var(--muted)",
+  Freeze: "var(--muted)",
+  Crossfader: "var(--kind-scene)",
+  Channel: "var(--attr-raw)",
+  GroupChannel: "var(--kind-group-channel)",
+  Clip: "var(--kind-scene)",
+  Row: "var(--kind-scene)",
+  StopColumn: "var(--muted)",
+  Button: "var(--muted)",
 };
 
 /** The colour a control shows: the one chosen, else that of the type of its first target (FR-396). */
@@ -442,7 +444,7 @@ export function renamePage(layout: Layout, index: number, name: string): Edit {
   const trimmed = name.trim();
   if (trimmed === "") return refuse(layout, "A page needs a name.");
   if (layout.pages.some((p, i) => i !== index && p.name === trimmed)) {
-    return refuse(layout, `Another page is already called "${trimmed}".`);
+    return refuse(layout, `Another page is already called “${trimmed}”.`);
   }
   const renamed = withPage(layout, index, { ...page, name: trimmed });
   return { layout: followPage(renamed, page.name, trimmed), error: null, page: index };
@@ -662,7 +664,7 @@ function replaceControl(layout: Layout, index: number, at: number, control: Cont
   const page = layout.pages[index];
   if (!page?.controls[at]) return refuse(layout, "There is no such control.");
   if (!fits(page, control, at)) {
-    return refuse(layout, `"${labelOf(control)}" does not fit there.`);
+    return refuse(layout, `“${labelOf(control)}” does not fit there.`);
   }
   const controls = page.controls.map((c, i) => (i === at ? control : c));
   return {
@@ -805,7 +807,7 @@ export function duplicateControl(layout: Layout, index: number, at: number): Edi
       };
     }
   }
-  return refuse(layout, `There is no free place for a copy of "${labelOf(control)}".`);
+  return refuse(layout, `There is no free place for a copy of “${labelOf(control)}”.`);
 }
 
 /** Removes a control at once and frees its cells; its targets stay as they are (FR-398). */

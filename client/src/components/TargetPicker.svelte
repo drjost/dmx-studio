@@ -270,7 +270,7 @@
   .backdrop {
     position: fixed;
     inset: 0;
-    background: rgb(6 8 11 / 72%);
+    background: var(--scrim);
     z-index: 40;
   }
   .picker {
@@ -288,7 +288,7 @@
     background: var(--surface);
     border: 1px solid var(--line-strong);
     border-radius: 14px;
-    box-shadow: 0 24px 60px rgb(0 0 0 / 50%);
+    box-shadow: 0 24px 60px var(--shadow);
   }
   header,
   footer {
@@ -326,6 +326,9 @@
     border-radius: 8px;
     background: var(--bg);
     color: var(--muted);
+  }
+  .search:focus-within {
+    border-color: var(--accent);
   }
   .search input {
     flex: 1;

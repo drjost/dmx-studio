@@ -582,7 +582,7 @@
     font-weight: 600;
   }
   .vb-seg :global(button[aria-selected="true"]) {
-    background: #2a3340;
+    background: var(--surface-seg);
     color: var(--text);
   }
   /* @req FR-1083 */

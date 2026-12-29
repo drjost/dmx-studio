@@ -1,6 +1,7 @@
 // The Setup screen of UI concept 2 (US-130 to US-141, ADR-0071): the library
 // tree and the queue of fixtures to add, automatic addresses, the patch tree
 // by group, the address overview and the property panel of a selection.
+import { addressText, rangeText as rangeOf } from "./format";
 import type { NodeList } from "../protocol/NodeList";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { FixtureEdit } from "../protocol/FixtureEdit";
@@ -209,7 +210,7 @@ export function deleteGroupMessages(
   const question =
     users.length === 0
       ? null
-      : `Group "${group}" is used by ${users.join(", ")}. Delete it anyway?`;
+      : `Group “${group}” is used by ${users.join(", ")}. Delete it anyway?`;
   if (question !== null && !confirmed) return { question, messages: [] };
   return { question, messages: [{ type: "DeleteGroup", name: group, confirmed: true }] };
 }
@@ -502,7 +503,7 @@ export function placementSummary(placement: Placement): string {
   const range =
     first.universe === last.universe
       ? `Universe ${first.universe}, ${first.address} to ${lastOf(last)}`
-      : `Universe ${first.universe}.${first.address} to ${last.universe}.${lastOf(last)}`;
+      : `Universe ${first.universe}, ${first.address} to universe ${last.universe}, ${lastOf(last)}`;
   return `${range}, ${into}`;
 }
 
@@ -512,7 +513,7 @@ export function queuePreview(placement: Placement | undefined): string {
   const first = placement?.fixtures[0];
   const last = placement?.fixtures[placement.fixtures.length - 1];
   if (!placement || placement.error !== null || !first || !last) return "auto";
-  return `${first.universe}.${first.address} – ${last.universe}.${last.address + last.channels - 1}`;
+  return rangeOf(first, { universe: last.universe, address: last.address + last.channels - 1 });
 }
 
 /**
@@ -541,7 +542,7 @@ export type Note =
 
 /** "1.17 – 1.32": universe and first to last address. */
 export function rangeText(f: { universe: number; address: number; channels: number }): string {
-  return `${f.universe}.${f.address} – ${f.universe}.${lastOf(f)}`;
+  return addressText(f.universe, f.address, lastOf(f));
 }
 
 const span = (f: FixtureState) => ({
@@ -648,7 +649,7 @@ export function patchTree(show: State, selection: number[]): TreeSection[] {
       })),
       range:
         first && last
-          ? `${first.universe}.${first.address} – ${last.universe}.${lastOf(span(last))}`
+          ? rangeOf(first, { universe: last.universe, address: lastOf(span(last)) })
           : "",
       selected: fixtures.filter((f) => selection.includes(f.id)).length,
     };
@@ -705,7 +706,7 @@ export function removeQuestion(show: State, ids: number[]): string | null {
   if (users.length === 0) return null;
   const names = show.fixtures.filter((f) => ids.includes(f.id)).map((f) => f.name);
   const verb = names.length === 1 ? "is" : "are";
-  return `${names.join(", ")} ${verb} used by ${users.join(", ")}. Remove anyway?`;
+  return `${names.join(", ")} ${verb} used by ${users.join(", ")}. Delete anyway?`;
 }
 
 /** The message that removes fixtures from the patch. */
@@ -932,7 +933,7 @@ export function addressWarning(
     .filter((o) => ranges.some((r) => o.address <= lastOf(r) && r.address <= lastOf(span(o))))
     .map((o) => o.name);
   return {
-    range: first && last ? `${universe}.${first.address} – ${universe}.${lastOf(last)}` : "",
+    range: first && last ? addressText(universe, first.address, lastOf(last)) : "",
     others,
     beyond: ranges.some((r) => lastOf(r) > CHANNELS),
   };

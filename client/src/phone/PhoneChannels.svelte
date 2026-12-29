@@ -16,6 +16,7 @@
     isByHand,
     parseFilter,
     percent,
+    dmxText,
     pickColourMessages,
     pickerHex,
     releaseAllMessages,
@@ -144,8 +145,8 @@
   <input
     class="pfield"
     type="search"
-    placeholder="Fixture or channel, e.g. front, 21-30"
-    aria-label="Filter channels"
+    placeholder="Name, type, group or channels 1–24"
+    aria-label="Filter fixtures"
     bind:value={filterText}
   />
   {#if handSet > 0}
@@ -210,18 +211,18 @@
           style:--fader-fill={hand ? "var(--warn-text)" : fn}
           oninput={(e) => move(universe, fader, e)}
         />
-        <!-- @req FR-1404 -->
+        <!-- @req FR-1404, FR-1560 -->
         <span class={["mono", "val", { hand }]}>
           <span class="pctvalue">{percent(value, fader.max)}%</span>
-          <small>{value}</small>
+          <small>{dmxText(value, fader.max)}</small>
         </span>
         {#if hand}
           <!-- @req FR-341 -->
           <button
             type="button"
             class="handbtn"
-            title="Set by hand – release"
-            aria-label={`Release ${kind.name} ${fader.addresses.join("/")}`}
+            title="Set by hand · Release"
+            aria-label={`Release ${kind.name} ${fader.addresses.join("+")}`}
             onclick={() => sendAll(releaseMessages(universe, fader))}
           >
             HAND
@@ -231,7 +232,7 @@
           <button
             type="button"
             class="whybtn"
-            aria-label={`Why does ${kind.name} ${fader.addresses.join("/")} have this value?`}
+            aria-label={`Why does ${kind.name} ${fader.addresses.join("+")} have this value?`}
             onclick={() => (why = { fader, universe })}
           >
             Why
@@ -246,7 +247,7 @@
   <!-- @req FR-347, FR-348 -->
   <PhoneSheet
     title={`Why ${sent ? `${sent.percent}%` : ""}?`}
-    sub={`${fixture?.name ?? "Free channel"} · ${channelKind(why.fader.attribute, why.fader.name ?? null).name} · address ${why.fader.addresses.join("/")}`}
+    sub={`${fixture?.name ?? "Free channel"} · ${channelKind(why.fader.attribute, why.fader.name ?? null).name} · address ${why.fader.addresses.join("+")}`}
     onclose={() => (why = undefined)}
   >
     {#if explained}
@@ -269,7 +270,7 @@
         </span>
       </div>
     {:else}
-      <p class="empty">Loading …</p>
+      <p class="empty">Loading…</p>
     {/if}
     <div class="actions">
       <button type="button" class="takeover" disabled={!report} onclick={setByHand}>
@@ -304,9 +305,9 @@
     height: 44px;
     padding: 0 12px;
     border-radius: 10px;
-    border-color: #8a6418;
-    background: #2a2010;
-    color: var(--warn-text);
+    border-color: color-mix(in srgb, var(--kind-hand) 35%, transparent);
+    background: color-mix(in srgb, var(--kind-hand) 15%, var(--surface));
+    color: var(--kind-hand);
     font-size: 13px;
     font-weight: 700;
   }
@@ -378,7 +379,7 @@
     color: var(--muted);
   }
   .val.hand {
-    color: var(--warn-text);
+    color: var(--kind-hand);
   }
   .handbtn,
   .whybtn {
@@ -390,9 +391,9 @@
     border-radius: 8px;
   }
   .handbtn {
-    border-color: #8a6418;
-    background: #2a2010;
-    color: var(--warn-text);
+    border-color: color-mix(in srgb, var(--kind-hand) 35%, transparent);
+    background: color-mix(in srgb, var(--kind-hand) 15%, var(--surface));
+    color: var(--kind-hand);
     font-size: 11px;
     font-weight: 800;
   }
@@ -413,7 +414,7 @@
   .dmx {
     font-size: 16px;
     font-weight: 700;
-    color: var(--warn);
+    color: var(--text);
   }
   .dmx small {
     font-size: 11px;
@@ -431,9 +432,9 @@
     font-size: 14px;
   }
   .takeover {
-    border-color: #8a6418;
-    background: #2a2010;
-    color: var(--warn-text);
+    border-color: color-mix(in srgb, var(--kind-hand) 35%, transparent);
+    background: color-mix(in srgb, var(--kind-hand) 15%, var(--surface));
+    color: var(--kind-hand);
     font-weight: 700;
   }
 </style>

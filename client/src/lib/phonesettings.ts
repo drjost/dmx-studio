@@ -43,7 +43,7 @@ export function settingsState(section: SettingsSection, ctx: ScreenContext): str
     case "Master":
       return ctx.master.status
         ? masterView(ctx.master.status, ctx.master.previous).label
-        : "Connecting …";
+        : "Connecting…";
     case "Universes": {
       const sent = show.universes.filter((u) => u.route !== null).length;
       const warnings = nodes?.warnings.length ?? 0;

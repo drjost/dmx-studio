@@ -40,7 +40,7 @@ describe("importing a fixture file", () => {
     );
     expect(result).toEqual({
       imported: true,
-      message: 'Imported "Spot 60" by Example Lights from spot-60.json.',
+      message: "Imported “Spot 60” by Example Lights from spot-60.json.",
     });
   });
 

@@ -1,5 +1,6 @@
 // The target picker: a tree of groups, fixtures and their channels to link a
 // control to (FR-410). Reused by the linking screens (FR-414 to FR-439).
+import { addressText } from "./format";
 import type { Link } from "../protocol/Link";
 import type { State } from "../protocol/State";
 import { channelName } from "./channelnames";
@@ -12,6 +13,8 @@ export interface PickerEntry {
   label: string;
   /** Second line, e.g. the DMX address. */
   detail: string;
+  /** Further text the search matches, such as "1.5". */
+  find?: string;
   /** 0 for groups and fixtures, 1 for the channels of a fixture. */
   depth: number;
   section: "Groups" | "Fixtures";
@@ -64,7 +67,8 @@ export function pickerEntries(show: State): PickerEntry[] {
       key: `fixture:${f.id}`,
       link: { type: "Fixture", fixture: f.id },
       label: f.name,
-      detail: `${f.type_name} · ${f.universe}.${f.address}`,
+      detail: `${f.type_name} · ${addressText(f.universe, f.address)}`,
+      find: `${f.universe}.${f.address}`,
       depth: 0,
       section: "Fixtures",
     });
@@ -75,7 +79,8 @@ export function pickerEntries(show: State): PickerEntry[] {
         link: { type: "Channel", universe: f.universe, channel },
         // @req FR-714
         label: `${f.name} · ${channelName(show, f.id, attribute)}`,
-        detail: `${f.universe}.${channel}`,
+        detail: addressText(f.universe, channel),
+        find: `${f.universe}.${channel}`,
         depth: 1,
         section: "Fixtures",
       });
@@ -90,7 +95,7 @@ export function searchEntries(entries: PickerEntry[], query: string): PickerEntr
   const q = query.trim().toLowerCase();
   if (q === "") return entries;
   const hit = (e: PickerEntry) =>
-    e.label.toLowerCase().includes(q) || e.detail.toLowerCase().includes(q);
+    [e.label, e.detail, e.find ?? ""].some((text) => text.toLowerCase().includes(q));
   const keep = new Set<string>();
   let parent: PickerEntry | undefined;
   for (const e of entries) {
@@ -188,15 +193,14 @@ function node(
 
 function fixtureNode(show: State, f: State["fixtures"][number]): TreeNode {
   const last = f.address + Math.max(0, f.channels.length - 1);
-  const range =
-    f.channels.length > 1 ? `${f.universe}.${f.address}–${last}` : `${f.universe}.${f.address}`;
+  const range = addressText(f.universe, f.address, last);
   return node(
     `fixture:${f.id}`,
     { type: "Fixture", fixture: f.id },
     "fixture",
     f.name,
     `${f.type_name} · ${range}`,
-    `${f.mode}`,
+    `${f.mode} ${f.universe}.${f.address}`,
     f.channels.map((attribute, i) => {
       // @req FR-714
       const name = channelName(show, f.id, attribute);
@@ -205,8 +209,8 @@ function fixtureNode(show: State, f: State["fixtures"][number]): TreeNode {
         { type: "Channel", universe: f.universe, channel: f.address + i },
         "channel",
         `${f.name} · ${name}`,
-        `${f.universe}.${f.address + i} · ${name}`,
-        `${f.type_name} channel`,
+        `${addressText(f.universe, f.address + i)} · ${name}`,
+        `${f.type_name} channel ${f.universe}.${f.address + i}`,
       );
     }),
   );

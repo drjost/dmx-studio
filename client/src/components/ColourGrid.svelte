@@ -81,7 +81,7 @@
     border: 1px solid var(--line-strong);
   }
   .cell.lit {
-    border: 3px solid #fff;
-    box-shadow: 0 0 0 1px #000;
+    border: 3px solid var(--white);
+    box-shadow: 0 0 0 1px var(--black);
   }
 </style>

@@ -256,7 +256,7 @@
     border-radius: 4px;
   }
   .step:disabled {
-    opacity: 0.35;
+    opacity: var(--dim-disabled);
   }
   .sources {
     min-width: 0;

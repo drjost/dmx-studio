@@ -172,7 +172,7 @@
   });
   const count = $derived(editing === undefined ? rows.length : matching.length);
   const heading = $derived(
-    filter ? `${count} on ${filter.label}` : `${count} of ${instances.length} in this show`,
+    filter ? `${count} on ${filter.label}` : `${count} of ${instances.length} in this project`,
   );
 
   // @req FR-1298
@@ -232,7 +232,7 @@
 
   function outside(event: PointerEvent) {
     const target = event.target as Element;
-    if (target.closest(".pop, [aria-expanded], .picker")) return;
+    if (target.closest(".pop, [aria-expanded], .picker, .shade")) return;
     open = undefined;
     picking = undefined;
   }
@@ -250,7 +250,7 @@
   <!-- @req FR-987 -->
   <nav class="groups" aria-label="Groups and fixtures">
     <div class="lb">Groups and fixtures</div>
-    <p>Drag one onto an effect to apply it. Click to show only its effects.</p>
+    <p>Drag one onto an effect to apply it. Press to show only its effects.</p>
     <!-- A fixture stands under each of its groups: the key has the place in the list. -->
     {#each nodes as node, place (`${place}:${node.key}`)}
       <button
@@ -318,7 +318,8 @@
             <span>{d.outputs.map((o) => o.name).join(", ") || "no output yet"}</span>
           </button>
         {:else}
-          <p>No definition yet. Make one with “+ New effect”.</p>
+          <!-- @req FR-1473 -->
+          <p>No definition yet. Make one with “+ New definition”.</p>
         {/each}
       </div>
     {/if}
@@ -351,7 +352,7 @@
     pressed: treeShown,
     onToggle: () => showPanel("left", !treeShown),
   }}
-  search={{ label: "Find an effect", placeholder: "Find an effect", value: find, oninput: search }}
+  search={{ label: "Filter effects", placeholder: "Filter effects", value: find, oninput: search }}
   {status}
   stretch
   actions={[{ label: "Stop all effects", run: () => ctx.send({ type: "StopAllEffects" }) }]}
@@ -564,7 +565,7 @@
     border: 1px solid var(--accent);
     border-radius: 10px;
     background: var(--surface-3);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 10px 28px var(--shadow);
   }
   .type {
     flex: none;

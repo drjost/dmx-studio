@@ -3,6 +3,7 @@
 import { flushSync, mount, unmount, type Component } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import GroupMixer from "../src/GroupMixer.svelte";
+import LiveControl from "../src/components/LiveControl.svelte";
 import SignalFlow from "../src/SignalFlow.svelte";
 import SignalFlowByControl from "../src/SignalFlowByControl.svelte";
 import WhySheet from "../src/WhySheet.svelte";
@@ -12,6 +13,7 @@ import { groupGhost } from "../src/lib/channelsview";
 import { flowOutput } from "../src/lib/flowboard";
 import { forgetSearches } from "../src/lib/viewbar";
 import type { ChannelsReport } from "../src/protocol/ChannelsReport";
+import type { Control } from "../src/protocol/Control";
 import type { FlowChannel } from "../src/protocol/FlowChannel";
 import type { FlowReport } from "../src/protocol/FlowReport";
 import type { State } from "../src/protocol/State";
@@ -76,8 +78,8 @@ describe("the output of a fixture channel", () => {
     expect(text(one(".out .value", card()))).toBe("61%");
     expect(text(one(".out .dmxsub", card()))).toBe("156");
     const head = [...one("article .columns").querySelectorAll("span")].map(text);
-    expect(head).toContain("OUTPUT");
-    expect(head).not.toContain("DMX OUTPUT");
+    expect(head).toContain("Output");
+    expect(head).not.toContain("DMX output");
 
     const next = flowReport();
     washChannel(next).dmx = [255];
@@ -188,8 +190,8 @@ describe("Channels on the phone", () => {
     expect(text(one(".val small", row))).toBe("69");
   });
 
-  // @req US-800, FR-1404
-  it("shows a 16-bit value from 0 to 65535", () => {
+  // @req US-800, FR-1404, FR-1560
+  it.each([32768, 32769])("shows a 16-bit value as coarse and fine (%i)", (value) => {
     const s = show({
       fixture_types: [
         {
@@ -209,7 +211,8 @@ describe("Channels on the phone", () => {
       fixtures: [fixture(1, "Head", ["Pan", "Pan"], 1)],
     });
     const values = new Array<number>(512).fill(0);
-    values[0] = 128;
+    values[0] = value >> 8;
+    values[1] = value & 255;
     render(PhoneChannels as unknown as Component<Record<string, unknown>>, {
       ctx: phoneContext({
         show: s,
@@ -217,7 +220,7 @@ describe("Channels on the phone", () => {
       }),
     });
     expect(text(one(".val .pctvalue"))).toBe("50%");
-    expect(text(one(".val small"))).toBe("32768");
+    expect(text(one(".val small"))).toBe(`128/${value & 255}`);
   });
 
   // @req US-800, FR-1403
@@ -332,5 +335,120 @@ describe("the ghost mark of a group channel", () => {
     const mark = one(".ghostmark");
     expect(mark.getAttribute("aria-label")).toBe("Output 20% to 80%");
     expect(mark.closest("label")?.textContent).toContain("Set by hand");
+  });
+});
+
+describe("percent first, DMX value small", () => {
+  const open = (s: State, channels: ChannelsReport) =>
+    render(ChannelsScreen as unknown as Component<Record<string, unknown>>, {
+      ctx: {
+        show: s,
+        send: () => {},
+        layout: "wide",
+        width: 1440,
+        height: 900,
+        panels: "side",
+        selection: [],
+        select: () => {},
+        open: () => {},
+        flow: undefined,
+        channels,
+        connected: true,
+      },
+    });
+  const strip = () => one('section[aria-label="Group Front wash"]');
+  const slide = (input: HTMLElement, value: number) => {
+    (input as HTMLInputElement).value = String(value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    flushSync();
+  };
+
+  // @req FR-1560
+  it("shows a fixture channel of Channels in percent with the DMX value below", () => {
+    open(flowShow(), report(69, 21));
+    const chan = must(one('input[aria-label="Channel 21 Intensity"]').closest("div.chan"));
+    expect(text(one(".val", chan))).toBe("27%");
+    expect(text(one(".dmxsub", chan))).toBe("69");
+  });
+
+  // @req FR-1560
+  it.each([32768, 32769])("shows a 16-bit channel of Channels as coarse and fine (%i)", (value) => {
+    const s = show({
+      fixture_types: [
+        {
+          name: "Spot",
+          modes: [
+            {
+              name: "Standard",
+              channels: ["Pan", "Pan"],
+              details: [
+                { default: 0, fine_of: null, ranges: [] },
+                { default: 0, fine_of: 0, ranges: [] },
+              ],
+            },
+          ],
+        } as unknown as State["fixture_types"][number],
+      ],
+      fixtures: [fixture(1, "Head", ["Pan", "Pan"], 1)],
+    });
+    const values = new Array<number>(512).fill(0);
+    values[0] = value >> 8;
+    values[1] = value & 255;
+    open(s, { universe: 1, before: values, output: values, sources: [] });
+    expect(text(one(".chan .val"))).toBe("50%");
+    expect(text(one(".chan .dmxsub"))).toBe(`128/${value & 255}`);
+  });
+
+  // @req FR-1560
+  it("shows a group channel in percent that follows the held fader", () => {
+    open(groupShow(50), levels(50, 50));
+    const chan = () => strip();
+    const tintBefore = one(".chan", chan()).getAttribute("style");
+    expect(text(one(".val", chan()))).toBe("50%");
+    expect(text(one(".dmxsub", chan()))).toBe("127");
+    slide(one('input[aria-label="Front wash › Intensity"]'), 255);
+    expect(text(one(".val", chan()))).toBe("100%");
+    expect(text(one(".dmxsub", chan()))).toBe("255");
+    expect(one(".chan", chan()).getAttribute("style")).not.toBe(tintBefore);
+  });
+
+  // @req FR-1560
+  it("shows the group channel fader of the group mixer the same way", () => {
+    render(GroupMixer as unknown as Component<Record<string, unknown>>, {
+      show: groupShow(50),
+      send: () => {},
+    });
+    const press = (name: RegExp) => {
+      must([...document.querySelectorAll("button")].find((b) => name.test(text(b)))).click();
+      flushSync();
+    };
+    press(/channels?$/);
+    press(/^Intensity/);
+    const out = one(".byhand output");
+    expect(text(one(".pctvalue", out))).toBe("50%");
+    expect(text(one("small", out))).toBe("127");
+  });
+
+  // @req FR-1560
+  it("shows the faders of a Live colour mixer in percent with the DMX value below", () => {
+    render(LiveControl as unknown as Component<Record<string, unknown>>, {
+      control: {
+        name: "Mixer",
+        kind: "ColourMixer",
+        mixer: "Rgb",
+        x: 1,
+        y: 1,
+        w: 2,
+        h: 3,
+      } as Control,
+      show: flowShow(),
+      selection: [],
+      send: () => {},
+    });
+    const input = one('input[aria-label="Red"]');
+    slide(input, 128);
+    const label = must(input.parentElement);
+    expect(text(one(".pctvalue", label))).toBe("50%");
+    expect(text(one(".dmxsub", label))).toBe("128");
   });
 });

@@ -145,7 +145,7 @@ const fixtureOptions = (c: Context): Option[] =>
   c.show.fixtures.map((f) => ({ value: String(f.id), label: f.name }));
 
 /** The channel a Set channel action writes: a group channel, or a raw DMX channel. */
-const RAW = "Raw channel";
+const RAW = "Channel value";
 const groupChannels = (c: Context): Link[] =>
   (c.show.group_channels ?? []).flatMap((g) =>
     g.channels.map((ch): Link => ({ type: "GroupChannel", group: g.group, channel: ch.name })),

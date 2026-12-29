@@ -15,7 +15,7 @@ import { behaviourOf, type MixerChannel } from "./controls";
 import { channelFunction, driveName, faceText } from "./linkpanel";
 import { drivenByRows } from "./rows";
 import { fedSwitches } from "./effects";
-import { actionName, COLOURS, colourOf, targetName, targetsOf, type DrawerTab } from "./pages";
+import { actionName, colourOf, targetName, targetsOf, type DrawerTab } from "./pages";
 import { hasActions } from "./actions";
 import { isSource } from "./mute";
 
@@ -49,7 +49,7 @@ function recalledScene(control: Control, show?: State) {
   return show?.scenes.find((s) => s.name === name);
 }
 
-/** The targets of a control in one line ("Back chase + Strobe"); "Not linked" without targets. */
+/** The targets of a control in one line ("Back chase + Strobe"); "No target" without targets. */
 // @req FR-393, FR-400
 export function subText(control: Control, show?: State): string {
   const targets = targetsOf(control);
@@ -62,7 +62,13 @@ export function subText(control: Control, show?: State): string {
   const named = [...targets.map((t) => targetName(t, show)), ...fed].join(" + ");
   if (named) return named;
   // A button whose actions name nothing, such as "Tap tempo".
-  return hasActions(control) ? "Actions" : "Not linked";
+  return hasActions(control) ? "Actions" : idleText(control.kind);
+}
+
+/** What a control without a target says. */
+// @req FR-1476
+export function idleText(kind: Control["kind"]): string {
+  return kind === "Button" ? "No target or action" : "No target";
 }
 
 /** The value a fader shows: the attribute in front for the behaviour Attribute (FR-401). */
@@ -75,11 +81,11 @@ export function valueText(
 ): string {
   const n = Math.round(level);
   // With rows: the setting of the first one, on faders and knobs alike.
-  if (show && drivenByRows(control)) return faceText(show, control, `${String(n)} %`);
+  if (show && drivenByRows(control)) return faceText(show, control, `${String(n)}%`);
   if (withAttribute && behaviourOf(control) === "Attribute" && control.attribute) {
-    return `${control.attribute} ${String(n)} %`;
+    return `${control.attribute} ${String(n)}%`;
   }
-  return `${String(n)} %`;
+  return `${String(n)}%`;
 }
 
 /** The dial of a knob: the length of the arc (of 89.5, the 270 degrees of the dial) and the end of its needle. */
@@ -97,12 +103,12 @@ export function dial(level: number, travel = 100): { arc: string; x: number; y: 
 /** The colour of a mixer channel and its short name (FR-407). */
 // @req FR-407
 export const MIXER_LOOK: Record<MixerChannel, { colour: string; letter: string }> = {
-  Red: { colour: "#ff453a", letter: "R" },
-  Green: { colour: "#32d74b", letter: "G" },
-  Blue: { colour: "#2f8cff", letter: "B" },
-  White: { colour: "#f2f2f7", letter: "W" },
-  Amber: { colour: "#ff9f0a", letter: "A" },
-  UV: { colour: "#bf5af2", letter: "UV" },
+  Red: { colour: "var(--attr-red)", letter: "R" },
+  Green: { colour: "var(--attr-green)", letter: "G" },
+  Blue: { colour: "var(--attr-blue)", letter: "B" },
+  White: { colour: "var(--attr-white)", letter: "W" },
+  Amber: { colour: "var(--attr-amber)", letter: "A" },
+  UV: { colour: "var(--attr-uv)", letter: "UV" },
 };
 
 /** The colour a mixer makes of its channels (0 to 255 each), as a CSS colour. */
@@ -136,15 +142,15 @@ export function chipLook(
         hint: size ? `${String(size.w)}×${String(size.h)}` : "empty",
       };
     case "Scenes":
-      return { colour: COLOURS.Amber, hint: "→ button" };
+      return { colour: "var(--kind-scene)", hint: "→ button" };
     case "Effects":
-      return { colour: "#ff7a90", hint: "→ toggle" };
+      return { colour: "var(--kind-effect)", hint: "→ toggle" };
     case "Groups":
-      return { colour: COLOURS.Teal, hint: "→ fader" };
+      return { colour: "var(--kind-group-channel)", hint: "→ fader" };
     case "Palettes":
-      return { colour: COLOURS.Pink, hint: "→ colour row" };
+      return { colour: "var(--kind-palette)", hint: "→ colour row" };
     case "Functions":
-      return { colour: COLOURS.Grey, hint: "→ button" };
+      return { colour: "var(--muted)", hint: "→ button" };
   }
 }
 
@@ -156,8 +162,8 @@ export const BEHAVIOUR_HELP: Record<Behaviour, string> = {
   Flash: "Active only while held down.",
   Level: "Scales the intensity of the targets (scene, group).",
   Attribute: "Sets one attribute of the group, e.g. red, white or zoom.",
-  Speed: "Speed of the running effects, 0–200 %.",
-  Size: "How strongly the running effects count, 0–100 %.",
+  Speed: "Speed of the running effects, 0–200%.",
+  Size: "How strongly the running effects count, 0–100%.",
   Palette: "Makes the palette the master palette.",
   ChannelValue: "Shows and sets the value of its one channel, like every such fader of it.",
 };
@@ -177,11 +183,11 @@ export function typeName(link: Link): string {
     case "Function":
       return "Function";
     case "Group":
-      return "Group intensity";
+      return "Group master";
     case "GroupChannel":
       return "Group channel";
     case "Channel":
-      return "Raw channel";
+      return "Channel";
     case "Fixture":
       return "Fixture";
     case "Attribute":

@@ -3,20 +3,7 @@
 import type { State } from "../protocol/State";
 
 /** Distinct group colours on the dark background (ADR-0042), 3:1 or more. */
-export const GROUP_COLOURS = [
-  "#4f9dff",
-  "#f0a23b",
-  "#4cc38a",
-  "#e5609b",
-  "#a98bff",
-  "#3fc7c7",
-  "#e3d24d",
-  "#ff7a59",
-  "#8fbf4f",
-  "#c58f63",
-  "#6fa8dc",
-  "#d67fe0",
-];
+export const GROUP_COLOURS = Array.from({ length: 12 }, (_, i) => `var(--group-${i + 1})`);
 
 /** The colour of a group: one of its own by the order the groups were created (Q-291). */
 // @req FR-533

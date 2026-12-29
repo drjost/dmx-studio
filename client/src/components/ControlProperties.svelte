@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { addressText } from "../lib/format";
   // The properties of the control selected in edit mode (FR-389): label,
   // link rows of a fader or knob, the targets or the actions of other
   // controls, colour and size, and the settings of each kind.
@@ -249,13 +250,19 @@
   );
 </script>
 
-<aside class="side" aria-label="Link">
+<!-- @req FR-1470 -->
+<aside class="side" aria-label="Link panel">
   <div class="side-head" role="region" aria-label="Selected control">
     <div class="titles">
       <h2>{isDisplay(control) ? "Display" : "Link"}</h2>
       <span class="sub">{kindInfo(control.kind).name} · {control.w} × {control.h} cells</span>
     </div>
-    <button type="button" class="plain close" onclick={onclose} aria-label="Close properties">
+    <button
+      type="button"
+      class="plain close"
+      onclick={onclose}
+      aria-label={`Close ${isDisplay(control) ? "Display" : "Link"}`}
+    >
       ×
     </button>
   </div>
@@ -413,9 +420,10 @@
     {#if reaching && !(control.kind === "Button" && hasRow)}
       <div class="box">
         <div class="boxhead">
+          <!-- @req FR-1470 -->
           <span class="caption">Fixtures &amp; channels</span>
           <button type="button" class="plain link" onclick={() => onmatrix?.()}>
-            Connection matrix
+            Open in Connections
           </button>
         </div>
         {#if rowed || targetsOnly}
@@ -441,7 +449,8 @@
                     class={["send", { reduced: amountOf(t) < 100 }]}
                     title="Send: how much of this control reaches this target"
                   >
-                    send
+                    <!-- @req FR-1470 -->
+                    Send
                     <input
                       type="number"
                       class="mono"
@@ -449,7 +458,7 @@
                       max="100"
                       step="5"
                       value={amountOf(t)}
-                      aria-label={`Send amount of ${targetName(t, show)}`}
+                      aria-label={`Send for ${targetName(t, show)}`}
                       onchange={(e) => reshape(setSend(control, t, num(e)))}
                     />
                     %
@@ -509,9 +518,9 @@
                   {#each r.channels as c (c.address)}
                     <tr>
                       <th scope="row">{r.name}</th>
-                      <td class="mono">{c.universe}.{c.address}</td>
+                      <td class="mono">{addressText(c.universe, c.address)}</td>
                       <td>{c.function}</td>
-                      <td class="mono out">{c.out}{c.unit === "%" ? " %" : ""}</td>
+                      <td class="mono out">{c.out}{c.unit === "%" ? "%" : ""}</td>
                     </tr>
                   {/each}
                 {/if}
@@ -525,7 +534,7 @@
           <div class="shaping" role="group" aria-label="Shape">
             <div class="two">
               <label class="field">
-                From <span class="mono val">{shape.low} %</span>
+                From <span class="mono val">{shape.low}%</span>
                 <input
                   type="range"
                   min="0"
@@ -536,7 +545,7 @@
                 />
               </label>
               <label class="field">
-                To <span class="mono val">{shape.high} %</span>
+                To <span class="mono val">{shape.high}%</span>
                 <input
                   type="range"
                   min="0"
@@ -577,7 +586,7 @@
             </div>
             {#if shape.curve !== "Linear"}
               <label class="field">
-                Strength <span class="mono val">{shape.strength} %</span>
+                Strength <span class="mono val">{shape.strength}%</span>
                 <input
                   type="range"
                   min="0"
@@ -592,7 +601,7 @@
               <label class="field">
                 Fan across the fixtures
                 <span class="mono val">
-                  {shape.fan === 0 ? "off: same value for all" : `${shape.fan} %`}
+                  {shape.fan === 0 ? "off: same value for all" : `${shape.fan}%`}
                 </span>
                 <input
                   type="range"
@@ -669,8 +678,8 @@
     {#if control.kind === "Fader" && targets[0]?.type !== "Crossfader"}
       <!-- @req FR-904, FR-905 -->
       <div class="field">
-        <span>Colour stripe in the knob</span>
-        <div class="segment" role="group" aria-label="Indicator">
+        <span>Knob stripe</span>
+        <div class="segment" role="group" aria-label="Knob stripe">
           <button
             type="button"
             class={{ on: shown === "Automatic" }}
@@ -702,7 +711,7 @@
             aria-pressed={picked_source}
             onclick={() => (pickingIndicator = true)}
           >
-            {picked_source ? shown : "Source…"}
+            {picked_source ? shown : "Choose knob stripe…"}
           </button>
         </div>
         <span class="help">
@@ -737,7 +746,7 @@
         <span class="help">
           {control.colours
             ? "Only this control changes. The colour names stay as they are."
-            : `Changes the colour names and the master palette “${show.master_palette ?? "—"}”: every scene and control that uses a name follows.`}
+            : `Changes the colour names and the master palette “${show.master_palette ?? "–"}”: every scene and control that uses a name follows.`}
         </span>
         {#each rowColours(control, show) as c (c.name)}
           <span class="colour">
@@ -1024,7 +1033,7 @@
         select.value = "";
       }}
     >
-      <option value="">Linked copy …</option>
+      <option value="">Linked copy…</option>
       {#each show.layouts as l (l.name)}
         {#each l.pages as p, i (p.name)}
           <option value={JSON.stringify([l.name, i])}>
@@ -1256,6 +1265,9 @@
   }
   .send.reduced {
     color: var(--warn);
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--warn-bg);
   }
   .send.reduced input {
     color: var(--warn);
@@ -1276,6 +1288,9 @@
     font-size: var(--fs-small);
     color: var(--warn-text);
     line-height: 1.4;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--warn-bg);
   }
   .reach {
     width: 100%;
@@ -1303,7 +1318,7 @@
   }
   .reach .out {
     text-align: right;
-    color: var(--warn);
+    color: var(--text);
   }
   .reach tr.alone td {
     color: var(--muted);
@@ -1422,7 +1437,7 @@
     border-color: var(--line-strong);
   }
   .swatch[aria-pressed="true"] {
-    border: 3px solid #fff;
+    border: 3px solid var(--white);
   }
   .auto {
     min-height: 36px;
@@ -1430,7 +1445,7 @@
     font-size: 12px;
   }
   .auto[aria-pressed="true"] {
-    border: 2px solid #fff;
+    border: 2px solid var(--white);
   }
   .stepper {
     display: flex;

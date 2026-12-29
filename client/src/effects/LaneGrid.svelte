@@ -127,7 +127,8 @@
     }
   }
 
-  const column = (i: number) => (i === 0 ? "#2b4a7a" : i === last ? "#f5a524" : "#333b47");
+  const column = (i: number) =>
+    i === 0 ? "var(--accent-line)" : i === last ? "var(--accent-bright)" : "var(--line-strong)";
 </script>
 
 <!-- @req FR-800, FR-807, FR-809, FR-999 -->
@@ -226,7 +227,7 @@
                     aria-label={`MIDI learn for ${row.lane}`}
                     aria-pressed={learning === row.lane}
                     title={learning === row.lane
-                      ? "Move a control of the MIDI device"
+                      ? "Move a fader, knob or button on the MIDI controller"
                       : learned.includes(row.lane)
                         ? "Linked for this session; press to learn again"
                         : "MIDI learn"}
@@ -292,7 +293,7 @@
                     onchange={(e) => rename(row.lane, e.currentTarget.value)}
                   />
                   <button type="button" class="fx-mi" onclick={() => remove(row.lane)}>
-                    Remove lane{usesOf(definition, row.lane).length ? " …" : ""}
+                    Remove lane{usesOf(definition, row.lane).length ? "…" : ""}
                   </button>
                 </div>
               {/if}
@@ -436,7 +437,7 @@
   }
   .who span {
     grid-area: 2 / 1;
-    font-size: 11px;
+    font-size: var(--fs-small);
     color: var(--faint);
   }
   .who em {
@@ -457,8 +458,8 @@
     gap: 6px;
     padding-right: 6px;
     background: var(--surface-2);
-    color: #5e6673;
-    font-size: 11px;
+    color: var(--faint);
+    font-size: var(--fs-small);
     white-space: nowrap;
   }
   .folded span {
@@ -576,7 +577,7 @@
     bottom: 1px;
     z-index: 3;
     color: var(--danger);
-    font-size: 10px;
+    font-size: var(--fs-small);
   }
   .publish {
     position: absolute;
@@ -590,7 +591,7 @@
     border-radius: 6px;
     background: var(--surface-2);
     color: var(--muted);
-    font-size: 11px;
+    font-size: var(--fs-small);
     font-weight: 600;
   }
   .builtin {
@@ -600,7 +601,7 @@
     z-index: 3;
     padding: 0 4px;
     background: var(--surface-2);
-    color: #5e6673;
+    color: var(--faint);
     font-size: 12px;
     font-weight: 600;
   }
@@ -610,13 +611,13 @@
     z-index: 4;
     border: 1px dashed var(--accent);
     border-radius: 6px;
-    background: rgba(76, 154, 255, 0.1);
+    background: var(--accent-soft);
     pointer-events: none;
   }
   .midi {
     width: auto;
     padding: 0 2px;
-    font-size: 9px;
+    font-size: var(--fs-small);
     color: var(--faint);
   }
   .midi.on {

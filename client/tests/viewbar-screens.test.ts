@@ -102,7 +102,7 @@ const menu = () => {
 };
 
 describe("the view bar of Setup", () => {
-  const search = "Search fixtures or groups";
+  const search = "Filter fixtures or groups";
   const tree = () => document.querySelector('[aria-label="Patch by group"]') as HTMLElement;
   const groups = () => all("section", tree()).map((s) => s.getAttribute("aria-label"));
 
@@ -133,7 +133,7 @@ describe("the view bar of Setup", () => {
   it("keeps the library, the queue, the hint and the patch", () => {
     open(SetupScreen);
     const lib = must(panel("Library"));
-    expect(lib.textContent).toContain("Click to queue · drag to a group");
+    expect(lib.textContent).toContain("Press to queue · drag to a group");
     expect(lib.textContent).toContain("To add · 0 fixtures");
     expect(lib.textContent).toContain("Add to patch");
     expect(must(panel("Properties")).textContent).toContain("Select one or more fixtures");
@@ -257,7 +257,7 @@ describe("the view bar of Setup", () => {
 describe("the view bar of Channels", () => {
   const properties = () => panel("Properties");
   const header = (name: string) =>
-    all('[title="Click or right-click for properties"]').find((h) =>
+    all('[title="Press or right-click for properties"]').find((h) =>
       h.textContent?.includes(name),
     ) as HTMLElement;
 
@@ -274,7 +274,7 @@ describe("the view bar of Channels", () => {
     const before = sent.length;
     click("Release all", bar());
     expect(sent.length).toBeGreaterThan(before);
-    expect(field("Filter fixtures").placeholder).toBe("Name, type, group or channels 1-24");
+    expect(field("Filter fixtures").placeholder).toBe("Name, type, group or channels 1–24");
     click("Group mixer", bar());
     expect(must(document.querySelector('[role="dialog"]')).textContent).toContain("Group mixer");
   });

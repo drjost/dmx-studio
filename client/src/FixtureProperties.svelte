@@ -150,7 +150,7 @@
             role="slider"
             tabindex="0"
             aria-label="Position"
-            aria-valuetext={`Pan ${Math.round(pan)} %, tilt ${Math.round(tilt)} %`}
+            aria-valuetext={`Pan ${Math.round(pan)}%, tilt ${Math.round(tilt)}%`}
             aria-valuenow={Math.round(pan)}
             onpointerdown={down}
             onpointermove={move}

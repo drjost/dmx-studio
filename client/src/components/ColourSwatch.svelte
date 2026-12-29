@@ -41,7 +41,7 @@
     cursor: pointer;
   }
   .colourswatch:focus-within {
-    outline: 2px solid var(--accent, #4f9dff);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
   span {

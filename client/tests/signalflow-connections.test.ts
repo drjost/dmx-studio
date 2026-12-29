@@ -101,13 +101,24 @@ describe("Connections as a sub-view of Signal flow", () => {
     expect(text(details())).toContain("What affects Par 1");
   });
 
+  // @req US-830, FR-1480
+  it("watches the chosen fixture for the mix rules of its channels", () => {
+    const { sent } = connections();
+    expect(sent).toEqual([]);
+    pick("What affects Par 1?");
+    const fixtures = [twoLayouts().fixtures[0]?.id];
+    expect(sent).toEqual([{ type: "WatchFlow", query: { Fixtures: { fixtures } } }]);
+    pick("What affects Par 1?");
+    expect(sent.at(-1)).toEqual({ type: "WatchFlow", query: null });
+  });
+
   // @req US-704, FR-1274
   it("changes nothing in the show", () => {
     const { sent } = connections();
     pick("What affects Par 1?");
     (must(document.querySelector("tbody th button")) as HTMLElement).click();
     flushSync();
-    expect(sent).toEqual([]);
+    expect(sent.filter((m) => m.type !== "WatchFlow")).toEqual([]);
     expect(all("input, textarea", must(document.querySelector(".board-root")))).toEqual([]);
     expect(all('[draggable="true"]')).toEqual([]);
   });
@@ -169,7 +180,7 @@ describe("the details of Connections", () => {
   // @req US-643, US-704, FR-1087, FR-1275
   it("closes the details, remembers that and opens them for a choice", async () => {
     connections();
-    expect(text(details())).toContain("Click a fixture");
+    expect(text(details())).toContain("Choose a fixture");
     click("Details", bar());
     await leave();
     connections();
@@ -183,7 +194,7 @@ describe("the details of Connections", () => {
     connections({ panels: "drawer" });
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     click("Details", bar());
-    expect(text(document.querySelector('[role="dialog"]'))).toContain("Click a fixture");
+    expect(text(document.querySelector('[role="dialog"]'))).toContain("Choose a fixture");
     click("Details", bar());
     expect(document.querySelector('[role="dialog"]')).toBeNull();
   });

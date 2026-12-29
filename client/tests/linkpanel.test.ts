@@ -92,7 +92,7 @@ describe("the rows of a fader", () => {
   // @req US-690, FR-1223
   it("names the fixtures a row leaves alone", () => {
     const c = fader([drive(pars, "White"), drive(pars, "Red")]);
-    expect(leftAloneText(show(), c, at(c.rows, 0))).toBe("White: Par 1 has none – left alone");
+    expect(leftAloneText(show(), c, at(c.rows, 0))).toBe("White: Par 1 has none, left alone");
     expect(leftAloneText(show(), c, at(c.rows, 1))).toBe("");
   });
 
@@ -161,10 +161,8 @@ describe("the rows of a fader", () => {
   // @req US-691, FR-1238
   it("shows the setting of its first row and how many more there are", () => {
     const two = fader([drive(pars, "Red"), drive(pars, "White")]);
-    expect(valueText(two, 60, true, show())).toBe("Red +1 · 60 %");
-    expect(valueText(fader([drive(pars, "Intensity")]), 60, false, show())).toBe(
-      "Intensity · 60 %",
-    );
+    expect(valueText(two, 60, true, show())).toBe("Red +1 · 60%");
+    expect(valueText(fader([drive(pars, "Intensity")]), 60, false, show())).toBe("Intensity · 60%");
   });
 
   // @req FR-1228, FR-1231
@@ -181,7 +179,7 @@ describe("rows in Signal flow and the connection matrix", () => {
 
   // @req US-692, FR-1229
   it("lists every row with its attribute and send amount", () => {
-    expect(rowLines(show(), two)).toEqual(["Pars · Intensity · 100 %", "Pars · Red · 60 %"]);
+    expect(rowLines(show(), two)).toEqual(["Pars · Intensity · 100%", "Pars · Red · 60%"]);
     const matrix = matrixRows(layoutOf(two), show(), "all");
     const row = at(matrix.rows, 0);
     expect(row.lines).toHaveLength(2);
@@ -200,11 +198,11 @@ describe("rows in Signal flow and the connection matrix", () => {
   // @req US-692, FR-1229
   it("names the row in every fixture channel it drives", () => {
     const s = show({ layouts: [layoutOf(two)] });
-    expect(at(sourceRows(s, channel), 0).via).toBe("Pars · Red · 60 %");
+    expect(at(sourceRows(s, channel), 0).via).toBe("Pars · Red · 60%");
     const flows = [{ fixture: 1, name: "Par 1", channels: [channel] }];
     const card = at(controlCards(s, flows), 0);
-    expect(card.rows).toEqual(["Pars · Intensity · 100 %", "Pars · Red · 60 %"]);
-    expect(at(card.outputs, 0).via).toBe("Pars · Red · 60 %");
+    expect(card.rows).toEqual(["Pars · Intensity · 100%", "Pars · Red · 60%"]);
+    expect(at(card.outputs, 0).via).toBe("Pars · Red · 60%");
     // Also where it reaches no channel of the report.
     expect(searchCards(controlCards(s, []), "", "all")).toHaveLength(1);
     expect(searchCards(controlCards(s, []), "", "now")).toHaveLength(0);
@@ -259,7 +257,7 @@ describe("the Link panel of a fader", () => {
     panel(fader([drive(pars, "White")]));
     expect(body()).toContain("Fixtures & channels");
     expect(body()).toContain("Choose effects…");
-    expect(body()).toContain("White: Par 1 has none – left alone");
+    expect(body()).toContain("White: Par 1 has none, left alone");
     expect(body()).not.toContain("How it behaves");
     expect(document.querySelector('[aria-label="Add a target"]')).toBeNull();
   });
@@ -267,8 +265,8 @@ describe("the Link panel of a fader", () => {
   // @req US-690, US-691, FR-1222, FR-1225, FR-1226, FR-1227
   it("changes, duplicates and removes one row", () => {
     const { sent } = panel(fader([drive(pars, "Intensity")]));
-    change("Drives of Pars · Intensity", "1");
-    change("Send amount of Pars · Intensity", "60");
+    change("Row of Pars · Intensity", "1");
+    change("Send for Pars · Intensity", "60");
     found<HTMLButtonElement>("Duplicate Pars · Intensity").click();
     found<HTMLButtonElement>("Remove Pars · Intensity").click();
     const at0 = { layout: "Desk", control: "F", index: 0 };
@@ -284,7 +282,7 @@ describe("the Link panel of a fader", () => {
   it("names the source an input had before the row took it", () => {
     const speed: LinkRow = { target: wave, drive: { to: "Speed" } };
     const { sent, props } = panel(fader([speed]));
-    change("Drives of Rainbow · Speed", "2");
+    change("Row of Rainbow · Speed", "2");
     const hue: LinkRow = { target: wave, drive: { to: "Input", name: "Hue" } };
     expect(sent).toEqual([{ type: "SetRow", layout: "Desk", control: "F", index: 0, row: hue }]);
     // The server sends the row back as an input row.

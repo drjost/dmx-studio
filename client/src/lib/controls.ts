@@ -715,7 +715,7 @@ export function buttonState(
   return flashes ? "Flashing" : "Active";
 }
 
-/** The top of the travel of a fader or knob: 200 % for Speed, else 100 % (FR-401). */
+/** The top of the travel of a fader or knob: 200% for Speed, else 100% (FR-401). */
 export function travelOf(control: Control): number {
   // A Speed row maps the whole travel to 0 to 200 % (FR-1231).
   if (drivenByRows(control)) return 100;
@@ -861,7 +861,7 @@ export function rememberedLevel(control: Control, show: State): number | undefin
   // The faders of a channel share its value, not their own positions (FR-722).
   if (behaviourOf(control) === "ChannelValue") return undefined;
   const kept = show.control_levels?.find((c) => c.control === control.name)?.level;
-  // Effects run at 100 % until a Speed or Size control is moved.
+  // Effects run at 100% until a Speed or Size control is moved.
   // @req FR-916
   const behaviour = behaviourOf(control);
   // With rows, 100 % speed stands at the middle of the travel (FR-1231).
@@ -1529,7 +1529,7 @@ export function setMoveTime(control: Control, secondsValue: number): Control {
   return { ...control, move_ms: ms };
 }
 
-/** Sets the pan or the tilt (0 to 100 %) of one fixture in a preset by hand; the other value stays, a fixture not yet stored starts at 50 % (FR-409). */
+/** Sets the pan or the tilt (0 to 100%) of one fixture in a preset by hand; the other value stays, a fixture not yet stored starts at 50% (FR-409). */
 // @req FR-409
 export function setPresetPosition(
   control: Control,

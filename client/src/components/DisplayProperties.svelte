@@ -61,7 +61,7 @@
       value={settings.group ?? ""}
       onchange={(e) => onset({ group: (e.target as HTMLSelectElement).value || null })}
     >
-      <option value="">choose …</option>
+      <option value="">choose…</option>
       {#each show.groups as g (g.name)}
         <option value={g.name}>{g.name} ({g.fixtures.length})</option>
       {/each}
@@ -95,7 +95,7 @@
           (e.target as HTMLSelectElement).value = "";
         }}
       >
-        <option value="">+ Effect output …</option>
+        <option value="">+ Effect output…</option>
         {#each outputs as o, i (i)}
           <option value={String(i)}>{o.instance} · {o.output}</option>
         {/each}
@@ -103,7 +103,7 @@
     {/if}
   </div>
 {:else}
-  <span class="field">Shows the show: tempo, scene, running effects and masters.</span>
+  <span class="field">Tempo and beat, current scene, running effects and the speed master.</span>
 {/if}
 
 {#if tiles}
@@ -143,7 +143,7 @@
 {/if}
 
 {#if tiles}
-  {#each [["intensity_bar", "Show intensity bar under each tile"], ["tap_values", "Tap a tile to show values and source"], ["names", "Show fixture names"]] as const as [key, text] (key)}
+  {#each [["intensity_bar", "Show intensity bar under each tile"], ["tap_values", "Press a tile to show values and source"], ["names", "Show fixture names"]] as const as [key, text] (key)}
     <label class="check">
       <input
         type="checkbox"

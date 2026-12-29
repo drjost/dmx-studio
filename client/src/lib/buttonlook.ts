@@ -5,11 +5,12 @@ import type { ButtonSymbol } from "../protocol/ButtonSymbol";
 import type { Control } from "../protocol/Control";
 import { COLOURS, colourOf } from "./pages";
 
-export const INK_LIGHT = "#ffffff";
-export const INK_DARK = "#0b0d10";
+// @req NFR-120: visible fixed colours use the shared CSS tokens.
+export const INK_LIGHT = "var(--white)";
+export const INK_DARK = "var(--surface-deep)";
 
 /** The ground of a card, into which an off button is dimmed. */
-const GROUND = "#161a20";
+const GROUND_RGB = [22, 26, 32] as const;
 /** How much of its colour an off button keeps. */
 const OFF_SHARE = 0.55;
 
@@ -22,6 +23,23 @@ export function fillColour(fill: string | undefined): string | undefined {
   if (!fill) return undefined;
   if (isHex(fill)) return fill;
   return COLOURS[fill as keyof typeof COLOURS];
+}
+
+const TOKEN = /^var\((--[\w-]+)\)$/;
+
+/**
+ * "#RRGGBB" for a colour: itself, or the value of the CSS variable it names
+ * (NFR-120 keeps the control colours in app.css); undefined if unknown.
+ */
+// @req FR-1453, FR-1455, NFR-120
+export function hexOf(colour: string): string | undefined {
+  if (isHex(colour)) return colour;
+  const name = TOKEN.exec(colour)?.[1];
+  if (!name || typeof document === "undefined") return undefined;
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  if (isHex(value)) return value;
+  // "#rgb" as written in app.css for white and black.
+  return /^#[0-9a-f]{3}$/i.test(value) ? value.replace(/[0-9a-f]/gi, "$&$&") : undefined;
 }
 
 const parts = (hex: string): [number, number, number] => [
@@ -44,15 +62,21 @@ const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a
 /** White or near-black, whichever has the higher contrast ratio to `fill`. */
 // @req FR-1455
 export function contrastInk(fill: string): string {
-  const on = luminance(fill);
-  return contrast(on, 1) >= contrast(on, luminance(INK_DARK)) ? INK_LIGHT : INK_DARK;
+  const hex = hexOf(fill);
+  if (!hex) return INK_DARK;
+  const on = luminance(hex);
+  return contrast(on, 1) >= contrast(on, 0) ? INK_LIGHT : INK_DARK;
 }
 
 /** The colour dimmed into the ground of the card. */
 // @req FR-1453
 export function offFill(colour: string): string {
-  const a = parts(colour);
-  const b = parts(GROUND);
+  const hex = hexOf(colour);
+  // Without a known value the browser mixes it into the ground of the card.
+  if (!hex)
+    return `color-mix(in srgb, ${colour} ${Math.round(OFF_SHARE * 100)}%, var(--surface-2))`;
+  const a = parts(hex);
+  const b = GROUND_RGB;
   return `#${a
     .map((v, i) =>
       Math.round(v * OFF_SHARE + (b[i] ?? 0) * (1 - OFF_SHARE))
@@ -76,7 +100,10 @@ export function buttonLook(control: Control, on: boolean): ButtonLook {
   const off = fillColour(control.fill) ?? colourOf(control);
   const fill = on ? (fillColour(control.on_fill) ?? off) : offFill(off);
   const ink = contrastInk(fill);
-  const stripe = ink === INK_LIGHT ? "rgba(255,255,255,0.09)" : "rgba(0,0,0,0.14)";
+  const stripe =
+    ink === INK_LIGHT
+      ? "color-mix(in srgb, var(--white) 9%, transparent)"
+      : "color-mix(in srgb, var(--black) 14%, transparent)";
   return {
     fill,
     ink,

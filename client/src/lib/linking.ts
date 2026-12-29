@@ -2,6 +2,9 @@
 // FR-439, ADR-0074): the shaping of a fader or knob, the send amount of each
 // target, what a control reaches per fixture, and the connection matrix.
 // Free of the DOM.
+import { addressText } from "./format";
+import { mixRule } from "./flowfixture";
+import type { ChannelRule } from "../protocol/ChannelRule";
 import { actionSends, hasActions } from "./actions";
 import type { Attribute } from "../protocol/Attribute";
 import { GRID_CHANNELS } from "./colourgrid";
@@ -73,7 +76,7 @@ export function curved(x: number, curve: ResponseCurve, strength: number): numbe
 
 /**
  * The value a control gives its `index`-th of `count` fixtures at `level`
- * (0 to 100): curve, invert, range, fan, limit to 0 to 100 % (FR-416 to
+ * (0 to 100): curve, invert, range, fan, limit to 0 to 100% (FR-416 to
  * FR-419). The send amount is applied by the caller (FR-424).
  */
 // @req FR-416, FR-417, FR-418, FR-419
@@ -434,7 +437,7 @@ export function reaches(control: Control, show: State, selection: number[]): Rea
           ? "not routed: left alone"
           : drivenAttributes(control).length > 0 || targets.some((t) => t.type === "Group")
             ? "not on this fixture"
-            : "no matching channel – left alone";
+            : "no matching channel: left alone";
     }
   }
   return out;
@@ -679,17 +682,17 @@ export function matrixRows(layout: Layout, show: State, page: number | "all"): M
 
 /** The kinds of connection the matrix colours its chips by (board Connections). */
 export type ChipKind =
-  "Intensity" | "Colour" | "Position" | "Beam" | "Effect" | "Group channel" | "Raw";
+  "Intensity" | "Colour" | "Position" | "Beam" | "Effect" | "Group channel" | "Channel";
 
 /** The colours of the chip kinds; the legend of the matrix shows them in this order. */
 export const CHIP_COLOURS: Record<ChipKind, string> = {
-  Intensity: "#e8a33d",
-  Colour: "#e86a8a",
-  Position: "#8ab8ff",
-  Beam: "#b57cf0",
-  Effect: "#3fb8af",
-  "Group channel": "#7fd8a8",
-  Raw: "#e0c341",
+  Intensity: "var(--attr-intensity)",
+  Colour: "var(--kind-palette)",
+  Position: "var(--attr-position)",
+  Beam: "var(--attr-beam)",
+  Effect: "var(--kind-effect)",
+  "Group channel": "var(--kind-group-channel)",
+  Channel: "var(--attr-raw)",
 };
 
 const COLOUR_WORDS = ["Colour", "RGBW", "Red", "Green", "Blue", "White", "Amber", "UV", "Hue"];
@@ -701,7 +704,7 @@ const WORDS = /, | \+ /;
 // @req FR-436
 export function chipKind(via: Reach["via"], word: string): ChipKind {
   if (via === "effect") return "Effect";
-  if (via === "raw") return "Raw";
+  if (via === "raw") return "Channel";
   if (via === "group channel") return "Group channel";
   const first = word.split(WORDS)[0] ?? "";
   if (first === "Anim" || first === "Effect") return "Effect";
@@ -757,7 +760,7 @@ export interface FixtureDetail {
   note?: string;
 }
 
-const NONE = "no matching channel – left alone";
+const NONE = "no matching channel: left alone";
 
 /**
  * What a control drives on a fixture, itself and through its effect
@@ -816,12 +819,17 @@ export interface Conflict {
   function: string;
   address: string;
   controls: string[];
+  /** "Intensity uses Highest wins: …"; empty while the rule of the channel is not known. */
   rule: string;
 }
 
 /** The channels of the fixture that more than one control drives, with the mixing rule (FR-438). */
-// @req FR-438, FR-1037
-export function conflicts(matrix: Matrix, fixture: number): Conflict[] {
+// @req FR-438, FR-1037, FR-1480
+export function conflicts(
+  matrix: Matrix,
+  fixture: number,
+  ruleOf: (universe: number, address: number) => ChannelRule | undefined = () => undefined,
+): Conflict[] {
   const byChannel = new Map<string, { channel: ReachChannel; controls: string[] }>();
   // @req FR-723: the faders of a channel value are one input, not a conflict.
   for (const row of matrix.rows.filter((r) => !isChannelRemote(r.control))) {
@@ -835,15 +843,15 @@ export function conflicts(matrix: Matrix, fixture: number): Conflict[] {
   }
   return [...byChannel.entries()]
     .filter(([, v]) => v.controls.length > 1)
-    .map(([address, v]) => ({
-      function: v.channel.function,
-      address,
-      controls: v.controls,
-      rule:
-        v.channel.function === "Intensity"
-          ? "The highest value wins, unless the channel has another rule (FR-1037)."
-          : "The value that changed last wins, unless the channel has another rule (FR-1037).",
-    }));
+    .map(([, v]) => {
+      const rule = mixRule(ruleOf(v.channel.universe, v.channel.address));
+      return {
+        function: v.channel.function,
+        address: addressText(v.channel.universe, v.channel.address),
+        controls: v.controls,
+        rule: rule ? `${v.channel.function} uses ${rule.label}: ${rule.why}` : "",
+      };
+    });
 }
 
 export interface ControlFixture {
@@ -874,9 +882,7 @@ export function headerName(name: string, max = HEADER_NAME_LENGTH): string {
 /** The address range of a fixture, e.g. "1.10–14". */
 export function addressRange(f: FixtureState): string {
   const last = f.address + Math.max(0, f.channels.length - 1);
-  return f.channels.length > 1
-    ? `${f.universe}.${f.address}–${last}`
-    : `${f.universe}.${f.address}`;
+  return addressText(f.universe, f.address, last);
 }
 
 /** Every fixture a control reaches with the channels it drives there (FR-439). */

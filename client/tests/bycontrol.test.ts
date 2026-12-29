@@ -49,7 +49,7 @@ describe("cards of the view By control", () => {
     const report = flows();
     first(report).sources.push(row("Effect", "Breathe", "NotSending"));
     const breathe = card(controlCards(s, report), "Breathe");
-    expect([breathe.kind, breathe.where]).toEqual(["effect", "effect instance · on Front"]);
+    expect([breathe.kind, breathe.where]).toEqual(["effect", "effect · on Front"]);
     expect(statuses(breathe)).toEqual([
       ["Wash 1 · Intensity", false, "This control is not sending"],
     ]);

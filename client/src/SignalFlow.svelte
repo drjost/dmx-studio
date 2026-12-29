@@ -115,7 +115,15 @@
     />
   {:else if by === "connections"}
     <!-- @req FR-1275, FR-1277: no Mix defaults; on the phone the details open as a drawer. -->
-    <SignalFlowConnections {show} {tabs} {phone} panels={phone ? "drawer" : panels} />
+    <SignalFlowConnections
+      {show}
+      {send}
+      {report}
+      {connected}
+      {tabs}
+      {phone}
+      panels={phone ? "drawer" : panels}
+    />
   {:else}
     <SignalFlowByControl
       {show}

@@ -200,7 +200,7 @@
   function add(kind: StepKind) {
     open = "";
     library = false;
-    if (full) refuse(`an effect has at most ${MAX_STEPS} steps`);
+    if (full) refuse(`An effect has at most ${MAX_STEPS} steps.`);
     else save(addStep(definition, kind));
   }
   let mapStep: number | undefined = $state();
@@ -307,7 +307,7 @@
           </button>
           {#if open === "builtin"}
             <div class="fx-menu builtins">
-              <div class="fx-mh">Filled from the show</div>
+              <div class="fx-mh">Filled from the project</div>
               <button type="button" class="fx-mi" onclick={() => builtin("Tempo")}>
                 Tempo · beats per minute
               </button>
@@ -323,7 +323,7 @@
             </div>
           {/if}
         </div>
-        <div class="note">The test sliders drive the grey live values, without an instance.</div>
+        <div class="note">The test sliders drive the grey live values, without an effect.</div>
       </div>
       {#each steps as step, place (step.id)}
         <StepHeader
@@ -361,7 +361,7 @@
             </button>
           </div>
         {/each}
-        <div class="note">An instance connects a name to the fixture channel of the same name.</div>
+        <div class="note">An effect connects a name to the fixture channel of the same name.</div>
       </div>
     </div>
 
@@ -375,10 +375,10 @@
           <div
             class={["sum", { slim }]}
             style:border-color={i === 0
-              ? "#2b4a7a"
+              ? "var(--accent-line)"
               : i === lines.length - 1
-                ? "#f5a524"
-                : "#333b47"}
+                ? "var(--accent-bright)"
+                : "var(--line-strong)"}
             style:opacity={line.bypass ? 0.5 : 1}
           >
             {#if slim}
@@ -388,7 +388,11 @@
               <span>
                 <em>{line.secondLabel}</em>
                 <span
-                  style:color={i === 0 ? "#a0a8b4" : i === lines.length - 1 ? "#f5c26b" : "#3fcf8e"}
+                  style:color={i === 0
+                    ? "var(--muted)"
+                    : i === lines.length - 1
+                      ? "var(--accent-bright)"
+                      : "var(--ok)"}
                 >
                   {line.second}
                 </span>
@@ -424,9 +428,9 @@
   {/if}
 
   <div class="legend">
-    <span><i style:background="#8ab8ff"></i>DMX</span>
-    <span><i style:background="#c792ea"></i>Number</span>
-    <span><i style:background="#5fd4c4"></i>Time</span>
+    <span><i style:background="var(--accent-text)"></i>DMX</span>
+    <span><i style:background="var(--lane-number)"></i>Number</span>
+    <span><i style:background="var(--lane-time)"></i>Time</span>
     <span><i class="thick"></i>per fixture</span>
     <span>
       ○ input of a step · ● output · grey number: live value of fixture 1 · ⋮⋮ drag to reorder ·
@@ -450,10 +454,10 @@
           <span class="to">{u.outputs}</span>
         </button>
       {:else}
-        <p class="caption">No instance yet. Make one, then choose its targets.</p>
+        <p class="caption">No effect yet. “+ Effect” makes one, then choose its targets.</p>
       {/each}
       <div class="fx-row">
-        <button type="button" class="fx-sb" onclick={makeInstance}>Make instance</button>
+        <button type="button" class="fx-sb" onclick={makeInstance}>+ Effect</button>
       </div>
     </section>
   </div>
@@ -551,7 +555,7 @@
     align-items: center;
     gap: 8px;
     margin: 0;
-    color: var(--warn-text);
+    color: var(--danger);
     font-size: 13px;
   }
   .add-step {
@@ -605,7 +609,7 @@
     background: var(--surface-2);
   }
   .hdc.input {
-    border-color: #2b4a7a;
+    border-color: var(--accent-line);
   }
   .hdc.output {
     border-color: var(--warn);
@@ -616,7 +620,7 @@
     border-radius: 10px;
   }
   .grid.bare > .hdc.input {
-    border-bottom-color: #2b4a7a;
+    border-bottom-color: var(--accent-line);
   }
   .grid.bare > .hdc.output {
     border-bottom-color: var(--warn);
@@ -714,7 +718,7 @@
     background: var(--muted);
   }
   .legend b {
-    color: var(--warn-text);
+    color: var(--label);
   }
   .below {
     max-width: 1320px;
@@ -746,7 +750,7 @@
     color: var(--text);
   }
   .to {
-    color: var(--warn-text);
+    color: var(--label);
   }
   .running {
     color: var(--ok);

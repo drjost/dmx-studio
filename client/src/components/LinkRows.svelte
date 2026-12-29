@@ -149,14 +149,14 @@
       <!-- @req FR-1242 -->
       <span class="meaning">{fixed}</span>
     {:else if g.rows.length === 0}
-      <!-- @req FR-1522 -->
+      <!-- @req FR-1522, FR-1470 -->
       <p class="note">
         {isOutputControl(control) &&
         g.target.type === "Effect" &&
         show.effects?.instances?.some((i) => i.name === (g.target as { name: string }).name) &&
         fedInputNames(show, g.target.name).length === 0
           ? "No inputs to feed"
-          : "No rows: nothing of this target is driven."}
+          : "No row: nothing of this target is driven."}
       </p>
     {/if}
     {#each g.rows as { row, index } (index)}
@@ -194,10 +194,10 @@
           </select>
           <span aria-hidden="true">→</span>
         {/if}
-        <!-- @req FR-1222, FR-1231, FR-1232 -->
+        <!-- @req FR-1222, FR-1231, FR-1232, FR-1470 -->
         <select
           class="drive"
-          aria-label={`Drives of ${name}`}
+          aria-label={`Row of ${name}`}
           title={choices[current]?.text ?? ""}
           style:min-width={operatorName
             ? undefined
@@ -212,7 +212,7 @@
             <option value={String(i)}>{choiceText(c.drive, c.text)}</option>
           {/each}
         </select>
-        <!-- @req FR-1227 -->
+        <!-- @req FR-1227, FR-1470 -->
         {#if row.drive.to !== "ChannelValue"}
           <label class={["send", { reduced }]} title="Send amount">
             <input
@@ -222,7 +222,7 @@
               max="100"
               step="5"
               value={row.send ?? 100}
-              aria-label={`Send amount of ${name}`}
+              aria-label={`Send for ${name}`}
               onchange={(e) => amount(e, index, row)}
             />
             %

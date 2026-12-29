@@ -2,6 +2,7 @@
 // of its fixture, the source of each value, releasing and the "Why this
 // value?" sheet (US-145 to US-150; ADR-0060, ADR-0072). The engine mixes;
 // this module only arranges, words and builds messages.
+import { percentText } from "./format";
 import type { Attribute } from "../protocol/Attribute";
 import type { ChannelsReport } from "../protocol/ChannelsReport";
 import type { ClientMessage } from "../protocol/ClientMessage";
@@ -13,7 +14,7 @@ import type { State } from "../protocol/State";
 import { outputText } from "./flowboard";
 import { fixtureColour } from "./groupcolours";
 import { addressLabel, masterLabel, ruleLabel } from "./mixing";
-import { cssColour } from "./palettes";
+import { cssColour, WHITE_HEX } from "./palettes";
 
 export { fixtureColour };
 
@@ -31,17 +32,17 @@ export interface ChannelKind {
 // Strobe, speed and macro are not attributes; they show as soon as the
 // attribute model knows them (Q-295).
 const KINDS: Record<string, ChannelKind> = {
-  Intensity: { name: "Intensity", symbol: "☀", light: "#f5f5f5" },
-  Red: { name: "Red", symbol: "●", light: "#ff3b30" },
-  Green: { name: "Green", symbol: "●", light: "#34c759" },
-  Blue: { name: "Blue", symbol: "●", light: "#0a84ff" },
-  White: { name: "White", symbol: "●", light: "#ffffff" },
-  Amber: { name: "Amber", symbol: "●", light: "#ffb000" },
-  UV: { name: "UV", symbol: "●", light: "#8e44ff" },
-  Lime: { name: "Lime", symbol: "●", light: "#b5f22e" },
-  Cyan: { name: "Cyan", symbol: "◐", light: "#00c8f0" },
-  Magenta: { name: "Magenta", symbol: "◐", light: "#f02ad2" },
-  Yellow: { name: "Yellow", symbol: "◐", light: "#ffe11a" },
+  Intensity: { name: "Intensity", symbol: "☀", light: "var(--attr-intensity)" },
+  Red: { name: "Red", symbol: "●", light: "var(--attr-red)" },
+  Green: { name: "Green", symbol: "●", light: "var(--attr-green)" },
+  Blue: { name: "Blue", symbol: "●", light: "var(--attr-blue)" },
+  White: { name: "White", symbol: "●", light: "var(--attr-white)" },
+  Amber: { name: "Amber", symbol: "●", light: "var(--attr-amber)" },
+  UV: { name: "UV", symbol: "●", light: "var(--attr-uv)" },
+  Lime: { name: "Lime", symbol: "●", light: "var(--attr-lime)" },
+  Cyan: { name: "Cyan", symbol: "◐", light: "var(--attr-cyan)" },
+  Magenta: { name: "Magenta", symbol: "◐", light: "var(--attr-magenta)" },
+  Yellow: { name: "Yellow", symbol: "◐", light: "var(--attr-yellow)" },
   ColorTemperature: { name: "Colour temperature", symbol: "K", light: null },
   Shutter: { name: "Shutter", symbol: "ϟ", light: null },
   Frost: { name: "Frost", symbol: "❄", light: null },
@@ -203,6 +204,12 @@ export function percent(value: number, max: number): number {
   return Math.round((value / max) * 100);
 }
 
+/** The DMX value of a fader as written: "128", or coarse and fine as "128/0". */
+// @req FR-1560
+export function dmxText(value: number, max: number): string {
+  return max > 255 ? `${value >> 8}/${value & 255}` : String(value);
+}
+
 /** The messages that set a fader by hand: both channels of a 16-bit fader. */
 // @req FR-336, FR-339
 export function faderMessages(universe: number, fader: Fader, value: number): ClientMessage[] {
@@ -242,7 +249,7 @@ export function swatch(band: Band, values: number[]): string | null {
 /** The colour a picker on the swatch opens with: the channel values without intensity. */
 // @req FR-724
 export function pickerHex(band: Band, values: number[]): string {
-  if (band.kind !== "fixtures") return "#ffffff";
+  if (band.kind !== "fixtures") return WHITE_HEX;
   const of = (attribute: Attribute) => {
     const fader = band.faders.find((f) => f.attribute === attribute);
     return fader ? (faderValue(values, fader) / fader.max) * 100 : 0;
@@ -250,7 +257,7 @@ export function pickerHex(band: Band, values: number[]): string {
   const colour = { red: of("Red"), green: of("Green"), blue: of("Blue") };
   // A picker that opens on black hides every hue.
   const dark = colour.red + colour.green + colour.blue === 0;
-  return dark ? "#ffffff" : cssColour(colour);
+  return dark ? WHITE_HEX : cssColour(colour);
 }
 
 /**
@@ -439,7 +446,7 @@ export function groupStrips(show: State, universe: number, filter: Filter): Stri
 /** The value of a group channel, or "not set". */
 // @req FR-345
 export function groupChannelText(level: number | null): string {
-  return level === null ? "not set" : `${Math.round(level)} %`;
+  return level === null ? "not set" : `${percentText(level)}`;
 }
 
 /** The output of a fader's channel as the sheet shows it, from a combined value. */
@@ -497,7 +504,7 @@ export function explain(channel: FlowChannel): Why {
       .filter((s) => s.state !== "NotSending")
       .map((s) => ({
         text: s.kind === "ByHand" && s.name === "" ? "By hand" : s.name,
-        value: `${Math.round(s.level)} %`,
+        value: `${percentText(s.level)}`,
         route: s.group && s.channel ? `via ${s.group} › ${s.channel}` : "direct",
         wins: s.counts,
       })),

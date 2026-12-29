@@ -19,6 +19,7 @@
   let network: HTMLElement | undefined = $state();
   let mix: HTMLElement | undefined = $state();
   let masterBox: HTMLElement | undefined = $state();
+  let universes: HTMLElement | undefined = $state();
 
   // @req FR-526
   $effect(() => {
@@ -28,6 +29,8 @@
     if (ctx.section === "Mix") mix?.scrollIntoView?.({ block: "start" });
     // @req FR-1416
     if (ctx.section === "Master") masterBox?.scrollIntoView?.({ block: "start" });
+    // @req FR-1481
+    if (ctx.section === "Universes") universes?.scrollIntoView?.({ block: "start" });
   });
 </script>
 
@@ -43,7 +46,9 @@
     previous={ctx.master.previous}
   />
 </div>
-<Settings show={ctx.show} send={ctx.send} nodes={ctx.nodes} />
+<div bind:this={universes} id="universes">
+  <Settings show={ctx.show} send={ctx.send} nodes={ctx.nodes} />
+</div>
 <!-- @req FR-1037 -->
 <div bind:this={mix} id="mix">
   <MixDefaults show={ctx.show} send={ctx.send} />

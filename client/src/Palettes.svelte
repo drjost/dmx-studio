@@ -16,6 +16,7 @@
   import type { Rgb } from "./protocol/Rgb";
   import type { State } from "./protocol/State";
   import ColourEditor from "./components/ColourEditor.svelte";
+  import Confirm from "./components/Confirm.svelte";
   import {
     DEFAULT_CHANGE,
     addedName,
@@ -51,7 +52,8 @@
     phone?: boolean;
   } = $props();
 
-  let mode: PaletteMode = $state("Apply");
+  // @req FR-1477
+  let mode: PaletteMode = $state("Use");
   let group: string | null = $state(last.group);
   let applied: string | undefined = $state(last.colour);
   /** The colour in the editor: palette and colour name by position. */
@@ -60,6 +62,8 @@
   let errors: Record<string, string> = $state({});
   /** A deletion that waits for its confirmation. */
   let asking: (Deletion & { key: string }) | null = $state(null);
+  /** The palette whose deletion waits for its confirmation. */
+  let deleting: { question: string; message: ClientMessage } | null = $state(null);
   /** What was asked of the server and is waited for. */
   let waiting: { kind: "palette" | "colour"; before: string[]; p: number } | null = $state(null);
   let root: HTMLElement | undefined = $state();
@@ -206,7 +210,7 @@
     <div class="ask" role="alertdialog" aria-label="Confirm">
       <p>{asking.question}</p>
       <div>
-        <button type="button" class="tool warn" onclick={() => confirm(asking!.message)}>
+        <button type="button" class="danger solid" onclick={() => confirm(asking!.message)}>
           Delete anyway
         </button>
         <button type="button" class="tool" onclick={() => (asking = null)}>Cancel</button>
@@ -239,7 +243,7 @@
   {/if}
 
   <div class="body">
-    {#if mode === "Apply"}
+    {#if mode === "Use"}
       <!-- @req FR-938, FR-935 -->
       <section>
         <div class="line">
@@ -359,14 +363,20 @@
             </button>
             <button
               type="button"
-              class="tool warn"
-              onclick={() => remove(paletteDeletion(show, palette.name), `p${p}`)}
+              class="tool danger"
+              onclick={() => {
+                const { question, message } = paletteDeletion(show, palette.name);
+                asking = null;
+                deleting = {
+                  question: question ?? `Delete the palette “${palette.name}”?`,
+                  message,
+                };
+              }}
             >
               Delete
             </button>
           </div>
           {#if errors[`p${p}`]}<p class="problem" role="alert">{errors[`p${p}`]}</p>{/if}
-          {@render question(`p${p}`)}
           <div class="grid" data-tiles={p}>
             {#each swatchesOf(show, palette) as swatch, c (swatch.name)}
               <div
@@ -446,6 +456,20 @@
   {/if}
 </div>
 
+<!-- @req FR-1485 -->
+{#if deleting}
+  <Confirm
+    question={deleting.question}
+    action="Delete palette"
+    danger
+    onyes={() => {
+      confirm(deleting!.message);
+      deleting = null;
+    }}
+    onno={() => (deleting = null)}
+  />
+{/if}
+
 <style>
   .palettes {
     display: flex;
@@ -461,7 +485,7 @@
   .segment {
     display: flex;
     padding: 3px;
-    background: #0b0d10;
+    background: var(--surface-deep);
     border: 1px solid var(--line);
     border-radius: 8px;
   }
@@ -476,7 +500,7 @@
   }
   .segment button[aria-pressed="true"] {
     background: var(--accent-bg);
-    color: #d6e6ff;
+    color: var(--accent-bright);
     font-weight: 600;
   }
   .segment.small {
@@ -532,7 +556,7 @@
     align-items: stretch;
     gap: 8px;
     padding: 10px 12px;
-    background: #0b0d10;
+    background: var(--surface-deep);
     border: 1px solid var(--line);
     text-align: left;
     white-space: normal;
@@ -558,7 +582,7 @@
     padding: 2px 8px;
     border-radius: 10px;
     background: var(--accent-text);
-    color: #0b0d10;
+    color: var(--accent-ink);
     font-size: 11px;
   }
   .strip {
@@ -571,12 +595,15 @@
     border-radius: 3px;
   }
   .bar.gap {
-    border: 1px dashed #5a4a2a;
+    border: 1px dashed var(--warn-line);
   }
   .missing {
     font-size: var(--fs-small);
     font-weight: 400;
-    color: #f0b36a;
+    color: var(--warn-text);
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--warn-bg);
   }
   .phone .master {
     flex-direction: row;
@@ -611,7 +638,7 @@
   .chip[aria-pressed="true"] {
     border-color: var(--accent);
     background: var(--accent-bg);
-    color: #d6e6ff;
+    color: var(--accent-bright);
   }
   .phone .chips {
     flex-wrap: nowrap;
@@ -649,12 +676,12 @@
     gap: 0;
     min-width: 0;
     padding: 4px;
-    background: #0b0d10;
+    background: var(--surface-deep);
     border: 2px solid var(--line);
     text-align: left;
   }
   .swatch.gap {
-    border: 2px dashed #5a4a2a;
+    border: 2px dashed var(--warn-line);
   }
   .swatch.applied {
     border-color: var(--text);
@@ -670,7 +697,7 @@
     border-radius: 5px;
   }
   .face.gap {
-    background: repeating-linear-gradient(45deg, #1b2028 0 6px, #12151b 6px 12px);
+    background: repeating-linear-gradient(45deg, var(--surface-3) 0 6px, var(--surface) 6px 12px);
   }
   .caption {
     padding: 5px 2px 1px;
@@ -682,7 +709,10 @@
     white-space: nowrap;
   }
   .swatch.gap .caption {
-    color: #f0b36a;
+    color: var(--warn-text);
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--warn-bg);
   }
   .check {
     position: absolute;
@@ -694,7 +724,7 @@
     width: 20px;
     height: 20px;
     border-radius: 10px;
-    background: #0b0d10;
+    background: var(--surface-deep);
     font-size: 12px;
   }
   .handle {
@@ -706,7 +736,7 @@
     padding: 0;
     border: 0;
     background: transparent;
-    color: #0b0d10;
+    color: var(--accent-ink);
     opacity: 0.7;
     font-size: 14px;
     letter-spacing: -2px;
@@ -741,16 +771,16 @@
     color: var(--muted);
     font-weight: 400;
   }
-  .tool.warn {
-    border-color: #5a2a2a;
-    color: #ff9a9a;
+  .tool.danger {
+    border-color: var(--danger-line);
+    color: var(--danger);
   }
   .ask {
     display: flex;
     flex-direction: column;
     gap: 8px;
     padding: 10px 12px;
-    border: 1px solid #5a2a2a;
+    border: 1px solid var(--danger-line);
     border-radius: 8px;
     background: var(--danger-bg);
   }

@@ -92,7 +92,7 @@ input[type="range"].fx-range {
   border: 1px solid var(--line-strong);
   border-radius: 10px;
   background: var(--surface-3);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 8px 24px var(--shadow);
   color: var(--text);
   text-align: left;
 }
@@ -128,7 +128,7 @@ input[type="range"].fx-range {
   justify-content: center;
   overflow: auto;
   padding: 72px 16px 16px;
-  background: rgba(5, 7, 10, 0.65);
+  background: var(--scrim);
 }
 .fx-dialog {
   box-sizing: border-box;

@@ -322,7 +322,7 @@ describe("automatic addresses", () => {
     const patch = show([fixture(1, "A", 1, 1, 16)], [{ name: "Front", fixtures: [1] }]);
 
     expect(queuePreview(placeQueue(patch, [queued("AX1", 8), queued("AX1", 8)], [1]))).toBe(
-      "1.17 – 1.32",
+      "U1 · 17–32",
     );
     expect(queuePreview(undefined)).toBe("auto");
   });
@@ -478,8 +478,8 @@ describe("patch tree", () => {
       ["Front", ["Wash 1", "Spot 1", "Spot 2"]],
       [null, ["Dim 1", "Dim 2"]],
     ]);
-    expect(tree[0]?.range).toBe("1.1 – 1.125");
-    expect(tree[0]?.fixtures[0]?.range).toBe("1.1 – 1.10");
+    expect(tree[0]?.range).toBe("U1 · 1–125");
+    expect(tree[0]?.fixtures[0]?.range).toBe("U1 · 1–10");
   });
 
   // @req US-134, FR-320
@@ -554,7 +554,7 @@ describe("selecting and naming in the patch tree", () => {
     ];
 
     expect(deleteGroupMessages(patch, "Front", false)).toEqual({
-      question: 'Group "Front" is used by Front fader. Delete it anyway?',
+      question: "Group “Front” is used by Front fader. Delete it anyway?",
       messages: [],
     });
     expect(deleteGroupMessages(patch, "Front", true).messages).toEqual([
@@ -575,7 +575,7 @@ describe("removing fixtures", () => {
     ];
 
     expect(fixtureUsers(patch, [1])).toEqual(["scene Warm"]);
-    expect(removeQuestion(patch, [1])).toBe("A is used by scene Warm. Remove anyway?");
+    expect(removeQuestion(patch, [1])).toBe("A is used by scene Warm. Delete anyway?");
     expect(removeQuestion(show([fixture(1, "A", 1, 1, 1)]), [1])).toBeNull();
   });
 });
@@ -624,7 +624,7 @@ describe("address overview", () => {
   it("lists the fixtures of a universe by address with their channels", () => {
     const list = universeFixtures(patch(), 2);
 
-    expect(list.map((f) => [f.fixture.name, f.range])).toEqual([["C", "2.10 – 2.11"]]);
+    expect(list.map((f) => [f.fixture.name, f.range])).toEqual([["C", "U2 · 10–11"]]);
     const c = patch().fixtures.find((f) => f.name === "C");
     expect(c && channelList(c)).toEqual([
       { address: 10, function: "Intensity" },
@@ -699,7 +699,7 @@ describe("property panel", () => {
     ]);
 
     expect(addressWarning(patch, [1, 2], 1, 10, 0)).toEqual({
-      range: "1.10 – 1.25",
+      range: "U1 · 10–25",
       others: ["C"],
       beyond: false,
     });

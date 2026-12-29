@@ -62,7 +62,7 @@
       </button>
     {/if}
   </div>
-  <p class="hint">{view ? view.label : "Connecting …"}</p>
+  <p class="hint">{view ? view.label : "Connecting…"}</p>
   <!-- @req FR-078, FR-082 -->
   <form
     onsubmit={(e) => {
@@ -143,7 +143,7 @@
   .switch.off {
     background: var(--line-strong);
     border-color: var(--muted);
-    color: #fff;
+    color: var(--white);
   }
   .number input {
     width: 5.5rem;

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Confirm from "../components/Confirm.svelte";
   // The panels of a row: Apply to, "(lane) drives", where an input comes
   // from, the order, and the menu of the instance.
   import {
@@ -113,6 +114,8 @@
     if (message) ctx.send(message);
     setPopup(undefined);
   }
+  let deleting = $state(false);
+  // @req FR-1485
   function remove() {
     ctx.send({ type: "RemoveEffectInstance", name: instance.name });
     setPopup(undefined);
@@ -139,7 +142,7 @@
         (e) =>
           e.output === popup.lane && e.group === channel?.group && e.channel === channel.channel,
       )
-        ? `Error: ${popup.lane} has a different value for each fixture, but a group channel takes only one. It drives nothing there. Choose Nothing, or apply the group itself.`
+        ? `${popup.lane} has a different value for each fixture, but a group channel takes only one. It drives nothing there. Choose Nothing, or apply the group itself.`
         : "";
     }
     if (popup.kind === "order") {
@@ -309,23 +312,23 @@
     </label>
     <!-- @req FR-818 -->
     <label class="field">
-      Fade (ms)
+      Fade (s)
       <input
         type="number"
         min="0"
-        step="100"
-        value={instance.fade_ms ?? 0}
+        step="0.1"
+        value={(instance.fade_ms ?? 0) / 1000}
         onchange={(e) =>
           ctx.send({
             type: "SetEffectInstance",
-            instance: withFade(instance, e.currentTarget.value),
+            instance: withFade(instance, String(Number(e.currentTarget.value) * 1000)),
           })}
       />
     </label>
     <!-- @req FR-989 -->
     <button type="button" class="item" onclick={controls}>
       <span class="mark"></span>
-      <span class="grow">{page ? "Show controls" : "Make controls"}</span>
+      <span class="grow">{page ? "Show controls" : "Add controls to Live"}</span>
       <span class="note">{page ? `page ${page}` : "Live page"}</span>
     </button>
     {#if made}
@@ -336,11 +339,21 @@
     <button type="button" class="item" onclick={duplicate}>
       <span class="mark"></span><span class="grow">Duplicate</span>
     </button>
-    <button type="button" class="item remove" onclick={remove}>
-      <span class="mark"></span><span class="grow">Remove</span>
+    <button type="button" class="item remove" onclick={() => (deleting = true)}>
+      <span class="mark"></span><span class="grow">Delete</span>
     </button>
   {/if}
 </div>
+
+{#if deleting}
+  <Confirm
+    question={`Delete the effect “${instance.name}”?`}
+    action="Delete"
+    danger
+    onyes={remove}
+    onno={() => (deleting = false)}
+  />
+{/if}
 
 <style>
   .pop {
@@ -359,7 +372,7 @@
     border: 1px solid var(--accent);
     border-radius: 10px;
     background: var(--surface-3);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 10px 28px var(--shadow);
   }
   .input {
     left: 16px;

@@ -8,7 +8,7 @@ import {
   channelPaint,
   channelSource,
   faderLabel,
-  hexA,
+  fade,
   stripWidth,
   SWATCHES,
 } from "../src/lib/channelsboard";
@@ -59,13 +59,13 @@ describe("Signal flow rows (prototype board Flow)", () => {
     expect(flowRule(channel({ rule: "Latest" })).label).toBe("LTP");
     expect(flowRule(channel({ rule: "ByHand" })).hint).toBe("set by hand wins over everything");
     expect(flowRule(channel({ rule: "OneSource" })).label).toBe("ONE SOURCE");
-    expect(flowRule(channel({ rule: "Nothing" })).label).toBe("—");
+    expect(flowRule(channel({ rule: "Nothing" })).label).toBe("–");
   });
 
   // @req FR-374
   it("colours a source by its kind", () => {
-    expect(kindColour("Scene")).toBe("#e8a33d");
-    expect(kindColour("Effect")).toBe("#3fb8af");
+    expect(kindColour("Scene")).toBe("var(--kind-scene)");
+    expect(kindColour("Effect")).toBe("var(--kind-effect)");
     expect(kindColour("ByHand")).toBe(kindColour("Programmer"));
   });
 
@@ -120,11 +120,11 @@ describe("Signal flow rows (prototype board Flow)", () => {
         { kind: "Blackout" },
       ],
     });
-    expect(flowChain(c, false).map((d) => d.name)).toEqual(["Limit 90 %", "Curve S-curve 50 %"]);
+    expect(flowChain(c, false).map((d) => d.name)).toEqual(["Limit 90%", "Curve S-curve 50%"]);
     expect(flowChain(c, true)[0]?.name).toBe("direct");
-    // A group master at 100 % is not worth a chip.
-    expect(flowMasters(c).map((m) => m.name)).toEqual(["Muted", "GM 80 %", "Blackout"]);
-    expect(flowMasters(c)[1]?.fg).toBe("#f5a524");
+    // A group master at 100% is not worth a chip.
+    expect(flowMasters(c).map((m) => m.name)).toEqual(["Muted", "Grand master 80%", "Blackout"]);
+    expect(flowMasters(c)[1]?.fg).toBe("var(--warn-ink)");
   });
 
   // @req FR-377, NFR-044
@@ -135,7 +135,7 @@ describe("Signal flow rows (prototype board Flow)", () => {
       dmx: "255",
       meter: 100,
       wide: false,
-      colour: "#ff453a",
+      colour: "var(--attr-red)",
     });
     expect(
       flowOutput(channel({ attribute: "Pan", addresses: [73, 74], dmx: [128, 0] })),
@@ -173,11 +173,11 @@ describe("Channels strips (prototype board Channels)", () => {
     const red = channelLook("Red", null);
     expect(red.light).toBe(true);
     expect(channelPaint(red, 0).glow).toBe("none");
-    expect(channelPaint(red, 1).glow).toContain("rgba(255, 69, 58");
-    expect(channelPaint(red, 1).disc).toBe(hexA("#ff453a", 1));
+    expect(channelPaint(red, 1).glow).toContain("color-mix(in srgb, var(--attr-red)");
+    expect(channelPaint(red, 1).disc).toBe(fade("var(--attr-red)", 1));
     // The dimmer keeps its sun on a dark disc; a function that is not light is not tinted.
     expect(channelLook("Intensity", null).icon).not.toBeNull();
-    expect(channelPaint(channelLook("Intensity", null), 1).disc).toBe("#1a1e25");
+    expect(channelPaint(channelLook("Intensity", null), 1).disc).toBe("var(--surface-disc)");
     expect(channelPaint(channelLook("Pan", null), 1).tint).toBe("transparent");
   });
 
@@ -224,7 +224,7 @@ describe("Channels strips (prototype board Channels)", () => {
   // @req FR-349
   it("offers six colour swatches and writes the address range", () => {
     expect(SWATCHES.map((s) => s.name)).toEqual(["Red", "Amber", "Green", "Cyan", "Blue", "White"]);
-    expect(addressRange(1, 73, 84)).toBe("1.73 – 84");
+    expect(addressRange(1, 73, 84)).toBe("U1 · 73–84");
   });
 });
 
@@ -268,7 +268,7 @@ describe("Channels toolbar text and legend (US-345)", () => {
 describe("Signal flow description and legend", () => {
   // @req US-643, FR-1104
   it("describes each sub-view, with mute and solo by fixture", () => {
-    expect(FLOW_DESCRIPTION.fixture).toContain("M mutes a fixture, S solos it");
+    expect(FLOW_DESCRIPTION.fixture).toContain("M on a fixture mutes its light, S solos it");
     expect(FLOW_DESCRIPTION.control).toMatch(/^Each card lists the output channels/);
   });
 

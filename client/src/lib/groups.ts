@@ -51,5 +51,5 @@ export function deleteGroupQuestion(
 ): string | null {
   const users = groupUsers(group, layouts, instances);
   if (users.length === 0) return null;
-  return `Group "${group}" is used by ${users.join(", ")}. Delete it anyway?`;
+  return `Group “${group}” is used by ${users.join(", ")}. Delete it anyway?`;
 }

@@ -175,7 +175,7 @@
   /** The value place of a button: a state, or why it does nothing (FR-1433). */
   const stateText = $derived(
     saves && !show.buttons_save
-      ? "Saving not allowed"
+      ? "Scene saving is off (Settings › Scenes)"
       : saved
         ? "Saved"
         : saves
@@ -183,7 +183,7 @@
           : missing
             ? "Scene missing"
             : idle
-              ? "Not linked"
+              ? "No target or action"
               : word,
   );
   /** A colour of the row chosen on this device (marked with a white ring). */
@@ -436,7 +436,7 @@
     };
   });
   const nothing = $derived<Value | undefined>(
-    missing ? { full: "Scene missing" } : idle ? { full: "Not linked" } : undefined,
+    missing ? { full: "Scene missing" } : idle ? { full: "No target" } : undefined,
   );
   // @req FR-1449
   const colourChosen = $derived.by((): Value | undefined => {
@@ -638,7 +638,7 @@
           <label class="b">
             <span aria-hidden="true">B ·</span>
             <select aria-label="Next scene (B)" value={next} onchange={pickNext}>
-              <option value="">next scene …</option>
+              <option value="">next scene…</option>
               {#each show.scenes as s (s.name)}
                 <option value={s.name}>{s.name}</option>
               {/each}
@@ -808,7 +808,9 @@
             <span class="letter" style:color={MIXER_LOOK[channel].colour}>
               {MIXER_LOOK[channel].letter}
             </span>
-            <span class="mono level">{partPercent(mixShown[channel] ?? 0)}</span>
+            <!-- @req FR-1560 -->
+            <span class="mono level pctvalue">{partPercent(mixShown[channel] ?? 0)}%</span>
+            <span class="mono sub dmxsub">{mixShown[channel] ?? 0}</span>
           </label>
         {/each}
       </div>
@@ -861,7 +863,7 @@
     font-weight: 700;
   }
   .scenelist button.on {
-    box-shadow: inset 0 0 0 2px #fff;
+    box-shadow: inset 0 0 0 2px var(--white);
   }
   .scenelist button.blink {
     animation: scene-blink 1s steps(2, start) infinite;
@@ -998,7 +1000,7 @@
     background: var(--swatch);
   }
   .swatch.chosen {
-    border: 3px solid #fff;
+    border: 3px solid var(--white);
   }
   :global(.live.phone) .swatches {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1079,6 +1081,13 @@
     --fader-knob-across: min(30px, 100cqw);
     --fader-knob-along: 12px;
   }
+  .channels .pctvalue {
+    font-size: var(--fs-label);
+    font-weight: 700;
+  }
+  .channels .dmxsub {
+    font-size: var(--fs-small);
+  }
   .letter {
     font-size: 11px;
     font-weight: 800;
@@ -1123,7 +1132,7 @@
     height: min(180px, 100cqw, 100cqh);
     border-radius: 50%;
     background:
-      radial-gradient(circle, #fff 0%, transparent 70%),
+      radial-gradient(circle, var(--white) 0%, transparent 70%),
       conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
   }
   .area .dot {
@@ -1140,8 +1149,8 @@
     height: 16px;
     margin: -8px 0 0 -8px;
     background: transparent;
-    border: 3px solid #fff;
-    box-shadow: 0 0 0 1px #000;
+    border: 3px solid var(--white);
+    box-shadow: 0 0 0 1px var(--black);
   }
   /* @req NFR-020: touch size for what is not a button; app.css covers buttons. */
   @media (pointer: coarse) {

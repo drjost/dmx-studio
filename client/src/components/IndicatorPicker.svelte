@@ -61,9 +61,14 @@
 {/snippet}
 
 <div class="backdrop" role="presentation" onclick={onclose}></div>
-<div class="picker" role="dialog" aria-modal="true" aria-label="Choose what the knob shows">
+<div
+  class="picker"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Choose the source of the knob stripe"
+>
   <header>
-    <strong>Choose what the knob shows</strong>
+    <strong>Choose the source of the knob stripe</strong>
     <button type="button" class="plain" onclick={onclose} aria-label="Close">×</button>
   </header>
   <!-- svelte-ignore a11y_autofocus -->
@@ -88,7 +93,7 @@
   .backdrop {
     position: fixed;
     inset: 0;
-    background: rgb(6 8 11 / 72%);
+    background: var(--scrim);
     z-index: 40;
   }
   .picker {
@@ -106,7 +111,7 @@
     background: var(--surface);
     border: 1px solid var(--line-strong);
     border-radius: 14px;
-    box-shadow: 0 24px 60px rgb(0 0 0 / 50%);
+    box-shadow: 0 24px 60px var(--shadow);
   }
   header {
     display: flex;

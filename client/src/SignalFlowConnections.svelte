@@ -20,17 +20,27 @@
     type MatrixRow,
   } from "./lib/linking";
   import ViewBar, { type ViewTabs } from "./components/ViewBar.svelte";
+  import { watchMessage } from "./lib/mixing";
   import { panelOpen, storePanel, storeTab, storedTab } from "./lib/viewbar";
   import Panel from "./screens/Panel.svelte";
+  import type { ClientMessage } from "./protocol/ClientMessage";
+  import type { FlowReport } from "./protocol/FlowReport";
   import type { State } from "./protocol/State";
 
   let {
     show,
+    send,
+    report,
+    connected,
     tabs,
     phone = false,
     panels = "drawer",
   }: {
     show: State;
+    send: (message: ClientMessage) => void;
+    /** The last Signal flow report for what this device watches (ADR-0060). */
+    report: FlowReport | undefined;
+    connected: boolean;
     /** The sub-views of Signal flow, for the view bar. */
     tabs?: ViewTabs;
     phone?: boolean;
@@ -53,6 +63,18 @@
   const chosenFixture = $derived(matrix?.fixtures.find((f) => f.id === fixture));
   /** From 1280 px the details sit beside the matrix, below that they open as a panel (FR-502). */
   const beside = $derived(panels === "side");
+
+  // The mix rules of the channels of the chosen fixture (FR-1480).
+  const watched = $derived(chosenFixture?.id);
+  $effect(() => {
+    if (watched === undefined || !connected) return;
+    send(watchMessage({ Fixtures: { fixtures: [watched] } }));
+    return () => send(watchMessage(null));
+  });
+  const ruleOf = (universe: number, address: number) =>
+    report?.fixtures
+      .find((f) => f.fixture === watched)
+      ?.channels.find((c) => c.universe === universe && c.addresses.includes(address))?.mix_rule;
   /** The details beside the matrix as left on this device, and the empty drawer (FR-1087). */
   let besideOpen = $state(panelOpen("Connections", "right", true));
   let drawerOpen = $state(false);
@@ -144,7 +166,7 @@
 
 {#snippet fixtureDetails()}
   {#if matrix && chosenFixture}
-    {const shared = $derived(conflicts(matrix, chosenFixture.id))}
+    {const shared = $derived(conflicts(matrix, chosenFixture.id, ruleOf))}
     <!-- @req FR-437, FR-438 -->
     <ul class="detail">
       {#each fixtureDetail(matrix, chosenFixture.id) as d (d.control + d.page)}
@@ -185,8 +207,8 @@
           {w.function} ({w.address}) is driven by {w.controls.length} controls: {w.controls.join(
             ", ",
           )}.{" "}
+          {w.rule}{" "}
         {/each}
-        The higher value wins for intensity; for other attributes the last one moved wins.
       </p>
     {/if}
   {:else if matrix && chosenRow}
@@ -222,7 +244,7 @@
     {@render instanceCards(controlInstances(chosenRow))}
   {:else}
     <p class="intro">
-      Click a fixture to see every control that affects it, or a control to see which channels it
+      Choose a fixture to see every control that affects it, or a control to see which channels it
       drives. A dash means the fixture is in the control's group but has no such channel.
     </p>
   {/if}
@@ -602,7 +624,7 @@
   }
   td.on,
   tr.on td {
-    background: #141b26;
+    background: var(--surface-marked);
   }
   .details {
     flex: none;
@@ -694,7 +716,7 @@
     padding: 10px 12px;
     border-radius: 8px;
     background: var(--warn-bg);
-    border: 1px solid #5a4318;
+    border: 1px solid var(--warn-line);
     color: var(--warn-text);
     font-size: var(--fs-small);
     line-height: 1.45;

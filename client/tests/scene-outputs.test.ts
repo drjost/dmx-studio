@@ -173,7 +173,7 @@ describe("the rows of a pad that feed an effect", () => {
     const row = at(c.rows, 0);
     expect(rowChoices(both(), c, row).map((x) => x.text)).toEqual(["Centre pan", "Centre tilt"]);
     expect(nextDrive(both(), c, row)).toEqual({ to: "Feed", output: "X", name: "Centre tilt" });
-    expect(rowLines(both(), c)).toEqual(["Circle · X → Centre pan · 100 %"]);
+    expect(rowLines(both(), c)).toEqual(["Circle · X → Centre pan · 100%"]);
   });
 
   // @req US-871, FR-1522, FR-1225

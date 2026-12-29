@@ -35,6 +35,7 @@
     fadersShownCount,
     channelsCountText,
     CHANNELS_LEGEND,
+    dmxText,
     handCount,
     isByHand,
     parseFilter,
@@ -63,7 +64,7 @@
     groupColourOf,
     hasGroupColour,
   } from "../lib/groupcolour";
-  import { cssColour } from "../lib/palettes";
+  import { BLACK_HEX, cssColour, WHITE_HEX } from "../lib/palettes";
   import { groupChannelFaderMessage, propertyMessage } from "../lib/mixing";
   import { attributesOf, levelOf } from "../lib/show";
   import type { ScreenContext } from "./context";
@@ -267,7 +268,7 @@
       {filters}
       search={{
         label: "Filter fixtures",
-        placeholder: "Name, type, group or channels 1-24",
+        placeholder: "Name, type, group or channels 1–24",
         value: filterText,
         oninput: filterBy,
         clearLabel: "Clear filter",
@@ -297,7 +298,7 @@
         {#if shown.length === 0 && (view !== "Both" ? view === "Fixtures" : strips.length === 0)}
           <div class="nomatch">
             {filter.kind === "none"
-              ? "No fixtures in this universe. Add them under Setup or switch to 'All 512'."
+              ? "No fixtures in this universe. Add them under Setup or switch to “All 512”."
               : `Nothing matches “${filterText.trim()}”.`}
           </div>
         {/if}
@@ -317,7 +318,7 @@
                     <div class="chan colourchan" style="width: 58px">
                       <ColourSwatch
                         colour={shown}
-                        value={shown === "#000000" ? "#ffffff" : shown}
+                        value={shown === BLACK_HEX ? WHITE_HEX : shown}
                         label={`${strip.group} › ${COLOUR_CHANNEL}`}
                         size={40}
                         onpick={(c) => sendAll(groupColourMessages(strip.group, c))}
@@ -329,8 +330,13 @@
                   {#each strip.channels as c (c.name)}
                     <!-- @req FR-714 -->
                     {const look = $derived(channelLook(c.attribute, c.label ?? c.name))}
-                    {const set = $derived(c.level !== null)}
-                    {const fraction = $derived((c.level ?? 0) / 100)}
+                    <!-- @req FR-1560: what the fader holds, so that the percent follows it. -->
+                    {const held = $derived(
+                      hold.show<number | undefined>(groupKey(strip.group, c.name), undefined),
+                    )}
+                    {const byte = $derived(held ?? Math.round((c.level ?? 0) * 2.55))}
+                    {const set = $derived(held !== undefined || c.level !== null)}
+                    {const fraction = $derived(byte / 255)}
                     {const paint = $derived(channelPaint(look, fraction))}
                     <div class="chan" style={`width: 58px; background: ${paint.tint}`}>
                       <div
@@ -355,7 +361,7 @@
                       </div>
                       <span
                         class="label"
-                        style={`color: ${look.light ? look.colour : "#c4cad3"}; font-weight: ${look.light ? 700 : 500}`}
+                        style={`color: ${look.light ? look.colour : "var(--label)"}; font-weight: ${look.light ? 700 : 500}`}
                       >
                         {look.label}
                       </span>
@@ -373,25 +379,17 @@
                           step="1"
                           aria-label={`${strip.group} › ${c.label ?? c.name}`}
                           style={`accent-color: ${look.colour}; --fader-fill: ${look.colour}`}
-                          value={hold.show(
-                            groupKey(strip.group, c.name),
-                            Math.round((c.level ?? 0) * 2.55),
-                          )}
+                          value={byte}
                           oninput={(e) => moveGroup(strip.group, c.name, e)}
                         />
                       </div>
-                      <span class="mono val" style={`color: ${set ? look.colour : "#a0a8b4"}`}>
+                      <span class="mono val" style={`color: ${set ? look.colour : "var(--muted)"}`}>
                         {set
-                          ? hold.show(
-                              groupKey(strip.group, c.name),
-                              Math.round((c.level ?? 0) * 2.55),
-                            )
+                          ? `${Math.round(held === undefined ? (c.level ?? 0) : held / 2.55)}%`
                           : "–"}
                       </span>
-                      <span class="mono pct">
-                        {set ? `${Math.round(c.level ?? 0)}%` : "not set"}
-                      </span>
-                      <span class="src" style="color: #3fb8af; font-weight: 600">
+                      <span class="mono dmxsub">{set ? byte : "not set"}</span>
+                      <span class="src" style="color: var(--kind-group-channel); font-weight: 600">
                         {set ? `To ${strip.fixtures} fixtures` : ""}
                       </span>
                       {#if set}
@@ -400,7 +398,7 @@
                           type="button"
                           class="release"
                           aria-label={`Release ${strip.group} › ${c.label ?? c.name}`}
-                          title="Release: follow scenes and effects again"
+                          title="Release: give the channel back to its sources"
                           onclick={() =>
                             ctx.send(groupChannelFaderMessage(strip.group, c.name, null))}
                         >
@@ -410,7 +408,9 @@
                         <span class="spacer"></span>
                       {/if}
                       <span class="mono addr">
-                        <span class="adot" style={`background: ${set ? "#3fb8af" : "transparent"}`}
+                        <span
+                          class="adot"
+                          style={`background: ${set ? "var(--kind-group-channel)" : "transparent"}`}
                         ></span>group
                       </span>
                     </div>
@@ -441,7 +441,7 @@
                       type="button"
                       class="head"
                       style={`border-bottom-color: ${band.colour}`}
-                      title="Click or right-click for properties"
+                      title="Press or right-click for properties"
                       onclick={() => properties(band.fixtures[0]?.id)}
                       oncontextmenu={(e) => {
                         e.preventDefault();
@@ -522,7 +522,7 @@
                       </div>
                       <span
                         class="label"
-                        style={`color: ${look.light ? look.colour : "#c4cad3"}; font-weight: ${look.light ? 700 : 500}`}
+                        style={`color: ${look.light ? look.colour : "var(--label)"}; font-weight: ${look.light ? 700 : 500}`}
                       >
                         {faderLabel(look, fader)}
                       </span>
@@ -540,10 +540,14 @@
                           oninput={(e) => move(fader, e)}
                         />
                       </div>
-                      <output class="mono val" style={`color: ${value ? look.colour : "#a0a8b4"}`}>
-                        {value}
+                      <output
+                        class="mono val"
+                        style={`color: ${value ? look.colour : "var(--muted)"}`}
+                      >
+                        {percent(value, fader.max)}%
                       </output>
-                      <span class="mono pct">{percent(value, fader.max)}%</span>
+                      <!-- @req FR-1560 -->
+                      <span class="mono dmxsub">{dmxText(value, fader.max)}</span>
                       <!-- @req FR-338, FR-347 -->
                       <button
                         type="button"
@@ -559,8 +563,8 @@
                         <button
                           type="button"
                           class="release"
-                          aria-label={`Release channel ${fader.addresses.join("/")}`}
-                          title="Release: follow scenes and effects again"
+                          aria-label={`Release channel ${fader.addresses.join("+")}`}
+                          title="Release: give the channel back to its sources"
                           onclick={() => sendAll(releaseMessages(universe, fader))}
                         >
                           {@render releaseIcon()}
@@ -569,7 +573,9 @@
                         <span class="spacer"></span>
                       {/if}
                       <span class="mono addr">
-                        <span class="adot" style={`background: ${hand ? "#f5a524" : "transparent"}`}
+                        <span
+                          class="adot"
+                          style={`background: ${hand ? "var(--kind-hand)" : "transparent"}`}
                         ></span>{addressText(fader)}
                       </span>
                     </div>
@@ -666,7 +672,7 @@
             <output>
               {Math.round(
                 hold.show(`selected/${attribute}`, levelOf(ctx.show, ctx.selection, attribute)),
-              )} %
+              )}%
             </output>
           </label>
         {/each}
@@ -704,7 +710,7 @@
     padding: 1px 5px;
     border-radius: 4px;
     border: 1px solid var(--b-line-2);
-    color: #c4cad3;
+    color: var(--label);
   }
   .work {
     flex: 1;
@@ -744,7 +750,7 @@
     border-color: var(--b-blue);
   }
   .block.group {
-    border-color: #2c5a55;
+    border-color: var(--kind-group-line);
   }
   .head {
     height: 52px;
@@ -769,7 +775,7 @@
     background: var(--b-sel);
   }
   .block.group .head {
-    background: #122220;
+    background: var(--kind-group-bg);
   }
   .head.free {
     background: var(--b-panel);
@@ -820,7 +826,7 @@
     max-width: 100%;
   }
   .sub.teal {
-    color: #3fb8af;
+    color: var(--kind-group-channel);
   }
   .chans {
     display: flex;
@@ -885,7 +891,7 @@
     font-weight: 600;
     min-height: 17px;
   }
-  .pct {
+  .dmxsub {
     font-size: 11px;
     color: var(--b-muted);
   }
@@ -914,9 +920,9 @@
     height: 34px;
     padding: 0;
     border-radius: 8px;
-    border: 1px solid #5a4318;
-    background: #2a2010;
-    color: #f5c26b;
+    border: 1px solid color-mix(in srgb, var(--kind-hand) 35%, transparent);
+    background: color-mix(in srgb, var(--kind-hand) 15%, var(--surface));
+    color: var(--kind-hand);
     flex-shrink: 0;
   }
   .spacer {

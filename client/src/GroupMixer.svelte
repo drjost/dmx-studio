@@ -36,7 +36,7 @@
     groupColourOf,
     hasGroupColour,
   } from "./lib/groupcolour";
-  import { cssColour } from "./lib/palettes";
+  import { BLACK_HEX, cssColour, WHITE_HEX } from "./lib/palettes";
 
   let {
     show,
@@ -82,11 +82,6 @@
 
   function channelCount(group: string): number {
     return show.group_channels?.find((g) => g.group === group)?.channels.length ?? 0;
-  }
-
-  function handText(group: string, name: string): string {
-    const level = handLevel(group, name);
-    return level === null ? "–" : `${Math.round(level)} %`;
   }
 
   function handLevel(group: string, name: string): number | null {
@@ -140,7 +135,7 @@
             {const shown = $derived(cssColour(groupColourOf(show, group.name)))}
             <ColourSwatch
               colour={shown}
-              value={shown === "#000000" ? "#ffffff" : shown}
+              value={shown === BLACK_HEX ? WHITE_HEX : shown}
               label={`${group.name} › ${COLOUR_CHANNEL}`}
               size={28}
               onpick={(c) => {
@@ -154,17 +149,21 @@
             </span>{/if}
           <!-- @req FR-366, FR-367 -->
           <button
-            class={["ms", { on: isMuted(show, target(group.name)) }]}
+            class={["ms", "mute-toggle", { on: isMuted(show, target(group.name)) }]}
             aria-pressed={isMuted(show, target(group.name))}
-            title="Mute: the group gives no light (programming stays)"
+            aria-label={`Mute group ${group.name}`}
+            title={isMuted(show, target(group.name))
+              ? "Muted: press to unmute"
+              : "Mute: no light from this group (programming stays)"}
             onclick={() =>
               send(muteMessage(target(group.name), !isMuted(show, target(group.name))))}
           >
             M
           </button>
           <button
-            class={["ms", "solo", { on: isSoloed(show, target(group.name)) }]}
+            class={["ms", "solo-toggle", { on: isSoloed(show, target(group.name)) }]}
             aria-pressed={isSoloed(show, target(group.name))}
+            aria-label={`Solo group ${group.name}`}
             title="Solo: only soloed groups and fixtures give light"
             onclick={() =>
               send(soloMessage(target(group.name), !isSoloed(show, target(group.name))))}
@@ -183,7 +182,7 @@
               oninput={(e) => moveMaster(group.name, e)}
             />
             <output>
-              {Math.round(hold.show(`master/${group.name}`, groupMaster(show, group.name)))} %
+              {Math.round(hold.show(`master/${group.name}`, groupMaster(show, group.name)))}%
             </output>
           </label>
           <!-- @req FR-356 -->
@@ -218,7 +217,7 @@
       </ul>
       <!-- @req FR-352, FR-353 -->
       {#if channels.offered.length > 0}
-        <p class="hint">Only some fixtures have these – add as group channel:</p>
+        <p class="hint">Only some fixtures have these. Add as group channel:</p>
         <div class="toolbar">
           {#each channels.offered as offered (offered.attribute)}
             <button
@@ -233,7 +232,7 @@
       <!-- @req FR-354 -->
       <form onsubmit={(e) => create(e, open!)}>
         <label class="wide">
-          New own channel <input bind:value={ownName} placeholder="Warm" />
+          + New group channel <input bind:value={ownName} placeholder="Warm" />
         </label>
         <button type="submit" disabled={ownName.trim() === ""}>Create</button>
       </form>
@@ -241,7 +240,7 @@
       {#if current}
         <h3>{groupChannelLabel(current)}</h3>
         <!-- @req FR-379 -->
-        <label class="fader">
+        <label class="fader byhand">
           <span>Set by hand</span>
           <span class="track">
             <!-- @req FR-1406 -->
@@ -258,7 +257,16 @@
               oninput={(e) => moveByHand(open!, current.name, e)}
             />
           </span>
-          <output>{handText(open, current.name)}</output>
+          <!-- @req FR-1560 -->
+          {const level = $derived(handLevel(open, current.name))}
+          <output>
+            {#if level === null}
+              –
+            {:else}
+              <span class="pctvalue">{Math.round(level)}%</span>
+              <small class="mono">{Math.round(level * 2.55)}</small>
+            {/if}
+          </output>
           <button
             disabled={handLevel(open, current.name) === null}
             onclick={() => send(groupChannelFaderMessage(open!, current.name, null))}
@@ -281,7 +289,7 @@
             value={current.processing.limit}
             onchange={(e) => process(open!, current, { limit: value(e) })}
           />
-          <output>{current.processing.limit} %</output>
+          <output>{current.processing.limit}%</output>
         </label>
         <label class="fader">
           <span>Curve</span>
@@ -305,7 +313,7 @@
             value={current.processing.strength}
             onchange={(e) => process(open!, current, { strength: value(e) })}
           />
-          <output>{current.processing.strength} %</output>
+          <output>{current.processing.strength}%</output>
         </label>
         <label class="fader">
           <span>Smooth</span>
@@ -425,16 +433,6 @@
     padding: 0 6px;
     font-weight: 600;
   }
-  .ms.on {
-    background: var(--danger-bg);
-    border-color: var(--danger-line);
-    color: var(--danger);
-  }
-  .ms.solo.on {
-    background: var(--accent-bg);
-    border-color: var(--accent);
-    color: var(--accent);
-  }
   .master {
     display: flex;
     flex-direction: row;
@@ -477,6 +475,17 @@
   }
   .fader > span {
     min-width: 6rem;
+  }
+  /* @req FR-1560 */
+  .byhand output {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    min-width: 3.5em;
+  }
+  .byhand output small {
+    color: var(--muted);
+    font-size: var(--fs-small);
   }
   .fader > .track {
     position: relative;

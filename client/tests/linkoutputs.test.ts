@@ -65,7 +65,7 @@ describe("the rows of an XY pad and a colour mixer", () => {
       output: "Red",
       attribute: "Green",
     });
-    expect(rowLines(show(), c)).toEqual(["Pars · R → Red · 100 %"]);
+    expect(rowLines(show(), c)).toEqual(["Pars · R → Red · 100%"]);
   });
 
   // @req US-696, FR-1239
@@ -219,8 +219,8 @@ describe("the Link panel and the Live card", () => {
     expect(body()).toContain("Choose effects…");
     expect(all("Add a target")).toHaveLength(0);
     change("Output of Spots · X → Pan", "Y");
-    change("Drives of Spots · X → Pan", "0");
-    change("Send amount of Spots · X → Pan", "60");
+    change("Row of Spots · X → Pan", "0");
+    change("Send for Spots · X → Pan", "60");
     found<HTMLButtonElement>("Remove Spots · Y → Tilt").click();
     const where = { layout: "Desk", control: "C" };
     expect(sent[0]).toEqual({
@@ -243,7 +243,7 @@ describe("the Link panel and the Live card", () => {
     const rows = [pair(pars, "Red", "Red")];
     const targets = [{ type: "Effect", name: "Rainbow" } as const];
     const { edits } = panel(mixer(rows, { targets }));
-    expect(body()).toContain("No rows: nothing of this target is driven.");
+    expect(body()).toContain("No row: nothing of this target is driven.");
     found<HTMLButtonElement>("Remove Rainbow").click();
     const next = at(at(at(edits, 0).pages, 0).controls, 0);
     expect(next.targets).toEqual([]);
@@ -256,7 +256,7 @@ describe("the Link panel and the Live card", () => {
     expect(body()).toContain("Pan and tilt");
     expect(document.querySelectorAll(".target")).toHaveLength(2);
     expect(document.querySelector(".target select")).toBeNull();
-    expect(document.querySelector('[aria-label^="Send amount"]')).toBeNull();
+    expect(document.querySelector('[aria-label^="Send for"]')).toBeNull();
     expect(document.querySelector('[aria-label^="Duplicate "]')).toBeNull();
     expect(all("Add a target")).toHaveLength(0);
     expect(body()).not.toContain("Choose effects…");

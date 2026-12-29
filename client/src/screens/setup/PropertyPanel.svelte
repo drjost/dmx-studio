@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Confirm from "../../components/Confirm.svelte";
   // The property panel of the selected fixtures (US-094, US-095, US-140):
   // shared values, "Differs" where they differ, only changed fields applied,
   // consecutive addresses and numbered names in address order, a warning
@@ -128,13 +129,34 @@
     pending = undefined;
   }
 
-  // @req FR-321, FR-534
+  /** The question asked in the page. */
+  let ask = $state<{
+    question: string;
+    action: string;
+    danger?: boolean;
+    value?: string;
+    yes: (typed: string) => void;
+  }>();
+
+  // @req FR-321, FR-534, FR-1485
   function remove() {
-    const question = removeQuestion(show, selection);
-    if (question !== null && !confirm(question)) return;
-    send(removeMessage(selection, question !== null));
-    select([]);
-    close();
+    const used = removeQuestion(show, selection);
+    const ids = [...selection];
+    const one = show.fixtures.find((f) => f.id === ids[0]);
+    ask = {
+      question:
+        used ??
+        (ids.length === 1 && one
+          ? `Delete the fixture “${one.name}”?`
+          : `Delete ${ids.length} fixtures?`),
+      action: "Delete",
+      danger: true,
+      yes: () => {
+        send(removeMessage(ids, used !== null));
+        select([]);
+        close();
+      },
+    };
   }
 
   const differs = (s: Shared<unknown>) => (s.same ? "" : "Differs");
@@ -166,7 +188,7 @@
         {:else}
           <select bind:value={mode}>
             {#if !initial.mode.same}
-              <option value="" disabled>Differs – unchanged</option>
+              <option value="" disabled>Differs · unchanged</option>
             {/if}
             {#each modes as md (md.name)}
               <option value={md.name}>{md.name} ({md.channels.length} ch)</option>
@@ -211,7 +233,7 @@
         Group
         <select bind:value={group}>
           {#if !initial.group.same}
-            <option value="" disabled>Differs – unchanged</option>
+            <option value="" disabled>Differs · unchanged</option>
           {/if}
           <option value={NONE}>No group</option>
           {#each show.groups as g (g.name)}
@@ -280,7 +302,7 @@
     </div>
     <div class="dock-foot">
       <button type="submit" class="primary apply">Apply to {selection.length}</button>
-      <button type="button" class="danger" onclick={remove}>Remove</button>
+      <button type="button" class="danger" onclick={remove}>Delete</button>
     </div>
   </form>
 {/snippet}
@@ -306,6 +328,21 @@
   >
     {@render form()}
   </Panel>
+{/if}
+
+{#if ask}
+  <Confirm
+    question={ask.question}
+    action={ask.action}
+    danger={ask.danger}
+    value={ask.value}
+    onyes={(typed) => {
+      const asked = ask;
+      ask = undefined;
+      asked?.yes(typed);
+    }}
+    onno={() => (ask = undefined)}
+  />
 {/if}
 
 <style>
@@ -376,7 +413,7 @@
   }
   .warn.bad {
     background: var(--warn-bg);
-    border-color: #5a4318;
+    border-color: var(--warn-line);
     color: var(--warn-text);
   }
   .actions {

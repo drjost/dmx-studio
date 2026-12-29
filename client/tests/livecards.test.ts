@@ -409,6 +409,18 @@ describe("mute", () => {
     expect(m.parentElement?.title).toBe(m.title);
   });
 
+  // @req US-830, FR-1478
+  it("tells a source mute apart by its tooltip", () => {
+    card(fader());
+    expect(must(muteButton()).title).toBe("Mute this source: it leaves the mix");
+  });
+
+  // @req US-830, FR-1478
+  it("says how to unmute a muted source", () => {
+    card(fader({ muted: true }));
+    expect(must(muteButton()).title).toBe("Muted: press to unmute");
+  });
+
   // @req US-810, FR-1466, FR-1432
   it("mutes a button from its M", () => {
     card(button());
@@ -446,16 +458,16 @@ describe("mute", () => {
     expect(el.classList.contains("muted")).toBe(true);
     expect(must(muteButton()).getAttribute("aria-pressed")).toBe("true");
     expect(cardRaw).toMatch(/\.live\.muted \.cardbody[^{]*\{[^}]*opacity/);
-    expect(cardRaw).toMatch(/\.mute\[aria-pressed="true"\] \{[^}]*background: #e8a33d/i);
+    expect(cardRaw).toMatch(/\.mute\[aria-pressed="true"\] \{[^}]*background: var\(--warn\)/i);
   });
 });
 
 describe("buttons", () => {
   // @req US-812, FR-1455
   it("takes white or near-black, whichever contrasts more", () => {
-    expect(contrastInk("#FF2A1F")).toBe("#0b0d10");
-    expect(contrastInk("#5a0d0d")).toBe("#ffffff");
-    expect(contrastInk("#fff6a0")).toBe("#0b0d10");
+    expect(contrastInk("#FF2A1F")).toBe("var(--surface-deep)");
+    expect(contrastInk("#5a0d0d")).toBe("var(--white)");
+    expect(contrastInk("#fff6a0")).toBe("var(--surface-deep)");
   });
 
   // @req US-812, FR-1452, FR-1453, FR-1454, FR-1456
@@ -469,11 +481,37 @@ describe("buttons", () => {
     expect(on.fill).toBe("#FF2A1F");
     expect(on.hatch).toBeUndefined();
     expect(on.symbol).toBe("Stop");
-    expect(buttonLook({ ...c, on_fill: "Teal" }, true).fill).toBe("#3FB8AF");
+    expect(buttonLook({ ...c, on_fill: "Teal" }, true).fill).toBe("var(--control-teal)");
     expect(buttonLook(button({ symbol: "Fog" }), true).symbol).toBe("Fog");
     // Dark stripes on a light fill.
-    expect(buttonLook(button({ fill: "#fff6a0" }), false).hatch).toContain("rgba(0,0,0");
-    expect(buttonLook(button({ fill: "#5a0d0d" }), false).hatch).toContain("rgba(255,255,255");
+    expect(buttonLook(button({ fill: "#fff6a0" }), false).hatch).toContain("var(--black)");
+    expect(buttonLook(button({ fill: "#5a0d0d" }), false).hatch).toContain("var(--white)");
+  });
+
+  // @req US-812, FR-1453, FR-1455, NFR-120
+  it("dims a control colour of app.css while off, as it does a colour of its own", () => {
+    const root = document.documentElement.style;
+    root.setProperty("--control-teal", "#3fb8af");
+    root.setProperty("--white", "#fff");
+    try {
+      const teal = button({ fill: "Teal" });
+      expect(buttonLook(teal, false).fill).toBe(offFill("#3fb8af"));
+      expect(buttonLook(teal, false).fill).toMatch(/^#[0-9a-f]{6}$/);
+      expect(buttonLook(teal, true).fill).toBe("var(--control-teal)");
+      expect(buttonLook(teal, true).ink).toBe(contrastInk("#3fb8af"));
+      expect(contrastInk("var(--white)")).toBe("var(--surface-deep)");
+    } finally {
+      root.removeProperty("--control-teal");
+      root.removeProperty("--white");
+    }
+  });
+
+  // @req US-812, FR-1453, NFR-120
+  it("lets the browser mix a colour whose value it cannot read", () => {
+    expect(offFill("var(--control-teal)")).toBe(
+      "color-mix(in srgb, var(--control-teal) 55%, var(--surface-2))",
+    );
+    expect(offFill("var(--control-teal)")).not.toContain("NaN");
   });
 
   // @req US-812, FR-1454
@@ -486,7 +524,7 @@ describe("buttons", () => {
       } as unknown as Partial<State>),
     );
     expect(document.querySelector(".live.on")).not.toBeNull();
-    expect(cardRaw).toMatch(/\.live\.filled\.on \{[^}]*box-shadow:[^}]*inset[^}]*#fff/);
+    expect(cardRaw).toMatch(/\.live\.filled\.on \{[^}]*box-shadow:[^}]*inset[^}]*var\(--white\)/);
   });
 
   // @req US-812, FR-1457
@@ -628,7 +666,7 @@ describe("colour strips", () => {
   it("shows one strip per part of a mixer with its letter and level", () => {
     card(control("ColourMixer", { mixer: "RgbawUv" }));
     expect(all(".channels .strip-part")).toHaveLength(6);
-    expect(text(document.querySelector(".channels .strip-part"))).toBe("R 0");
+    expect(text(document.querySelector(".channels .strip-part"))).toBe("R 0% 0");
   });
 
   // @req US-813, FR-1446
@@ -665,8 +703,8 @@ describe("faders", () => {
   // @req US-814, FR-1462
   it("shows the colour of its track in the stripe while Automatic", () => {
     const f = fader({ colour: "Amber", targets: [pars], rows: [] });
-    expect(knobStripe(f, show(), [], undefined)).toBe("#E8A33D");
-    expect(knobStripe(f, show(), [], report)).toBe("#E8A33D");
+    expect(knobStripe(f, show(), [], undefined)).toBe("var(--control-amber)");
+    expect(knobStripe(f, show(), [], report)).toBe("var(--control-amber)");
     expect(knobStripe({ ...f, indicator: { type: "Off" } }, show(), [], report)).toBeUndefined();
   });
 

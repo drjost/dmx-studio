@@ -88,13 +88,13 @@ export function driveName(drive: RowDrive): string {
 }
 
 /** A row in words: target, what the control drives on it and its send amount. */
-// @req FR-1229
+// @req FR-1229, FR-1472
 export function rowLine(show: State, row: LinkRow): string {
   const drive =
     row.drive.to === "Value"
       ? `${channelFunction(show, row.target)} · Value`
       : driveName(row.drive);
-  const send = row.drive.to === "ChannelValue" ? "" : ` · ${Math.round(row.send ?? 100)} %`;
+  const send = row.drive.to === "ChannelValue" ? "" : ` · ${Math.round(row.send ?? 100)}%`;
   return `${targetName(row.target, show)} · ${drive}${send}`;
 }
 
@@ -245,14 +245,14 @@ export function nextDrive(show: State, control: Control, row: LinkRow): RowDrive
 }
 
 /** The fixtures a row leaves alone, in words; empty where it drives them all. */
-// @req FR-1223
+// @req FR-1223, FR-1471
 export function leftAloneText(show: State, control: Control, row: LinkRow): string {
   if (row.drive.to !== "Attribute" && row.drive.to !== "Output") return "";
   const attribute: Attribute = row.drive.attribute;
   const names = leftAlone(only(control, row.target), show, [], attribute);
   if (names.length === 0) return "";
   const have = names.length === 1 ? "has" : "have";
-  return `${attribute}: ${names.join(", ")} ${have} none – left alone`;
+  return `${attribute}: ${names.join(", ")} ${have} none, left alone`;
 }
 
 /**

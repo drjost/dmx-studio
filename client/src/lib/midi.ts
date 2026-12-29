@@ -102,7 +102,7 @@ export function isDown(event: MidiEvent): boolean {
   return event.kind === "Note" ? event.value > 0 : event.value >= 64;
 }
 
-/** The value 0 to 127 as a level of 0 to 100 %. */
+/** The value 0 to 127 as a level of 0 to 100%. */
 export function levelOf(value: number): number {
   return Math.round((value / 127) * 1000) / 10;
 }

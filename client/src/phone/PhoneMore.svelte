@@ -77,7 +77,7 @@
     color: var(--faint);
   }
   .chev {
-    color: #5e6673;
+    color: var(--faint);
     font-weight: 400;
   }
 </style>

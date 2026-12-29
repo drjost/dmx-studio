@@ -50,7 +50,7 @@ export async function importFixtureFile(file: File, post: Post): Promise<ImportR
   try {
     const key = JSON.parse(text) as FixtureKey;
     const by = key.manufacturer ? ` by ${key.manufacturer}` : "";
-    return { imported: true, message: `Imported "${key.name}"${by} from ${file.name}.` };
+    return { imported: true, message: `Imported “${key.name}”${by} from ${file.name}.` };
   } catch {
     return { imported: true, message: `Imported ${file.name}.` };
   }

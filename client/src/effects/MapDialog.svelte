@@ -130,8 +130,8 @@
 <!-- @req FR-827 -->
 <Dialog title="Map · input to output with a curve" width={1000} {close}>
   <p class="intro">
-    Drag a point to change the curve · double-click the plane to add a point, a point to remove it ·
-    the end points move only up and down.
+    Drag a point to change the curve · press twice on the plane to add a point, on a point to remove
+    it · the end points move only up and down.
   </p>
   <div class="map">
     <div class="plane">
@@ -146,29 +146,47 @@
         onpointerleave={up}
         ondblclick={add}
       >
-        <rect x="52" y="12" width="300" height="300" rx="6" fill="#0e1014" stroke="#262c35"></rect>
+        <rect
+          x="52"
+          y="12"
+          width="300"
+          height="300"
+          rx="6"
+          style="fill: var(--bg); stroke: var(--line)"
+        ></rect>
         <path
           d="M127 12 V312 M202 12 V312 M277 12 V312 M52 87 H352 M52 162 H352 M52 237 H352"
-          stroke="#1e232b"
+          style="stroke: var(--line-soft)"
           stroke-width="1"
         ></path>
-        <path d="M52 312 L352 12" stroke="#262c35" stroke-width="1" stroke-dasharray="4 4"></path>
+        <path
+          d="M52 312 L352 12"
+          style="stroke: var(--line)"
+          stroke-width="1"
+          stroke-dasharray="4 4"
+        ></path>
         <path
           d={`M${X(testIn).toFixed(1)} 312 V${Y(testOut).toFixed(1)} H52`}
-          stroke="#f5c26b"
+          style="stroke: var(--muted)"
           stroke-width="1"
           stroke-dasharray="3 3"
           fill="none"
           opacity="0.8"
         ></path>
-        <path class="curve" d={curve} fill="none" stroke="#8ab8ff" stroke-width="2.5"></path>
+        <path
+          class="curve"
+          d={curve}
+          fill="none"
+          style="stroke: var(--accent-text)"
+          stroke-width="2.5"
+        ></path>
         {#each points as p, i (i)}
           <circle
             cx={X(p[0])}
             cy={Y(p[1])}
             r={drag === i ? 9 : 7}
-            fill={drag === i ? "#8ab8ff" : "#161a20"}
-            stroke="#8ab8ff"
+            style:fill={drag === i ? "var(--accent-text)" : "var(--surface-2)"}
+            style="stroke: var(--accent-text)"
             stroke-width="2"
             role="button"
             tabindex="-1"
@@ -183,7 +201,8 @@
             }}
           ></circle>
         {/each}
-        <circle class="dot" cx={X(testIn)} cy={Y(testOut)} r="6" fill="#f5a524"></circle>
+        <circle class="dot" cx={X(testIn)} cy={Y(testOut)} r="6" style="fill: var(--accent-bright)"
+        ></circle>
         <text x="52" y="332">0</text>
         <text x="352" y="332" text-anchor="end">1</text>
         <text class="axis" x="202" y="352" text-anchor="middle">
@@ -398,7 +417,7 @@
   }
   .readout em {
     font-style: normal;
-    color: var(--warn-text);
+    color: var(--text);
   }
   .side {
     flex: 1;
