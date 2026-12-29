@@ -59,7 +59,9 @@ pub const LIBRARY_FILE: &str = "fixture-library.json.gz";
 
 /// The fixture types of the library file in the folder of the program, else
 /// in the data folder, with the line for the console. The error is the line
-/// for a file that cannot be read; then no file adds types.
+/// for a file that cannot be read; then no file adds types. Types that
+/// [`check`] refuses, as a hand-edited file may hold, are left out and
+/// counted on the line (FR-182).
 // @req US-881, FR-1580, FR-1581
 pub fn read_file(program: &Path, data: &Path) -> Result<(Vec<FixtureType>, String), String> {
     for folder in [program, data] {
@@ -70,8 +72,15 @@ pub fn read_file(program: &Path, data: &Path) -> Result<(Vec<FixtureType>, Strin
         };
         return match read.and_then(|bytes| unpack(&bytes)) {
             Ok(types) => {
+                let read = types.len();
+                let types: Vec<FixtureType> =
+                    types.into_iter().filter(|t| check(t).is_ok()).collect();
+                let skipped = match read - types.len() {
+                    0 => String::new(),
+                    n => format!(", {n} invalid left out"),
+                };
                 let line = format!(
-                    "Fixture library: loaded {} ({} type{})",
+                    "Fixture library: loaded {} ({} type{}{skipped})",
                     file.display(),
                     types.len(),
                     if types.len() == 1 { "" } else { "s" }

@@ -94,6 +94,31 @@ fn without_a_file_the_library_is_built_in_only_and_none_is_created() {
     assert!(!data.join(LIBRARY_FILE).exists());
 }
 
+// @req US-881, FR-1580
+#[test]
+fn invalid_types_of_the_file_are_left_out_and_counted() {
+    let program = temp_dir("lib-program");
+    let data = temp_dir("lib-data");
+    let mut no_channels = fixture_type("Lumo", "Empty", "0 channels");
+    no_channels.modes[0].channels.clear();
+    write_library(
+        &program,
+        &[fixture_type("Lumo", "PAR 7", "1 channel"), no_channels],
+    );
+
+    let (types, line) = library::read_file(&program, &data).expect("readable");
+
+    assert_eq!(names(&types), ["PAR 7"]);
+    let file = program.join(LIBRARY_FILE);
+    assert_eq!(
+        line,
+        format!(
+            "Fixture library: loaded {} (1 type, 1 invalid left out)",
+            file.display()
+        )
+    );
+}
+
 // @req US-881, FR-1581
 #[test]
 fn a_damaged_file_is_named_with_the_reason() {
