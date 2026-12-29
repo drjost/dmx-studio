@@ -1,9 +1,13 @@
 """Tests for tools/sdd_check.py (run: python -m unittest discover -s tools/tests)."""
 
+import contextlib
+import io
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import sdd_check as ck  # noqa: E402
@@ -43,9 +47,6 @@ class NextBlockTest(unittest.TestCase):
         self.assertTrue(out[0].startswith("next  nothing open"))
 
     def test_ready_and_done_reports(self):
-        import contextlib
-        import io
-
         self.write("docs/spec/stakeholders.adoc", "[#STK-001]\n=== STK-001: Op\n\n[#NEED-001]\n=== NEED-001: N\n"
                    "Status:: approved\nApproved by:: Dana, 2026-12-01\nTraces to:: <<STK-001>>\nPriority:: must\n")
         self.write("docs/spec/requirements.adoc", "[#NFR-001]\n=== NFR-001: R\nStatus:: approved\n"
@@ -62,6 +63,42 @@ class NextBlockTest(unittest.TestCase):
         self.assertIn("FAIL   DOR-4", text)
         self.assertIn("FAIL   DOD-3", text)
         self.assertIn("FR-404: not found", text)
+
+    def test_done_runs_profile_once_per_invocation_and_shares_failures(self):
+        self.write(".sdd/profile", "python\n")
+        self.write("docs/spec/requirements.adoc", "".join(
+            f"[#NFR-{i}]\n=== NFR-{i}: Output\nStatus:: implemented\nApproved by:: Dana, 2026-12-01\n"
+            "Quality:: reliability\nTraces to:: NEED-001\nThe system shall retry 2 times.\n\n"
+            for i in ("001", "002")))
+        self.write("tests/test_x.py", "# @req NFR-001, NFR-002\n")
+        self.write("CHANGELOG.adoc", "NFR-001 and NFR-002\n")
+        model = ck.tr.load(ck.ROOT, ["src"], ["tests"])
+        for path, content in ck.tr.generated(model, ck.ROOT).items():
+            self.write(path, content)
+
+        def result(code):
+            return subprocess.CompletedProcess([], code, stdout="", stderr="test failed" if code else "")
+
+        failing = io.StringIO()
+        with patch.object(ck.subprocess, "run", side_effect=[result(0), result(1), result(0), result(0)]) as run:
+            with contextlib.redirect_stdout(failing):
+                self.assertEqual(ck.main(["--done", "--code"]), 1)
+            self.assertEqual([call.args[0][-1] for call in run.call_args_list], ["lint", "test"])
+            self.assertEqual(failing.getvalue().count("not met: DOD-1"), 2)
+            self.assertEqual(failing.getvalue().count("test failed"), 1)
+            with contextlib.redirect_stdout(io.StringIO()) as passed:
+                self.assertEqual(ck.main(["--done", "NFR-001", "NFR-002", "--code"]), 0)
+            self.assertIn("DONE 2/2", passed.getvalue())
+            self.assertEqual(passed.getvalue().count("DOD-7"), 1)
+            self.assertNotIn("Lint/tests not run", passed.getvalue())
+            self.assertEqual(run.call_count, 4)
+
+    def test_no_profile_run_for_empty_or_invalid_scope(self):
+        self.write(".sdd/profile", "python\n")
+        with patch.object(ck.subprocess, "run") as run, contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(ck.main(["--done", "--code"]), 0)
+            self.assertEqual(ck.main(["--done", "FR-404", "--code"]), 1)
+            run.assert_not_called()
 
     def test_done_sweep_covers_implemented_items(self):
         self.write("docs/spec/stakeholders.adoc", "[#STK-001]\n=== STK-001: Op\n\n[#NEED-001]\n=== NEED-001: N\n"

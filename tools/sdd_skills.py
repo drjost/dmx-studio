@@ -56,7 +56,7 @@ def role_adapters() -> dict[Path, str]:
         text = src.read_text(encoding="utf-8")
         if f"\nname: {src.stem}\n" not in text.split("\n---", 1)[0] + "\n":
             raise SystemExit(f"{src.relative_to(ROOT)}: frontmatter name must be '{src.stem}'")
-        tier = cfg.get("roles", {}).get(src.stem.removeprefix("sdd-"), "")
+        tier = tr.model_tier(cfg, src.stem.removeprefix("sdd-"), role=True)
         for tool, folder, suffix in ROLE_TARGETS:
             model = cfg.get("models", {}).get(tool, {}).get(tier, "")
             out[folder / (src.stem + suffix)] = with_model(text, model)
@@ -120,14 +120,17 @@ def check() -> int:
 def models() -> int:
     cfg = tr.load_config(ROOT)
     by_tier: dict[str, list[str]] = {}
+    print(f"profile: {tr.model_profile(cfg)} (by-task: use sdd_quality.py select)")
     for skill, tier in cfg.get("skills", {}).items():
+        if tier != tr.BY_TASK:
+            tier = tr.model_tier(cfg, skill)
         by_tier.setdefault(tier, []).append(skill)
     for tier in (*tr.TIERS, tr.BY_TASK):
         print(f"{tier}: {', '.join(by_tier.get(tier, [])) or '-'}")
     tools = cfg.get("models", {})
     for tool, names in tools.items():
         print(f"models for {tool}: " + ", ".join(f"{t} = {names.get(t, '-')}" for t in tr.TIERS))
-    print("other tools: no names set, use the tool's default model" if tools else "no model names set")
+    print("other tools: verify the session meets the required tier" if tools else "no model names set")
     return 0
 
 

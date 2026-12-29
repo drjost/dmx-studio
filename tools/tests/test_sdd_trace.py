@@ -20,6 +20,7 @@ Role:: runs it
 [#NEED-001]
 === NEED-001: Monthly report
 Status:: approved
+Approved by:: Dana, 2026-12-01
 Traces to:: <<STK-001>>
 
 Needs the report.
@@ -84,6 +85,71 @@ class TraceTest(unittest.TestCase):
         self.assertTrue(any("has no test" in e for e in self.errors()))
         self.write("tests/test_x.py", "# @req FR-001\ndef test_x(): pass\n")
         self.assertEqual(self.errors(), [])
+
+    def test_obsolete_case_cannot_cover_a_requirement(self):
+        for status in ("approved", "implemented"):
+            with self.subTest(status=status):
+                self.write("docs/spec/requirements.adoc", REQS.format(status=status))
+                retired = "= TC-001: Old\nStatus:: obsolete\nTraces to:: FR-001\n"
+                self.write("docs/test-plan.adoc", retired)
+                self.assertTrue(any("has no test" in e for e in self.errors()))
+                self.assertFalse(next(c.ok for c in tr.readiness(self.model(), "FR-001") if c.id == "DOR-4"))
+                self.assertFalse(next(c.ok for c in tr.doneness(self.model(), self.root, "FR-001") if c.id == "DOD-1"))
+                self.write("docs/test-plan.adoc", retired + "= TC-002: Current\nTraces to:: FR-001\n")
+                self.assertEqual(self.errors(), [])
+                self.assertIn("<<TC-001,TC-001>> (obsolete)", tr.matrix(self.model()))
+
+    def test_obsolete_targets_in_code_and_test_markers(self):
+        self.write("docs/spec/requirements.adoc", REQS.format(status="obsolete"))
+        self.write("docs/spec/stories/US-001.adoc", "= US-001: Old\nStatus:: obsolete\nTraces to:: FR-001\n")
+        self.write("docs/decisions/0001-migrate.adoc",
+                   "= ADR-0001: Replace CSV\n:status: accepted\n\nTraces to:: FR-001, NFR-001\n")
+        self.assertEqual(self.errors(), [])  # Retain historical links in the spec.
+        self.write("tests/test_x.py", "# @req NFR-001\n# @req NFR-001, FR-001, US-001\n")
+        self.write("src/x.py", "# @req US-001\n")
+        errors = [str(f) for f in self.findings() if f.level == "error"]
+        self.assertEqual(len(errors), 3, errors)
+        tests, code = "tests/test_x.py:2", "src/x.py:1"  # forward slashes on every platform
+        expected = [(tests, "FR-001"), (tests, "US-001"), (code, "US-001")]
+        for path, target in expected:
+            self.assertTrue(any(path in e and target in e and "obsolete" in e for e in errors))
+        self.assertIn("ADR-0001", tr.impact(self.model(), "FR-001"))
+
+    def test_warn_only_softens_the_new_rules_but_not_code_on_obsolete_requirements(self):
+        # dmx-studio: [checks] warn_only while existing data is migrated.
+        self.write("docs/spec/requirements.adoc", REQS.format(status="obsolete"))
+        self.write("docs/spec/stories/US-001.adoc", "= US-001: Old\nStatus:: draft\nTraces to:: FR-001\n")
+        self.write("tests/test_x.py", "# @req FR-001\n")
+        self.write("src/x.py", "# @req FR-001\n")
+        self.write(".sdd/workflow.toml", '[checks]\nwarn_only = ["obsolete-parent", "obsolete-marker", "unknown"]\n')
+        found = self.findings()
+        errors = [f"{f.where} {f.message}" for f in found if f.level == "error"]
+        warnings = [f"{f.where} {f.message}" for f in found if f.level == "warning"]
+        self.assertEqual([e for e in errors if "obsolete" in e], ["src/x.py:1 @req references obsolete FR-001"])
+        self.assertTrue(any("US-001" in w and "traces to obsolete FR-001" in w for w in warnings))
+        self.assertTrue(any("tests/test_x.py:1" in w for w in warnings))
+
+    def test_obsolete_need_does_not_make_an_approved_requirement_ready(self):
+        self.approved_spec()
+        self.write("docs/spec/stakeholders.adoc", STAKEHOLDERS.replace("approved", "obsolete"))
+        self.assertTrue(any("NEED-001" in e and "obsolete" in e for e in self.errors()))
+        self.assertFalse(next(c.ok for c in tr.readiness(self.model(), "FR-001") if c.id == "DOR-1"))
+        self.assertNotIn("implement", self.steps())
+
+    def test_obsolete_story_cannot_be_used_as_ready_scope(self):
+        self.approved_spec()
+        self.write("docs/spec/stories/US-002.adoc", "= US-002: Old\nStatus:: obsolete\nTraces to:: FR-001\n")
+        with self.assertRaisesRegex(ValueError, "obsolete"):
+            tr.readiness(self.model(), "US-002")
+
+    def test_only_historical_items_can_keep_retired_parents(self):
+        self.write("docs/spec/requirements.adoc", REQS.format(status="obsolete"))
+        for path, ident in (("docs/spec/stories/US-001.adoc", "US-001"), ("docs/test-plan.adoc", "TC-001")):
+            item = f"= {ident}: Export\nTraces to:: FR-001\n"
+            self.write(path, item)
+            self.assertTrue(any("obsolete" in e and "FR-001" in e for e in self.errors()))
+            self.write(path, item + "Status:: obsolete\n")
+            self.assertEqual(self.errors(), [])
 
     def test_code_for_draft_requirement_is_error(self):
         self.write("docs/spec/requirements.adoc", REQS.format(status="draft"))
@@ -190,6 +256,132 @@ class TraceTest(unittest.TestCase):
                          .replace("= US-001: x\n", "= US-001: x\nStatus:: implemented\n"))
         self.write("CHANGELOG.adoc", "* CSV export (US-001), fast (NFR-001)\n")
         self.assertEqual(tr.next_steps(self.model(), self.root), [])
+
+    def test_next_waits_for_the_whole_story_and_keeps_independent_work(self):
+        self.approved_spec()
+        self.write(".sdd/workflow.toml", '[[phase]]\nid = "implement"\nactor = "agent"\nparallel = true\n')
+        self.write("docs/spec/stories/US-001.adoc", "= US-001: Export\nTraces to:: FR-001, NFR-001\n"
+                   "Given a report, when exported, then CSV.\n")
+        self.write("docs/spec/requirements.adoc", REQS.format(status="approved").replace(
+            "Status:: approved", "Status:: approved\nApproved by:: Dana, 2026-12-01"))
+        self.assertNotIn("implement", self.steps())  # NFR-001 is still draft.
+        self.write("docs/spec/stories/US-002.adoc", "= US-002: Preview\nTraces to:: FR-001\n"
+                   "Given a report, when previewed, then CSV.\n")
+        step = self.steps()["implement"]
+        self.assertEqual(step["units"], {"US-002": ["FR-001"]})
+        self.assertIn("US-002: FR-001", tr.format_steps([step]))
+
+    def test_ready_story_cannot_borrow_criteria_or_ignore_unknown_requirements(self):
+        self.approved_spec()
+        self.write("docs/spec/stories/US-002.adoc", "= US-002: Preview\nTraces to:: FR-001, NFR-404\n")
+        bad = {c.id for c in tr.readiness(self.model(), "US-002") if c.ok is False}
+        self.assertEqual(bad, {"DOR-1", "DOR-3"})
+
+    def test_next_reports_story_that_still_needs_closure(self):
+        self.approved_spec()
+        self.write("src/x.py", "# @req FR-001, NFR-001\n")
+        self.write("CHANGELOG.adoc", "* CSV (FR-001, NFR-001)\n")
+        reqs = self.root / "docs/spec/requirements.adoc"
+        reqs.write_text(reqs.read_text().replace("Status:: approved", "Status:: implemented"))
+        self.write("docs/spec/stories/US-001.adoc", "= US-001: Export\nStatus:: approved\nTraces to:: FR-001\n"
+                   "Given a report, when exported, then CSV.\n")
+        self.assertEqual(self.steps().get("verify", {}).get("items"), ["US-001"])
+
+    def process_spec(self, process, status="approved"):
+        self.write("docs/spec/requirements.adoc", f"""\
+            [#FR-001]
+            === FR-001: Export CSV
+            Status:: {status}
+            Approved by:: Dana, 2026-12-01
+            Process:: {process}
+            Traces to:: <<NEED-001>>
+            Priority:: must
+
+            When asked, the system shall export CSV.
+        """)
+
+    def test_minimal_needs_an_approval_and_a_test_but_no_separate_story(self):
+        self.process_spec("minimal", "draft")
+        steps = self.steps()
+        self.assertNotIn("stories", steps)
+        self.assertEqual(steps["tests"]["process"], {"FR-001": "minimal"})
+        self.assertEqual(steps["tests"]["items"], ["FR-001"])
+        self.assertNotIn("implement", steps)
+        self.write("tests/test_x.py", "# @req FR-001\n")
+        self.assertEqual(self.steps()["approve-requirements"]["items"], ["FR-001"])
+        self.process_spec("minimal")
+        self.assertEqual(self.steps()["implement"]["items"], ["FR-001"])
+        self.write("docs/spec/stories/US-001.adoc", "= US-001: Export\nTraces to:: FR-001\n")
+        self.assertNotIn("implement", self.steps())  # An existing story still needs criteria.
+        self.assertIn("stories", self.steps())
+        self.process_spec("standard")
+        self.assertFalse(next(c.ok for c in tr.readiness(self.model(), "FR-001") if c.id == "DOR-3"))
+
+    def test_extended_schedules_risk_and_design_and_rechecks_evidence(self):
+        self.process_spec("extended")
+        self.write("tests/test_x.py", "# @req FR-001\n")
+        self.assertIn("stories", self.steps())
+        self.write("docs/spec/stories/US-001.adoc", "= US-001: Export\nTraces to:: FR-001\n"
+                   "Given a report, when exported, then CSV.\n")
+        path = "docs/architecture.adoc"
+        design = "== Building block view\nExporter implements <<FR-001>>.\n"
+        risk = "== Risks and technical debt\nLimit export size for <<FR-001>>.\n"
+        self.write(path, "== Risks and technical debt\n// example <<FR-001>>\n" + design.replace("FR-001", "FR-009"))
+        steps = self.steps()
+        self.assertEqual(steps["risk"]["items"], ["FR-001"])
+        self.assertIn("architecture", steps)
+        self.assertNotIn("implement", steps)
+        self.write(path, risk)
+        self.assertNotIn("risk", self.steps())
+        self.assertNotIn("implement", self.steps())
+        self.write(path, design + risk)
+        self.assertEqual(self.steps()["implement"]["items"], ["FR-001"])
+        self.assertNotIn("architecture", self.steps())
+        self.assertFalse(any(c.ok is False for c in tr.readiness(self.model(), "US-001")))
+        self.process_spec("extended", "implemented")
+        self.write(path, design)
+        self.assertTrue(any(c.ok is False and "risk" in c.text.lower()
+                            for c in tr.doneness(self.model(), self.root, "FR-001")))
+
+    def test_extended_nfr_cannot_skip_a_story_at_completion(self):
+        self.write("docs/spec/requirements.adoc", "= NFR-001: Latency\nStatus:: implemented\n"
+                   "Process:: extended\nTraces to:: NEED-001\n")
+        self.assertIn("stories", self.steps())
+        self.assertFalse(next(c.ok for c in tr.doneness(self.model(), self.root, "NFR-001") if c.id == "DOD-3"))
+
+    def test_all_parent_needs_must_be_approved(self):
+        self.process_spec("minimal", "draft")
+        self.write("docs/spec/stakeholders.adoc", STAKEHOLDERS + "= NEED-002: Audit\nStatus:: draft\n")
+        reqs = self.root / "docs/spec/requirements.adoc"
+        reqs.write_text(reqs.read_text().replace("<<NEED-001>>", "NEED-001, NEED-002"))
+        self.write("tests/test_x.py", "# @req FR-001\n")
+        self.assertNotIn("approve-requirements", self.steps())
+        reqs.write_text(reqs.read_text().replace("Status:: draft", "Status:: approved"))
+        self.assertNotIn("implement", self.steps())
+
+    def test_missing_need_approval_blocks_minimal_work(self):
+        self.write("docs/spec/stakeholders.adoc", "= STK-001: Owner\n= NEED-001: Export\n"
+                   "Status:: approved\nTraces to:: STK-001\n")
+        self.write("tests/test_x.py", "# @req FR-001\n")
+        self.process_spec("minimal", "draft")
+        self.assertNotIn("approve-requirements", self.steps())
+        self.process_spec("minimal")
+        self.assertNotIn("implement", self.steps())
+
+    def test_open_question_blocks_affected_approvals_only(self):
+        self.process_spec("minimal", "draft")
+        self.write("tests/test_x.py", "# @req FR-001\n")
+        self.write("docs/spec/questions.adoc", "= Q-001: Scope?\nStatus:: open\nTraces to:: NEED-001\n")
+        self.write("docs/spec/stakeholders.adoc", STAKEHOLDERS.replace("approved", "draft"))
+        self.assertNotIn("approve-needs", self.steps())
+        self.assertNotIn("approve-requirements", self.steps())
+        self.write("docs/spec/stakeholders.adoc", STAKEHOLDERS)
+        self.assertNotIn("approve-requirements", self.steps())
+        self.process_spec("minimal")
+        self.assertNotIn("implement", self.steps())
+        self.assertFalse(next(c.ok for c in tr.readiness(self.model(), "FR-001") if c.id == "DOR-2"))
+        self.write("docs/spec/questions.adoc", "= Q-001: Scope?\nStatus:: obsolete\nTraces to:: NEED-001\n")
+        self.assertIn("implement", self.steps())
 
     def test_ready_and_done_criteria(self):
         self.approved_spec()

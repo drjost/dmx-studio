@@ -12,6 +12,8 @@ import sdd_skills as sk  # noqa: E402
 
 ROLE = "---\nname: sdd-tester\ndescription: Use for tests.\n---\n\nBody\n\n---\nmore\n"
 CONFIG = """
+[model_policy]
+profile = "economy"
 [skills]
 sdd-tests = "standard"
 sdd-implement = "by-task"

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Release helper: semantic version from Conventional Commits, changelog, version bump.
 
+    python tools/sdd_release.py template-version  # inherited template baseline
+    python tools/sdd_release.py template-bump major|minor|patch  # upstream only
     python tools/sdd_release.py next              # print the next version
     python tools/sdd_release.py notes             # draft changelog lines since the last tag
     python tools/sdd_release.py prepare [X.Y.Z]   # changelog + version file, no commit, no tag
@@ -159,8 +161,42 @@ def section(version: str) -> int:
     return 0
 
 
+TEMPLATE_VERSION = Path(".sdd/template-version")
+INCREMENTS = ("major", "minor", "patch")
+
+
+def template_version(root: Path) -> str:
+    version = (root / TEMPLATE_VERSION).read_text(encoding="utf-8").removesuffix("\n")
+    if not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", version):
+        raise ValueError("expected X.Y.Z without leading zeros")
+    return version
+
+
+def template_command(argv: list[str]) -> int:
+    if argv != ["template-version"] and not (
+        len(argv) == 2 and argv[0] == "template-bump" and argv[1] in INCREMENTS
+    ):
+        print("expected template-version or template-bump major|minor|patch", file=sys.stderr)
+        return 2
+    try:
+        version = template_version(ROOT)
+        if argv[0] == "template-bump":
+            parts = version.split(".")
+            i = INCREMENTS.index(argv[1])
+            parts[i:] = [str(int(parts[i]) + 1)] + ["0"] * (2 - i)
+            version = ".".join(parts)
+            (ROOT / TEMPLATE_VERSION).write_text(version + "\n", encoding="utf-8")
+    except (OSError, ValueError) as exc:
+        print(f"{TEMPLATE_VERSION}: {exc}", file=sys.stderr)
+        return 1
+    print(version)
+    return 0
+
+
 def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else ""
+    if cmd in {"template-version", "template-bump"}:
+        return template_command(argv)
     if cmd == "next":
         print(bump(current_version(), commits(last_tag())))
         return 0
