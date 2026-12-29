@@ -1062,10 +1062,10 @@
 {/if}
 
 <style>
-  /* The Link panel of the board Live (ADR-0090): 360 px beside the page. */
+  /* The Link panel of the board Live (ADR-0090), in the width of the one right panel (FR-1268). */
   .side {
     flex: none;
-    width: 360px;
+    width: 340px;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;

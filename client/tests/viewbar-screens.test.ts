@@ -1,9 +1,8 @@
-// The view bar of Setup, Channels and Connections, and the views without one
+// The view bar of Setup and Channels, and the views without one
 // (US-643).
 import { flushSync, mount, tick, unmount, type Component } from "svelte";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import ChannelsScreen from "../src/screens/ChannelsScreen.svelte";
-import ConnectionsScreen from "../src/screens/ConnectionsScreen.svelte";
 import ProjectsScreen from "../src/screens/ProjectsScreen.svelte";
 import SettingsScreen from "../src/screens/SettingsScreen.svelte";
 import SetupScreen from "../src/screens/SetupScreen.svelte";
@@ -12,7 +11,7 @@ import type { ClientMessage } from "../src/protocol/ClientMessage";
 import type { State } from "../src/protocol/State";
 import { forgetSearches } from "../src/lib/viewbar";
 import { liveProps } from "./fixtures/props.svelte";
-import { fixture, layout, show } from "./fixtures/show";
+import { fixture, show } from "./fixtures/show";
 import { all, button, click, key, text, must } from "./fixtures/dom";
 
 let mounted: ReturnType<typeof mount> | undefined;
@@ -59,7 +58,7 @@ function open(screen: Component<{ ctx: ScreenContext }>, patch: Partial<ScreenCo
       projects: undefined,
       library: { found: undefined, manufacturers: [], opened: undefined },
       section: undefined,
-      open: (view: string) => opened.push(view),
+      open: (view: string, section?: string) => opened.push(section ? `${view}/${section}` : view),
       master: { status: undefined, previous: null },
       flow: undefined,
       channels: undefined,
@@ -148,7 +147,8 @@ describe("the view bar of Setup", () => {
     expect(items.map(text)).toEqual(["Duplicate Ctrl+D", "Select none", "Connections"]);
     expect(items.map((i) => i.disabled)).toEqual([true, true, false]);
     press(must(items[2]));
-    expect(opened).toEqual(["Connections"]);
+    // @req FR-1276
+    expect(opened).toEqual(["Signal flow/Connections"]);
   });
 
   // @req US-643, FR-1091
@@ -345,55 +345,6 @@ describe("the view bar of Channels", () => {
     expect(must(document.querySelector('[role="dialog"]')).textContent).toContain(
       "Release this fixture",
     );
-  });
-});
-
-describe("the view bar of Connections", () => {
-  const patched = () => ({ show: rig({ layouts: [layout(2), { ...layout(2), name: "Second" }] }) });
-  const details = () => panel("Details");
-
-  // @req US-643, FR-1080, FR-1081, FR-1101
-  it("holds the name, pages, layout choice, ? and the toggle", () => {
-    open(ConnectionsScreen, patched());
-    expect(all(".viewbar")).toHaveLength(1);
-    expect(zones()).toEqual(["name", "tabs", "filters", "help", "right"]);
-    expect(text(zone("name"))).toBe("Connections");
-    expect(names("tabs")).toEqual(["All", ...layout(2).pages.map((p) => p.name)]);
-    expect(zone("filters").querySelector("select")).not.toBeNull();
-    expect(text(toggle("right"))).toBe("Details");
-  });
-
-  // @req US-643, FR-1086, FR-1090, FR-1101
-  it("shows the legend of the chip colours in the ? popover", () => {
-    open(ConnectionsScreen, patched());
-    expect(document.querySelector('[aria-label="Legend"]')).toBeNull();
-    click("Help", bar());
-    expect(must(bar().querySelector('[aria-label="Legend"]')).textContent).toContain("Effect");
-  });
-
-  // @req US-643, FR-1087, FR-1090, FR-1101
-  it("closes the details, remembers that and opens them for a choice", async () => {
-    open(ConnectionsScreen, patched());
-    expect(must(details()).textContent).toContain("Click a fixture");
-    press(toggle("right"));
-    expect(details()).toBeNull();
-    await leave();
-    open(ConnectionsScreen, patched());
-    expect(details()).toBeNull();
-    press(document.querySelector('[title="What affects Par 1?"]') as HTMLElement);
-    expect(must(details()).textContent).toContain("What affects Par 1");
-  });
-
-  // @req US-643, FR-1087
-  it("opens the details as a drawer below 1280 px", () => {
-    open(ConnectionsScreen, { ...patched(), panels: "drawer" });
-    expect(document.querySelector('[role="dialog"]')).toBeNull();
-    press(toggle("right"));
-    expect(must(document.querySelector('[role="dialog"]')).textContent).toContain(
-      "Click a fixture",
-    );
-    press(toggle("right"));
-    expect(document.querySelector('[role="dialog"]')).toBeNull();
   });
 });
 
