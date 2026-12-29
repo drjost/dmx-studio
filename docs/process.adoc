@@ -16,7 +16,7 @@ lightweight form. Each phase produces one artefact and has one skill.
 |7 |Tests first |tests, `test-plan.adoc` |`sdd-tests` |ISO/IEC/IEEE 29119
 |8 |Implementation |source code |`sdd-implement` |–
 |9 |Verification and review |CI, pull request |`sdd-verify`, `sdd-review` |–
-|10 |Release |`CHANGELOG.adoc`, tag |`sdd-release` |SemVer, Keep a Changelog
+|10 |Release |`CHANGELOG.adoc`, optional short notes `releases/X.Y.Z.md`, tag |`sdd-release` |SemVer, Keep a Changelog
 |– |Any decision |`decisions/NNNN-*.adoc` |`sdd-decision` |MADR 4 structure
 |– |Change request |impact analysis |`sdd-change` |–
 |– |Bug |regression test, fix |`sdd-bugfix` |–
