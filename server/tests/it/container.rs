@@ -51,6 +51,8 @@ fn the_release_builds_one_image_for_both_platforms_and_pushes_it() {
             "{ arch: arm64, program: linux-aarch64, os: ubuntu-24.04-arm }",
             "ghcr.io/drjost/dmx-studio",
             "push-by-digest=true",
+            // imagetools create refuses index annotations otherwise.
+            "oci-mediatypes=true",
         ],
     );
     assert!(!image.contains("cargo "), "the image job compiles nothing");

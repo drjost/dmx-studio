@@ -115,7 +115,9 @@ QEMU" above.
 * Each platform has a job of its own: amd64 on `ubuntu-24.04`, arm64 on
   `ubuntu-24.04-arm`, the runner that already builds the `linux-aarch64`
   program. The job builds the image from that program, starts it with the smoke
-  test of FR-1579 and pushes it by digest only.
+  test of FR-1579 and pushes it by digest only, with OCI media types: the index
+  annotations of FR-1575 need an OCI index, and `imagetools create` writes a
+  Docker manifest list over Docker manifests.
 * A job `image-index` writes the multi-platform index over both digests with
   the tags `X.Y.Z` and `latest` and the index annotations of FR-1575. The
   release waits for it (Q-841).

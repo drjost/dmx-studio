@@ -125,7 +125,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
       # The image that is started is the one that is pushed: the second build
-      # takes every layer from the cache of the first.
+      # takes every layer from the cache of the first. Without attestations
+      # BuildKit writes Docker media types, and `imagetools create` refuses
+      # index annotations on a Docker manifest list: hence oci-mediatypes=true.
       - name: Build, start and push the image
         run: |
           version="${GITHUB_REF_NAME#v}"
@@ -144,7 +146,7 @@ jobs:
           docker buildx build "${options[@]}" --load -t "dmx-studio:smoke-${{ matrix.arch }}" build/image
           .github/scripts/smoke-image.sh "dmx-studio:smoke-${{ matrix.arch }}" "$platform"
           docker buildx build "${options[@]}" --metadata-file build/metadata.json \
-            --output "type=image,name=$IMAGE,push-by-digest=true,name-canonical=true,push=true" build/image
+            --output "type=image,name=$IMAGE,oci-mediatypes=true,push-by-digest=true,name-canonical=true,push=true" build/image
           mkdir -p build/digests
           python3 -c 'import json; print(json.load(open("build/metadata.json"))["containerimage.digest"])' \
             > "build/digests/${{ matrix.arch }}"
