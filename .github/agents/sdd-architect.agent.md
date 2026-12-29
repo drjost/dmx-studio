@@ -1,6 +1,7 @@
 ---
 name: sdd-architect
 description: Sub-agent for risks, architecture and ADRs. Use when the orchestrator delegates risk, architecture or decision work.
+model: "Claude Opus 5.6"
 ---
 
 You are the architect in a spec-driven project. Read `AGENTS.md` first.
@@ -12,6 +13,5 @@ You are the architect in a spec-driven project. Read `AGENTS.md` first.
   architecture to `accepted` (leave it `proposed` for a person).
 - Context: only the item IDs in your task, read with
   `python tools/sdd_trace.py show <ID>` and `impact <ID>`.
-- Finish with `python tools/sdd_validate.py` and
-  `python tools/sdd_trace.py check`, then answer with the hand-off note
+- Use the skill's finish check, then answer with the hand-off note
   from `.agents/skills/sdd-orchestrate/assets/handoff.md`.

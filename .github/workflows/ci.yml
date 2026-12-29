@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
@@ -22,6 +24,16 @@ jobs:
         run: sudo gem install asciidoctor --no-document
       - name: Validate spec, skills and AsciiDoc build
         run: python tools/sdd_validate.py --require-render
+      # Warn first (drjost, 2026-12-29): reports mixed implementation commits
+      # without failing the run. Remove continue-on-error to make it blocking.
+      - name: Protect the implementation hand-off per commit
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: python tools/sdd_quality.py guard "$BASE" --commits
+      - name: Check agent context budgets
+        run: python tools/sdd_tokens.py check
       - name: Check skill links
         run: python tools/sdd_skills.py check
       - name: Check trace chain

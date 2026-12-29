@@ -1,9 +1,12 @@
 ---
 name: sdd-release
-description: Prepare a release - definition of done, SemVer from commits, changelog, version bump. Use when asked to release or write release notes.
+description: Use to prepare version bumps, notes and releases.
 ---
 
 # Prepare a release
+
+For project releases keep `.sdd/template-version` unchanged. It changes only
+when a template release is ported (`CONTRIBUTING.adoc`).
 
 1. Run `python tools/sdd_check.py --done --code`: every implemented story and
    requirement must meet the definition of done. Do not release otherwise;
@@ -26,8 +29,9 @@ description: Prepare a release - definition of done, SemVer from commits, change
 
 ## Finish
 
-Run `python tools/sdd_check.py --code` and report as in AGENTS.md *Finish*. Usual next step:
-the person creates and pushes the tag `vX.Y.Z`; then watch the Release workflow.
+Check the prepared revision before tagging. Run `python tools/sdd_check.py`
+and include `--code` if the version bump changed build or test inputs.
+Report per AGENTS.md *Finish* and watch the Release workflow after tagging.
 
 ## Gotchas
 

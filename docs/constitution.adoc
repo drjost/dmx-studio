@@ -13,6 +13,13 @@ Documentation:: English, AsciiDoc
 
 == Principles
 
+. *Focused context.* Load only the material needed for the current task.
+Preserve applicable requirements, constraints, verification evidence and
+human gates in every profile (TADR-0013).
+. *Equal quality across profiles.* Model selection may optimise execution
+cost. Every profile preserves specification quality, independent tests,
+verification criteria, independent Strong review and human approval gates
+(TADR-0012).
 . *Spec first, spec anchored.* Code is written only for an approved
 requirement, and spec and code change together for the system's lifetime.
 . *Just enough spec.* Use the least formality that removes ambiguity: a
@@ -21,12 +28,14 @@ small change needs one requirement and one test, not a new document.
 need, every approved requirement to a test. `@req` markers link code and
 tests to the spec.
 . *Tests before code.* Acceptance criteria become failing tests first.
-. *Questions before code.* Open questions are resolved, or recorded as
-assumptions in an ADR, before implementation starts. Every question put to
-a person is logged with its answer in `docs/spec/questions.adoc`.
-. *People pass the gates.* Approvals name the person and the date
-(`Approved by::`, ADR `:decision-makers:`).
-. *Decisions are recorded.* Any choice someone might later question is an ADR.
+. *Questions before code.* Resolve open questions about needs, behaviour
+and acceptance before implementation. Record those questions and answers in
+`docs/spec/questions.adoc`. Keep routine coordination in the conversation.
+. *People pass the gates.* Record explicit approvals with the person's name
+and date on the relevant item or ADR. The same gates apply in every process.
+. *Decisions are recorded.* Use an ADR for architecture, scope, dependencies,
+material trade-offs and replacements. Agents handle local implementation
+details within the agreed constraints.
 . *Small steps.* One pull request covers one story or one change.
 . *Fix the system, not the symptom.* When an agent or person repeats a
 mistake, add a check, test or rule so it cannot happen again.
@@ -44,6 +53,10 @@ mistake, add a check, test or rule so it cannot happen again.
 
 == Definition of ready (before implementation)
 
+The orchestrator selects a process per change (TADR-0011). A person can
+override it. The optional `Process::` field on an FR or NFR defaults to
+`standard`. Selection and examples are in <<process-variants>>.
+
 `python tools/sdd_check.py --ready <ID>` checks the automatic criteria for a
 story or requirement and lists the manual ones. `sdd-implement` starts only
 when it passes; `sdd_trace.py next` offers only ready items for
@@ -52,32 +65,31 @@ implementation.
 [cols="1,6,2",options="header"]
 |===
 |ID |Criterion |Check
-|DOR-1 |Every requirement in scope is `approved`, names who approved it (`Approved by::`) and traces to a need |automatic
-|DOR-2 |No open question (`Q-` item) concerns the story or its requirements |automatic
-|DOR-3 |Every functional requirement has a story with a Given/When/Then acceptance criterion |automatic
-|DOR-4 |Tests with `@req` markers exist for every requirement in scope |automatic
+|DOR-1 |Each requirement is approved or implemented and traces to approved needs. Both record named approvals |automatic
+|DOR-2 |No open question (`Q-` item) concerns the story, requirements or their needs |automatic
+|DOR-3 |Standard FRs, extended requirements and minimal FRs with a story have a Given/When/Then criterion |automatic
+|DOR-4 |Every requirement has an `@req` test or active manual case |automatic
 |DOR-5 |The new tests fail for the missing behaviour, not for a setup error |manual (`sdd-tests`)
-|DOR-6 |Risks and architecture are considered if the story adds components, data, interfaces or personal data |manual (`sdd-risk`, `sdd-architecture`)
+|DOR-6 |Assess risk and design when relevant. Extended work always requires both links and review |automatic links for extended, manual review
 |===
 
 == Definition of done
 
-`python tools/sdd_check.py --done <ID>` checks the automatic criteria and
-lists the manual ones; add `--code` to run lint and tests as well.
-Without an ID it checks every story and requirement marked `implemented`;
-every `sdd_check.py` run does that for the automatic criteria, so a skill
-cannot finish while an item claims to be done but is not. The Release
-workflow runs it before publishing. `sdd_trace.py next` lists approved
-items with code that are not done yet under *verify*.
+Run `python tools/sdd_check.py --code` once for the final project state.
+It refreshes generated files, checks the spec and traces, runs the profile
+and checks every implemented item. Use `python tools/sdd_check.py --done <IDs>`
+for detailed reports on the same state. Omit IDs to inspect all implemented
+items. For a standalone check, `--done --code` runs lint and tests once for
+the entire batch. Confirm the manual criteria before closing work.
 
 [cols="1,6,2",options="header"]
 |===
 |ID |Criterion |Check
-|DOD-1 |Tests with `@req` markers exist for every requirement in scope and pass, coverage target met |automatic (`--code`, CI)
+|DOD-1 |Every requirement has a passing test. Check coverage and confirm manual results separately |automatic (`--code`, CI), manual for TC results
 |DOD-2 |Code carries `@req` markers for every functional requirement in scope |automatic
-|DOD-3 |The requirements in scope and the story are `implemented` |automatic
+|DOD-3 |The requirements in scope and the story being closed are `implemented`. Extended requirements retain story coverage |automatic
 |DOD-4 |`CHANGELOG.adoc` names the story or a requirement in scope |automatic
 |DOD-5 |Generated files are current (`sdd_trace.py matrix`) |automatic
 |DOD-6 |No ADR that traces to the scope is still `proposed` |automatic
-|DOD-7 |Architecture and ADRs describe the design as built |manual (`sdd-review`)
+|DOD-7 |Architecture and ADRs describe the design as built. Extended work retains risk and design links |automatic links for extended, manual review
 |===

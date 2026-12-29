@@ -1,10 +1,11 @@
 [#ADR-0002]
 = ADR-0002: Develop spec-anchored from stakeholder needs with ID-based traceability
-:status: accepted
+:status: superseded
 :date: 2026-12-06
 :decision-makers: project maintainers
 
 Status:: {status}
+Superseded by:: TADR-0002 in the https://github.com/drjost/sdd-template/blob/template-v0.3.0/.sdd/template/history.adoc[SDD template history] (template-v0.3.0), drjost, 2026-12-29
 
 == Context and problem statement
 

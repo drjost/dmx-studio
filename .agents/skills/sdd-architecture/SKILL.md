@@ -1,6 +1,6 @@
 ---
 name: sdd-architecture
-description: Design or update the arc42 architecture and record choices as ADRs. Use before a story adds components, interfaces, data stores or technology.
+description: Use for arc42 design changes to components, data or interfaces.
 ---
 
 # Design the architecture
@@ -14,10 +14,12 @@ description: Design or update the arc42 architecture and record choices as ADRs.
    - new interaction or story flow → Runtime view
    - new technology or pattern → Solution strategy + ADR
    - NFR → Quality requirements as a scenario
-3. Reference IDs as cross references (`realises <<FR-003>>`).
+3. Link every extended requirement from the affected design section in
+   `docs/architecture.adoc` (e.g. `realises <<FR-003>>`). Explain the
+   design or why it already meets the requirement. Risk links are separate.
 4. Diagrams: small (≤ 12 nodes) PlantUML or Mermaid blocks, context diagram
    first. Keep the source in the `.adoc` file.
-5. Every choice between real options → `sdd-decision`; link the ADR.
+5. Record material design decisions via `sdd-decision` and link the ADR.
 
 ## Finish
 

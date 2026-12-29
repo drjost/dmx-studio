@@ -6,10 +6,12 @@
     python tools/sdd_check.py --ci      # do not write: fail if generated files are stale
     python tools/sdd_check.py --ready US-003   # definition of ready for a story or requirement
     python tools/sdd_check.py --done US-003 --code   # definition of done, with lint and tests
-    python tools/sdd_check.py --done --code     # ... for every implemented story and requirement
+    python tools/sdd_check.py --done --code     # all implemented items, grouped successes
+    python tools/sdd_check.py --done --verbose  # full details per item
 
 The default run also checks the automatic definition-of-done criteria of
 every story and requirement marked `implemented` (step "done").
+With --done --code the profile runs once for all IDs in this invocation.
 
 Prints one line per step and the full output only for steps that fail, to keep
 agent context small, then a short "next" block: the next workflow steps
@@ -35,7 +37,7 @@ FIX = {
     "validate": "fix the spec findings (skill sdd-verify has a table of fixes)",
     "trace": "fix the trace chain (skill sdd-verify)",
     "lint": "fix the lint findings (`python tools/sdd_profile.py run format` may help)",
-    "test": "fix the failing tests, or the code (never weaken a test)",
+    "test": "check why tests fail (DOR-5). Report expected failures before implementation. Never weaken a test",
     "done": "bring the listed items up to the definition of done (`sdd_check.py --done ID`)",
 }
 
@@ -64,7 +66,10 @@ def next_block(failed: list[str], limit: int = 3) -> list[str]:
     out = [f"fix   {name}: {FIX[name]}" for name in failed]
     code_dirs, test_dirs = tr.profile_dirs(ROOT)
     model = tr.load(ROOT, code_dirs, test_dirs)
-    steps = tr.next_steps(model, ROOT)
+    try:
+        steps = tr.next_steps(model, ROOT)
+    except ValueError as exc:
+        return out + [f"fix   workflow: {exc}"]
     agent = [s for s in steps if s["actor"] != "human"]
     gates = [s for s in steps if s["actor"] == "human"]
     for s in agent[:limit]:
@@ -91,21 +96,48 @@ def steps(ci: bool, code: bool, strict: bool) -> list[tuple[str, list[str]]]:
         ("trace", py + ["tools/sdd_trace.py", "check"] + flag),
     ]
     if code:
-        if (ROOT / ".sdd" / "profile").exists():
-            out += [(s, py + ["tools/sdd_profile.py", "run", s]) for s in ("lint", "test")]
-        else:
-            print("skip   lint/test: no language profile applied (python tools/sdd_profile.py apply NAME)")
+        out.extend(profile_steps())
     return out
 
 
-def gate_report(kind: str, ids: list[str], code: bool) -> int:
+def profile_steps() -> list[tuple[str, list[str]]]:
+    if not (ROOT / ".sdd" / "profile").exists():
+        print("skip   lint/test: no language profile applied (python tools/sdd_init.py --help)")
+        return []
+    return [(s, [sys.executable, "tools/sdd_profile.py", "run", s]) for s in ("lint", "test")]
+
+
+def run_step(name: str, cmd: list[str]) -> bool:
+    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    lines = (r.stdout + r.stderr).strip().splitlines()
+    if r.returncode:
+        print(f"FAIL   {name}: {' '.join(cmd[1:])}")
+        if len(lines) > MAX_LINES:
+            print(f"  ... {len(lines) - MAX_LINES} earlier line(s) cut; full output: python {' '.join(cmd[1:])}")
+            lines = lines[-MAX_LINES:]
+        print("\n".join("  " + x for x in lines))
+    else:
+        print(f"ok     {name}" + (f": {lines[-1]}" if lines else ""))
+    return r.returncode == 0
+
+
+def gate_report(kind: str, ids: list[str], code: bool, verbose: bool = False) -> int:
     """Definition of ready or done (docs/constitution.adoc) for story or requirement IDs."""
     import sdd_validate as v
 
     code_dirs, test_dirs = tr.profile_dirs(ROOT)
     model = tr.load(ROOT, code_dirs, test_dirs)
+    if kind == "done" and not ids:
+        ids = done_candidates(model)
+        if not ids:
+            print("no story or requirement is 'implemented' yet")
+            return 0
+    stale = tr.stale_files(model, ROOT) if kind == "done" else None
+    profile_results: list[tr.Criterion] | None = None
     rep = v.Report()
     v.check_spec(ROOT, rep)
+    compact = kind == "done" and not verbose and len(ids) > 1
+    reminders: dict[str, int] = {}
     failed = 0
     for ident in ids:
         if ident not in model.items:
@@ -113,7 +145,7 @@ def gate_report(kind: str, ids: list[str], code: bool) -> int:
             failed += 1
             continue
         try:
-            crit = tr.readiness(model, ident) if kind == "ready" else tr.doneness(model, ROOT, ident)
+            crit = tr.readiness(model, ident) if kind == "ready" else tr.doneness(model, ROOT, ident, stale=stale)
         except ValueError as e:
             print(e)
             failed += 1
@@ -125,22 +157,40 @@ def gate_report(kind: str, ids: list[str], code: bool) -> int:
         if spec_errors:
             crit.insert(0, tr.Criterion("SPEC", False, "spec validation errors: " + "; ".join(spec_errors)))
         if kind == "done" and code:
-            for n, (name, cmd) in enumerate(steps(False, True, False)[3:], 1):
-                r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
-                crit.insert(n, tr.Criterion("DOD-1", r.returncode == 0, f"{name} passes"))
-        title = "Definition of ready" if kind == "ready" else "Definition of done"
-        print(f"{title} for {ident} (scope: {', '.join(sorted(scope, key=tr._sort_key))})")
-        print("\n".join("  " + str(c) for c in crit))
-        bad = [c.id for c in crit if c.ok is False]
-        manual = [c.id for c in crit if c.ok is None]
-        verdict = "not met: " + ", ".join(bad) if bad else "met (automatic criteria)"
-        print(f"  => {verdict}; confirm manually: {', '.join(manual)}")
+            if profile_results is None:
+                profile_results = [tr.Criterion("DOD-1", run_step(name, cmd), f"{name} passes")
+                                   for name, cmd in profile_steps()]
+            crit[1:1] = profile_results
+        bad = list(dict.fromkeys(c.id for c in crit if c.ok is False))
+        if compact:
+            for c in crit:
+                if c.ok is None:
+                    key = f"{c.id} {c.text}"
+                    reminders[key] = reminders.get(key, 0) + 1
+                elif not c.ok:
+                    print(f"{ident} {c.id} {c.text}")
+            if bad:
+                print(f"{ident} not met: {', '.join(bad)}")
+        else:
+            title = "Definition of ready" if kind == "ready" else "Definition of done"
+            print(f"{title} for {ident} (scope: {', '.join(sorted(scope, key=tr._sort_key))})")
+            print("\n".join("  " + str(c) for c in crit))
+            manual = [c.id for c in crit if c.ok is None]
+            verdict = "not met: " + ", ".join(bad) if bad else "met (automatic criteria)"
+            print(f"  => {verdict}; confirm manually: {', '.join(manual)}")
         failed += bool(bad)
+    if compact:
+        print(f"DONE {len(ids) - failed}/{len(ids)} automatic criteria met, {failed} failed")
+        for reminder, count in reminders.items():
+            print(f"Manual ({count}): {reminder}")
+        if not profile_results:
+            print("Lint/tests not run")
     return 1 if failed else 0
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--verbose", action="store_true", help="show all criteria per ID with --done")
     ap.add_argument("--ci", action="store_true", help="check generated files instead of writing them")
     ap.add_argument("--code", action="store_true", help="also run the profile's lint and test commands")
     ap.add_argument("--strict", action="store_true", help="treat warnings as errors")
@@ -152,26 +202,11 @@ def main(argv: list[str] | None = None) -> int:
     if a.ready:
         return gate_report("ready", a.ready, a.code)
     if a.done is not None:
-        if not a.done:
-            code_dirs, test_dirs = tr.profile_dirs(ROOT)
-            a.done = done_candidates(tr.load(ROOT, code_dirs, test_dirs))
-            if not a.done:
-                print("no story or requirement is 'implemented' yet")
-                return 0
-        return gate_report("done", a.done, a.code)
+        return gate_report("done", a.done, a.code, a.verbose)
     failed = []
     for name, cmd in steps(a.ci, a.code, a.strict):
-        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
-        lines = (r.stdout + r.stderr).strip().splitlines()
-        if r.returncode:
+        if not run_step(name, cmd):
             failed.append(name)
-            print(f"FAIL   {name}: {' '.join(cmd[1:])}")
-            if len(lines) > MAX_LINES:
-                print(f"  ... {len(lines) - MAX_LINES} earlier line(s) cut; full output: python {' '.join(cmd[1:])}")
-                lines = lines[-MAX_LINES:]
-            print("\n".join("  " + x for x in lines))
-        else:
-            print(f"ok     {name}" + (f": {lines[-1]}" if lines else ""))
     ok, lines = done_sweep()
     if ok:
         print(f"ok     done: {lines[0]}")

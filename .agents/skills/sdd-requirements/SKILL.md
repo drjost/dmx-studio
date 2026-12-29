@@ -1,6 +1,6 @@
 ---
 name: sdd-requirements
-description: Derive FR (EARS) and NFR (ISO 25010) from approved needs. Use when asked for requirements or when a change affects what the system shall do.
+description: Use to derive EARS and quality requirements from approved needs.
 ---
 
 # Write requirements
@@ -13,23 +13,24 @@ description: Derive FR (EARS) and NFR (ISO 25010) from approved needs. Use when 
      [references/iso25010.md](references/iso25010.md) when choosing it.
 3. Write items with free IDs (`python tools/sdd_trace.py next-id FR`); copy
    the format from [assets/items.adoc](assets/items.adoc).
-4. Anything unclear becomes a question item in `docs/spec/questions.adoc`
-   (`Status:: open`, `Traces to::` the item, `Asked::`) instead of a guess;
-   copy the format from `../sdd-clarify/assets/question.adoc`.
-5. Validation loop: run `python tools/sdd_validate.py spec`, fix every
-   finding, repeat until clean.
-6. A requirement becomes `approved` only when the person agrees, no question
-   is open and a test exists; then add `Approved by:: <name>, <YYYY-MM-DD>` with the person's name.
+4. Use the process chosen by `sdd-orchestrate` or the person. On drafts,
+   record `Process:: minimal` or `Process:: extended` below the status.
+   Omit the field for standard. Review the selection if scope changes.
+5. Send product ambiguities to `sdd-clarify`, design trade-offs to
+   `sdd-decision`. Apply established conventions for routine details.
+6. After validation, tests and clarification, group eligible IDs for
+   explicit approval. Record `Approved by:: <name>, <YYYY-MM-DD>` only
+   for IDs the person approved. Delegates hand off to the orchestrator.
 
 ## Finish
 
 Run `python tools/sdd_check.py` and report as in AGENTS.md *Finish*. Usual next step:
-`sdd-clarify` if questions are open, otherwise `sdd-stories`. Name NFRs still without a number.
+`sdd-clarify` for open questions. Follow `next` for stories, reviews or tests.
 
 ## Gotchas
 
 - "The system shall support X" is not testable: say what happens.
 - Design is not a requirement ("using Redis") unless it is a real constraint;
   then trace it to the need that imposes it.
-- Changing an approved requirement: set `Status:: obsolete`, add a new ID that
-  traces to the same need, explain it in an ADR (`sdd-change` does this).
+- Use `sdd-change` before editing approved behaviour. Keep the current
+  item active until its successor takes over.

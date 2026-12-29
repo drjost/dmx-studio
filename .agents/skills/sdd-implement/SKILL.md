@@ -1,32 +1,44 @@
 ---
 name: sdd-implement
-description: Implement approved, ready requirements until their tests pass, with @req markers. Use when asked to implement or code a feature here.
+description: Use to implement approved requirements after red tests.
 ---
 
 # Implement
 
-Definition of ready: run `python tools/sdd_check.py --ready <US or FR ID>`.
+Check `python tools/sdd_check.py --ready <ID>` for the whole story or
+standalone requirement. Reuse an identical verified readiness check.
 If a criterion fails, stop and tell the person which one and which skill
 fixes it. Confirm the manual ones yourself: the tests fail for the missing
-behaviour (`python tools/sdd_profile.py run test`), and risks and
-architecture were considered if the story adds components or data.
+behaviour (use the tests-phase evidence or rerun if unavailable). Verify
+risk and design assessments for extended work and any relevant changes.
+
+Use the assigned model and committed tester baseline.
+Preserve tests, spec, tooling and configuration. Commit production changes
+separately after `python tools/sdd_quality.py guard <baseline>` passes.
+Only the orchestrator completes steps 6–8.
 
 Steps:
-1. Read the story and the relevant *Building block view* section only.
+1. Read `python tools/sdd_context.py <ID> --skill implement` and check any unlinked constraints.
 2. Write the smallest code that makes the failing tests pass. Follow the
    architecture; if it does not fit, stop and use `sdd-architecture` first.
 3. Mark implementing functions or classes once: `@req FR-012` in a comment.
-4. Loop until green: `python tools/sdd_profile.py run format`, `run lint`, `run test`.
-5. Set the requirements to `Status:: implemented`, then run `sdd-verify`.
-6. Add a line under *Unreleased* in `CHANGELOG.adoc` that names the story or
+4. Iterate with focused tests. Format before running
+   `python tools/sdd_check.py --code` once on the final code. Fix failures
+   and repeat after changes.
+5. If delegated as implementer, hand off here with the IDs, checks and
+   proposed changelog entry. The orchestrator completes steps 6–8.
+6. Set completed requirements to `Status:: implemented`. Update the story
+   once all its requirements and acceptance criteria are satisfied (DOD-3).
+7. Add a line under *Unreleased* in `CHANGELOG.adoc` that names the story or
    requirement IDs.
-7. Definition of done: `python tools/sdd_check.py --done <ID> --code`; fix
-   until it says *met*, and name the manual criterion (DOD-7) in your answer.
+8. Refresh generated files and spec checks with `python tools/sdd_check.py`.
+   Confirm all completed IDs with `python tools/sdd_check.py --done <IDs>`
+   and report the manual review (DOD-7). Use `sdd-verify` for findings.
 
 ## Finish
 
-Run `python tools/sdd_check.py --code` and report as in AGENTS.md *Finish*. Usual next step:
-`sdd-verify`, then `sdd-review` and a pull request; the merge is the person's gate.
+Report the checks above per AGENTS.md *Finish*. Continue with `sdd-review`
+and a pull request. A person approves the merge.
 
 ## Gotchas
 

@@ -1,3 +1,4 @@
+// Optional on either draft below the status: Process:: minimal or Process:: extended. Default: standard.
 // Functional requirement, under == Functional requirements (EARS: references/ears.md).
 [#FR-001]
 === FR-001: Export report as CSV

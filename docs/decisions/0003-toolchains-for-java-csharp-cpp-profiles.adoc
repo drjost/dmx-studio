@@ -1,10 +1,11 @@
 [#ADR-0003]
 = ADR-0003: Use Maven, .NET 10 with Microsoft.Testing.Platform, and CMake with GoogleTest for the Java, C# and C/C++ profiles
-:status: accepted
+:status: superseded
 :date: 2026-12-06
 :decision-makers: project maintainers
 
 Status:: {status}
+Superseded by:: TADR-0003 in the https://github.com/drjost/sdd-template/blob/template-v0.3.0/.sdd/template/history.adoc[SDD template history] (template-v0.3.0), drjost, 2026-12-29
 Traces to:: <<ADR-0002>>
 
 == Context and problem statement

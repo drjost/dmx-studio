@@ -27,3 +27,15 @@ verification. A person reviews every change to `docs/spec/` and
 
 Process details: link:docs/process.adoc[process], rules:
 link:docs/constitution.adoc[constitution].
+
+== Template baseline
+
+dmx-studio began as a copy of the
+link:https://github.com/drjost/sdd-template[SDD template] and ports its
+releases by hand. `.sdd/template-version` names the template release whose
+process and tools were last ported; read it with
+`python tools/sdd_release.py template-version`. Change it only in the pull
+request that ports a template release, to that release's version. Do not
+run `template-bump` here and do not create `template-v*` tags: those belong
+to the template repository. Application releases keep their own `vX.Y.Z`
+tags (`sdd-release`).

@@ -9,6 +9,7 @@ Checks the *quality* of the specification, where sdd_trace.py checks its
            form and acceptance criteria, open questions blocking approval,
            a person named in 'Approved by' / ADR decision-makers,
            AsciiDoc anchors, and every cross reference pointing to an anchor
+  template baseline version and empty starting state (explicit check or upstream only)
   skills   agent skills against the Agent Skills specification (agentskills.io),
            token budgets, a model tier for every skill and role
   render   AsciiDoc build of docs/index.adoc with warnings as errors
@@ -52,7 +53,6 @@ WEAK = re.compile(r"\b(should|may|might|could|can|will|must)\b", re.I)
 GWT = tr.GWT_RE
 STORY = re.compile(r"\bas an?\b.*\bi want\b.*\bso that\b", re.I | re.S)
 GATED = ("NEED", "FR", "NFR")
-APPROVER = tr.APPROVER_RE
 OPEN_Q = re.compile(r"^\s*[*-]\s*(Q-\d+)\b[^(]*\(([^)]*)\)")
 ANCHOR = re.compile(r"^\[(?:#|\[)([A-Z]+-\d+)")
 ANY_ANCHOR = re.compile(r"\[#([\w-]+)[\].,]|\[\[([\w-]+)[\],]")
@@ -113,6 +113,8 @@ def check_spec(root: Path, rep: Report) -> None:
             continue
         if not it.title:
             rep.error(where, "missing title after the ID")
+        if "process" in it.fields and (it.prefix not in tr.REQ_PREFIXES or it.process not in tr.PROCESSES):
+            rep.error(where, "Process must be minimal, standard or extended on an FR/NFR")
         if it.prefix in tr.REQ_PREFIXES:
             if not text:
                 rep.error(where, "no requirement sentence")
@@ -151,8 +153,8 @@ def check_spec(root: Path, rep: Report) -> None:
                 rep.error(where, f"is '{status}' but still contains a placeholder (TBD, TODO, <...>)")
             if it.id in open_q:
                 rep.error(where, f"is '{status}' but has open question(s) {', '.join(open_q[it.id])}")
-            if it.prefix in GATED and not APPROVER.search(it.fields.get("approved by", "")):
-                rep.error(where, f"is '{status}' but has no 'Approved by:: <name>, <YYYY-MM-DD>' (a person's gate)")
+            if it.prefix in GATED and not it.approved:
+                rep.error(where, f"is '{status}' but needs a valid 'Approved by:: <name>, <YYYY-MM-DD>'")
         if it.prefix == "ADR" and status == "accepted":
             who = it.fields.get("decision-makers", "")
             if not who.strip() or "<" in who:
@@ -200,7 +202,7 @@ def _frontmatter(text: str) -> tuple[dict[str, str], int] | None:
     return data, m.group(0).count("\n")
 
 
-# Token budgets (docs/process.adoc, ADR-0008); about 4 characters per token.
+# Token budgets (docs/process.adoc, TADR-0008); about 4 characters per token.
 BUDGET_AGENTS_MD = 2400
 BUDGET_DESCRIPTION = 200
 BUDGET_SKILL_MD = 4000
@@ -229,6 +231,10 @@ def check_models(root: Path, rep: Report) -> None:
     cfg = tr.load_config(root)
     if not cfg:
         return
+    try:
+        tr.model_profile(cfg)
+    except ValueError as exc:
+        rep.error(tr.WORKFLOW, str(exc))
     skills = {p.parent.name for d in SKILL_DIRS for p in (root / d).glob("*/SKILL.md")}
     roles = {p.stem.removeprefix("sdd-") for p in (root / ROLE_DIR).glob("*.md")}
     for table, names, allowed in (("skills", skills, (*tr.TIERS, tr.BY_TASK)), ("roles", roles, tr.TIERS)):
@@ -243,7 +249,7 @@ def check_models(root: Path, rep: Report) -> None:
                 rep.error(where, f"unknown tier '{tier}' for '{name}' (one of: {', '.join(allowed)})")
     for tool, models in cfg.get("models", {}).items():
         where = f"{tr.WORKFLOW} [models.{tool}]"
-        missing = [t for t in tr.TIERS if not str(models.get(t, "")).strip()]
+        missing = [t for t in tr.TIERS if not isinstance(models.get(t), str) or not models[t].strip()]
         if missing:
             rep.error(where, f"no model name for {', '.join(missing)}; name all tiers or remove the table")
         extra = sorted(set(models) - set(tr.TIERS))
@@ -339,20 +345,35 @@ def check_render(root: Path, rep: Report, required: bool) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("checks", nargs="*", help="spec, skills, render (default: all)")
+    ap.add_argument("checks", nargs="*", help="spec, skills, template, render (default: all)")
     ap.add_argument("--root", default=".")
     ap.add_argument("--strict", action="store_true", help="treat warnings as errors")
     ap.add_argument("--require-render", action="store_true", help="fail if asciidoctor is missing")
     a = ap.parse_args(argv)
     root = Path(a.root).resolve()
-    checks = a.checks or ["spec", "skills", "render"]
-    unknown = set(checks) - {"spec", "skills", "render"}
+    checks = a.checks or ["spec", "skills", "template", "render"]
+    unknown = set(checks) - {"spec", "skills", "template", "render"}
     if unknown:
         ap.error(f"unknown check(s): {', '.join(sorted(unknown))}")
     rep = Report()
     if "spec" in checks:
         check_spec(root, rep)
         check_xrefs(root, rep)
+    if "template" in checks:
+        import sdd_release as release
+
+        try:
+            release.template_version(root)
+            upstream = (root / ".sdd/template").is_dir() and not (root / ".sdd/profile").exists()
+            if a.checks or upstream:
+                import sdd_init as init
+
+                for problem in init.empty_errors(root):
+                    rep.error("template", problem)
+                if (root / init.BUNDLE).is_dir():
+                    init.verify(root)
+        except (OSError, ValueError) as exc:
+            rep.error(str(release.TEMPLATE_VERSION), str(exc))
     if "skills" in checks:
         check_skills(root, rep)
     if "render" in checks:

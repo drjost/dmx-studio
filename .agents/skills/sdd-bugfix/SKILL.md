@@ -1,27 +1,34 @@
 ---
 name: sdd-bugfix
-description: Fix a bug - find the violated requirement, failing regression test, fix, definition of done. Use when a bug or failing behaviour is reported.
+description: Use for regressions against implemented requirements.
 ---
 
 # Fix a bug
 
 1. Reproduce it. Note the exact steps and expected versus actual result.
 2. Find the requirement it violates (search spec and `@req` markers).
-   - Found: the bug is a deviation from the spec.
+   - Found: retain the ID and its process. For a local regression use
+     the minimal workflow without drafting a new story. Check critical
+     impacts with `sdd-risk` and `sdd-architecture`.
    - Not found: the spec has a gap. Add a requirement via `sdd-requirements`
      (fast lane) and have the person approve it.
    - The spec itself is wrong: use `sdd-change`.
-3. Write a regression test marked with the requirement ID; it must fail.
-4. Fix with the smallest change; the test must pass, others stay green.
-5. Add a *Fixed* line with the requirement ID to `CHANGELOG.adoc` under
+3. Have an independent tester reproduce the failure with a marked regression
+   test. Commit the approved baseline and select a tier via `sdd-orchestrate`.
+   Read `python tools/sdd_context.py <ID> --skill bugfix`.
+4. Make the smallest fix. Run `python tools/sdd_check.py --code` once
+   on the final code. Confirm the regression and existing tests pass.
+5. Run `python tools/sdd_quality.py guard <baseline>`, commit code separately
+   and hand off the passing fix, ID and suggested changelog
+   entry to the orchestrator, who completes steps 6 and 7.
+6. Add a *Fixed* line with the requirement ID to `CHANGELOG.adoc` under
    *Unreleased*.
-6. Definition of done: `python tools/sdd_check.py --done <requirement ID> --code`
-   must say *met*; fix what it reports.
+7. Refresh the spec check with `python tools/sdd_check.py`. Confirm
+   `python tools/sdd_check.py --done <requirement ID>` says *met*.
 
 ## Finish
 
-Run `python tools/sdd_check.py --code` and report as in AGENTS.md *Finish*. Usual next step:
-`sdd-review`; suggest a check or rule if the same kind of bug can recur.
+Report the checks above per AGENTS.md *Finish*. Continue with `sdd-review`.
 
 ## Gotchas
 

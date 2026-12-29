@@ -17,7 +17,7 @@ lightweight form. Each phase produces one artefact and has one skill.
 |8 |Implementation |source code |`sdd-implement` |–
 |9 |Verification and review |CI, pull request |`sdd-verify`, `sdd-review` |–
 |10 |Release |`CHANGELOG.adoc`, optional short notes `releases/X.Y.Z.md`, tag |`sdd-release` |SemVer, Keep a Changelog
-|– |Any decision |`decisions/NNNN-*.adoc` |`sdd-decision` |MADR 4 structure
+|– |Material decision |`decisions/NNNN-*.adoc` |`sdd-decision` |MADR 4 structure
 |– |Change request |impact analysis |`sdd-change` |–
 |– |Bug |regression test, fix |`sdd-bugfix` |–
 |– |Status question |summary |`sdd-status` |–
@@ -27,31 +27,111 @@ lightweight form. Each phase produces one artefact and has one skill.
 == Gates
 
 Needs → requirements:: needs reviewed with the stakeholders.
-Story → implementation:: definition of ready met (`sdd_check.py --ready <ID>`).
-Story → done:: definition of done met (`sdd_check.py --done <ID> --code`).
+Story or standalone requirement → implementation:: definition of ready met (`sdd_check.py --ready <ID>`).
+Completion:: definition of done met for all affected items, including manual checks.
 Requirement → approved:: passes `sdd_validate.py`, no open questions, a test exists;
 the person who approves is named in `Approved by::` with the date.
 Pull request → merge:: CI green (lint, tests, spec validation, trace check,
 generated files current) and a human review of the spec changes.
 
+[#process-variants]
+== Select the process for a change
+
+The orchestrator checks the following rows in order. State the selection
+and reason in one sentence. A person can override the selection. Reassess
+when the scope changes. Keep tests first, traceability, human approvals
+and review in every variant (TADR-0011).
+
+[cols="1,3,4",options="header"]
+|===
+|Process |When to use it |Required work
+|`extended`
+|Architecture change, new trust boundary, sensitive data, migration or critical behaviour
+|Create or reuse a story for every affected FR and NFR. Run both `sdd-risk` and `sdd-architecture`.
+|`minimal`
+|A local regression or one small change under an existing approved need, without a new interface or material risk
+|Keep the existing requirement for a regression. A standalone FR can use its test as acceptance evidence. Retain the criteria of linked stories.
+|`standard`
+|Other features, or uncertainty about the size of the change
+|Each FR needs a story with Given/When/Then criteria. A standalone NFR can be tested directly. Assess risks and update architecture where relevant.
+|===
+
+On new or draft requirements, add `Process:: minimal` or `Process:: extended`
+below the status. Omitting the field selects `standard`. The selection
+applies per requirement, so a change can share a story with existing work.
+Keep every linked requirement's obligations. For a fix to unchanged approved
+behaviour, retain the original ID, process and evidence. Record any extra
+review in the pull request. Never downgrade an approved item to bypass a gate.
+
+For extended work, link each requirement in `docs/architecture.adoc` from
+both *Risks and technical debt* and a design section such as *Building block
+view*. Use a cross reference such as `<<FR-003>>` in the actual assessment
+and design text. If no material risk remains, explain why. The tools check
+for links and a reviewer checks the substance. Missing links appear under
+`risk` or `architecture` in `sdd_trace.py next`.
+
 == Fast lane
 
-A small change to an existing requirement (bug fix, wording, threshold) may
-start at phase 2 with `sdd-change` or `sdd-bugfix`: update the requirement,
-its tests and code in one pull request. It still needs an ID, a test and, if
-a choice was made, an ADR.
+For a small change, keep the impact summary, tests and implementation in
+one pull request. Choose the starting point by comparing the requested
+behaviour with the current requirement.
+
+[cols="2,3",options="header"]
+|===
+|Situation |Action
+|Code violates the existing requirement
+|Keep the ID. Reproduce the defect with a failing regression test (`sdd-bugfix`).
+|Draft wording or scope changes
+|Edit the draft and its tests in place. Resolve questions before approval.
+|Approved or implemented behaviour changes, including a limit or threshold
+|Use `sdd-change` and the replacement steps below. The usual gates still apply.
+|===
 
 == Change control
 
-Requirements are never deleted or renumbered. Set `Status:: obsolete` and add
-a new one. Changes to approved requirements are explained in the pull request
-and, if they change the design, in an ADR.
+. Run `python tools/sdd_trace.py impact <old-ID>` before editing. Review
+dependent stories, tests, code and decisions. Check shared requirements
+and unmarked callers separately.
+. Keep the existing behaviour covered while the new requirement is a
+draft. Give the replacement a fresh ID, link it to the need and explain
+the change in an ADR tracing to both IDs. Prepare successor stories and
+failing tests. Resolve questions and obtain human approval before coding.
+. Switch behaviour, tests and markers together. Mark superseded items
+`obsolete` and retain their IDs and history. Check both impact reports
+against the original list. Record the mapping and verification in the
+pull request. Run the done check on completed successors.
+
+For example, a report changing from CSV to JSON gets a new requirement.
+If the old story also specified a download size limit, the successor
+story must keep that link and its tests unless the limit changes too.
+If the report already promised JSON but returned CSV, keep the ID and
+fix the defect.
 
 == Roles of people and agents
 
-Agents draft, check and implement. People approve: needs, the move of a
-requirement to `approved`, ADRs that change scope or architecture, merges
-and releases.
+Agents draft, check and implement. People approve needs, requirements,
+ADRs, new dependencies, merges and releases. Use `Name, YYYY-MM-DD`
+for `Approved by::` and `Answered by::`. Validation checks the format and
+calendar date. A reviewer verifies who gave the answer or approval.
+
+[cols="2,3,3",options="header"]
+|===
+|Situation |Example |Action
+|Missing product rule |Which timezone defines a reporting day?
+|Log a Q item linked to the affected draft before asking. Group up to five related questions, ordered by impact.
+|Architecture or scope trade-off |Where should reports be stored?
+|Use a proposed ADR and request a decision. Link a separate Q item only if a product rule is missing.
+|Routine technical detail |Name a private helper
+|Follow local conventions autonomously within the approved design.
+|Coordination |Which branch should receive the change?
+|Keep the exchange in chat.
+|Approval |Approve three draft requirements
+|Group eligible IDs in one request. Record only explicit approvals on the named items with person and date. A partial reply leaves the other gates open.
+|===
+
+Capture initial stakeholder input directly in draft needs. Clarify remaining
+ambiguities with Q items. A factual answer alone never grants approval.
+Keep historical questions and decisions when replacing approved behaviour.
 
 == Orchestration
 
@@ -60,30 +140,44 @@ role, human gates and whether open items may be worked on in parallel.
 `python tools/sdd_trace.py next` derives the open work from the spec, the
 `@req` markers and the open questions (`Q-` items), and prints it in that order. The
 `sdd-orchestrate` skill runs it in a loop: it runs or delegates the next
-agent step, collects a hand-off note, runs `sdd_check.py`, commits, and
-stops at every human gate (see <<ADR-0005>>).
+agent step, checks its hand-off note and runs `sdd_check.py`. Only the tests
+phase may hand off expected failures of new tests for missing behaviour
+(DOR-5). After delegated implementation the orchestrator verifies the
+behaviour, updates statuses and changelog and checks the definition of done.
+A human gate blocks work that depends on it (see TADR-0005).
 
-Question log:: every question put to a person is a `Q-` item in
-`docs/spec/questions.adoc`, logged before it is asked and completed with
-the answer, who gave it, the date and where it was applied. Questions are
-never deleted (see <<ADR-0006>>).
+Verification:: Run `python tools/sdd_check.py --code` once after code or test
+changes. Use `--done US-003 FR-007` for item details on that same state. A
+standalone `--done --code` shares one lint and test run across all implemented
+items. Recheck after changes to code, tests, dependencies or configuration.
+After documentation-only edits, refresh the spec checks. Never reuse
+results across different branches or unverified hand-offs.
+
+Question log:: record specification questions in `docs/spec/questions.adoc`
+and complete them with the answer, person, date and where it was applied.
+Preserve old IDs (TADR-0006, TADR-0011).
 
 Roles:: specifier (needs, requirements, clarification, stories), architect
 (risks, architecture, decisions), tester (tests first), implementer
 (code, bug fixes), reviewer (verification, review, status). Definitions in
 `.agents/roles/`.
 Parallel work:: one unit per user story, one branch (or worktree) per unit.
+Before assigning implementation, `next` checks the automatic ready
+criteria for the whole story. If several stories share a requirement, it
+assigns that requirement once, to the first ready story in ID order.
 IDs and ADR numbers are assigned by the orchestrator before the fan-out;
 generated files are regenerated after each merge, never merged by hand.
 Hand-off notes:: each delegated step ends with a short note (result,
 changed files, item statuses, checks, decisions, open questions). Lasting
 results belong in the spec and ADRs, not in the notes.
 
-Model tiers:: each skill has a tier (`light`, `standard`, `strong`) in
+Model tiers:: each skill has a base tier (`light`, `standard`, `strong`) in
 `.sdd/workflow.toml`; implementation and bug fixes get theirs per task. Model
-names appear only in that file, one table per tool, so any vendor fits. If
+names are configured there, one table per tool. If
 gaps remain after one rework, the next tier takes over (see <<ADR-0081>>).
-The person picks the model of the orchestrating session.
+Use a Strong orchestrator. Follow the link:quality.adoc[quality guide]
+for profile floors, isolated implementation commits, independent review
+and optional measurements (TADR-0012).
 
 == Where things are
 
@@ -93,7 +187,7 @@ The person picks the model of the orchestrating session.
 |Rules, quality targets, definitions of ready and done |`docs/constitution.adoc`
 |Stakeholders (STK), needs (NEED) |`docs/spec/stakeholders.adoc`
 |Requirements (FR, NFR) |`docs/spec/requirements.adoc`
-|Questions to people and their answers (Q) |`docs/spec/questions.adoc`
+|Product questions and answers (Q) |`docs/spec/questions.adoc`
 |User stories (US) |`docs/spec/stories/US-NNN-*.adoc`
 |Architecture (arc42), risks |`docs/architecture.adoc`
 |Decisions (ADR) |`docs/decisions/NNNN-*.adoc`
@@ -109,7 +203,8 @@ The person picks the model of the orchestrating session.
 python tools/sdd_check.py                      # matrix + validator + trace check + done
 python tools/sdd_check.py --code               # ... plus profile lint and test
 python tools/sdd_check.py --ready US-003       # definition of ready
-python tools/sdd_check.py --done US-003 --code # definition of done (no ID: all implemented)
+python tools/sdd_check.py --done US-003 FR-007 # details for an already tested state
+python tools/sdd_check.py --done --code        # standalone batch with one lint and test run
 python tools/sdd_trace.py next                 # open work per phase, human gates
 python tools/sdd_trace.py list FR --status draft  # IDs, status, title
 python tools/sdd_trace.py show FR-012 --brief  # one item with its links
@@ -122,8 +217,37 @@ python tools/sdd_docs.py                       # build/docs/specification.html
 
 == Token budget
 
-Agents load `AGENTS.md` and every skill description in each session, and
-read tool output into their context. Budgets, checked by
+Use `python tools/sdd_trace.py next --first --json` for one complete agent
+unit and all human gates. `--limit N` bounds agent units across phases.
+`remaining` on the last included agent step counts omitted units.
+Omit limits for full scope. Check independence before parallel work.
+`summary` counts active items, missing links and requirements with open
+questions on the requirement, story or parent need. Evidence
+counts include active manual cases and say nothing about test outcomes.
+
+Run `python tools/sdd_context.py US-012 --skill implement` for a story
+or standalone FR/NFR. Use `tests`, `review` or `bugfix` for those tasks.
+Read the original requirements and criteria, linked needs, questions,
+manual tests, ADRs and linked architecture sections in the output.
+Code paths are omitted for test design. The tool follows explicit links.
+Check global constraints, indirect dependencies, unlinked changes and
+included files separately. Never decide from a truncated `show --brief`.
+Pass IDs and revision references into fresh contexts. Preserve evidence
+in the review record and link it from short hand-offs.
+
+Multi-item `--done` runs every check, reports failures and groups manual
+reminders. Use `--verbose` for every criterion. Single-item reports retain
+full detail. Add `--code` when actual lint and test execution is required.
+
+CI runs `python tools/sdd_tokens.py check` (TADR-0013). It estimates common
+inputs from UTF-8 bytes divided by 3.5, rounded up. This proxy suits the
+English template and can undercount other content. For a tokenizer-specific
+comparison, use `--encoding o200k_base` with an optional installed
+`tiktoken` and its encoding data (first use may download the vocabulary).
+Only the deterministic estimate gates CI. Consult `docs/quality.adoc`
+for recording actual usage.
+
+Per-file limits remain in
 `python tools/sdd_validate.py skills` (about 4 characters per token):
 
 * `AGENTS.md`: at most 2,400 characters (~600 tokens)

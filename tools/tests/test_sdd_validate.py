@@ -51,6 +51,13 @@ class ValidateTest(unittest.TestCase):
     def test_good_requirement_is_clean(self):
         self.assertEqual(self.spec(GOOD), [])
 
+    def test_process_only_accepts_known_variants_on_requirements(self):
+        for process in ("minimal", "standard", "extended"):
+            self.assertEqual(self.spec(GOOD.replace("Status:: draft", f"Status:: draft\nProcess:: {process}")), [])
+        for bad in (GOOD.replace("Status:: draft", "Status:: draft\nProcess:: light"),
+                    GOOD.replace("Status:: approved", "Status:: approved\nProcess:: minimal")):
+            self.assertTrue(any(level == "error" and "Process" in text for level, text in self.spec(bad)))
+
     def test_missing_shall_and_vague_words(self):
         out = self.spec(GOOD.replace("the system shall return a CSV file", "the system returns a fast CSV file"))
         self.assertIn("error", [lvl for lvl, _ in out])
@@ -79,6 +86,12 @@ class ValidateTest(unittest.TestCase):
     def test_approval_needs_a_person(self):
         out = self.spec(GOOD.replace("Status:: draft", "Status:: approved"))
         self.assertTrue(any(lvl == "error" and "Approved by" in m for lvl, m in out))
+
+    def test_approval_rejects_placeholder_names_and_invalid_dates(self):
+        for who in ("<name>, 2026-12-01", "Dana, 2026-02-29", "Dana, 2026-12-01 pending"):
+            with self.subTest(who=who):
+                findings = self.spec(GOOD.replace("Dana Example, 2026-12-01", who))
+                self.assertTrue(any(level == "error" and "Approved by" in msg for level, msg in findings))
 
     def test_legacy_question_line_warns(self):
         out = self.spec(GOOD + "\n== Open questions\n\n* Q-001 (FR-001): Which separator?\n")

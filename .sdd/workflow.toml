@@ -12,15 +12,16 @@
 # end of this file.
 #
 # Reorder or remove phases to fit the project; record the change as an ADR.
-# Risk, architecture, review and release have no automatic detection: the
-# orchestrator runs them when a story adds components or when asked.
+# Per FR/NFR, Process:: defaults to standard. Extended schedules risk and
+# architecture for missing links. The orchestrator also assesses impact
+# on smaller changes and handles review and release (TADR-0011).
 
 [[phase]]
 id = "init"
 actor = "agent"
 skill = "sdd-init"
 role = "specifier"
-action = "choose a language profile and fill the constitution"
+action = "initialise the project, profile, owners and constitution"
 
 [[phase]]
 id = "stakeholders"
@@ -53,7 +54,21 @@ id = "stories"
 actor = "agent"
 skill = "sdd-stories"
 role = "specifier"
-action = "write user stories for the functional requirements"
+action = "write stories for standard FRs and extended requirements"
+
+[[phase]]
+id = "risk"
+actor = "agent"
+skill = "sdd-risk"
+role = "architect"
+action = "link each extended requirement from Risks and technical debt"
+
+[[phase]]
+id = "architecture"
+actor = "agent"
+skill = "sdd-architecture"
+role = "architect"
+action = "link the design for each extended requirement in architecture.adoc"
 
 [[phase]]
 id = "tests"
@@ -96,6 +111,10 @@ action = "bring items up to the definition of done (sdd_check.py --done ID)"
 #             .agents/skills/sdd-orchestrate/references/models.md
 # Show the result: python tools/sdd_skills.py models
 
+[model_policy]
+profile = "balanced"  # economy | balanced | quality
+
+# Base assignments. The profile and risk can raise them (TADR-0012).
 [skills]
 sdd-stakeholders = "strong"
 sdd-requirements = "strong"
@@ -107,12 +126,12 @@ sdd-decision = "strong"
 sdd-review = "strong"
 sdd-stories = "standard"
 sdd-tests = "standard"
-sdd-orchestrate = "standard"  # recommendation: the person picks the session's model
+sdd-orchestrate = "strong"  # recommendation: the person picks the session's model
 sdd-implement = "by-task"
 sdd-bugfix = "by-task"
 sdd-init = "light"
 sdd-verify = "light"
-sdd-release = "light"
+sdd-release = "standard"
 sdd-status = "light"
 
 # Fallback tier per role, written into the tool's agent files by
@@ -124,16 +143,34 @@ tester = "standard"
 implementer = "standard"
 reviewer = "strong"
 
-# Model names, one table per tool: all three tiers or no table. Without a
-# table the tool uses its own default. Run `sync` after a change.
+# Model names, one table per tool: all three tiers or no table. If absent,
+# verify a suitable session manually. Run `sync` after a change.
 [models.claude]
 light = "haiku"
 standard = "sonnet"
 strong = "opus"
 
-# GitHub's reference does not list the accepted names, so there is no default.
-# Take them from the model picker of your Copilot plan:
-# [models.copilot]
-# light = "..."
-# standard = "..."
-# strong = "..."
+# Confirm model availability in the selected client and account before use.
+# dmx-studio runs Codex CLI for implementation with sol; astra costs about
+# twice as much and is reserved for the strong tier. Always pass -m.
+[models.codex]
+light = "gpt-6-sol"
+standard = "gpt-6-sol"
+strong = "gpt-6.3-astra"
+
+[models.copilot]
+light = "GPT-6.1 Terra"
+standard = "Claude Sonnet 5.6"
+strong = "Claude Opus 5.6"
+
+[models.gemini]
+light = "gemini-helium"
+standard = "gemini-4-neon"
+strong = "gemini-4-carbon"
+
+# dmx-studio: trace rules added by the SDD template 0.2.0 that existing data
+# does not meet yet (answers with a note after the date, active items and
+# tests that still name obsolete items). They report warnings until the data
+# is migrated; then remove the entry. Older rules stay errors.
+[checks]
+warn_only = ["obsolete-parent", "obsolete-marker", "signoff-format"]
