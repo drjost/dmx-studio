@@ -166,8 +166,10 @@ jobs:
       - name: Install Asciidoctor
         run: sudo gem install asciidoctor asciidoctor-pdf --no-document
       # The section is AsciiDoc; GitHub shows the notes as Markdown.
+      # pipefail: a missing section must stop the release, not empty the notes.
       - name: Release notes from CHANGELOG.adoc
         run: |
+          set -o pipefail
           python tools/sdd_release.py section "${GITHUB_REF_NAME#v}" \
             | sed -E 's/^=== /### /' > release-notes.md
       - name: Build specification
