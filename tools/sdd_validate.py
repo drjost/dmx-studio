@@ -202,7 +202,7 @@ def _frontmatter(text: str) -> tuple[dict[str, str], int] | None:
     return data, m.group(0).count("\n")
 
 
-# Token budgets (docs/process.adoc, ADR-0008); about 4 characters per token.
+# Token budgets (docs/process.adoc, TADR-0008); about 4 characters per token.
 BUDGET_AGENTS_MD = 2400
 BUDGET_DESCRIPTION = 200
 BUDGET_SKILL_MD = 4000

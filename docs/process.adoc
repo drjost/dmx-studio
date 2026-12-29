@@ -144,7 +144,7 @@ agent step, checks its hand-off note and runs `sdd_check.py`. Only the tests
 phase may hand off expected failures of new tests for missing behaviour
 (DOR-5). After delegated implementation the orchestrator verifies the
 behaviour, updates statuses and changelog and checks the definition of done.
-A human gate blocks work that depends on it (see <<ADR-0005>>).
+A human gate blocks work that depends on it (see TADR-0005).
 
 Verification:: Run `python tools/sdd_check.py --code` once after code or test
 changes. Use `--done US-003 FR-007` for item details on that same state. A
@@ -155,7 +155,7 @@ results across different branches or unverified hand-offs.
 
 Question log:: record specification questions in `docs/spec/questions.adoc`
 and complete them with the answer, person, date and where it was applied.
-Preserve old IDs (<<ADR-0006>>, TADR-0011).
+Preserve old IDs (TADR-0006, TADR-0011).
 
 Roles:: specifier (needs, requirements, clarification, stories), architect
 (risks, architecture, decisions), tester (tests first), implementer

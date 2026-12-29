@@ -1,10 +1,11 @@
 [#ADR-0001]
 = ADR-0001: Record decisions as AsciiDoc ADRs with the MADR structure
-:status: accepted
+:status: superseded
 :date: 2026-12-06
 :decision-makers: project maintainers
 
 Status:: {status}
+Superseded by:: TADR-0001 in the https://github.com/drjost/sdd-template/blob/template-v0.3.0/.sdd/template/history.adoc[SDD template history] (template-v0.3.0), drjost, 2026-12-29
 
 == Context and problem statement
 

@@ -5,7 +5,7 @@
 :decision-makers: drjost (accepted in sdd-template 2026-12-22, adopted in dmx-studio 2026-12-24), proposed by agent
 
 Status:: {status}
-Traces to:: <<ADR-0002>>, <<ADR-0005>>, <<ADR-0008>>
+Traces to:: TADR-0002, TADR-0005, TADR-0008
 
 == Context and problem statement
 
