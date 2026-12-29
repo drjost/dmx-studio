@@ -66,6 +66,7 @@ mod large_patch;
 mod layouts;
 mod library;
 mod library_build;
+mod library_file;
 mod licences;
 mod link_feed;
 mod link_rows;

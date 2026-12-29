@@ -15036,3 +15036,41 @@ one.
 The mute itself is not stored in a scene (FR-1285). Refines FR-1141.
 
 Source:: drjost, 2026-12-28 (PR #168: "OK", in chat with the coordinator); Q-823
+
+[#FR-1580]
+=== FR-1580: Fixture library file next to the program
+Status:: implemented
+Approved by:: drjost, 2026-12-29
+Traces to:: <<NEED-084>>, <<NEED-083>>
+Priority:: should
+
+When the server starts and a file `fixture-library.json.gz` lies in the folder
+of the server program or in its data folder, the system shall add the fixture
+types of that file to the fixture library.
+
+The data folder is the folder of the show file. If both folders have the file,
+the one in the program folder wins and the other is not read. At start the
+console names the file it loaded with its number of types, or says
+"Fixture library: built-in only (no fixture-library.json.gz in PROGRAM-FOLDER
+or DATA-FOLDER)" with both real paths. The types of the file are read-only:
+they are listed like the built-in ones and never written into the show
+database; patching one copies it into the project. A type of the file with the
+key of a built-in type is not listed; the built-in one wins. A type of the file
+that fails the checks of a saved fixture type (FR-182) is left out, and the
+console line ends with the number left out. No file is created when none is
+found.
+
+Source:: drjost, 2026-12-29 (in chat with the coordinator)
+
+[#FR-1581]
+=== FR-1581: Unreadable library file
+Status:: implemented
+Approved by:: drjost, 2026-12-29
+Traces to:: <<NEED-084>>
+Priority:: should
+
+If the file `fixture-library.json.gz` cannot be read, then the system shall
+name the file and the reason on the console and start with the built-in fixture
+library only.
+
+Source:: drjost, 2026-12-29 (in chat with the coordinator)

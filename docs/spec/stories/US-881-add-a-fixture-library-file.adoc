@@ -1,0 +1,20 @@
+[#US-881]
+= US-881: Add a fixture library file without building the program
+Status:: implemented
+Traces to:: <<FR-1580>>, <<FR-1581>>
+
+As an operator, I want to put a fixture library file next to dmx-studio, so
+that I have its fixture types without building the program myself.
+
+== Acceptance criteria
+
+* Given `fixture-library.json.gz` lies next to the program or in the data
+folder, when the server starts, then the library lists its fixture types
+beside the built-in ones and the console names the file and its number of
+types.
+* Given both folders have the file, when the server starts, then only the file
+of the program folder is read.
+* Given neither folder has the file, when the server starts, then the console
+names both folders, the library is the built-in one and no file is created.
+* Given the file is damaged, when the server starts, then the console names the
+file and the reason and the server starts with the built-in library.

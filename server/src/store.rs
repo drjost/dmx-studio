@@ -11,6 +11,7 @@
 //! Each project row holds the project in the project file format, so the
 //! database and the files share one mapping and one upgrade path.
 
+use std::collections::HashSet;
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, mpsc};
@@ -264,6 +265,8 @@ pub struct StoredProject {
 pub struct ProjectStore {
     path: PathBuf,
     connection: Connection,
+    /// The fixture types of the library file (FR-1580).
+    file_types: Vec<FixtureType>,
 }
 
 /// The trimmed project name, or an error if it is empty.
@@ -284,6 +287,7 @@ impl ProjectStore {
         Ok(ProjectStore {
             path: path.to_path_buf(),
             connection: open(path)?,
+            file_types: Vec::new(),
         })
     }
 
@@ -565,11 +569,22 @@ impl ProjectStore {
             .collect()
     }
 
-    /// The fixture types of the library of the server: the built-in ones and
-    /// the own ones, which replace built-in ones of their key (ADR-0043).
+    /// Adds the fixture types of the library file to the library, beside the
+    /// built-in ones, which win over those of their key. They are not stored.
+    // @req US-881, FR-1580
+    pub fn set_library_file(&mut self, types: Vec<FixtureType>) {
+        let mut keys: HashSet<FixtureKey> =
+            library::builtin().iter().map(FixtureType::key).collect();
+        self.file_types = types.into_iter().filter(|t| keys.insert(t.key())).collect();
+    }
+
+    /// The fixture types of the library of the server: the built-in ones,
+    /// those of the library file and the own ones, which replace others of
+    /// their key (ADR-0043).
     // @req FR-176, FR-177
     pub fn library(&self) -> Vec<FixtureType> {
         let mut types = library::builtin();
+        types.extend_from_slice(&self.file_types);
         for (_, own) in self.own_types() {
             match types.iter_mut().find(|t| t.key() == own.key()) {
                 Some(existing) => *existing = own,
