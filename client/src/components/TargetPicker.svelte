@@ -8,6 +8,7 @@
   import type { State } from "../protocol/State";
   import {
     PICKER_TABS,
+    buildEffectTree,
     buildTree,
     coveredBy,
     exitPicker,
@@ -33,6 +34,7 @@
     onapply,
     onclose,
     colour = false,
+    effects = false,
   }: {
     show: State;
     /** The targets chosen when the picker opens. */
@@ -42,6 +44,8 @@
     onclose: () => void;
     /** Whether the colour of a group can be chosen: for a colour picker (FR-726). */
     colour?: boolean;
+    /** Whether the picker offers the effect instances alone (FR-1235). */
+    effects?: boolean;
   } = $props();
 
   // A working copy; the caller's list changes only on Apply.
@@ -49,10 +53,12 @@
   let picked: Link[] = $state([...chosen]);
   let query = $state("");
   let tab: PickerTab = $state("Tree");
-  const tree = $derived(buildTree(show, colour));
+  // @req FR-1235
+  const treeOf = () => (effects ? buildEffectTree(show) : buildTree(show, colour));
+  const tree = $derived(treeOf());
   const shownTree = $derived(filterTree(tree, query));
   // svelte-ignore state_referenced_locally
-  let opened: Set<string> = $state(expandedFor(buildTree(show, colour), chosen));
+  let opened: Set<string> = $state(expandedFor(treeOf(), chosen));
   /** While searching, every branch above a match is open (FR-428). */
   const open = $derived(query.trim() === "" ? opened : openAll(shownTree));
   const rows = $derived(visibleRows(shownTree, open));
@@ -118,7 +124,9 @@
   <header>
     <div class="titles">
       <strong>{title}</strong>
-      <span class="sub">Tick as many as you like. A ticked group already covers its fixtures.</span>
+      <span class="sub">
+        Tick as many as you like.{effects ? "" : " A ticked group already covers its fixtures."}
+      </span>
     </div>
     <button type="button" class="plain" onclick={() => leave("Close")} aria-label="Close">×</button>
   </header>
@@ -137,14 +145,16 @@
     <!-- svelte-ignore a11y_autofocus -->
     <input
       type="search"
-      placeholder="Search groups, fixtures, channels, e.g. “dimmer”, “front 2”, “pan”"
+      placeholder={effects
+        ? "Search effects"
+        : "Search groups, fixtures, channels, e.g. “dimmer”, “front 2”, “pan”"}
       aria-label="Search targets"
       bind:value={query}
       autofocus
     />
   </div>
   <div class="tabs" role="tablist" aria-label="Show targets as">
-    {#each PICKER_TABS as t (t)}
+    {#each effects ? (["Tree"] as const) : PICKER_TABS as t (t)}
       <button
         type="button"
         role="tab"
@@ -152,7 +162,7 @@
         class={{ on: tab === t }}
         onclick={() => (tab = t)}
       >
-        {t}{#if t !== "Tree"}<span class="count">{counts[t]}</span>{/if}
+        {effects ? "Effects" : t}{#if t !== "Tree"}<span class="count">{counts[t]}</span>{/if}
       </button>
     {/each}
     <span class="spacer"></span>

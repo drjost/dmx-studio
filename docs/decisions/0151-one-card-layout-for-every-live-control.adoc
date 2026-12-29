@@ -1,0 +1,56 @@
+[#ADR-0151]
+= ADR-0151: One card layout for every Live control
+:status: accepted
+:date: 2026-12-28
+:decision-makers: drjost (accepted 2026-12-28)
+
+Status:: {status}
+Traces to:: <<FR-1430>>, <<FR-1432>>, <<FR-1433>>, <<FR-1434>>, <<FR-1438>>, <<FR-1441>>, <<FR-1459>>, <<FR-1460>>, <<FR-1461>>, <<FR-1462>>, <<FR-1466>>, <<FR-1467>>, <<FR-1468>>, <<FR-1469>>, <<NEED-090>>
+Affects existing items:: <<FR-396>> (refined), <<FR-1238>> (implemented; "To be replaced by" FR-1438, FR-1441 and FR-1459), <<FR-1244>> (implemented; "To be replaced by" FR-1446 for the place of the sliders), <<FR-902>> and <<FR-903>> (implemented; "To be replaced by" FR-1462, FR-902 also by FR-1468), <<FR-400>> (implemented; "To be replaced by" FR-1451), <<FR-1282>> and <<FR-1284>> (refined), <<FR-401>>, <<FR-402>>, <<FR-403>>, <<FR-404>>, <<FR-407>>, <<FR-909>>, <<FR-912>>, <<FR-913>>, <<FR-951>>, <<FR-1163>>, <<FR-1287>> (refined)
+
+== Context and problem statement
+
+Each kind of Live control puts its label, the line of linked targets, the
+mute button and its value somewhere else (LiveControl.svelte,
+PhoneControl.svelte); the XY pad shows no value, the colour controls show
+only some of their parts, and on the wide grid faders and pads cross the
+border of their card. The value line repeats the attribute ("Intensity ·
+50%") that a description would also name (review remarks 4 and 6).
+
+== Considered options
+
+. *Keep one layout per kind* and fix only the overlaps.
+. *One frame for every kind*: title and "M" in the top row, the body in the
+  middle, description and value in the bottom row; only the body differs.
+. *One frame with the value above the description* (variants A and B of the
+  prototype): the value line keeps the attribute (A) or shows the number
+  over a second line that names it (B).
+
+== Decision outcome
+
+Option 2 with the value line of variant C (prototype "Live controls unified
+card", answers Q1 to Q12 and N1 to N4 of drjost): description and value on
+one line, the attribute never twice; the value is never cut, the
+description gives way; short values on narrow cards; the "M" on every kind
+but displays and labels; displays show their readout as the value; the
+fader is a slim centred track with a cap that fits the card, and its cap
+stripe takes the colour of the track instead of the light of the first
+fixture (FR-1462), as drjost asked in the second round of feedback.
+
+=== Consequences
+
+* Good, because every card reads the same way, on the wide layout and on the
+  phone, and every control shows its values.
+* Good, because the description, free or by default, says what the control
+  drives without a second line of target names.
+* Bad, because FR-1238, FR-1244, FR-902 and FR-903, all implemented, are
+  replaced in part; the fixture light in the cap stays only as the
+  indicator choice "Light of the first fixture" (FR-1468, Q-738).
+* Bad, because the density rules of the live-density prototype (2026-12-27)
+  are set aside and may come back later.
+
+=== Confirmation
+
+TC-310 on the preview build; client tests of the description defaults
+(FR-1438, FR-1439), the value forms (FR-1441 to FR-1445) and the short forms
+(FR-1434).

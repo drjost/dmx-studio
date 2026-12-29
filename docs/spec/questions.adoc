@@ -3777,6 +3777,206 @@ Answer:: As recommended.
 Answered by:: drjost, 2026-12-27 ("yes accept all recommendations for q-658 to q-662")
 Applied in:: <<FR-1308>>, <<ADR-0139>>
 
+[#Q-730]
+== Q-730: What does the "M" do on a control that is not a source?
+Status:: answered
+Traces to:: <<FR-1432>>
+Asked:: 2026-12-28, agent (spec of the Live control cards)
+Recommended:: Q-648 kept buttons out of mute, and FR-1278 cannot mute a crossfader without effect inputs, positions or the gobo wheel yet, but drjost wants the "M" on every kind but displays and labels (Q3). Proposal: a muted button, scene list or colour row ignores presses, from the screen and from MIDI (FR-1069), and runs no press or release list; what it started keeps running and a latched button keeps its state, so unmuting changes nothing by itself. The kinds FR-1278 cannot mute yet show the "M" greyed out with the tooltip "Mute is not available for this control yet" until they can.
+Answer:: As recommended: a muted button, scene list or colour row ignores presses from the screen and from MIDI and runs no press or release list; what it started keeps running; the kinds FR-1278 cannot mute yet show the "M" greyed out with a tooltip.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1432>>, <<FR-1466>>
+
+[#Q-731]
+== Q-731: Which short form does each kind use, and what if even that does not fit?
+Status:: answered
+Traces to:: <<FR-1434>>
+Asked:: 2026-12-28, agent (spec of the Live control cards)
+Recommended:: The short form is used when the full form is wider than the bottom row, measured on the card. Fader, knob and crossfader: "72" (no "%"). XY pad: "P 40 · T 62". Colour picker: "H 210 S 80", leaving out W, A and UV, whose levels stand under their strips. Colour mixer: the levels only, "255 96 0 30 40 0". Button state, colour names and scene names have no short form. If even the short form does not fit, the value takes the whole bottom row and the description is not shown.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1434>>
+
+[#Q-732]
+== Q-732: Are the default descriptions of the other kinds right?
+Status:: answered
+Traces to:: <<FR-1439>>
+Asked:: 2026-12-28, agent (spec of the Live control cards)
+Recommended:: Yes, as FR-1439 lists them (from the "Description when empty" column of the prototype): XY pad "Pan / Tilt", colour picker and colour grid "Colour", colour mixer its first part ("Red"), colour row its palette or "Master palette", crossfader and scene list "Scenes", positions "Position", gobo wheel "Gobo", a display its kind ("Level meter"), a scene button the number of parts and the fade time (FR-1137), any other button the name of its first action ("Flash").
+Answer:: As recommended (the defaults as FR-1439 lists them).
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1439>>
+
+[#Q-733]
+== Q-733: Which words show the state of a button?
+Status:: answered
+Traces to:: <<FR-1451>>
+Asked:: 2026-12-28, agent (spec of the Live control cards)
+Recommended:: The prototype words: "Off", "On", "Held" and "Current", and no word on a button that cannot be on (such as Next). They are short enough for the 86-pixel phone card, where "Flashing" or "Running" would push out the description. FR-400 ("Running", "Active", "Flashing", "Off", "Go") then gets "To be replaced by" FR-1451 and becomes obsolete when FR-1451 is built.
+Answer:: As recommended: "Off", "On", "Held" and "Current"; the words of FR-400 are to be replaced by FR-1451.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1451>>, <<FR-400>>
+
+[#Q-734]
+== Q-734: Are the levels of colour parts shown in percent or from 0 to 255?
+Status:: answered
+Traces to:: <<FR-1444>>, <<FR-1445>>
+Asked:: 2026-12-28, agent (spec of the Live control cards)
+Recommended:: In percent without the sign, under the strips and in the value ("R 100 G 38 B 0"), as every other Live value and as Signal flow will show its output in percent (remark 1). The prototype mixed both: the picker strip showed "W 102" (0 to 255) and the value "W 40" (percent).
+Answer:: As recommended: percent without the sign, everywhere.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1434>>, <<FR-1444>>, <<FR-1445>>, <<FR-1446>>, <<FR-1447>>
+
+[#Q-735]
+== Q-735: Does "only the parts the fixtures have" replace the choice "Colour channels"?
+Status:: answered
+Traces to:: <<FR-1448>>
+Asked:: 2026-12-28, agent (spec of the Live control cards)
+Recommended:: No, it filters the choice "Colour channels" of FR-1243 and FR-407: a strip shows for a part that the choice "Colour channels" of the picker or the mixer holds and that at least one fixture reached by the control has. A control without targets shows every part of its choice, so that it can be set up before the fixtures are linked.
+Answer:: As recommended: filter the choice "Colour channels", do not replace it.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1448>>
+
+[#Q-736]
+== Q-736: Which buttons are one row high on the phone?
+Status:: answered
+Traces to:: <<FR-1458>>
+Asked:: 2026-12-28, agent (spec of the Live control cards)
+Recommended:: Every button that is one cell high on the wide grid takes one phone row (54 pixels), so that two buttons stand in the height of one fader cell, as on the prototype board "Phone"; all other controls keep at least two rows (FR-504, which gets "Refined by" FR-1458).
+Answer:: As recommended: every button one cell high on the wide grid is one row high on the phone; FR-504 is refined.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1458>>, <<FR-504>>
+
+[#Q-737]
+== Q-737: Do the scene list and the colour row get the button look?
+Status:: answered
+Traces to:: <<FR-1452>>, <<FR-1457>>
+Asked:: 2026-12-28, agent (spec of the Live control cards)
+Recommended:: The scene list (FR-1138) yes: each scene is a filled button in the control colour, dimmed and hatched while off, full with the ring while current, blinking as FR-1137, without symbols. Colour row (FR-951) and colour grid no: their cells already show their own colour and the chosen one gets the white ring. The number badge of a scene button is typed by the operator, not the scene's place in the list.
+Answer:: As recommended: scene list yes, colour row and colour grid no; the number badge is typed by the operator.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1467>>, <<FR-1457>>
+
+[#Q-738]
+== Q-738: Does the light of the fixture stay available as a stripe?
+Status:: answered
+Traces to:: <<FR-1462>>
+Asked:: 2026-12-28, agent (spec of the Live control cards)
+Recommended:: Yes, as an indicator choice "Light of the first fixture" next to the sources of FR-904, so that the live colour of FR-902 that drjost liked on 2026-12-26 is one click away; Automatic shows the track colour. FR-903 becomes obsolete: every track has a colour, so Automatic always shows a stripe.
+Answer:: As recommended: keep the fixture light as the indicator choice "Light of the first fixture"; Automatic shows the track colour; FR-903 is to be replaced (its @req markers are still in the code).
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1462>>, <<FR-1468>>, <<FR-902>>, <<FR-903>>
+
+[#Q-739]
+== Q-739: Where does the output of a Channel value fader go?
+Status:: answered
+Traces to:: <<FR-1433>>
+Asked:: 2026-12-28, agent (spec of the Live control cards)
+Recommended:: A fader of the behaviour Channel value shows "out 61%" today next to its value while another source wins (FR-722). Proposal: the mark on the track stays; the text "out 61%" takes the place of the description while the output differs from the fader, and the description comes back when they match.
+Answer:: As recommended: "out N%" takes the place of the description while the output differs; the mark on the track stays.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1469>>
+
+[#Q-800]
+== Q-800: Are the values of XY pads, colour mixers and colour picker sliders scene parts?
+Status:: answered
+Traces to:: <<FR-1520>>, <<FR-1521>>
+Asked:: 2026-12-28, agent (review of PR #163, decision 1)
+Recommended:: With link rows (PR #163) these values have the control as their source and no longer go into the look, so a scene loses them. Add them as scene parts before show format 4 ships, so no new format is needed.
+Answer:: Add them as scene parts.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1520>>, <<FR-1521>>
+
+[#Q-801]
+== Q-801: Does a scene such as Blackout pull down a raised fader that it does not hold?
+Status:: answered
+Traces to:: <<FR-1121>>
+Asked:: 2026-12-28, agent (review of PR #163, decision 2)
+Recommended:: Options: (a) faders as scene parts at 0 in Blackout, (b) Intensity "latest change wins", (c) scenes ranked above controls, (d) group faders drive the group master.
+Answer:: "A scene just sets the controls it has saved. So a blackout scene needs to include all lights manually." Earlier part-answer: "Scenes should set the inputs in a desired way." Nothing else changes on a recall, as FR-1121 says.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1121>>
+
+[#Q-802]
+== Q-802: What does the Effects list of an XY pad or colour mixer drive?
+Status:: answered
+Traces to:: <<FR-1522>>, <<FR-1234>>
+Asked:: 2026-12-28, agent (review of PR #163, decision 3)
+Recommended:: FR-1234 gives these controls an Effects list, but nothing is defined for it and a linked effect does nothing. Drop the list, or define a meaning.
+Answer:: "Controls may set the input value of an effect."
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1522>>
+
+[#Q-803]
+== Q-803: Should a fader with rows also drive a crossfader or palette linked to it?
+Status:: answered
+Traces to:: <<FR-1220>>
+Asked:: 2026-12-28, agent (review of PR #163, decision 4)
+Recommended:: Today only the rows act; a crossfader or palette target of the same fader is ignored.
+Answer:: "Let's not do the Crossfader. We'll rework crossfaders later." It stays as it is.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1220>>
+
+[#Q-804]
+== Q-804: Are palettes and functions linked to a fader only by drag and drop?
+Status:: answered
+Traces to:: <<FR-1523>>, <<FR-1234>>
+Asked:: 2026-12-28, agent (review of PR #163, decision 5)
+Recommended:: "+ Add a target" is gone (FR-1234); palettes and functions reach a fader only by a drop. Also confirm: the fader face shows "Intensity · 60%" and a Channel value row has no send amount.
+Answer:: "Add a chooser too." The fader face and the Channel value row without send amount: OK.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1523>>
+
+[#Q-805]
+== Q-805: How does a Speed row map the fader travel?
+Status:: answered
+Traces to:: <<FR-1231>>
+Asked:: 2026-12-28, agent (review of PR #163, decision 5c)
+Recommended:: As built: travel 0 to 100 % maps to 0 to 200 % speed, so normal speed reads 50 %.
+Answer:: "All faders show 0 to 100%. So 50 percent maps to the speed of 100. That's fine."
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1231>>
+
+[#Q-806]
+== Q-806: Do pad, mixer and picker parts fade on a recall and follow a crossfader?
+Status:: answered
+Traces to:: <<FR-1521>>
+Asked:: 2026-12-28, agent (spec of drjost's decisions on PR #163)
+Recommended:: Yes, as fader parts do: each held output fades over the fade time of the scene (FR-1122) and moves with the position of a crossfader (FR-1145). FR-1521 is written this way; crossfaders get reworked later anyway (Q-803).
+Answer:: "Accept all (Recommended)": as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1521>>
+
+[#Q-807]
+== Q-807: Which input does each output of a pad or mixer feed when an effect is linked?
+Status:: answered
+Traces to:: <<FR-1522>>
+Asked:: 2026-12-28, agent (spec of drjost's decisions on PR #163)
+Recommended:: In order: the first output feeds the first input that is not a Switch input, the second the second, and so on; the operator changes the input on the row. Pairing by name (X to an input called "pan") is not reliable with names the operator chooses. FR-1522 is written this way.
+Answer:: "Accept all (Recommended)": as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1522>>
+
+[#Q-808]
+== Q-808: Does a colour picker get an Effects list, and where does its wheel colour go in a scene?
+Status:: answered
+Traces to:: <<FR-1520>>, <<FR-1522>>
+Asked:: 2026-12-28, agent (spec of drjost's decisions on PR #163)
+Recommended:: Not now. The picker shows "Fixtures & channels" only (FR-1234) and its wheel has no output rows (FR-1242), so an effect has nothing defined to take from it. Its wheel colour stays in the look of the fixtures as today; the white, amber and UV sliders are parts (FR-1520). A picker linked to the Colour group channel sends that channel as a source, so its wheel colour is in no scene; make the wheel a part when that case matters.
+Answer:: "Accept all (Recommended)": as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1520>>, <<FR-1522>>
+
+[#Q-809]
+== Q-809: What does a palette or function target do on a fader, knob, pad or mixer?
+Status:: answered
+Traces to:: <<FR-1523>>
+Asked:: 2026-12-28, agent (spec of drjost's decisions on PR #163)
+Recommended:: Today nothing: the functions of the drawer (Next scene, Release all channels, Stop all effects) and a palette act on a press, and a fader with rows drives only its rows (Q-803). Keep the chooser as decided, list such targets under "What it operates" with the note "Not driven by this control", and define a meaning together with the crossfader rework.
+Answer:: "Postpone the chooser": build the chooser together with the crossfader and palette rework; FR-1523 stays draft until then.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1523>> (postponed)
+
 [#Q-700]
 == Q-700: Should the phone Channels rows also show percent with the DMX value small below?
 Status:: answered
@@ -4248,3 +4448,23 @@ Recommended:: No: Settings refuses it with "Choose another password: this one wa
 Answer:: "No": Settings accepts "dmx-studio"; it counts as not set and is replaced at the next start (FR-1551).
 Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
 Applied in:: <<FR-1551>>
+
+[#Q-840]
+== Q-840: Which user runs the server in the container?
+Status:: answered
+Traces to:: <<FR-1572>>, <<ADR-0180>>
+Asked:: 2026-12-28, agent (spec of the Docker target)
+Recommended:: An unprivileged user with user and group ID 1000 who owns `/data`. The server needs no root: it binds port 8080 and UDP ports above 1024 and has no ping yet (ADR-0032); with the host network a root process in the container would be root on the host's network. ID 1000 is the first user of Raspberry Pi OS, so a bind mount in `/home/<user>` works without `chown`; other hosts can override it with `--user`. Options: unprivileged user 1000 (recommended); root (no permission problems with bind mounts, but root on the host network).
+Answer:: "Unprivileged uid 1000 (Recommended)".
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1572>>
+
+[#Q-841]
+== Q-841: Does the GitHub release wait for the container image?
+Status:: answered
+Traces to:: <<FR-1570>>, <<FR-1579>>, <<ADR-0180>>
+Asked:: 2026-12-28, agent (spec of the Docker target)
+Recommended:: Yes: the image job needs the program jobs, and the release job needs the image job, so a version tag never has a GitHub release without its image; a failing image job leaves no release and is rerun. Options: release waits for the image (recommended); image after the release (the archives are out even when the image fails, but `latest` may lag behind the release).
+Answer:: "Release waits for image (Recommended)".
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1570>>

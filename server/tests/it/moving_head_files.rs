@@ -189,7 +189,7 @@ fn moving_head_settings_are_written_only_where_they_are_set() {
 #[test]
 fn a_file_without_moving_head_settings_opens_without_them() {
     let path =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/projects/v3-gala.dmxstudio.json");
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/projects/v4-gala.dmxstudio.json");
     let bytes = std::fs::read(path).expect("test data");
 
     let project = projects::from_file(&bytes).expect("import");

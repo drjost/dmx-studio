@@ -1,6 +1,6 @@
 [#US-693]
 = US-693: Drive effects from a fader
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1231>>, <<FR-1232>>
 
 As a lighting operator, I want an effect on a fader to get rows for Speed,

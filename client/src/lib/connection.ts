@@ -146,7 +146,7 @@ export class Connection {
       else if (message.type === "Projects") this.handlers.projects?.(message);
       else if (message.type === "Flow") this.handlers.flow?.(message.report);
       else if (message.type === "Channels") this.handlers.channels?.(message.report);
-      // @req FR-902
+      // @req FR-1468
       else if (message.type === "Values") this.handlers.values?.(message.report);
       // @req FR-999
       else if (message.type === "EffectPreview") this.handlers.effectPreview?.(message.report);

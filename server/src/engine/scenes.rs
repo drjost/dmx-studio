@@ -13,8 +13,10 @@ use super::{
     SceneColour, SceneValue, Value, fade_point, scene_length, scene_name,
 };
 use crate::engine::channel_value::ValueChannel;
-use crate::engine::rows::behaviour_of;
-use crate::layouts::{Behaviour, Control, ControlKind, Link, Shaping};
+use crate::layouts::{Control, ControlKind, Link, OutputValue, RowDrive, RowOutput, Shaping};
+
+/// The values of the outputs of one control.
+type Outputs = BTreeMap<RowOutput, f32>;
 
 /// The name of the scene every show has (FR-1126).
 pub const DEFAULT_SCENE: &str = "Default";
@@ -50,7 +52,8 @@ pub struct SceneEffect {
 #[serde(tag = "type")]
 #[ts(export)]
 pub enum ScenePart {
-    /// The level of a fader or knob.
+    /// The level of a fader or knob, or the outputs of an XY pad, a colour
+    /// mixer or the sliders of a colour picker.
     Control { name: String },
     /// The running state, speed and size of an effect instance.
     Effect { name: String },
@@ -71,6 +74,7 @@ struct Look {
 #[derive(Clone, Debug, Default, PartialEq)]
 struct Snapshot {
     controls: BTreeMap<String, Option<f32>>,
+    outputs: BTreeMap<String, Option<Outputs>>,
     effects: BTreeMap<String, SceneEffect>,
     palette: Option<String>,
     looks: BTreeMap<FixtureId, Look>,
@@ -86,12 +90,53 @@ struct Glide {
     curve: Curve,
 }
 
+/// The outputs of a control on their way to recalled values (FR-1521).
+#[derive(Clone, Debug)]
+struct OutputGlide {
+    from: Outputs,
+    to: Outputs,
+    start: Instant,
+    duration: Duration,
+    curve: Curve,
+}
+
+impl OutputGlide {
+    fn at(&self, now: Instant) -> Outputs {
+        let elapsed = now.saturating_duration_since(self.start);
+        between(&self.from, &self.to, self.duration, self.curve, elapsed)
+    }
+}
+
+/// The values `elapsed` into a fade of `duration` from `from` to `to`.
+fn between(
+    from: &Outputs,
+    to: &Outputs,
+    duration: Duration,
+    curve: Curve,
+    elapsed: Duration,
+) -> Outputs {
+    to.iter()
+        .map(|(&output, &to)| {
+            let from = from.get(&output).copied().unwrap_or(to);
+            let level = fade_point(from, to, Duration::ZERO, duration, curve, elapsed);
+            (output, level)
+        })
+        .collect()
+}
+
+fn all_close(a: &Outputs, b: &Outputs) -> bool {
+    a.len() == b.len()
+        && a.iter()
+            .all(|(output, &level)| b.get(output).is_some_and(|&other| close(level, other)))
+}
+
 /// What the engine keeps for scenes besides the scenes themselves.
 #[derive(Clone, Debug, Default)]
 pub(super) struct SceneState {
     /// The settings when the current scene was recalled or saved.
     baseline: Option<Snapshot>,
     glides: BTreeMap<String, Glide>,
+    output_glides: BTreeMap<String, OutputGlide>,
     /// The controls a recall set and no operator has moved since.
     recalled: BTreeSet<String>,
     /// The scene that was current before the last recall (FR-1063).
@@ -105,7 +150,7 @@ pub(super) struct SceneState {
 
 /// The level of fixture `index` of `count` at the position `level` of a
 /// fader (FR-416 to FR-419), as the client computes it.
-fn shaped_level(shape: Option<&Shaping>, level: f32, index: usize, count: usize) -> f32 {
+pub(super) fn shaped_level(shape: Option<&Shaping>, level: f32, index: usize, count: usize) -> f32 {
     let level = level.clamp(0.0, 100.0);
     let Some(shape) = shape else {
         return level;
@@ -125,14 +170,6 @@ fn shaped_level(shape: Option<&Shaping>, level: f32, index: usize, count: usize)
         value += shape.fan * (index as f32 / (count - 1) as f32 - 0.5);
     }
     value.clamp(0.0, 100.0)
-}
-
-fn send_of(control: &Control, key: &str) -> f32 {
-    control
-        .sends
-        .iter()
-        .find(|s| s.target == key)
-        .map_or(100.0, |s| s.amount)
 }
 
 fn close(a: f32, b: f32) -> bool {
@@ -160,6 +197,79 @@ impl Engine {
         found
     }
 
+    /// The XY pads, colour mixers and colour pickers with link rows, each name
+    /// once: their outputs are parts of scenes (FR-1520).
+    // @req FR-1520
+    fn output_controls(&self) -> BTreeMap<&str, &Control> {
+        let mut found = BTreeMap::new();
+        for control in self
+            .layouts
+            .iter()
+            .flat_map(|l| &l.pages)
+            .flat_map(|p| &p.controls)
+            .filter(|c| !c.rows.is_empty() && !c.outputs().is_empty())
+        {
+            found.entry(control.name.as_str()).or_insert(control);
+        }
+        found
+    }
+
+    /// The values of the outputs of the control `name`: where they go, where
+    /// they are, or where what they drive puts them.
+    fn output_setting(&self, name: &str) -> Outputs {
+        if let Some(glide) = self.scene_state.output_glides.get(name) {
+            return glide.to.clone();
+        }
+        let Some(control) = self.output_controls().get(name).copied() else {
+            return Outputs::new();
+        };
+        let kept = self.control_outputs.get(name);
+        control
+            .outputs()
+            .into_iter()
+            .map(|output| {
+                let level = kept
+                    .and_then(|k| k.get(&output).copied())
+                    .unwrap_or_else(|| self.derived_output(control, output));
+                (output, level)
+            })
+            .collect()
+    }
+
+    /// The value of an output that was never moved, from what it drives; else
+    /// the middle of a pad and a dark colour.
+    fn derived_output(&self, control: &Control, output: RowOutput) -> f32 {
+        let driven = control.rows.iter().find_map(|r| match r.drive {
+            RowDrive::Output {
+                output: o,
+                attribute,
+            } if o == output => self
+                .row_fixtures(&r.target)
+                .into_iter()
+                .find_map(|id| self.values.get(&(id, attribute)).map(|v| v.level.0)),
+            _ => None,
+        });
+        driven.unwrap_or(match output {
+            RowOutput::X | RowOutput::Y => 50.0,
+            _ => 0.0,
+        })
+    }
+
+    /// Feeds the rows of a control with `values`, as a move of it does.
+    fn feed_outputs(&mut self, name: &str, values: &Outputs) {
+        let values: Vec<OutputValue> = values
+            .iter()
+            .map(|(&output, &level)| OutputValue { output, level })
+            .collect();
+        // A control without rows any more takes nothing.
+        let _ = self.drive_outputs(name, &values);
+    }
+
+    /// Ends the fade of the outputs of a control the operator moved.
+    pub(super) fn end_output_fade(&mut self, name: &str) {
+        self.scene_state.output_glides.remove(name);
+    }
+
     /// The last position of the fader or knob `name`, if it has one.
     pub fn control_level(&self, name: &str) -> Option<f32> {
         self.control_levels.get(name).copied()
@@ -170,43 +280,39 @@ impl Engine {
         let set = |fixture: FixtureId, attribute: Attribute| {
             self.values.get(&(fixture, attribute)).map(|v| v.level.0)
         };
-        match behaviour_of(control, &control.targets) {
-            Behaviour::Speed | Behaviour::Size => 100.0,
-            Behaviour::ChannelValue => control
-                .targets
-                .first()
-                .and_then(|t| match t {
-                    Link::GroupChannel { group, channel } => Some(ValueChannel::Group {
-                        group: group.clone(),
-                        channel: channel.clone(),
-                    }),
-                    &Link::Channel { universe, channel } => {
-                        Some(ValueChannel::Dmx { universe, channel })
-                    }
-                    _ => None,
-                })
-                .and_then(|key| self.channel_values.get(&key).copied())
-                .unwrap_or(0.0),
-            Behaviour::Level => control
-                .targets
-                .iter()
-                .find_map(|t| match t {
-                    Link::Group { name } => self
-                        .groups
-                        .iter()
-                        .find(|g| &g.name == name)
-                        .map(|g| g.master),
-                    &Link::Fixture { fixture } => set(fixture, Attribute::Intensity),
-                    _ => None,
-                })
-                .unwrap_or(0.0),
-            _ => {
-                let attribute = control.attribute.unwrap_or(Attribute::Intensity);
-                self.control_fixtures(control)
-                    .into_iter()
-                    .find_map(|id| set(id, attribute))
-                    .unwrap_or(0.0)
+        let Some(row) = control.rows.first() else {
+            return 0.0;
+        };
+        match &row.drive {
+            // 100 % speed stands at the middle (Q-634).
+            RowDrive::Speed => 50.0,
+            RowDrive::Size => 100.0,
+            RowDrive::ChannelValue => match &row.target {
+                Link::GroupChannel { group, channel } => Some(ValueChannel::Group {
+                    group: group.clone(),
+                    channel: channel.clone(),
+                }),
+                &Link::Channel { universe, channel } => {
+                    Some(ValueChannel::Dmx { universe, channel })
+                }
+                _ => None,
             }
+            .and_then(|key| self.channel_values.get(&key).copied())
+            .unwrap_or(0.0),
+            RowDrive::GroupMaster => match &row.target {
+                Link::Group { name } => self
+                    .groups
+                    .iter()
+                    .find(|g| &g.name == name)
+                    .map_or(0.0, |g| g.master),
+                _ => 0.0,
+            },
+            &RowDrive::Attribute { attribute } => self
+                .row_fixtures(&row.target)
+                .into_iter()
+                .find_map(|id| set(id, attribute))
+                .unwrap_or(0.0),
+            _ => 0.0,
         }
     }
 
@@ -224,37 +330,8 @@ impl Engine {
         })
     }
 
-    /// The fixtures of the group and fixture targets of a control.
-    fn control_fixtures(&self, control: &Control) -> Vec<FixtureId> {
-        let mut ids: Vec<FixtureId> = Vec::new();
-        for target in &control.targets {
-            let found = match target {
-                Link::Group { name }
-                | Link::Attribute {
-                    group: Some(name), ..
-                }
-                | Link::Palette {
-                    group: Some(name), ..
-                } => self
-                    .groups
-                    .iter()
-                    .find(|g| &g.name == name)
-                    .map(|g| g.fixtures.clone())
-                    .unwrap_or_default(),
-                &Link::Fixture { fixture } => vec![fixture],
-                _ => Vec::new(),
-            };
-            for id in found {
-                if !ids.contains(&id) {
-                    ids.push(id);
-                }
-            }
-        }
-        ids
-    }
-
     /// Sends what the fader or knob `name` at `level` sends to its targets,
-    /// as a move of it on a device does (FR-401, FR-1122).
+    /// as a move of it on a device does (FR-1228, FR-1122).
     // @req FR-1122
     fn drive_control(&mut self, name: &str, level: f32, now: Instant) {
         let controls: Vec<Control> = self
@@ -263,102 +340,7 @@ impl Engine {
             .map(|c| c.iter().map(|&c| c.clone()).collect())
             .unwrap_or_default();
         for control in controls {
-            self.drive_targets(&control, level, now);
-        }
-    }
-
-    fn drive_targets(&mut self, control: &Control, level: f32, now: Instant) {
-        let behaviour = behaviour_of(control, &control.targets);
-        let shape = control.shape.as_ref();
-        let name = control.name.as_str();
-        match behaviour {
-            // A target that is gone takes nothing.
-            Behaviour::ChannelValue => {
-                if let Some(target) = control.targets.first() {
-                    let _ = self.set_channel_value(target, level, now);
-                }
-                return;
-            }
-            // The position itself drives the effects (FR-916).
-            Behaviour::Speed | Behaviour::Size => return,
-            _ => {}
-        }
-        let shaped = |send: f32| shaped_level(shape, level, 0, 1) * send / 100.0;
-        let by_fixture = control
-            .targets
-            .iter()
-            .any(|t| matches!(t, Link::Group { .. } | Link::Fixture { .. }));
-        for target in &control.targets {
-            match target {
-                Link::Group { name: group } if behaviour == Behaviour::Level => {
-                    let send = send_of(control, &format!("group:{group}"));
-                    let _ = self.set_group_master(group, Percent(shaped(send)));
-                }
-                Link::GroupChannel { group, channel } => {
-                    let send = send_of(control, &format!("groupchannel:{group}/{channel}"));
-                    let level = Percent(shaped(send));
-                    let _ = self.send_group_channel(name, group, channel, level, now);
-                }
-                Link::Attribute {
-                    attribute,
-                    group: Some(group),
-                } if !by_fixture => {
-                    let level = Percent(shaped(100.0));
-                    let channel = format!("{attribute:?}");
-                    let _ = self.send_group_channel(name, group, &channel, level, now);
-                }
-                &Link::Channel { universe, channel } => {
-                    let send = send_of(control, &format!("channel:{universe}.{channel}"));
-                    let value = (shaped(send) / 100.0 * 255.0).round() as u8;
-                    let _ = self.set_channel_from(name, universe, channel, value);
-                }
-                _ => {}
-            }
-        }
-        let fixtures: Vec<FixtureId> = if behaviour == Behaviour::Attribute {
-            if by_fixture {
-                self.control_fixtures(control)
-            } else {
-                Vec::new()
-            }
-        } else {
-            control
-                .targets
-                .iter()
-                .filter_map(|t| match t {
-                    &Link::Fixture { fixture } => Some(fixture),
-                    _ => None,
-                })
-                .collect()
-        };
-        let attribute = match behaviour {
-            Behaviour::Attribute => control.attribute.unwrap_or(Attribute::Intensity),
-            _ => Attribute::Intensity,
-        };
-        let count = fixtures.len();
-        for (i, fixture) in fixtures.into_iter().enumerate() {
-            let own = format!("fixture:{}", fixture.0);
-            let send = if control.sends.iter().any(|s| s.target == own) {
-                send_of(control, &own)
-            } else {
-                control
-                    .targets
-                    .iter()
-                    .find_map(|t| match t {
-                        Link::Group { name }
-                            if self
-                                .groups
-                                .iter()
-                                .any(|g| &g.name == name && g.fixtures.contains(&fixture)) =>
-                        {
-                            Some(send_of(control, &format!("group:{name}")))
-                        }
-                        _ => None,
-                    })
-                    .unwrap_or(100.0)
-            };
-            let level = Percent(shaped_level(shape, level, i, count) * send / 100.0);
-            self.set_from(name, &[fixture], attribute, level);
+            self.drive_rows(&control, level, true, now);
         }
     }
 
@@ -370,11 +352,14 @@ impl Engine {
 
     /// Remembers the position `level` of the fader or knob `control`, which
     /// the operator moved: a fade of it ends there (FR-1122).
-    // @req FR-401, FR-009, FR-916, FR-1122
+    // @req FR-1228, FR-009, FR-916, FR-1122
+    // @req FR-1228
     pub fn set_control_level(&mut self, control: &str, level: f32) {
         self.scene_state.glides.remove(control);
         self.scene_state.recalled.remove(control);
-        self.place_control(control, level.clamp(0.0, 200.0));
+        let level = level.clamp(0.0, 200.0);
+        self.place_control(control, level);
+        self.drive_control(control, level, Instant::now());
     }
 
     /// The controls a recall set that no operator has moved since: a MIDI
@@ -386,6 +371,15 @@ impl Engine {
     /// Moves the faders on their way to a recalled level; whether one was.
     // @req FR-1122
     pub(super) fn tick_controls(&mut self, now: Instant) -> bool {
+        // @req FR-1521
+        let outputs: Vec<(String, OutputGlide)> =
+            self.scene_state.output_glides.clone().into_iter().collect();
+        for (name, glide) in &outputs {
+            self.feed_outputs(name, &glide.at(now));
+            if now.saturating_duration_since(glide.start) >= glide.duration {
+                self.scene_state.output_glides.remove(name);
+            }
+        }
         let glides: Vec<(String, Glide)> = self
             .scene_state
             .glides
@@ -408,7 +402,7 @@ impl Engine {
                 self.scene_state.glides.remove(name);
             }
         }
-        !glides.is_empty()
+        !glides.is_empty() || !outputs.is_empty()
     }
 
     // ---- snapshots -------------------------------------------------------
@@ -492,8 +486,18 @@ impl Engine {
                 (name.to_string(), level)
             })
             .collect();
+        let outputs = self
+            .output_controls()
+            .keys()
+            .map(|&name| {
+                let moved = self.control_outputs.contains_key(name)
+                    || self.scene_state.output_glides.contains_key(name);
+                (name.to_string(), moved.then(|| self.output_setting(name)))
+            })
+            .collect();
         Snapshot {
             controls,
+            outputs,
             effects: self
                 .effect_names()
                 .into_iter()
@@ -509,10 +513,15 @@ impl Engine {
 
     /// Every part the show has.
     fn all_parts(&self) -> Vec<ScenePart> {
-        let controls = self
+        let names: BTreeSet<&str> = self
             .level_controls()
             .keys()
-            .map(|&name| ScenePart::Control { name: name.into() })
+            .chain(self.output_controls().keys())
+            .copied()
+            .collect();
+        let controls = names
+            .into_iter()
+            .map(|name| ScenePart::Control { name: name.into() })
             .collect::<Vec<_>>();
         controls
             .into_iter()
@@ -577,11 +586,17 @@ impl Engine {
     ) -> bool {
         match part {
             ScenePart::Control { name } => {
-                match (before.controls.get(name), now.controls.get(name)) {
+                let level = match (before.controls.get(name), now.controls.get(name)) {
                     (Some(&Some(a)), Some(&Some(b))) => !close(a, b),
                     (Some(None), Some(Some(_))) => true,
                     _ => false,
-                }
+                };
+                level
+                    || match (before.outputs.get(name), now.outputs.get(name)) {
+                        (Some(Some(a)), Some(Some(b))) => !all_close(a, b),
+                        (Some(None), Some(Some(_))) => true,
+                        _ => false,
+                    }
             }
             ScenePart::Effect { name } => match (before.effects.get(name), now.effects.get(name)) {
                 (Some(a), Some(b)) => {
@@ -606,8 +621,17 @@ impl Engine {
         let mut stored = Snapshot::default();
         match part {
             ScenePart::Control { name } => {
-                let level = *scene.controls.get(name)?;
-                stored.controls.insert(name.clone(), Some(level));
+                let level = scene.controls.get(name);
+                let outputs = scene.outputs.get(name);
+                if level.is_none() && outputs.is_none() {
+                    return None;
+                }
+                if let Some(&level) = level {
+                    stored.controls.insert(name.clone(), Some(level));
+                }
+                if let Some(outputs) = outputs {
+                    stored.outputs.insert(name.clone(), Some(outputs.clone()));
+                }
             }
             ScenePart::Effect { name } => {
                 stored
@@ -695,8 +719,15 @@ impl Engine {
     ) {
         match part {
             ScenePart::Control { name } => {
-                let level = self.control_setting(name);
-                scene.controls.insert(name.clone(), level);
+                if self.level_controls().contains_key(name.as_str()) {
+                    let level = self.control_setting(name);
+                    scene.controls.insert(name.clone(), level);
+                }
+                // @req FR-1520
+                if self.output_controls().contains_key(name.as_str()) {
+                    let outputs = self.output_setting(name);
+                    scene.outputs.insert(name.clone(), outputs);
+                }
             }
             ScenePart::Effect { name } => {
                 if let Some(&setting) = now.effects.get(name) {
@@ -740,6 +771,9 @@ impl Engine {
                 ScenePart::Control { name } => {
                     if let Some(&level) = now.controls.get(name) {
                         baseline.controls.insert(name.clone(), level);
+                    }
+                    if let Some(outputs) = now.outputs.get(name) {
+                        baseline.outputs.insert(name.clone(), outputs.clone());
                     }
                 }
                 ScenePart::Effect { name } => {
@@ -912,6 +946,7 @@ impl Engine {
         }
         let scene = &mut self.scenes[index];
         scene.controls.clear();
+        scene.outputs.clear();
         scene.effects.clear();
         scene.palette = None;
         scene.looks.retain(|f| fixtures.contains(f));
@@ -930,10 +965,16 @@ impl Engine {
             .keys()
             .map(|&n| n.to_string())
             .collect();
+        let outputs: BTreeSet<String> = self
+            .output_controls()
+            .keys()
+            .map(|&n| n.to_string())
+            .collect();
         let effects: BTreeSet<String> = self.effect_names().into_iter().collect();
         let fixtures: BTreeSet<FixtureId> = self.fixtures.iter().map(|f| f.id).collect();
         for scene in &mut self.scenes {
             scene.controls.retain(|n, _| controls.contains(n));
+            scene.outputs.retain(|n, _| outputs.contains(n));
             scene.effects.retain(|n, _| effects.contains(n));
             scene.looks.retain(|f| fixtures.contains(f));
         }
@@ -945,6 +986,13 @@ impl Engine {
             if !scene.controls.contains_key(name) {
                 let level = self.control_setting(name);
                 scene.controls.insert(name.clone(), level);
+            }
+        }
+        for name in &outputs {
+            if !scene.outputs.contains_key(name) {
+                scene
+                    .outputs
+                    .insert(name.clone(), self.output_setting(name));
             }
         }
         for name in &effects {
@@ -1183,6 +1231,35 @@ impl Engine {
                 moving = fade;
             }
         }
+        // @req FR-1521
+        for (control, to) in &scene.outputs {
+            if !self.output_controls().contains_key(control.as_str()) {
+                continue;
+            }
+            let from = self.output_setting(control);
+            self.scene_state.output_glides.remove(control);
+            // Outputs the scene does not hold stay.
+            let mut to_all = from.clone();
+            to_all.extend(to.iter().map(|(&o, &level)| (o, level)));
+            if all_close(&from, &to_all) {
+                self.control_outputs.insert(control.clone(), to_all);
+            } else if fade.is_zero() {
+                self.feed_outputs(control, &to_all);
+            } else {
+                self.control_outputs.insert(control.clone(), from.clone());
+                self.scene_state.output_glides.insert(
+                    control.clone(),
+                    OutputGlide {
+                        from,
+                        to: to_all,
+                        start: now,
+                        duration: fade,
+                        curve: scene.timing.curve,
+                    },
+                );
+                moving = fade;
+            }
+        }
         moving
     }
 
@@ -1296,6 +1373,46 @@ impl Engine {
         }
     }
 
+    /// Moves the outputs of the next scene of a crossfader from `from`
+    /// towards it, as far as `share` of the travel (FR-1145).
+    // @req FR-1521, FR-1145
+    pub(super) fn crossfade_outputs(
+        &mut self,
+        scene: &Scene,
+        from: &BTreeMap<String, Outputs>,
+        share: f32,
+    ) {
+        for (control, to) in &scene.outputs {
+            let Some(start) = from.get(control) else {
+                continue;
+            };
+            let values = between(
+                start,
+                to,
+                Duration::from_secs(1),
+                scene.timing.curve,
+                Duration::from_secs_f32(share),
+            );
+            let present = self.output_setting(control);
+            if values
+                .iter()
+                .any(|(o, &level)| present.get(o).is_none_or(|&p| !close(p, level)))
+            {
+                self.scene_state.output_glides.remove(control);
+                self.feed_outputs(control, &values);
+            }
+        }
+    }
+
+    /// The present values of the outputs `scene` holds.
+    pub(super) fn output_positions(&self, scene: &Scene) -> BTreeMap<String, Outputs> {
+        scene
+            .outputs
+            .keys()
+            .map(|n| (n.clone(), self.output_setting(n)))
+            .collect()
+    }
+
     /// The present positions of the controls `scene` holds.
     pub(super) fn control_positions(&self, scene: &Scene) -> BTreeMap<String, f32> {
         scene
@@ -1363,6 +1480,7 @@ impl Scene {
         match part {
             ScenePart::Control { name } => {
                 self.controls.remove(name);
+                self.outputs.remove(name);
             }
             ScenePart::Effect { name } => {
                 self.effects.remove(name);

@@ -296,6 +296,15 @@
             </div>
           </header>
 
+          <!-- @req FR-1229 -->
+          {#if card.rows}
+            <ul class="linkrows" aria-label={`Rows of ${card.name}`}>
+              {#each card.rows as line, i (i)}
+                <li>{line}</li>
+              {/each}
+            </ul>
+          {/if}
+
           {#if !open}
             <div class="summary">{summary(card)}</div>
           {:else}
@@ -577,6 +586,17 @@
     font-weight: 600;
   }
   .address,
+  .linkrows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: var(--fs-small);
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
   .sends {
     font-size: 12px;
     color: var(--b-muted);

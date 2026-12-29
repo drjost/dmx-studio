@@ -1,6 +1,6 @@
 [#US-697]
 = US-697: Targets of positions and a colour picker with white, amber and UV
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1242>>, <<FR-1243>>, <<FR-1244>>, <<FR-1245>>
 
 As a lighting operator, I want positions and colour pickers to link targets

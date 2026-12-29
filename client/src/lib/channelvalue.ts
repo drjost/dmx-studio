@@ -7,6 +7,7 @@ import type { Link } from "../protocol/Link";
 import type { State } from "../protocol/State";
 import { COLOUR_PARTS, colourLinks } from "./groupcolour";
 import { targetsOf } from "./pages";
+import { drivenByRows, rowBehaviour } from "./rows";
 
 /** The name of the source of every channel value in the mix. */
 export const CHANNEL_VALUE = "Channel value";
@@ -32,7 +33,8 @@ function same(a: Link, b: Link): boolean {
 
 /** Whether a control is a fader with the behaviour Channel value. */
 export function isChannelFader(control: Control): boolean {
-  return control.kind === "Fader" && control.behaviour === "ChannelValue" && !!channelLink(control);
+  const chosen = drivenByRows(control) ? rowBehaviour(control) : control.behaviour;
+  return control.kind === "Fader" && chosen === "ChannelValue" && !!channelLink(control);
 }
 
 /**

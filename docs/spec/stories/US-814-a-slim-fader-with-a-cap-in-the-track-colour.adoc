@@ -1,0 +1,15 @@
+[#US-814]
+= US-814: A slim fader with a cap in the track colour
+Status:: implemented
+Traces to:: <<FR-1460>>, <<FR-1461>>, <<FR-1462>>, <<FR-1468>>
+
+As a lighting operator, I want a fader drawn as a slim track with a cap that
+fits its card and carries the colour of the track, so that the fader reads
+cleanly and its colour does not suggest a colour of light it does not send.
+
+== Acceptance criteria
+
+* Given a fader at its default size, when the operator moves it from 0% to 100%, then the track stands in the middle of the body and the cap stays inside the card at 0% and at 100%.
+* Given an amber Intensity fader whose fixtures shine red, then the stripe across its cap is amber, the colour of its track fill.
+* Given that fader, when the operator sets its indicator to "Light of the first fixture", then its stripe shows the red light.
+* Given a fader whose indicator is a chosen source (FR-904) or None, then its cap shows that source or no stripe as before.

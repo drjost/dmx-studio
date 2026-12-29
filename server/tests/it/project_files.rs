@@ -24,7 +24,7 @@ type Socket =
 
 fn gala_file() -> Vec<u8> {
     std::fs::read(
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/projects/v3-gala.dmxstudio.json"),
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/projects/v4-gala.dmxstudio.json"),
     )
     .expect("test data")
 }

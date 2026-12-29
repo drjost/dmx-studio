@@ -316,7 +316,7 @@ input[type="range"].fader-vertical {
 }
 
 input[type="range"].fader-vertical::-webkit-slider-thumb {
-  /* The stripe of FR-902 along the top edge, above the knob's own lines. */
+  /* The stripe of FR-1462 along the top edge, above the knob's own lines. */
   background:
     linear-gradient(to bottom, var(--knob-stripe, transparent) 0 6px, transparent 0),
     linear-gradient(
@@ -339,7 +339,7 @@ input[type="range"].fader-vertical::-webkit-slider-thumb {
 }
 
 input[type="range"].fader-vertical::-moz-range-thumb {
-  /* The stripe of FR-902 along the top edge, above the knob's own lines. */
+  /* The stripe of FR-1462 along the top edge, above the knob's own lines. */
   background:
     linear-gradient(to bottom, var(--knob-stripe, transparent) 0 6px, transparent 0),
     linear-gradient(

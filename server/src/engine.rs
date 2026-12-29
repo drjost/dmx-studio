@@ -19,7 +19,8 @@ use crate::effects::{
 };
 use crate::fade::fade_point;
 use crate::layouts::{
-    self, Action, ControlKind, Display, Indicator, Layout, Link, MeterSource, Named, StoredPosition,
+    self, Action, ControlKind, Display, Indicator, Layout, Link, LinkRow, MeterSource, Named,
+    OutputValue, RowOutput, StoredPosition,
 };
 use crate::library;
 use crate::midi::{self, MidiInput, MidiLink};
@@ -35,12 +36,15 @@ use crate::watchdog::{self, Watchdog};
 mod channel_value;
 mod effect_targets;
 mod effects;
+mod link_rows;
+mod source_mute;
 pub use effects::{EffectCellError, EffectRate, QueuedEffect};
 mod mixing;
 mod reports;
 use reports::{Board, Reporter, Request};
 mod palettes;
 mod scenes;
+use scenes::shaped_level;
 mod session;
 mod values;
 pub use scenes::{DEFAULT_SCENE, SceneEffect, ScenePart};
@@ -446,6 +450,12 @@ pub struct Scene {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     #[ts(as = "Option<BTreeMap<String, f32>>", optional)]
     pub controls: BTreeMap<String, f32>,
+    /// The outputs of XY pads, colour mixers and picker sliders the scene
+    /// holds, by control name (FR-1520).
+    // @req FR-1520
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    #[ts(as = "Option<BTreeMap<String, BTreeMap<RowOutput, f32>>>", optional)]
+    pub outputs: BTreeMap<String, BTreeMap<RowOutput, f32>>,
     /// The effect instances the scene holds, by name.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     #[ts(as = "Option<BTreeMap<String, SceneEffect>>", optional)]
@@ -858,6 +868,8 @@ struct Crossfader {
     from: HashMap<(FixtureId, Attribute), f32>,
     /// The positions of the controls of the next scene then.
     controls: BTreeMap<String, f32>,
+    /// Their outputs then (FR-1521).
+    outputs: BTreeMap<String, BTreeMap<RowOutput, f32>>,
 }
 
 /// The attribute types that a scene can time on their own (FR-110).
@@ -1000,8 +1012,11 @@ pub struct Engine {
     controls: BTreeMap<String, HashMap<(FixtureId, Attribute), Value>>,
     /// Values sent to group channels by controls or by hand (FR-360).
     sends: Vec<GroupSend>,
-    /// The last position of each fader and knob, by control name (FR-401, FR-009).
+    /// The last position of each fader and knob, by control name (FR-1228, FR-009).
     control_levels: BTreeMap<String, f32>,
+    /// The last values of the outputs of XY pads and colour controls with
+    /// link rows, by control name (FR-1520).
+    control_outputs: BTreeMap<String, BTreeMap<RowOutput, f32>>,
     /// The values of the faders with the behaviour Channel value (FR-721).
     channel_values: BTreeMap<ValueChannel, f32>,
     /// The groups and fixtures that are muted or soloed (FR-366, FR-367).
@@ -1379,6 +1394,7 @@ impl Engine {
             }
         }
         self.settle_effects();
+        self.rebind_rows();
         Ok(ids)
     }
 
@@ -1744,6 +1760,18 @@ impl Engine {
             .collect()
     }
 
+    /// The values of the outputs of each XY pad and colour control.
+    // @req FR-1521
+    pub fn control_outputs(&self) -> Vec<ControlOutputs> {
+        self.control_outputs
+            .iter()
+            .map(|(control, values)| ControlOutputs {
+                control: control.clone(),
+                outputs: output_values(values),
+            })
+            .collect()
+    }
+
     /// Sets a channel (universe from 1, channel 1 to 512) by hand: it keeps
     /// the value until it is released (FR-339).
     // @req FR-339
@@ -2001,6 +2029,8 @@ impl Engine {
         self.leave_groups(&fixtures);
         self.groups.push(Group::new(&name, fixtures));
         self.settle_effects();
+        // @req FR-1228
+        self.rebind_rows();
         Ok(())
     }
 
@@ -2104,6 +2134,8 @@ impl Engine {
         self.leave_groups(&fixtures);
         self.groups[index].fixtures = fixtures;
         self.settle_effects();
+        // @req FR-1228
+        self.rebind_rows();
         Ok(())
     }
 
@@ -2131,13 +2163,20 @@ impl Engine {
                         ..
                     } => group == name,
                     _ => false,
-                }) || c.link.iter().chain(&c.targets).any(|link| match link {
-                    Link::Attribute { group, .. } | Link::Palette { group, .. } => {
-                        group.as_deref() == Some(name)
-                    }
-                    Link::Group { name: group } | Link::GroupChannel { group, .. } => group == name,
-                    _ => false,
-                })
+                }) || c
+                    .link
+                    .iter()
+                    .chain(&c.targets)
+                    .chain(c.rows.iter().map(|r| &r.target))
+                    .any(|link| match link {
+                        Link::Attribute { group, .. } | Link::Palette { group, .. } => {
+                            group.as_deref() == Some(name)
+                        }
+                        Link::Group { name: group } | Link::GroupChannel { group, .. } => {
+                            group == name
+                        }
+                        _ => false,
+                    })
             })
             .map(|c| c.name.as_str())
             .collect();
@@ -2158,6 +2197,8 @@ impl Engine {
         // @req FR-441
         self.forget_column(name);
         self.forget_rows(|row| row.group.as_deref() == Some(name));
+        // @req FR-1228
+        self.rebind_rows();
         Ok(())
     }
 
@@ -2353,7 +2394,10 @@ impl Engine {
             .iter_mut()
             .flat_map(|l| &mut l.pages)
             .flat_map(|p| &mut p.controls)
-            .flat_map(|c| c.link.iter_mut().chain(c.targets.iter_mut()))
+            .flat_map(|c| {
+                let rows = c.rows.iter_mut().map(|r| &mut r.target);
+                c.link.iter_mut().chain(c.targets.iter_mut()).chain(rows)
+            })
     }
 
     /// The fixtures, in this order, after checking that each exists.
@@ -2734,10 +2778,17 @@ impl Engine {
     pub fn set_layout(&mut self, mut layout: Layout) -> Result<(), EngineError> {
         layouts::convert(&mut layout);
         layouts::check(&layout)?;
+        self.keep_control_mutes(&mut layout);
+        let old = self.rows_by_control();
+        self.add_new_parts(&mut layout);
+        // @req FR-1522
+        self.add_effect_feeds(&mut layout);
         match self.layouts.iter_mut().find(|l| l.name == layout.name) {
             Some(existing) => *existing = layout,
             None => self.layouts.push(layout),
         }
+        // @req FR-1232
+        self.apply_rows(&old);
         // @req FR-1126
         self.sync_default();
         // @req FR-1034
@@ -2749,10 +2800,12 @@ impl Engine {
     // @req FR-039
     pub fn delete_layout(&mut self, name: &str) -> Result<(), EngineError> {
         let before = self.layouts.len();
+        let old = self.rows_by_control();
         self.layouts.retain(|l| l.name != name);
         if self.layouts.len() == before {
             return Err(EngineError(format!("there is no layout '{name}'")));
         }
+        self.apply_rows(&old);
         self.sync_default();
         Ok(())
     }
@@ -2972,7 +3025,10 @@ impl Engine {
             || self.columns.values().any(|run| run.playing() == Some(name))
             || self.scenes.iter().any(|s| {
                 s.name == name
-                    && !(s.controls.is_empty() && s.effects.is_empty() && s.palette.is_none())
+                    && !(s.controls.is_empty()
+                        && s.outputs.is_empty()
+                        && s.effects.is_empty()
+                        && s.palette.is_none())
             });
         on.then_some(name)
     }
@@ -3085,6 +3141,7 @@ impl Engine {
         self.controls.clear();
         self.sends.clear();
         self.control_levels.clear();
+        self.control_outputs.clear();
         self.channel_values.clear();
         // @req FR-536
         self.hand.clear();
@@ -3673,12 +3730,14 @@ impl Engine {
             })
             .collect();
         let controls = self.control_positions(&scene);
+        let outputs = self.output_positions(&scene);
         self.crossfaders.insert(
             crossfader,
             Crossfader {
                 next: scene.name,
                 from,
                 controls,
+                outputs,
             },
         );
         Ok(())
@@ -3746,6 +3805,8 @@ impl Engine {
         }
         // @req FR-1145
         self.crossfade_controls(&scene, &fader.controls, share, now);
+        // @req FR-1521
+        self.crossfade_outputs(&scene, &fader.outputs, share);
         Ok(())
     }
 
@@ -4188,6 +4249,34 @@ pub enum Command {
     SetLayout {
         layout: Layout,
     },
+    /// Adds a target with its first rows to a control (FR-1221).
+    AddRow {
+        layout: String,
+        control: String,
+        target: Link,
+    },
+    /// Replaces one row of a control (FR-1222).
+    SetRow {
+        layout: String,
+        control: String,
+        index: usize,
+        row: LinkRow,
+    },
+    DuplicateRow {
+        layout: String,
+        control: String,
+        index: usize,
+    },
+    RemoveRow {
+        layout: String,
+        control: String,
+        index: usize,
+    },
+    /// The values of the outputs of an XY pad or colour control (FR-1239).
+    SetControlOutputs {
+        control: String,
+        outputs: Vec<OutputValue>,
+    },
     DeleteLayout {
         name: String,
     },
@@ -4245,7 +4334,7 @@ pub enum Command {
     SetGrandMaster {
         level: Percent,
     },
-    /// Remembers the position of a fader or knob for every device (FR-401, FR-009).
+    /// Remembers the position of a fader or knob for every device (FR-1228, FR-009).
     SetControlLevel {
         control: String,
         level: f32,
@@ -4417,6 +4506,11 @@ pub enum Command {
     /// Mutes or unmutes a group or a fixture (FR-366).
     SetMute {
         target: MuteTarget,
+        on: bool,
+    },
+    /// Mutes or unmutes a button, scene list or colour row (FR-1466).
+    SetControlMute {
+        control: String,
         on: bool,
     },
     /// Solos or ends the solo of a group or a fixture (FR-367).
@@ -4748,10 +4842,14 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<GroupHandSet>>")]
     pub group_hand: Vec<GroupHandSet>,
-    /// The last position of each fader and knob, by control name (FR-401, FR-009).
+    /// The last position of each fader and knob, by control name (FR-1228, FR-009).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<ControlLevel>>")]
     pub control_levels: Vec<ControlLevel>,
+    /// The values of the outputs of XY pads and colour controls (FR-1521).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<ControlOutputs>>")]
+    pub control_outputs: Vec<ControlOutputs>,
     /// The channel values of the faders with that behaviour (FR-722).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<ChannelValue>>")]
@@ -4813,12 +4911,29 @@ pub struct State {
     pub channel_mix: Vec<ChannelMixSetting>,
 }
 
-/// The position of a fader or knob, as devices show it (FR-401, FR-009).
+/// The position of a fader or knob, as devices show it (FR-1228, FR-009).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct ControlLevel {
     pub control: String,
     pub level: f32,
+}
+
+/// The outputs of an XY pad or colour control, as devices show them.
+// @req FR-1521
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ControlOutputs {
+    pub control: String,
+    pub outputs: Vec<OutputValue>,
+}
+
+/// The outputs as the messages name them.
+fn output_values(values: &BTreeMap<RowOutput, f32>) -> Vec<OutputValue> {
+    values
+        .iter()
+        .map(|(&output, &level)| OutputValue { output, level })
+        .collect()
 }
 
 /// A crossfader and its next scene, as devices show it.
@@ -5365,6 +5480,7 @@ impl Worker {
                 self.engine.set_mute(target, on);
                 Ok(())
             }
+            Command::SetControlMute { control, on } => self.engine.set_control_mute(&control, on),
             Command::SetSolo { target, on } => {
                 self.engine.set_solo(target, on);
                 Ok(())
@@ -5488,6 +5604,31 @@ impl Worker {
             }
             // @req FR-039
             Command::SetLayout { layout } => self.engine.set_layout(layout),
+            // @req FR-1221, FR-1222, FR-1225, FR-1226, FR-1239
+            Command::AddRow {
+                layout,
+                control,
+                target,
+            } => self.engine.add_row(&layout, &control, target),
+            Command::SetRow {
+                layout,
+                control,
+                index,
+                row,
+            } => self.engine.set_row(&layout, &control, index, row),
+            Command::DuplicateRow {
+                layout,
+                control,
+                index,
+            } => self.engine.duplicate_row(&layout, &control, index),
+            Command::RemoveRow {
+                layout,
+                control,
+                index,
+            } => self.engine.remove_row(&layout, &control, index),
+            Command::SetControlOutputs { control, outputs } => {
+                self.engine.set_control_outputs(&control, &outputs)
+            }
             Command::DeleteLayout { name } => self.engine.delete_layout(&name),
             // @req FR-034
             Command::SetPlacement { placement } => self.engine.set_placement(placement),
@@ -5539,7 +5680,7 @@ impl Worker {
                 self.engine.set_grand_master(level);
                 Ok(())
             }
-            // @req FR-401, FR-009
+            // @req FR-1228, FR-009
             Command::SetControlLevel { control, level } => {
                 self.engine.set_control_level(&control, level);
                 Ok(())
@@ -5891,6 +6032,7 @@ impl Worker {
                 .collect(),
             group_hand: self.engine.group_channels_by_hand(),
             control_levels: self.engine.control_levels(),
+            control_outputs: self.engine.control_outputs(),
             channel_values: self.engine.channel_values(Instant::now()),
             session: self.engine.session_state(Instant::now()),
             effects: self.engine.effects().clone(),

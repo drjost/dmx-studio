@@ -10,7 +10,7 @@ use ts_rs::TS;
 
 use super::channel_value::CHANNEL_VALUE;
 use super::{Attribute, Engine, EngineError, Fixture, FixtureId, is_default};
-use crate::layouts::{Behaviour, Control, ControlKind, Link};
+use crate::layouts::{Behaviour, Control, ControlKind, Link, RowDrive};
 
 /// How the sources of a fixture channel are mixed (FR-1035, FR-1036).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -223,27 +223,6 @@ pub struct ChannelMixSetting {
 /// The sources connected to each fixture channel.
 pub(super) type Connected = HashMap<(FixtureId, Attribute), Vec<RowKey>>;
 
-/// What a fader or knob sends, or the channel value of a remote (the client
-/// sends for the control in the same way).
-pub(super) fn behaviour_of(control: &Control, targets: &[Link]) -> Behaviour {
-    let one_channel = matches!(targets, [Link::GroupChannel { .. } | Link::Channel { .. }]);
-    match control.behaviour {
-        Some(Behaviour::ChannelValue) if control.kind == ControlKind::Fader && one_channel => {
-            Behaviour::ChannelValue
-        }
-        Some(Behaviour::ChannelValue) => Behaviour::Level,
-        Some(behaviour) => behaviour,
-        None => match control.kind {
-            ControlKind::Fader if control.attribute.is_none() => Behaviour::Level,
-            ControlKind::Fader | ControlKind::Knob => Behaviour::Attribute,
-            ControlKind::Button if matches!(targets.first(), Some(Link::Flash { .. })) => {
-                Behaviour::Flash
-            }
-            _ => Behaviour::Go,
-        },
-    }
-}
-
 impl Engine {
     /// The rules of the channel types.
     pub fn mix_defaults(&self) -> MixDefaults {
@@ -374,30 +353,30 @@ impl Engine {
                 self.grid_rows(control, targets, add);
                 continue;
             }
-            let behaviour = behaviour_of(control, targets);
-            let fader = matches!(control.kind, ControlKind::Fader | ControlKind::Knob);
+            // @req FR-1228
+            self.link_rows(control, add);
+            let flash = match control.behaviour {
+                Some(behaviour) => behaviour == Behaviour::Flash,
+                None => matches!(targets.first(), Some(Link::Flash { .. })),
+            };
             let colour = |t: &Link| {
                 control.kind == ControlKind::ColourPicker
                     && matches!(t, Link::GroupChannel { channel, .. } if channel == "Colour")
             };
             for target in targets {
-                let remote = behaviour == Behaviour::ChannelValue || colour(target);
+                let remote = colour(target);
                 let name = if remote { CHANNEL_VALUE } else { &control.name };
                 let sends = match control.kind {
-                    ControlKind::Button => behaviour == Behaviour::Flash,
-                    ControlKind::Fader | ControlKind::Knob => {
-                        !matches!(behaviour, Behaviour::Speed | Behaviour::Size)
-                    }
+                    ControlKind::Button => flash,
                     _ => remote,
                 };
                 if !sends {
                     continue;
                 }
-                let row = RowKey::new(RowKind::Control, name, None);
                 match target {
                     &Link::Channel { universe, channel } => {
                         if let Some(key) = self.fixture_channel(universe, channel) {
-                            add(key, row);
+                            add(key, RowKey::new(RowKind::Control, name, None));
                         }
                     }
                     Link::GroupChannel { group, channel }
@@ -414,31 +393,46 @@ impl Engine {
                             self.routed_rows(group, part, name, add);
                         }
                     }
-                    Link::Attribute {
-                        attribute,
-                        group: Some(group),
-                    } if fader => {
-                        self.routed_rows(group, &format!("{attribute:?}"), name, add);
-                    }
-                    Link::Group { name: group } if fader && behaviour == Behaviour::Attribute => {
-                        let attribute = control.attribute.unwrap_or(Attribute::Intensity);
-                        if let Some(group) = self.groups.iter().find(|g| &g.name == group) {
-                            for &fixture in &group.fixtures {
-                                add((fixture, attribute), row.clone());
-                            }
-                        }
-                    }
-                    &Link::Fixture { fixture } if fader => {
-                        let attribute = match behaviour {
-                            Behaviour::Attribute => {
-                                control.attribute.unwrap_or(Attribute::Intensity)
-                            }
-                            _ => Attribute::Intensity,
-                        };
-                        add((fixture, attribute), row);
-                    }
                     _ => {}
                 }
+            }
+        }
+    }
+
+    /// The fixture channels that the link rows of a control drive, whether
+    /// it was moved or not.
+    // @req FR-1228
+    fn link_rows(&self, control: &Control, add: &mut dyn FnMut((FixtureId, Attribute), RowKey)) {
+        for row in &control.rows {
+            match (&row.drive, &row.target) {
+                (
+                    RowDrive::Attribute { attribute } | RowDrive::Output { attribute, .. },
+                    target,
+                ) => {
+                    for fixture in self.row_fixtures(target) {
+                        let key = RowKey::new(RowKind::Control, &control.name, None);
+                        add((fixture, *attribute), key);
+                    }
+                }
+                (RowDrive::Value | RowDrive::ChannelValue, target) => {
+                    let name = if row.drive == RowDrive::ChannelValue {
+                        CHANNEL_VALUE
+                    } else {
+                        &control.name
+                    };
+                    match target {
+                        &Link::Channel { universe, channel } => {
+                            if let Some(key) = self.fixture_channel(universe, channel) {
+                                add(key, RowKey::new(RowKind::Control, name, None));
+                            }
+                        }
+                        Link::GroupChannel { group, channel } => {
+                            self.routed_rows(group, channel, name, add);
+                        }
+                        _ => {}
+                    }
+                }
+                _ => {}
             }
         }
     }
