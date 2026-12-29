@@ -451,6 +451,13 @@ def matrix(model: Model) -> str:
         sel = sorted({x for x in xs if x.split("-")[0] in prefix}, key=_sort_key)
         return ", ".join(link(x) for x in sel) or "–"
 
+    def current_reqs(xs: list[str]) -> str:
+        # A need can derive over a hundred requirements; with the obsolete ones
+        # the cell exceeds a PDF page, so they are only counted here.
+        old = {x for x in xs if x.split("-")[0] in REQ_PREFIXES and items[x].status == "obsolete"}
+        cell = ids([x for x in xs if x not in old], REQ_PREFIXES)
+        return f"{cell} (+{len(old)} obsolete)" if old else cell
+
     def paths(xs: list[str]) -> str:
         return " +\n".join(f"`+{x}+`" for x in xs) or "–"
 
@@ -467,7 +474,7 @@ def matrix(model: Model) -> str:
     ]
     for i in sorted((k for k in items if k.startswith("NEED-")), key=_sort_key):
         it = items[i]
-        lines.append(f"|<<{i},{i}>> |{it.title} |{ids(it.traces, ('STK',))} |{ids(derived[i], REQ_PREFIXES)}")
+        lines.append(f"|<<{i},{i}>> |{it.title} |{ids(it.traces, ('STK',))} |{current_reqs(derived[i])}")
     lines += [
         "|===",
         "",

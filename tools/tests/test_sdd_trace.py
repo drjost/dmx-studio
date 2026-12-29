@@ -99,6 +99,14 @@ class TraceTest(unittest.TestCase):
                 self.assertEqual(self.errors(), [])
                 self.assertIn("<<TC-001,TC-001>> (obsolete)", tr.matrix(self.model()))
 
+    def test_needs_table_counts_obsolete_requirements_instead_of_listing_them(self):
+        self.write("docs/spec/requirements.adoc", REQS.format(status="obsolete"))
+        matrix = tr.matrix(self.model())
+        needs, requirements = matrix.split("== Requirements")
+        self.assertIn("|<<STK-001,STK-001>> |<<NFR-001,NFR-001>> (+1 obsolete)\n", needs)
+        self.assertNotIn("FR-001,FR-001", needs.replace("NFR-001", ""))
+        self.assertIn("|<<FR-001,FR-001>> |Export CSV |obsolete |", requirements)
+
     def test_obsolete_targets_in_code_and_test_markers(self):
         self.write("docs/spec/requirements.adoc", REQS.format(status="obsolete"))
         self.write("docs/spec/stories/US-001.adoc", "= US-001: Old\nStatus:: obsolete\nTraces to:: FR-001\n")
