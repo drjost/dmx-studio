@@ -1,6 +1,6 @@
 [#US-880]
 = US-880: Run dmx-studio on a Raspberry Pi 5 with Docker
-Status:: draft
+Status:: approved
 Traces to:: <<NFR-140>>, <<FR-1570>>, <<FR-1571>>, <<FR-1572>>, <<FR-1573>>, <<FR-1574>>, <<FR-1575>>, <<FR-1576>>, <<FR-1577>>, <<FR-1578>>, <<FR-1579>>
 
 As a venue technician who runs his services with Docker, I want to start
