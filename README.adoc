@@ -152,7 +152,9 @@ Instead of building it in, you can put such a file, named
 `fixture-library.json.gz`, next to the program or into the data folder (the
 folder of the show file; `/data` in Docker) and restart. Its fixture types are
 listed beside the built-in ones; the program's folder wins if both folders
-have the file. The console says at start which file it loaded, or why none.
+have the file. A type that fails the checks of the fixture editor is left out.
+The console says at start which file it loaded, how many types it left out,
+or why none. The full library of about 2300 types takes about 90 MB of memory.
 
 === Fallback hotspot
 

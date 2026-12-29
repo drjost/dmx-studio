@@ -15055,8 +15055,10 @@ console names the file it loaded with its number of types, or says
 or DATA-FOLDER)" with both real paths. The types of the file are read-only:
 they are listed like the built-in ones and never written into the show
 database; patching one copies it into the project. A type of the file with the
-key of a built-in type is not listed; the built-in one wins. No file is created
-when none is found.
+key of a built-in type is not listed; the built-in one wins. A type of the file
+that fails the checks of a saved fixture type (FR-182) is left out, and the
+console line ends with the number left out. No file is created when none is
+found.
 
 Source:: drjost, 2026-12-29 (in chat with the coordinator)
 
