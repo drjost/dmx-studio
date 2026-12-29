@@ -1,9 +1,13 @@
 ---
 name: sdd-decision
-description: Record a decision as a short MADR ADR. Use whenever a choice between options, an assumption or a trade-off is made.
+description: Use for ADRs on architecture, scope, dependencies or trade-offs.
 ---
 
 # Record a decision
+
+Follow established conventions for local, reversible implementation
+details. For a design choice, ask for a decision on the proposed ADR.
+Use a Q item only for a separate, unresolved product question.
 
 1. Number: `python tools/sdd_trace.py next-id ADR` → `ADR-0007` means
    `docs/decisions/0007-<title-with-dashes>.adoc`.

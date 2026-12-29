@@ -1,22 +1,37 @@
 ---
 name: sdd-review
-description: Review a change against the spec and the definition of done; report findings by severity. Use for a review, a pull request or before a merge.
+description: Use for independent spec and code review before merge.
 ---
 
 # Review against the spec
 
+Use a fresh Strong reviewer independent of implementation. Review the spec,
+tests, diff and checks before reading the author’s rationale. Prefer another
+model family if available at Strong. Confirm the guarded code commit range
+against the tester baseline. Record the reviewer, model and exact revision.
+Block on missing independent evidence or unresolved blocking findings.
+
 1. Get the change: `git diff --stat <base>...HEAD`, then the diff of the
    files that matter. List the IDs it touches (`@req` markers, spec diffs).
-2. Run `python tools/sdd_check.py --ci --code` and `python tools/sdd_check.py
-   --done <ID>` for each story or requirement in the change. Failures are
-   blocking findings; check DOD-7 (design as built) yourself.
-3. Check, per touched ID (`sdd_trace.py show <ID>`):
+2. Run `python tools/sdd_check.py --ci --code` once for the revision.
+   Omit `--code` if a verified profile run covers identical inputs.
+   Use `python tools/sdd_check.py --done <IDs>` for the completed items
+   together. Failures block review. Check DOD-7 yourself.
+3. Use `python tools/sdd_context.py <ID> --skill review` per unit. Check:
+   - Does the selected process match the impact or the person's override?
+     Review extended risk and design evidence, and check that all affected
+     gates have explicit approvals.
    - Does the code do what the requirement says, nothing more? Flag
      behaviour without a requirement and oversized solutions.
    - Does each acceptance criterion have a test that would fail without the change?
    - Are error cases and NFR limits tested?
    - Did the design change without an update to `docs/architecture.adoc` or an ADR?
-   - Changed approved requirements: obsolete-and-replace, with an ADR?
+   - Compare approved text and IDs with the base. Flag deleted or
+     renumbered items, edits in place and unexplained status downgrades.
+   - For replacements, compare `sdd_trace.py impact` for both IDs with
+     the original list. Check the ADR, named approval, shared requirements
+     and every removed marker. Look for obsolete behaviour left in code
+     and active stories or tests still relying on a retired ID.
    - Security: input validation, secrets, permissions on new entry points.
 4. Report findings as blocking / should fix / nit, each with file:line and
    the requirement ID. Start with a two-sentence summary: what changed, is
@@ -26,10 +41,11 @@ description: Review a change against the spec and the definition of done; report
 
 ## Finish
 
-Run `python tools/sdd_check.py` and report as in AGENTS.md *Finish*. Usual next step:
-for blocking findings, the skill that fixes them (`sdd-implement`, `sdd-tests`, `sdd-requirements`); if none, the person decides on the merge.
+Report step 2 per AGENTS.md *Finish*. Leave stale generated files visible
+for the author. Route blockers to the relevant skill. A person decides on
+the merge.
 
 ## Gotchas
 
-- Green CI only proves code matches the spec; also ask whether the spec
-  still matches the stakeholder need.
+- Checks see declared links. Review unmarked behaviour and confirm that
+  the resulting specification still meets the stakeholder need.

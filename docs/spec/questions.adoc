@@ -1,9 +1,11 @@
 [#questions]
 = Question log
 
-Every question put to a person about the specification, with the answer,
-who gave it and where it was applied. Status: `open` → `answered`, or
-`obsolete`. Questions are never deleted.
+Record unresolved questions about product behaviour, needs and acceptance
+criteria. Keep approvals on the items themselves, architecture decisions in
+ADRs and coordination in chat. Complete each question with the answer, who
+gave it and where it was applied. Status: `open` → `answered`, or
+`obsolete`. Retain answered and obsolete questions; never delete them.
 
 [#Q-001]
 == Q-001: Where will dmx-studio mainly be used?

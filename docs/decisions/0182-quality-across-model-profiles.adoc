@@ -1,0 +1,37 @@
+[#ADR-0182]
+= ADR-0182: Preserve verification across model profiles
+:status: proposed
+:date: 2026-12-29
+:decision-makers: drjost (accepted in sdd-template 0.2.0; adoption in dmx-studio to be accepted), proposed by agent
+
+Status:: {status}
+Traces to:: <<ADR-0081>>, <<ADR-0181>>, <<ADR-0007>>
+
+== Context and problem statement
+
+A lower cost per attempt may hide extra rework or escaped regressions.
+An implementer could also change the tests used to evaluate a solution.
+
+== Considered options
+
+* Use Strong throughout.
+* Select tiers by risk and compare outcomes under common quality gates.
+
+== Decision outcome
+
+Use the second option with Balanced by default. Economy permits isolated
+implementation on Light. Keep the tester independent, preserve the approved
+baseline and require a fresh Strong review. Retain all human gates.
+Quality selects Strong throughout.
+
+=== Consequences
+
+* Implementation commits must be separate from changes to tests and policy,
+  except for additional unit tests. Git checks detect mixed changes.
+* The client or a person verifies model identity and independent execution.
+  Local measurements are optional and have no authority over approvals.
+
+=== Confirmation
+
+Policy tests check floors and escalation. Git fixtures exercise the guard.
+Compare first-pass outcomes, total cost and later regressions per profile.

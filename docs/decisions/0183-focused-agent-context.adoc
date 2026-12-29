@@ -1,0 +1,36 @@
+[#ADR-0183]
+= ADR-0183: Bound task context and distinguish measurements from estimates
+:status: proposed
+:date: 2026-12-29
+:decision-makers: drjost (accepted in sdd-template 0.2.0; adoption in dmx-studio to be accepted), proposed by agent
+
+Status:: {status}
+Traces to:: <<ADR-0008>>, <<ADR-0182>>
+
+== Context and problem statement
+
+Successful checks repeat criteria for each ID. Large projects also return
+every open task when an agent needs just one. Summarising normative text
+could lose conditions and examples.
+
+== Considered options
+
+* Send every item and every successful criterion.
+* Bound scheduling output, group passing results and extract source sections.
+
+== Decision outcome
+
+Use the second option. Preserve whole units, all human gates, failures
+and manual obligations. Offer full details on demand. Check static context
+budgets in CI and keep estimates separate from optional usage records.
+
+=== Consequences
+
+The quality guide remains available for setup and exceptions. Agents
+must check for unlinked constraints. Output savings depend on project
+size and the client. A smaller report does not reduce the checks run.
+
+=== Confirmation
+
+Tests cover complete story units, late human gates, original examples,
+compact failure reports, budget limits and missing usage data.

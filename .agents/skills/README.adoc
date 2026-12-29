@@ -35,10 +35,9 @@ mode), run `python tools/sdd_skills.py sync`.
 * `SKILL.md` short (at most 4,000 characters) with steps or a checklist.
 * Details in `references/`, with a sentence saying *when* to read each file.
 * Templates in `assets/`, copied rather than retyped.
-* A *Finish* section that runs `python tools/sdd_check.py` and ends the answer
-  with the next steps it prints (next skill, gates waiting for the person,
-  hints) plus the usual next step after this skill.
-* A *Gotchas* section that grows each time agents repeat a mistake.
+* Follow the shared *Finish* rules in AGENTS.md. Document exceptions locally. Reuse results for identical verified inputs in the same task.
+  Run the profile once per changed code state, including in nested skills.
+* Add targeted gotchas for recurring errors. Run `python tools/sdd_tokens.py check`.
 
 `python tools/sdd_validate.py skills` checks the format against the
 specification. Skill files stay Markdown, as the standard requires.

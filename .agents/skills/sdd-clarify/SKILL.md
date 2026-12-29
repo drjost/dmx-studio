@@ -1,6 +1,6 @@
 ---
 name: sdd-clarify
-description: Find and resolve ambiguities and open questions (Q items) with the person. Use before approving requirements or when questions are open.
+description: Use when product gaps or open questions need answers.
 ---
 
 # Clarify before building
@@ -11,14 +11,18 @@ description: Find and resolve ambiguities and open questions (Q items) with the 
    - for the items in scope (`sdd_trace.py show <ID>`): missing error cases,
      undefined terms, limits (size, time, count), roles and permissions,
      contradictions between two items
-2. Log every new question *before* asking it: a `[#Q-NNN]` item in
+2. Log only unresolved questions that affect needs, behaviour, constraints
+   or acceptance. Reuse an existing Q if applicable. Link a new question
+   to the affected item before asking. Use a `[#Q-NNN]` item in
    `docs/spec/questions.adoc` with `Status:: open`, `Traces to::`, `Asked::
    <date>, <who asks>` and `Recommended::` (ID: `sdd_trace.py next-id Q`;
    format: [assets/question.adoc](assets/question.adoc)).
-3. Ask the person at most 5 questions per round, by Q-ID, each with the
-   recommended answer, ordered by impact. Prefer multiple choice.
+3. Group related questions, up to five per round, by impact. Give one
+   recommendation per Q-ID. Separate approval requests from factual
+   questions. Record approvals directly on the named items.
 4. Apply each answer where it belongs:
-   - a fact → edit the requirement or story text
+   - a fact → edit drafts directly. For approved or implemented behaviour,
+     use `sdd-change` and link the answer to the replacement
    - an assumption, trade-off or scope cut → ADR via `sdd-decision`
    - a new term → glossary in `docs/architecture.adoc`
 5. Complete the Q item: `Status:: answered`, `Answer::`, `Answered by::
@@ -29,12 +33,13 @@ description: Find and resolve ambiguities and open questions (Q items) with the 
 ## Finish
 
 Run `python tools/sdd_check.py` and report as in AGENTS.md *Finish*. Usual next step:
-`sdd-stories` for items now clear; list the questions still open by Q-ID and whom they block.
+Follow `next` for resolved items. List open Q-IDs and the work they block.
 
 ## Gotchas
 
-- Do not answer your own questions silently; an unconfirmed answer is an ADR
-  with `:status: proposed`, and the Q item stays `open`.
-- Questions asked in chat count too: log them, or the answer is lost.
+- Leave unanswered Q items open. A recommendation never grants consent.
+- Route design decisions directly to `sdd-decision`. Keep coordination in
+  chat. Follow established technical conventions without asking.
+- A product question remains a Q item even when asked in chat.
 - Stop after two rounds and continue with what is clear; leave the rest as
   open questions so approved items are not blocked by unrelated ones.
