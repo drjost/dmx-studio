@@ -827,6 +827,12 @@ pub struct EffectInstance {
     #[serde(default, skip_serializing_if = "is_zero")]
     #[ts(optional, as = "Option<u32>")]
     pub fade_ms: u32,
+    /// Whether it is left out of the mix while it goes on running (FR-1278,
+    /// FR-1285).
+    // @req FR-1285
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub muted: bool,
 }
 
 impl EffectInstance {

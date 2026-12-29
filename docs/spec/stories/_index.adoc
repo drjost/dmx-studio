@@ -554,6 +554,8 @@ include::US-872-choose-palettes-and-functions-for-a-control.adoc[leveloffset=+1]
 
 include::US-873-link-rows-fit-the-right-panel.adoc[leveloffset=+1]
 
+include::US-874-mute-only-what-is-a-source.adoc[leveloffset=+1]
+
 include::US-875-the-hotspot-password-stays-on-the-device.adoc[leveloffset=+1]
 
 include::US-876-tempo-on-the-phone-and-old-session-buttons.adoc[leveloffset=+1]

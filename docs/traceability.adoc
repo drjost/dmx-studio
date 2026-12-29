@@ -40,8 +40,8 @@
 |<<NEED-037,NEED-037>> |Find which physical light a fixture is |<<STK-001,STK-001>> |<<FR-214,FR-214>>, <<FR-215,FR-215>>, <<FR-216,FR-216>>, <<FR-217,FR-217>>, <<FR-218,FR-218>>, <<FR-349,FR-349>>, <<FR-377,FR-377>>, <<FR-508,FR-508>>, <<FR-538,FR-538>>, <<FR-727,FR-727>>
 |<<NEED-038,NEED-038>> |Change several fixtures in one step |<<STK-001,STK-001>> |<<FR-219,FR-219>>, <<FR-220,FR-220>>, <<FR-221,FR-221>>, <<FR-222,FR-222>>, <<FR-223,FR-223>>, <<FR-224,FR-224>>, <<FR-306,FR-306>>, <<FR-315,FR-315>>, <<FR-316,FR-316>>, <<FR-325,FR-325>>, <<FR-327,FR-327>>, <<FR-328,FR-328>>, <<FR-329,FR-329>>, <<FR-429,FR-429>>, <<FR-431,FR-431>>, <<FR-513,FR-513>>, <<FR-529,FR-529>>, <<FR-530,FR-530>>, <<FR-712,FR-712>>
 |<<NEED-040,NEED-040>> |Patch a venue quickly and see its addresses at a glance |<<STK-001,STK-001>> |<<FR-300,FR-300>>, <<FR-302,FR-302>>, <<FR-303,FR-303>>, <<FR-304,FR-304>>, <<FR-305,FR-305>>, <<FR-306,FR-306>>, <<FR-307,FR-307>>, <<FR-308,FR-308>>, <<FR-309,FR-309>>, <<FR-310,FR-310>>, <<FR-311,FR-311>>, <<FR-312,FR-312>>, <<FR-314,FR-314>>, <<FR-320,FR-320>>, <<FR-321,FR-321>>, <<FR-322,FR-322>>, <<FR-323,FR-323>>, <<FR-324,FR-324>>, <<FR-325,FR-325>>, <<FR-326,FR-326>>, <<FR-329,FR-329>>, <<FR-527,FR-527>>, <<FR-528,FR-528>>, <<FR-529,FR-529>>, <<FR-530,FR-530>>, <<FR-534,FR-534>>, <<FR-712,FR-712>>, <<FR-713,FR-713>>, <<FR-1091,FR-1091>>, <<FR-1092,FR-1092>>, <<FR-1093,FR-1093>>, <<FR-1264,FR-1264>>, <<NFR-040,NFR-040>>, <<NFR-058,NFR-058>>, <<NFR-105,NFR-105>>
-|<<NEED-044,NEED-044>> |See why a light has its value |<<STK-001,STK-001>> |<<FR-374,FR-374>>, <<FR-375,FR-375>>, <<FR-376,FR-376>>, <<FR-377,FR-377>>, <<FR-378,FR-378>>, <<FR-543,FR-543>>, <<FR-641,FR-641>>, <<FR-700,FR-700>>, <<FR-715,FR-715>>, <<FR-716,FR-716>>, <<FR-720,FR-720>>, <<FR-723,FR-723>>, <<FR-815,FR-815>>, <<FR-839,FR-839>>, <<FR-840,FR-840>>, <<FR-910,FR-910>>, <<FR-975,FR-975>>, <<FR-995,FR-995>>, <<FR-1003,FR-1003>>, <<FR-1006,FR-1006>>, <<FR-1011,FR-1011>>, <<FR-1014,FR-1014>>, <<FR-1015,FR-1015>>, <<FR-1016,FR-1016>>, <<FR-1017,FR-1017>>, <<FR-1018,FR-1018>>, <<FR-1019,FR-1019>>, <<FR-1020,FR-1020>>, <<FR-1021,FR-1021>>, <<FR-1022,FR-1022>>, <<FR-1023,FR-1023>>, <<FR-1025,FR-1025>>, <<FR-1026,FR-1026>>, <<FR-1027,FR-1027>>, <<FR-1028,FR-1028>>, <<FR-1029,FR-1029>>, <<FR-1030,FR-1030>>, <<FR-1031,FR-1031>>, <<FR-1032,FR-1032>>, <<FR-1043,FR-1043>>, <<FR-1045,FR-1045>>, <<FR-1046,FR-1046>>, <<FR-1097,FR-1097>>, <<FR-1098,FR-1098>>, <<FR-1104,FR-1104>>, <<FR-1140,FR-1140>>, <<FR-1184,FR-1184>>, <<FR-1185,FR-1185>>, <<FR-1186,FR-1186>>, <<FR-1187,FR-1187>>, <<FR-1188,FR-1188>>, <<FR-1189,FR-1189>>, <<FR-1190,FR-1190>>, <<FR-1229,FR-1229>>, <<FR-1273,FR-1273>>, <<FR-1278,FR-1278>>, <<FR-1281,FR-1281>>, <<FR-1284,FR-1284>>, <<FR-1400,FR-1400>>, <<FR-1401,FR-1401>>, <<FR-1402,FR-1402>>, <<FR-1403,FR-1403>>, <<FR-1405,FR-1405>>, <<FR-1479,FR-1479>>, <<FR-1483,FR-1483>>, <<NFR-044,NFR-044>>, <<NFR-092,NFR-092>>, <<NFR-104,NFR-104>>, <<NFR-105,NFR-105>>
-|<<NEED-045,NEED-045>> |Take part of the rig out for a moment |<<STK-001,STK-001>> |<<FR-366,FR-366>>, <<FR-367,FR-367>>, <<FR-368,FR-368>>, <<FR-369,FR-369>>, <<FR-370,FR-370>>, <<FR-376,FR-376>>, <<FR-537,FR-537>>, <<FR-538,FR-538>>, <<FR-539,FR-539>>, <<FR-540,FR-540>>, <<FR-1278,FR-1278>>, <<FR-1279,FR-1279>>, <<FR-1280,FR-1280>>, <<FR-1281,FR-1281>>, <<FR-1282,FR-1282>>, <<FR-1283,FR-1283>>, <<FR-1284,FR-1284>>, <<FR-1285,FR-1285>>, <<FR-1286,FR-1286>>, <<FR-1432,FR-1432>>, <<FR-1463,FR-1463>>, <<FR-1466,FR-1466>>, <<FR-1478,FR-1478>>
+|<<NEED-044,NEED-044>> |See why a light has its value |<<STK-001,STK-001>> |<<FR-374,FR-374>>, <<FR-375,FR-375>>, <<FR-376,FR-376>>, <<FR-377,FR-377>>, <<FR-378,FR-378>>, <<FR-543,FR-543>>, <<FR-641,FR-641>>, <<FR-700,FR-700>>, <<FR-715,FR-715>>, <<FR-716,FR-716>>, <<FR-720,FR-720>>, <<FR-723,FR-723>>, <<FR-815,FR-815>>, <<FR-839,FR-839>>, <<FR-840,FR-840>>, <<FR-910,FR-910>>, <<FR-975,FR-975>>, <<FR-995,FR-995>>, <<FR-1003,FR-1003>>, <<FR-1006,FR-1006>>, <<FR-1011,FR-1011>>, <<FR-1014,FR-1014>>, <<FR-1015,FR-1015>>, <<FR-1016,FR-1016>>, <<FR-1017,FR-1017>>, <<FR-1018,FR-1018>>, <<FR-1019,FR-1019>>, <<FR-1020,FR-1020>>, <<FR-1021,FR-1021>>, <<FR-1022,FR-1022>>, <<FR-1023,FR-1023>>, <<FR-1025,FR-1025>>, <<FR-1026,FR-1026>>, <<FR-1027,FR-1027>>, <<FR-1028,FR-1028>>, <<FR-1029,FR-1029>>, <<FR-1030,FR-1030>>, <<FR-1031,FR-1031>>, <<FR-1032,FR-1032>>, <<FR-1043,FR-1043>>, <<FR-1045,FR-1045>>, <<FR-1046,FR-1046>>, <<FR-1097,FR-1097>>, <<FR-1098,FR-1098>>, <<FR-1104,FR-1104>>, <<FR-1140,FR-1140>>, <<FR-1184,FR-1184>>, <<FR-1185,FR-1185>>, <<FR-1186,FR-1186>>, <<FR-1187,FR-1187>>, <<FR-1188,FR-1188>>, <<FR-1189,FR-1189>>, <<FR-1190,FR-1190>>, <<FR-1229,FR-1229>>, <<FR-1273,FR-1273>>, <<FR-1278,FR-1278>>, <<FR-1281,FR-1281>>, <<FR-1284,FR-1284>>, <<FR-1400,FR-1400>>, <<FR-1401,FR-1401>>, <<FR-1402,FR-1402>>, <<FR-1403,FR-1403>>, <<FR-1405,FR-1405>>, <<FR-1479,FR-1479>>, <<FR-1483,FR-1483>>, <<FR-1540,FR-1540>>, <<FR-1541,FR-1541>>, <<NFR-044,NFR-044>>, <<NFR-092,NFR-092>>, <<NFR-104,NFR-104>>, <<NFR-105,NFR-105>>
+|<<NEED-045,NEED-045>> |Take part of the rig out for a moment |<<STK-001,STK-001>> |<<FR-366,FR-366>>, <<FR-367,FR-367>>, <<FR-368,FR-368>>, <<FR-369,FR-369>>, <<FR-370,FR-370>>, <<FR-376,FR-376>>, <<FR-537,FR-537>>, <<FR-538,FR-538>>, <<FR-539,FR-539>>, <<FR-540,FR-540>>, <<FR-1278,FR-1278>>, <<FR-1279,FR-1279>>, <<FR-1280,FR-1280>>, <<FR-1281,FR-1281>>, <<FR-1282,FR-1282>>, <<FR-1283,FR-1283>>, <<FR-1284,FR-1284>>, <<FR-1285,FR-1285>>, <<FR-1286,FR-1286>>, <<FR-1432,FR-1432>>, <<FR-1463,FR-1463>>, <<FR-1466,FR-1466>>, <<FR-1478,FR-1478>>, <<FR-1540,FR-1540>>, <<FR-1541,FR-1541>>, <<FR-1542,FR-1542>>
 |<<NEED-048,NEED-048>> |See what each control drives |<<STK-001,STK-001>> |<<FR-414,FR-414>>, <<FR-425,FR-425>>, <<FR-435,FR-435>>, <<FR-436,FR-436>>, <<FR-437,FR-437>>, <<FR-438,FR-438>>, <<FR-439,FR-439>>, <<FR-716,FR-716>>, <<FR-720,FR-720>>, <<FR-723,FR-723>>, <<FR-840,FR-840>>, <<FR-917,FR-917>>, <<FR-984,FR-984>>, <<FR-995,FR-995>>, <<FR-1025,FR-1025>>, <<FR-1026,FR-1026>>, <<FR-1045,FR-1045>>, <<FR-1101,FR-1101>>, <<FR-1227,FR-1227>>, <<FR-1229,FR-1229>>, <<FR-1273,FR-1273>>, <<FR-1274,FR-1274>>, <<FR-1275,FR-1275>>, <<FR-1276,FR-1276>>, <<FR-1277,FR-1277>>, <<FR-1401,FR-1401>>, <<FR-1480,FR-1480>>, <<FR-1483,FR-1483>>
 |<<NEED-050,NEED-050>> |Build the light live from prepared parts |<<STK-001,STK-001>> |<<FR-381,FR-381>>, <<FR-440,FR-440>>, <<FR-441,FR-441>>, <<FR-442,FR-442>>, <<FR-443,FR-443>>, <<FR-444,FR-444>>, <<FR-445,FR-445>>, <<FR-446,FR-446>>, <<FR-447,FR-447>>, <<FR-448,FR-448>>, <<FR-449,FR-449>>, <<FR-450,FR-450>>, <<FR-451,FR-451>>, <<FR-452,FR-452>>, <<FR-453,FR-453>>, <<FR-454,FR-454>>, <<FR-455,FR-455>>, <<FR-457,FR-457>>, <<FR-458,FR-458>>, <<FR-459,FR-459>>, <<FR-520,FR-520>>, <<FR-521,FR-521>>, <<FR-522,FR-522>>, <<FR-523,FR-523>>, <<FR-818,FR-818>>, <<FR-837,FR-837>>, <<FR-950,FR-950>>, <<FR-993,FR-993>>, <<FR-1059,FR-1059>>, <<FR-1094,FR-1094>>, <<FR-1260,FR-1260>>, <<FR-1261,FR-1261>>, <<FR-1262,FR-1262>>, <<FR-1292,FR-1292>>, <<FR-1293,FR-1293>>, <<FR-1553,FR-1553>>, <<NFR-050,NFR-050>>, <<NFR-051,NFR-051>>
 |<<NEED-052,NEED-052>> |Build varied animations from a few simple parts |<<STK-001,STK-001>> |<<FR-460,FR-460>>, <<FR-461,FR-461>>, <<FR-462,FR-462>>, <<FR-464,FR-464>>, <<FR-465,FR-465>>, <<FR-466,FR-466>>, <<FR-467,FR-467>>, <<FR-468,FR-468>>, <<FR-471,FR-471>>, <<FR-473,FR-473>>, <<FR-475,FR-475>>, <<FR-476,FR-476>>, <<FR-477,FR-477>>, <<FR-478,FR-478>>, <<FR-479,FR-479>>, <<FR-480,FR-480>>, <<FR-481,FR-481>>, <<FR-482,FR-482>>, <<FR-483,FR-483>>, <<FR-484,FR-484>>, <<FR-485,FR-485>>, <<FR-486,FR-486>>, <<FR-487,FR-487>>, <<FR-488,FR-488>>, <<FR-524,FR-524>>, <<FR-543,FR-543>>, <<FR-546,FR-546>>, <<FR-547,FR-547>>, <<FR-548,FR-548>>, <<FR-549,FR-549>>, <<FR-550,FR-550>>, <<FR-554,FR-554>>, <<FR-800,FR-800>>, <<FR-817,FR-817>>, <<FR-1295,FR-1295>>, <<FR-1296,FR-1296>>, <<NFR-051,NFR-051>>
@@ -54,7 +54,7 @@
 |<<NEED-077,NEED-077>> |Switch the whole colour look with one master palette |<<STK-001,STK-001>> |<<FR-930,FR-930>>, <<FR-931,FR-931>>, <<FR-932,FR-932>>, <<FR-933,FR-933>>, <<FR-934,FR-934>>, <<FR-935,FR-935>>, <<FR-936,FR-936>>, <<FR-937,FR-937>>, <<FR-938,FR-938>>, <<FR-939,FR-939>>, <<FR-940,FR-940>>, <<FR-941,FR-941>>, <<FR-942,FR-942>>, <<FR-943,FR-943>>, <<FR-944,FR-944>>, <<FR-945,FR-945>>, <<FR-946,FR-946>>, <<FR-947,FR-947>>, <<FR-948,FR-948>>, <<FR-949,FR-949>>, <<FR-950,FR-950>>, <<FR-951,FR-951>>, <<FR-952,FR-952>>, <<FR-953,FR-953>>, <<FR-954,FR-954>>, <<FR-1067,FR-1067>>, <<FR-1123,FR-1123>>, <<FR-1414,FR-1414>>, <<FR-1415,FR-1415>>, <<FR-1477,FR-1477>>, <<NFR-091,NFR-091>>
 |<<NEED-078,NEED-078>> |Decide which source wins on a channel by a priority order and a mix rule |<<STK-001,STK-001>> |<<FR-1016,FR-1016>>, <<FR-1017,FR-1017>>, <<FR-1023,FR-1023>>, <<FR-1033,FR-1033>>, <<FR-1034,FR-1034>>, <<FR-1035,FR-1035>>, <<FR-1036,FR-1036>>, <<FR-1037,FR-1037>>, <<FR-1038,FR-1038>>, <<FR-1039,FR-1039>>, <<FR-1040,FR-1040>>, <<FR-1041,FR-1041>>, <<FR-1042,FR-1042>>, <<FR-1043,FR-1043>>, <<FR-1044,FR-1044>>, <<FR-1098,FR-1098>>, <<FR-1140,FR-1140>>, <<FR-1228,FR-1228>>, <<FR-1480,FR-1480>>, <<NFR-092,NFR-092>>
 |<<NEED-079,NEED-079>> |Run several actions from one button, on press and on release |<<STK-001,STK-001>> |<<FR-1050,FR-1050>>, <<FR-1051,FR-1051>>, <<FR-1052,FR-1052>>, <<FR-1053,FR-1053>>, <<FR-1054,FR-1054>>, <<FR-1055,FR-1055>>, <<FR-1056,FR-1056>>, <<FR-1057,FR-1057>>, <<FR-1058,FR-1058>>, <<FR-1059,FR-1059>>, <<FR-1060,FR-1060>>, <<FR-1061,FR-1061>>, <<FR-1062,FR-1062>>, <<FR-1063,FR-1063>>, <<FR-1064,FR-1064>>, <<FR-1065,FR-1065>>, <<FR-1066,FR-1066>>, <<FR-1067,FR-1067>>, <<FR-1068,FR-1068>>, <<FR-1069,FR-1069>>, <<FR-1070,FR-1070>>, <<FR-1071,FR-1071>>, <<FR-1072,FR-1072>>, <<FR-1073,FR-1073>>, <<FR-1074,FR-1074>>, <<FR-1075,FR-1075>>, <<FR-1271,FR-1271>>, <<FR-1407,FR-1407>>, <<FR-1411,FR-1411>>, <<FR-1418,FR-1418>>, <<FR-1451,FR-1451>>, <<FR-1456,FR-1456>>, <<FR-1509,FR-1509>>
-|<<NEED-081,NEED-081>> |Keep the whole state of the desk as scenes and recall it from Live |<<STK-001,STK-001>> |<<FR-1120,FR-1120>>, <<FR-1121,FR-1121>>, <<FR-1122,FR-1122>>, <<FR-1123,FR-1123>>, <<FR-1124,FR-1124>>, <<FR-1125,FR-1125>>, <<FR-1126,FR-1126>>, <<FR-1127,FR-1127>>, <<FR-1128,FR-1128>>, <<FR-1129,FR-1129>>, <<FR-1130,FR-1130>>, <<FR-1131,FR-1131>>, <<FR-1132,FR-1132>>, <<FR-1133,FR-1133>>, <<FR-1134,FR-1134>>, <<FR-1135,FR-1135>>, <<FR-1136,FR-1136>>, <<FR-1137,FR-1137>>, <<FR-1138,FR-1138>>, <<FR-1139,FR-1139>>, <<FR-1140,FR-1140>>, <<FR-1141,FR-1141>>, <<FR-1142,FR-1142>>, <<FR-1143,FR-1143>>, <<FR-1144,FR-1144>>, <<FR-1145,FR-1145>>, <<FR-1146,FR-1146>>, <<FR-1147,FR-1147>>, <<FR-1148,FR-1148>>, <<FR-1233,FR-1233>>, <<FR-1407,FR-1407>>, <<FR-1408,FR-1408>>, <<FR-1409,FR-1409>>, <<FR-1410,FR-1410>>, <<FR-1411,FR-1411>>, <<FR-1412,FR-1412>>, <<FR-1413,FR-1413>>, <<FR-1418,FR-1418>>, <<FR-1419,FR-1419>>, <<FR-1420,FR-1420>>, <<FR-1421,FR-1421>>, <<FR-1467,FR-1467>>, <<FR-1509,FR-1509>>, <<FR-1520,FR-1520>>, <<FR-1521,FR-1521>>
+|<<NEED-081,NEED-081>> |Keep the whole state of the desk as scenes and recall it from Live |<<STK-001,STK-001>> |<<FR-1120,FR-1120>>, <<FR-1121,FR-1121>>, <<FR-1122,FR-1122>>, <<FR-1123,FR-1123>>, <<FR-1124,FR-1124>>, <<FR-1125,FR-1125>>, <<FR-1126,FR-1126>>, <<FR-1127,FR-1127>>, <<FR-1128,FR-1128>>, <<FR-1129,FR-1129>>, <<FR-1130,FR-1130>>, <<FR-1131,FR-1131>>, <<FR-1132,FR-1132>>, <<FR-1133,FR-1133>>, <<FR-1134,FR-1134>>, <<FR-1135,FR-1135>>, <<FR-1136,FR-1136>>, <<FR-1137,FR-1137>>, <<FR-1138,FR-1138>>, <<FR-1139,FR-1139>>, <<FR-1140,FR-1140>>, <<FR-1141,FR-1141>>, <<FR-1142,FR-1142>>, <<FR-1143,FR-1143>>, <<FR-1144,FR-1144>>, <<FR-1145,FR-1145>>, <<FR-1146,FR-1146>>, <<FR-1147,FR-1147>>, <<FR-1148,FR-1148>>, <<FR-1233,FR-1233>>, <<FR-1407,FR-1407>>, <<FR-1408,FR-1408>>, <<FR-1409,FR-1409>>, <<FR-1410,FR-1410>>, <<FR-1411,FR-1411>>, <<FR-1412,FR-1412>>, <<FR-1413,FR-1413>>, <<FR-1418,FR-1418>>, <<FR-1419,FR-1419>>, <<FR-1420,FR-1420>>, <<FR-1421,FR-1421>>, <<FR-1467,FR-1467>>, <<FR-1509,FR-1509>>, <<FR-1520,FR-1520>>, <<FR-1521,FR-1521>>, <<FR-1542,FR-1542>>
 |<<NEED-082,NEED-082>> |Say for each target what a Live control drives on it |<<STK-001,STK-001>> |<<FR-1220,FR-1220>>, <<FR-1221,FR-1221>>, <<FR-1222,FR-1222>>, <<FR-1223,FR-1223>>, <<FR-1224,FR-1224>>, <<FR-1225,FR-1225>>, <<FR-1226,FR-1226>>, <<FR-1227,FR-1227>>, <<FR-1228,FR-1228>>, <<FR-1229,FR-1229>>, <<FR-1230,FR-1230>>, <<FR-1231,FR-1231>>, <<FR-1232,FR-1232>>, <<FR-1233,FR-1233>>, <<FR-1234,FR-1234>>, <<FR-1235,FR-1235>>, <<FR-1236,FR-1236>>, <<FR-1237,FR-1237>>, <<FR-1238,FR-1238>>, <<FR-1239,FR-1239>>, <<FR-1240,FR-1240>>, <<FR-1241,FR-1241>>, <<FR-1242,FR-1242>>, <<FR-1243,FR-1243>>, <<FR-1244,FR-1244>>, <<FR-1245,FR-1245>>, <<FR-1246,FR-1246>>, <<FR-1438,FR-1438>>, <<FR-1441,FR-1441>>, <<FR-1520,FR-1520>>, <<FR-1521,FR-1521>>, <<FR-1522,FR-1522>>, <<FR-1523,FR-1523>>, <<FR-1530,FR-1530>>
 |<<NEED-083,NEED-083>> |Pass dmx-studio on within the licences of everything it contains |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-1303,FR-1303>>, <<FR-1304,FR-1304>>, <<FR-1305,FR-1305>>, <<FR-1306,FR-1306>>, <<FR-1307,FR-1307>>, <<FR-1308,FR-1308>>, <<FR-1309,FR-1309>>, <<FR-1310,FR-1310>>, <<FR-1311,FR-1311>>, <<FR-1312,FR-1312>>, <<FR-1313,FR-1313>>, <<FR-1314,FR-1314>>, <<FR-1315,FR-1315>>, <<FR-1316,FR-1316>>, <<FR-1317,FR-1317>>, <<FR-1574,FR-1574>>, <<FR-1575,FR-1575>>
 |<<NEED-084,NEED-084>> |Choose fixtures from one library of own types and imported files |<<STK-001,STK-001>> |<<FR-170,FR-170>>, <<FR-171,FR-171>>, <<FR-172,FR-172>>, <<FR-173,FR-173>>, <<FR-174,FR-174>>, <<FR-175,FR-175>>, <<FR-176,FR-176>>, <<FR-300,FR-300>>, <<FR-301,FR-301>>, <<FR-302,FR-302>>, <<FR-305,FR-305>>, <<FR-1310,FR-1310>>, <<NFR-030,NFR-030>>, <<NFR-031,NFR-031>>
@@ -2846,15 +2846,50 @@
 |<<FR-1277,FR-1277>> |No view of its own for Connections |implemented |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |<<US-704,US-704>> |<<ADR-0137,ADR-0137>> |`+client/tests/signalflow-connections.test.ts+` |`+client/src/SignalFlow.svelte+` +
 `+client/src/SignalFlowConnections.svelte+` +
 `+client/src/lib/shell.ts+`
-|<<FR-1278,FR-1278>> |A muted source contributes nothing |draft |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |<<ADR-0137,ADR-0137>> |– |–
-|<<FR-1279,FR-1279>> |A muted source keeps its state |draft |<<NEED-045,NEED-045>> |<<US-705,US-705>> |– |– |–
-|<<FR-1280,FR-1280>> |Unmute a source |draft |<<NEED-045,NEED-045>> |<<US-705,US-705>> |– |– |–
-|<<FR-1281,FR-1281>> |Mute in the Signal flow |draft |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |– |– |–
-|<<FR-1282,FR-1282>> |Mute on the Live control |draft |<<NEED-015,NEED-015>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |– |– |–
-|<<FR-1283,FR-1283>> |Mute on an effect instance |draft |<<NEED-045,NEED-045>>, <<NEED-070,NEED-070>> |<<US-705,US-705>> |– |– |–
-|<<FR-1284,FR-1284>> |Show a muted source |draft |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |– |– |–
-|<<FR-1285,FR-1285>> |Keep the mute of a source in the show |draft |<<NEED-011,NEED-011>>, <<NEED-045,NEED-045>> |<<US-706,US-706>> |<<ADR-0137,ADR-0137>> |– |–
-|<<FR-1286,FR-1286>> |Source mute and fixture mute together |draft |<<NEED-045,NEED-045>> |<<US-706,US-706>> |– |– |–
+|<<FR-1278,FR-1278>> |A muted source contributes nothing |implemented |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |<<ADR-0137,ADR-0137>> |`+client/tests/source-mute.test.ts+` +
+`+server/tests/it/source_mute.rs+` |`+client/src/lib/mute.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/effects.rs+` +
+`+server/src/engine/mixing.rs+` +
+`+server/src/engine/source_mute.rs+`
+|<<FR-1279,FR-1279>> |A muted source keeps its state |implemented |<<NEED-045,NEED-045>> |<<US-705,US-705>> |– |`+server/tests/it/source_mute.rs+` |`+server/src/engine/effects.rs+` +
+`+server/src/engine/source_mute.rs+`
+|<<FR-1280,FR-1280>> |Unmute a source |implemented |<<NEED-045,NEED-045>> |<<US-705,US-705>> |– |`+server/tests/it/source_mute.rs+` |`+server/src/engine/source_mute.rs+`
+|<<FR-1281,FR-1281>> |Mute in the Signal flow |implemented |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |– |`+client/tests/source-mute.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
+`+client/src/components/FlowSourceRows.svelte+` +
+`+client/src/components/MuteButton.svelte+` +
+`+client/src/lib/flowfixture.ts+` +
+`+client/src/lib/mute.ts+` +
+`+server/src/web.rs+`
+|<<FR-1282,FR-1282>> |Mute on the Live control |implemented |<<NEED-015,NEED-015>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |– |`+client/tests/source-mute.test.ts+` |`+client/src/components/LiveControl.svelte+` +
+`+client/src/components/MuteButton.svelte+` +
+`+client/src/lib/livecard.ts+` +
+`+client/src/lib/mute.ts+` +
+`+server/src/engine/source_mute.rs+` +
+`+server/src/web.rs+`
+|<<FR-1283,FR-1283>> |Mute on an effect instance |implemented |<<NEED-045,NEED-045>>, <<NEED-070,NEED-070>> |<<US-705,US-705>> |– |`+client/tests/source-mute.test.ts+` +
+`+server/tests/it/source_mute.rs+` |`+client/src/components/MuteButton.svelte+` +
+`+client/src/effects/InstanceRow.svelte+` +
+`+client/src/lib/mute.ts+` +
+`+client/src/phone/PhoneEffects.svelte+` +
+`+server/src/engine/effects.rs+` +
+`+server/src/engine/source_mute.rs+` +
+`+server/src/web.rs+`
+|<<FR-1284,FR-1284>> |Show a muted source |implemented |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |– |`+client/tests/source-mute.test.ts+` +
+`+server/tests/it/source_mute.rs+` |`+client/src/SignalFlowByControl.svelte+` +
+`+client/src/components/FlowSourceRows.svelte+` +
+`+client/src/components/MuteButton.svelte+` +
+`+client/src/effects/EffectsTree.svelte+` +
+`+client/src/effects/InstanceRow.svelte+` +
+`+client/src/lib/bycontrol.ts+` +
+`+client/src/phone/PhoneEffects.svelte+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-1285,FR-1285>> |Keep the mute of a source in the show |implemented |<<NEED-011,NEED-011>>, <<NEED-045,NEED-045>> |<<US-706,US-706>> |<<ADR-0137,ADR-0137>> |`+server/tests/it/source_mute.rs+` +
+`+server/tests/it/source_mute_show.rs+` |`+server/src/effects.rs+` +
+`+server/src/engine/effects.rs+` +
+`+server/src/engine/source_mute.rs+` +
+`+server/src/layouts.rs+`
+|<<FR-1286,FR-1286>> |Source mute and fixture mute together |implemented |<<NEED-045,NEED-045>> |<<US-706,US-706>> |– |`+server/tests/it/source_mute_show.rs+` |`+server/src/engine/mixing.rs+`
 |<<FR-1287,FR-1287>> |A knob without a fader |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-707,US-707>> |– |`+client/tests/knobdrag.test.ts+` |`+client/src/components/LiveCard.svelte+` +
 `+client/src/components/LiveControl.svelte+`
 |<<FR-1288,FR-1288>> |Drag a knob up and down |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-707,US-707>> |– |`+client/tests/knobdrag.test.ts+` |`+client/src/components/LiveControl.svelte+`
@@ -2988,7 +3023,8 @@
 |<<FR-1431,FR-1431>> |The title on one line |implemented |<<NEED-015,NEED-015>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |– |<<TC-310,TC-310>> +
 `+client/tests/livecards.test.ts+` |`+client/src/components/LiveCard.svelte+`
 |<<FR-1432,FR-1432>> |"M" on every kind but displays and labels |implemented |<<NEED-045,NEED-045>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |<<ADR-0151,ADR-0151>> |<<TC-310,TC-310>> +
-`+client/tests/livecards.test.ts+` |`+client/src/components/LiveCard.svelte+` +
+`+client/tests/livecards.test.ts+` +
+`+client/tests/source-mute.test.ts+` |`+client/src/components/LiveCard.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/livecard.ts+`
 |<<FR-1433,FR-1433>> |The value is never cut |implemented |<<NEED-090,NEED-090>> |<<US-810,US-810>> |<<ADR-0151,ADR-0151>> |<<TC-310,TC-310>> +
@@ -3068,11 +3104,13 @@
 |<<FR-1464,FR-1464>> |Example project with descriptions, colours and symbols |implemented |<<NEED-030,NEED-030>>, <<NEED-090,NEED-090>> |<<US-811,US-811>>, <<US-812,US-812>> |– |`+server/tests/it/live_cards.rs+` |`+server/src/layouts.rs+`
 |<<FR-1465,FR-1465>> |The new fields join show format 4 |implemented |<<NEED-030,NEED-030>>, <<NEED-090,NEED-090>> |<<US-811,US-811>>, <<US-812,US-812>> |<<ADR-0152,ADR-0152>> |`+server/tests/it/live_cards.rs+` |`+server/src/layouts.rs+`
 |<<FR-1466,FR-1466>> |A muted control that is not a source ignores presses |implemented |<<NEED-045,NEED-045>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |<<ADR-0151,ADR-0151>> |`+client/tests/livecards.test.ts+` +
+`+client/tests/source-mute.test.ts+` +
 `+server/tests/it/live_cards.rs+` |`+client/src/components/ColourGrid.svelte+` +
 `+client/src/components/LiveCard.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/livecard.ts+` +
+`+client/src/lib/mute.ts+` +
 `+server/src/engine/source_mute.rs+` +
 `+server/src/layouts.rs+` +
 `+server/src/web.rs+`
@@ -3179,6 +3217,15 @@
 `+server/src/engine/link_rows.rs+`
 |<<FR-1523,FR-1523>> |Choose palettes and functions in the Link panel |draft |<<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-872,US-872>> |– |– |–
 |<<FR-1530,FR-1530>> |Link rows fit the right panel on one line |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-873,US-873>> |– |`+client/tests/linkrows-compact.test.ts+` |`+client/src/components/LinkRows.svelte+`
+|<<FR-1540,FR-1540>> |The Live controls that are sources for now |implemented |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-874,US-874>> |– |`+client/tests/livecards.test.ts+` +
+`+client/tests/source-mute.test.ts+` +
+`+server/tests/it/source_mute.rs+` |`+client/src/components/LiveCard.svelte+` +
+`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/livecard.ts+` +
+`+client/src/lib/mute.ts+` +
+`+server/src/engine/source_mute.rs+`
+|<<FR-1541,FR-1541>> |A channel value shared by several faders |implemented |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-874,US-874>> |– |`+server/tests/it/source_mute.rs+` |`+server/src/engine/source_mute.rs+`
+|<<FR-1542,FR-1542>> |Muted values stay out of a saved look |implemented |<<NEED-045,NEED-045>>, <<NEED-081,NEED-081>> |<<US-874,US-874>> |– |`+server/tests/it/source_mute.rs+` |`+server/src/engine/scenes.rs+`
 |<<FR-1550,FR-1550>> |Keep the hotspot password in the data folder |implemented |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-875,US-875>> |<<ADR-0140,ADR-0140>> |<<TC-021,TC-021>> +
 `+server/tests/it/hotspot.rs+` |`+server/src/hotspot.rs+` +
 `+server/src/main.rs+` +
@@ -3247,6 +3294,7 @@
 `+client/src/app.css+` +
 `+client/src/components/LiveCard.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
+`+client/src/components/MuteButton.svelte+` +
 `+client/src/components/ViewBar.svelte+` +
 `+client/src/lib/controlpages.ts+` +
 `+client/src/lib/phone.ts+`
@@ -3800,6 +3848,10 @@
 |<<Q-808,Q-808>> |Does a colour picker get an Effects list, and where does its wheel colour go in a scene? |answered |<<FR-1520,FR-1520>>, <<FR-1522,FR-1522>> |<<FR-1520,FR-1520>>, <<FR-1522,FR-1522>> |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-809,Q-809>> |What does a palette or function target do on a fader, knob, pad or mixer? |answered |<<FR-1523,FR-1523>> |<<FR-1523,FR-1523>> |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-810,Q-810>> |How does the Link panel fit the 340 pixel right panel, and are the removals of PR #167 OK? |answered |<<FR-1267,FR-1267>>, <<FR-1289,FR-1289>>, <<FR-1530,FR-1530>> |<<FR-1530,FR-1530>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-820,Q-820>> |Build positions, gobo wheels, plain crossfaders and the picker wheel as sources, or narrow FR-1278? |answered |<<FR-1278,FR-1278>>, <<FR-1540,FR-1540>> |<<FR-1540,FR-1540>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-821,Q-821>> |May a fader that drives a group master be muted? |answered |<<FR-1278,FR-1278>>, <<FR-1282,FR-1282>>, <<FR-1540,FR-1540>> |<<FR-1540,FR-1540>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-822,Q-822>> |When does a channel value shared by several faders drop out of the mix? |answered |<<FR-1541,FR-1541>> |<<FR-1541,FR-1541>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-823,Q-823>> |Do values of muted controls go into a newly saved scene look? |answered |<<FR-1542,FR-1542>> |<<FR-1542,FR-1542>> |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-830,Q-830>> |How is the hotspot password written to the boot partition, which needs root on a Pi? |answered |<<FR-1320,FR-1320>>, <<FR-1550,FR-1550>> |<<FR-1550,FR-1550>> |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-831,Q-831>> |Does a device that saved "dmx-studio" as its hotspot password keep it? |answered |<<FR-1318,FR-1318>>, <<FR-1551,FR-1551>> |<<FR-1551,FR-1551>> |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-832,Q-832>> |Do the phone Tempo sheet and bar and beat only on a Status display stay as built? |answered |<<FR-1263,FR-1263>>, <<FR-1552,FR-1552>> |<<FR-1552,FR-1552>> |drjost, 2026-12-28 (in chat with the coordinator)

@@ -41,4 +41,9 @@ channels?: { [key in string]: Array<EffectChoice> },
  * The time over which it fades in when it starts and out when it stops,
  * in milliseconds (FR-818).
  */
-fade_ms?: number, };
+fade_ms?: number, 
+/**
+ * Whether it is left out of the mix while it goes on running (FR-1278,
+ * FR-1285).
+ */
+muted?: boolean, };

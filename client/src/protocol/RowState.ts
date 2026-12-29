@@ -3,4 +3,4 @@
 /**
  * What one row of a channel does in the mix (FR-1023).
  */
-export type RowState = "Counts" | "Below" | "Older" | "Lower" | "Higher" | "Adds" | "InAverage" | "NotSending" | "ByHandWins";
+export type RowState = "Counts" | "Below" | "Older" | "Lower" | "Higher" | "Adds" | "InAverage" | "NotSending" | "Muted" | "ByHandWins";

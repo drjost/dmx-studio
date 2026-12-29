@@ -1,9 +1,11 @@
 <script lang="ts">
   // A channel on a phone: folded to the source that counts, with its rule and
-  // the number of further rows; a tap opens the rows read-only (FR-1031).
+  // the number of further rows; a tap opens the rows, which mute their source (FR-1031,
+  // FR-1281).
   import FlowMark from "./FlowMark.svelte";
   import FlowSourceRows from "./FlowSourceRows.svelte";
   import { channelSummary, mixRule, sourceRows } from "../lib/flowfixture";
+  import type { ClientMessage } from "../protocol/ClientMessage";
   import type { FlowChannel } from "../protocol/FlowChannel";
   import type { State } from "../protocol/State";
 
@@ -13,6 +15,7 @@
     name,
     needle = "",
     found = false,
+    send,
   }: {
     show: State;
     channel: FlowChannel;
@@ -20,6 +23,7 @@
     needle?: string;
     /** Whether a search matches a source, so that the rows are open. */
     found?: boolean;
+    send?: (message: ClientMessage) => void;
   } = $props();
 
   let tapped = $state(false);
@@ -49,7 +53,7 @@
     </button>
   </div>
   {#if open}
-    <FlowSourceRows rows={sourceRows(show, channel)} {needle} />
+    <FlowSourceRows rows={sourceRows(show, channel)} {needle} {send} />
   {/if}
 </div>
 

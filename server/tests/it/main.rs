@@ -111,6 +111,8 @@ mod session;
 mod settings;
 mod setup_patch;
 mod signal_flow;
+mod source_mute;
+mod source_mute_show;
 mod stageplan;
 mod standard_palette;
 mod startup;

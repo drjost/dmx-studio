@@ -269,6 +269,7 @@
                   <h3><FlowMark text={name} {needle} /></h3>
                   <FlowPhoneChannel
                     {show}
+                    {send}
                     channel={c}
                     {name}
                     {needle}
