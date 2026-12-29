@@ -25,6 +25,23 @@ export function fillColour(fill: string | undefined): string | undefined {
   return COLOURS[fill as keyof typeof COLOURS];
 }
 
+const TOKEN = /^var\((--[\w-]+)\)$/;
+
+/**
+ * "#RRGGBB" for a colour: itself, or the value of the CSS variable it names
+ * (NFR-120 keeps the control colours in app.css); undefined if unknown.
+ */
+// @req FR-1453, FR-1455, NFR-120
+export function hexOf(colour: string): string | undefined {
+  if (isHex(colour)) return colour;
+  const name = TOKEN.exec(colour)?.[1];
+  if (!name || typeof document === "undefined") return undefined;
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  if (isHex(value)) return value;
+  // "#rgb" as written in app.css for white and black.
+  return /^#[0-9a-f]{3}$/i.test(value) ? value.replace(/[0-9a-f]/gi, "$&$&") : undefined;
+}
+
 const parts = (hex: string): [number, number, number] => [
   parseInt(hex.slice(1, 3), 16),
   parseInt(hex.slice(3, 5), 16),
@@ -45,14 +62,20 @@ const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a
 /** White or near-black, whichever has the higher contrast ratio to `fill`. */
 // @req FR-1455
 export function contrastInk(fill: string): string {
-  const on = luminance(fill);
+  const hex = hexOf(fill);
+  if (!hex) return INK_DARK;
+  const on = luminance(hex);
   return contrast(on, 1) >= contrast(on, 0) ? INK_LIGHT : INK_DARK;
 }
 
 /** The colour dimmed into the ground of the card. */
 // @req FR-1453
 export function offFill(colour: string): string {
-  const a = parts(colour);
+  const hex = hexOf(colour);
+  // Without a known value the browser mixes it into the ground of the card.
+  if (!hex)
+    return `color-mix(in srgb, ${colour} ${Math.round(OFF_SHARE * 100)}%, var(--surface-2))`;
+  const a = parts(hex);
   const b = GROUND_RGB;
   return `#${a
     .map((v, i) =>

@@ -488,6 +488,32 @@ describe("buttons", () => {
     expect(buttonLook(button({ fill: "#5a0d0d" }), false).hatch).toContain("var(--white)");
   });
 
+  // @req US-812, FR-1453, FR-1455, NFR-120
+  it("dims a control colour of app.css while off, as it does a colour of its own", () => {
+    const root = document.documentElement.style;
+    root.setProperty("--control-teal", "#3fb8af");
+    root.setProperty("--white", "#fff");
+    try {
+      const teal = button({ fill: "Teal" });
+      expect(buttonLook(teal, false).fill).toBe(offFill("#3fb8af"));
+      expect(buttonLook(teal, false).fill).toMatch(/^#[0-9a-f]{6}$/);
+      expect(buttonLook(teal, true).fill).toBe("var(--control-teal)");
+      expect(buttonLook(teal, true).ink).toBe(contrastInk("#3fb8af"));
+      expect(contrastInk("var(--white)")).toBe("var(--surface-deep)");
+    } finally {
+      root.removeProperty("--control-teal");
+      root.removeProperty("--white");
+    }
+  });
+
+  // @req US-812, FR-1453, NFR-120
+  it("lets the browser mix a colour whose value it cannot read", () => {
+    expect(offFill("var(--control-teal)")).toBe(
+      "color-mix(in srgb, var(--control-teal) 55%, var(--surface-2))",
+    );
+    expect(offFill("var(--control-teal)")).not.toContain("NaN");
+  });
+
   // @req US-812, FR-1454
   it("draws an on button with a white ring and a glow", () => {
     card(

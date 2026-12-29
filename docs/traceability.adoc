@@ -3416,7 +3416,8 @@
 `+server/src/store.rs+` +
 `+server/src/threads.rs+` +
 `+server/src/web.rs+`
-|<<NFR-120,NFR-120>> |No colour literal outside app.css |implemented |<<NEED-056,NEED-056>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |`+client/tests/colours.test.ts+` |`+client/src/app.css+` +
+|<<NFR-120,NFR-120>> |No colour literal outside app.css |implemented |<<NEED-056,NEED-056>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |`+client/tests/colours.test.ts+` +
+`+client/tests/livecards.test.ts+` |`+client/src/app.css+` +
 `+client/src/lib/buttonlook.ts+`
 |<<NFR-130,NFR-130>> |Bytes per device during a fader sweep |implemented |<<NEED-002,NEED-002>>, <<NEED-017,NEED-017>> |<<US-850,US-850>> |<<ADR-0170,ADR-0170>> |<<TC-350,TC-350>> +
 `+server/tests/it/state_changes.rs+` |–
