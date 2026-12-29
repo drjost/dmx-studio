@@ -13,6 +13,7 @@
   import NodeList from "../screens/settings/NodeList.svelte";
   import OutputSettings from "../screens/settings/OutputSettings.svelte";
   import SceneSettings from "../screens/settings/SceneSettings.svelte";
+  import Traffic from "../screens/settings/Traffic.svelte";
 
   let { ctx }: { ctx: ScreenContext } = $props();
 
@@ -57,6 +58,9 @@
       <NodeList nodes={ctx.nodes} send={ctx.send} />
     {:else if section === "Network"}
       <NetworkSettings network={ctx.network} send={ctx.send} />
+    {:else if section === "Performance"}
+      <!-- @req FR-1507 -->
+      <Traffic connected={ctx.connected} send={ctx.send} devices={ctx.traffic} />
     {:else if section === "About"}
       <!-- @req FR-1309 -->
       <About />

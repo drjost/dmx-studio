@@ -5,4 +5,4 @@ import type { FixtureId } from "./FixtureId";
  * What the knob stripe of a fader shows instead of the automatic colour
  * (FR-904, FR-905); a control without one is Automatic.
  */
-export type Indicator = { "type": "Off" } | { "type": "GroupColour", group: string, } | { "type": "Fixture", fixture: FixtureId, } | { "type": "Channel", universe: number, channel: number, } | { "type": "GroupChannel", group: string, channel: string, } | { "type": "Output", instance: string, output: string, };
+export type Indicator = { "type": "Off" } | { "type": "FirstFixture" } | { "type": "GroupColour", group: string, } | { "type": "Fixture", fixture: FixtureId, } | { "type": "Channel", universe: number, channel: number, } | { "type": "GroupChannel", group: string, channel: string, } | { "type": "Output", instance: string, output: string, };

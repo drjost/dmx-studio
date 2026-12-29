@@ -4,7 +4,7 @@
 
 use std::borrow::Cow;
 use std::cmp::Ordering;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -402,6 +402,23 @@ pub struct ChannelsReport {
     pub output: Vec<u8>,
     /// The source that gives each used channel its value (FR-338).
     pub sources: Vec<ChannelSource>,
+    /// Where the fixtures of each group channel are, in every universe
+    /// (FR-1405); a group channel that nothing reaches is left out.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<GroupLevel>>")]
+    pub group_levels: Vec<GroupLevel>,
+}
+
+/// The lowest and highest level the fixture channels of a group channel send,
+/// after the mix and before the masters, in percent of the group channel
+/// (FR-1405).
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct GroupLevel {
+    pub group: String,
+    pub channel: String,
+    pub low: f32,
+    pub high: f32,
 }
 
 /// The source that gives one DMX channel its value (FR-338).
@@ -2017,7 +2034,77 @@ impl Engine {
             before,
             output,
             sources: found.into_values().collect(),
+            group_levels: self.group_levels(now),
         }
+    }
+
+    /// The level of every group channel as its fixtures send it, taken as the
+    /// mark of a channel value is (FR-722): scale and invert of each route
+    /// are undone. A fixture that nothing sends to stands at the starting
+    /// value of its channel.
+    // @req FR-1405, FR-1406
+    fn group_levels(&self, now: Instant) -> Vec<GroupLevel> {
+        let groups: Vec<(&str, Vec<GroupChannelState>)> = self
+            .groups
+            .iter()
+            .map(|g| (g.name.as_str(), self.channels_of(g)))
+            .collect();
+        let routed: BTreeSet<FixtureId> = groups
+            .iter()
+            .flat_map(|(_, channels)| channels)
+            .flat_map(|c| &c.routes)
+            .filter(|r| r.attribute.is_some())
+            .map(|r| r.fixture)
+            .collect();
+        let mut tables = self.prepare(Mode::Frame, now);
+        // The level of each fixture channel and whether a source sends it.
+        let mut levels: BTreeMap<(FixtureId, Attribute), (f32, bool)> = BTreeMap::new();
+        for fixture in self.fixtures.iter().filter(|f| routed.contains(&f.id)) {
+            let details = self.details.get(&fixture.id);
+            for mix in self.mix_fixture(fixture, &mut tables, Mode::Frame, now) {
+                let start = fixture
+                    .channels
+                    .iter()
+                    .position(|a| *a == mix.attribute)
+                    .and_then(|offset| details?.get(offset))
+                    .map_or(0.0, |d| f32::from(d.default) / 255.0 * 100.0);
+                let level = mix.level.map(|l| l.0);
+                levels.insert(
+                    (fixture.id, mix.attribute),
+                    (level.unwrap_or(start), level.is_some()),
+                );
+            }
+        }
+        let mut found = Vec::new();
+        for (group, channels) in &groups {
+            for channel in channels {
+                let mut range: Option<(f32, f32)> = None;
+                let mut sent = false;
+                for route in &channel.routes {
+                    let Some(&(level, sends)) = route
+                        .attribute
+                        .and_then(|a| levels.get(&(route.fixture, a)))
+                    else {
+                        continue;
+                    };
+                    sent |= sends;
+                    let level = if route.invert { 100.0 - level } else { level };
+                    let position = (level * 100.0 / route.scale.max(1.0)).clamp(0.0, 100.0);
+                    let position = (position * 10.0).round() / 10.0;
+                    let (low, high) = range.unwrap_or((position, position));
+                    range = Some((low.min(position), high.max(position)));
+                }
+                if let (true, Some((low, high))) = (sent, range) {
+                    found.push(GroupLevel {
+                        group: (*group).to_string(),
+                        channel: channel.name.clone(),
+                        low,
+                        high,
+                    });
+                }
+            }
+        }
+        found
     }
 
     // @req FR-1023

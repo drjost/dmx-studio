@@ -1,0 +1,98 @@
+[#ADR-0170]
+= ADR-0170: Numbered path changes of the state instead of the full state, with full states on connect, on request and every 10 s
+:status: accepted
+:date: 2026-12-28
+:decision-makers: drjost (accepted 2026-12-28), written by agent
+
+Status:: {status}
+Traces to:: <<FR-1500>>, <<FR-1501>>, <<FR-1502>>, <<FR-1503>>, <<FR-1504>>, <<FR-1505>>, <<FR-1506>>, <<FR-1508>>, <<NFR-130>>, <<NFR-131>>, <<NFR-132>>, <<NFR-133>>, <<ADR-0128>>
+Affects existing items:: <<FR-009>>, <<NFR-004>>, <<FR-011>> (same behaviour, other messages)
+
+== Context and problem statement
+
+After every change each session clones the whole `State`, serialises it
+for its own device and sends it (`serve` in `server/src/web.rs`); the
+engine publishes at most once per frame, so a fader sweep sends the whole
+state up to 40 times per second to every device. The state holds the
+output values of every universe (4 × 512 numbers in JSON), fixture types,
+scenes and layouts; one fader step changes a few hundred bytes of it.
+Devices send every input event at once. drjost: "maybe only changes and
+every so often the full state".
+
+== Decision drivers
+
+* NFR-130 (bytes per device), NFR-131 (latency), NFR-133 (CPU on a Pi).
+* NFR-132: every device ends at the true state; FR-068 and the echo of own
+  moves keep working.
+* No new dependency without drjost's approval (Q-784).
+
+== Considered options
+
+. *Do nothing*: full state per change.
+. *Full state, coalesced and compressed*: no protocol change;
+  permessage-deflate or own deflate (Q-784). JSON of a sweep compresses
+  well, but the Pi still serialises and compresses the whole state per
+  device and update.
+. *Changed top-level fields whole*: simple, but a fader step still sends all
+  of `universes` (about 8 KB) and all `control_levels`.
+. *JSON Patch (RFC 6902)*: a standard, but needs a crate and an npm package
+  (new dependencies), and a path string per changed value
+  (`/universes/0/values/17`) makes a sweep long; insert and move operations
+  on lists are not needed.
+. *Own numbered path changes*: as option 4 restricted to set and remove,
+  own code on both ends.
+
+== Decision outcome
+
+Chosen option 5, with the coalescing of FR-1504 and FR-1505.
+
+* *Numbers*: the engine counts every published state (`seq`, u64); the
+  server picks a random `run` at start. `State` messages carry `run` and
+  `seq`; a new `StateChanges { run, from, to, changes }` carries a list of
+  `[path, value]` (set) and `[path]` (remove) entries. A path is a list of
+  field names and list positions.
+* *Building*: per published state the server turns it into a JSON value
+  once, shared by all sessions. Per device it compares that with the value
+  it sent last: objects field by field, lists of equal length position by
+  position, anything else (a list that grew or shrank, a changed number or
+  string) replaced whole; at each level the whole value goes instead when
+  it is shorter. The same `from`, `to` pair is built once and shared, so
+  devices in step cost one comparison.
+* *Sending*: a session sends at most one update per 50 ms (FR-1504), always
+  the newest state; when the changes are not shorter than the full state it
+  sends the full state. Full states on connect, on `SendState` from the
+  device, and after 10 s without one (FR-1501, FR-1503, Q-781).
+* *Device*: `connection.ts` keeps the last state and its numbers, applies
+  changes into a copy (unchanged parts keep their objects, which Svelte
+  likes) and hands a complete `State` to `handlers.state` as today, so
+  views, `conflict.ts` and stores do not change. Wrong `run` or `from`:
+  drop, send `SendState`, outdated after 2 s (FR-1502, FR-1508).
+* *Input*: control moves are batched per control once per frame period
+  (FR-1505); FR-1506 fixes the jump to old echoes.
+* *Order*: one websocket per device keeps order; states and changes go out
+  from the same session loop.
+
+=== Consequences
+
+* Good, because a sweep sends tens of bytes per update instead of the
+  whole state, and the Pi serialises once instead of once per device.
+* Good, because the rest of the client sees no change.
+* Bad, because own diff and apply code on both ends must agree; a fault
+  shows only as a wrong display, hence FR-1503 and the TC-352 property test.
+* Bad, because a session keeps the last sent JSON value (one per device in
+  step shared).
+
+=== Confirmation
+
+TC-350 (bytes and latency with simulated devices against a baseline from
+main), TC-352 (random changes, delays and gaps; every device equals the
+server), TC-351 on a Raspberry Pi 4; the existing `devices.rs` and
+`conflict.test.ts` tests pass unchanged.
+
+== More information
+
+Rejected: a checksum of the full state in every change (costs a full
+serialisation, and both ends would have to serialise identically).
+drjost answered Q-780 to Q-786 on 2026-12-28; the ADR stays proposed until
+he has reviewed it. Compression: not now, measure first (Q-784); after this
+change it mainly helps the full states. Revisit when NFR-130 does not hold.

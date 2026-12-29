@@ -137,7 +137,7 @@ describe("control cards", () => {
     const palette = control("ColourRow", { w: 2, h: 2 });
     expect(cardMinHeight(palette)).toBe(3);
     expect(cardMinHeight(control("Fader"))).toBe(2);
-    const placed = phoneGrid([palette, control("Button", { x: 3 })], cardMinHeight);
+    const placed = phoneGrid([palette, control("Button", { x: 3, h: 2 })], cardMinHeight);
     expect(placed[0]?.h).toBe(3);
     expect(placed[1]?.h).toBe(2);
   });

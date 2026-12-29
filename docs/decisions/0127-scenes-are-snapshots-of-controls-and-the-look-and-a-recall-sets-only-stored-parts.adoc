@@ -40,6 +40,12 @@ simply takes over; the look keeps the one row Scenes. Option 2 would hide
 the controls behind a frozen output, make "modified" impossible to show per
 control and leave the faders where they were.
 
+Extended by <<FR-1520>> and <<FR-1521>> (approved by drjost, 2026-12-28;
+Q-800, Q-806): the outputs of an XY pad, a colour mixer and the white, amber
+and UV sliders of a colour picker with link rows are parts of a scene beside
+fader and knob levels (`Scene.outputs`, by control and output); a recall fades
+them, a crossfader moves them, and outputs a scene does not hold stay.
+
 === Consequences
 
 * Good, because what the operator sees on the faders is what is recalled.

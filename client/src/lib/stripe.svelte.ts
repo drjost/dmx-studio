@@ -9,7 +9,7 @@ import { knobStripe, stripeQuery } from "./knobstripe";
 import { valueWatch } from "./valuewatch";
 
 /** Call while a component is set up; `colour` is undefined without a stripe. */
-// @req FR-902
+// @req FR-904, FR-1462, FR-1468
 export function useStripe(
   control: () => Control,
   show: () => State,

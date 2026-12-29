@@ -5,4 +5,4 @@ import type { RowOutput } from "./RowOutput";
 /**
  * What a control drives on the target of a row (FR-1220, ADR-0136).
  */
-export type RowDrive = { "to": "Attribute", attribute: Attribute, } | { "to": "Output", output: RowOutput, attribute: Attribute, } | { "to": "Value" } | { "to": "ChannelValue" } | { "to": "Speed" } | { "to": "Size" } | { "to": "Input", name: string, } | { "to": "GroupMaster" };
+export type RowDrive = { "to": "Attribute", attribute: Attribute, } | { "to": "Output", output: RowOutput, attribute: Attribute, } | { "to": "Value" } | { "to": "ChannelValue" } | { "to": "Speed" } | { "to": "Size" } | { "to": "Input", name: string, } | { "to": "GroupMaster" } | { "to": "Feed", output: RowOutput, name: string, };

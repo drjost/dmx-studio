@@ -93,7 +93,7 @@ impl Engine {
     pub(super) fn source_mute(&self) -> Muted<'_> {
         let controls: HashSet<&str> = self
             .all_controls()
-            .filter(|c| c.muted)
+            .filter(|c| c.muted && !c.kind.is_display() && c.kind != ControlKind::Button && c.kind != ControlKind::SceneList && c.kind != ControlKind::ColourRow)
             .map(|c| c.name.as_str())
             .collect();
         if controls.is_empty() {
@@ -124,13 +124,13 @@ impl Engine {
 
     /// Mutes or unmutes the control `name`, with every placement of it. A
     /// button has one-off actions and a display sets nothing: neither is a
-    /// source (Q-648).
-    // @req FR-1278, FR-1279, FR-1280, FR-1282
+    /// source (Q-648). Buttons, scene lists and colour rows mute presses.
+    // @req FR-1278, FR-1279, FR-1280, FR-1282, FR-1466
     pub fn set_control_mute(&mut self, name: &str, on: bool) -> Result<(), EngineError> {
         let source = self.all_controls().any(|c| {
             c.name == name
                 && !c.kind.is_display()
-                && !matches!(c.kind, ControlKind::Button | ControlKind::Label)
+                && (c.can_mute() || c.muted || c.kind != ControlKind::Label)
         });
         if !source {
             return Err(EngineError(format!("there is no control '{name}' to mute")));
@@ -154,7 +154,7 @@ impl Engine {
 
     /// Gives the controls of a changed layout the mute the show has for their
     /// name: it changes by its own command only.
-    // @req FR-1285
+    // @req FR-1285, FR-1466
     pub(super) fn keep_control_mutes(&self, layout: &mut Layout) {
         for control in layout.pages.iter_mut().flat_map(|p| &mut p.controls) {
             if let Some(old) = self.all_controls().find(|c| c.name == control.name) {

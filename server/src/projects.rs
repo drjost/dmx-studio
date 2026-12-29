@@ -16,9 +16,9 @@ use ts_rs::TS;
 
 use crate::effects::Effects;
 use crate::engine::{
-    Attribute, Cell, ChannelDetail, ChannelMixSetting, Fixture, FixtureId, FixtureType, Group,
-    MixDefaults, Mode, Palette, PaletteChange, PaletteColour, Rgb, Scene, SceneColour, SceneEffect,
-    SceneTiming, SceneValue, Session, Source, State, ValueRange,
+    Attribute, Cell, ChannelDetail, ChannelMixSetting, DEFAULT_COLOUR_NAMES, Fixture, FixtureId,
+    FixtureType, Group, MixDefaults, Mode, Palette, PaletteChange, PaletteColour, Rgb, Scene,
+    SceneColour, SceneEffect, SceneTiming, SceneValue, Session, Source, State, ValueRange,
 };
 use crate::layouts::{Control, Layout, Page};
 use crate::midi::MidiLink;
@@ -145,6 +145,38 @@ impl Default for Project {
 const DEFAULT_MASTER_TIMEOUT_S: u32 = 30;
 
 impl Project {
+    /// A show the operator creates: the palette "Standard" is its master on
+    /// the default colour names (FR-1414).
+    // @req FR-1414
+    pub fn new_show(name: &str) -> Project {
+        const STANDARD: [(f32, f32, f32); 6] = [
+            (100.0, 0.0, 0.0),
+            (0.0, 0.0, 100.0),
+            (100.0, 63.0, 0.0),
+            (100.0, 0.0, 100.0),
+            (100.0, 100.0, 100.0),
+            (0.0, 0.0, 40.0),
+        ];
+        let colours = DEFAULT_COLOUR_NAMES
+            .iter()
+            .zip(STANDARD)
+            .map(|(name, (red, green, blue))| PaletteColour {
+                name: (*name).to_string(),
+                colour: Rgb { red, green, blue },
+            })
+            .collect();
+        Project {
+            name: name.into(),
+            colour_names: DEFAULT_COLOUR_NAMES.map(str::to_string).to_vec(),
+            palettes: vec![Palette {
+                name: "Standard".into(),
+                colours,
+            }],
+            master_palette: Some("Standard".into()),
+            ..Project::default()
+        }
+    }
+
     /// The project `name` as the published state shows it: the fixtures with
     /// their levels, the fixture types they use, the scenes, the output
     /// assignments and the fallback look.
@@ -608,6 +640,20 @@ mod v1 {
         /// The scenes of a scene list (FR-1138).
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub scenes: Vec<String>,
+        /// The description, colours and symbols of the Live cards
+        /// (FR-1465); format 4.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub caption: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub fill: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub on_fill: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub symbol: Option<crate::layouts::ButtonSymbol>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub on_symbol: Option<crate::layouts::ButtonSymbol>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub badge: Option<u8>,
     }
 
     #[derive(Debug, Serialize, Deserialize)]
@@ -711,6 +757,9 @@ mod v1 {
         /// The parts of the scene (FR-1120, ADR-0127).
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         pub controls: BTreeMap<String, f32>,
+        /// The outputs of pads, mixers and picker sliders (FR-1520).
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        pub outputs: BTreeMap<String, BTreeMap<crate::layouts::RowOutput, f32>>,
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         pub effects: BTreeMap<String, SceneEffect>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -813,6 +862,12 @@ fn from_v1_layout(layout: v1::Layout) -> Layout {
                         display: c.display,
                         indicator: c.indicator,
                         scenes: c.scenes,
+                        caption: c.caption,
+                        fill: c.fill,
+                        on_fill: c.on_fill,
+                        symbol: c.symbol,
+                        on_symbol: c.on_symbol,
+                        badge: c.badge,
                     })
                     .collect(),
             })
@@ -973,6 +1028,7 @@ fn to_v1(project: &Project) -> v1::File {
                 clips: s.clips.clone(),
                 timing: s.timing,
                 controls: s.controls.clone(),
+                outputs: s.outputs.clone(),
                 effects: s.effects.clone(),
                 palette: s.palette.clone(),
                 looks: s.looks.iter().map(|f| f.0).collect(),
@@ -1070,6 +1126,12 @@ fn to_v1(project: &Project) -> v1::File {
                                 display: c.display.clone(),
                                 indicator: c.indicator.clone(),
                                 scenes: c.scenes.clone(),
+                                caption: c.caption.clone(),
+                                fill: c.fill.clone(),
+                                on_fill: c.on_fill.clone(),
+                                symbol: c.symbol,
+                                on_symbol: c.on_symbol,
+                                badge: c.badge,
                             })
                             .collect(),
                     })
@@ -1193,6 +1255,7 @@ fn from_v1(mut file: v1::File) -> Result<Project, ProjectError> {
                 clips: s.clips,
                 timing: s.timing,
                 controls: s.controls,
+                outputs: s.outputs,
                 effects: s.effects,
                 palette: s.palette,
                 looks: s.looks.into_iter().map(FixtureId).collect(),

@@ -2,6 +2,7 @@
 import type { Attribute } from "./Attribute";
 import type { ChannelValue } from "./ChannelValue";
 import type { ControlLevel } from "./ControlLevel";
+import type { ControlOutputs } from "./ControlOutputs";
 import type { CrossfaderState } from "./CrossfaderState";
 import type { EffectCellError } from "./EffectCellError";
 import type { Effects } from "./Effects";
@@ -160,6 +161,10 @@ status_scene?: string,
  */
 scene_modified?: boolean, 
 /**
+ * Whether the state slot holds a state (FR-1409).
+ */
+state_saved?: boolean, 
+/**
  * The parts changed since the current scene was recalled (FR-1130).
  */
 changed_parts?: Array<ScenePart>, 
@@ -195,6 +200,10 @@ group_hand?: Array<GroupHandSet>,
  * The last position of each fader and knob, by control name (FR-1228, FR-009).
  */
 control_levels?: Array<ControlLevel>, 
+/**
+ * The values of the outputs of XY pads and colour controls (FR-1521).
+ */
+control_outputs?: Array<ControlOutputs>, 
 /**
  * The channel values of the faders with that behaviour (FR-722).
  */

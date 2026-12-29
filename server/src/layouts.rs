@@ -194,6 +194,12 @@ pub enum Function {
     // @req FR-1272
     NextPage,
     PreviousPage,
+    /// Saves into or recalls the state slot (FR-1412).
+    // @req FR-1412, FR-1421
+    SaveState,
+    RecallState,
+    /// Makes no scene current (FR-1421).
+    NoScene,
 }
 
 /// Pan and tilt of one fixture in percent, stored in a position preset.
@@ -343,6 +349,12 @@ pub enum Action {
     DefaultScene,
     /// Save of the current scene, where the show allows it (FR-1065).
     SaveScene,
+    /// Saves into or recalls the state slot (FR-1411).
+    // @req FR-1411, FR-1509
+    SaveState,
+    RecallState,
+    /// Makes no scene current (FR-1509).
+    NoScene,
     FlashScene {
         name: String,
     },
@@ -524,6 +536,8 @@ impl Action {
 pub enum Indicator {
     /// No stripe, "None" in the properties (FR-905).
     Off,
+    /// The light of the first fixture the fader reaches (FR-1468).
+    FirstFixture,
     /// The colour of a group with the group channel Colour (FR-725).
     GroupColour {
         group: String,
@@ -585,7 +599,7 @@ pub struct TargetSend {
 
 /// One output of an XY pad, a colour mixer or a colour picker (FR-1239,
 /// FR-1245).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, TS, PartialOrd, Ord)]
 #[ts(export)]
 pub enum RowOutput {
     X,
@@ -650,6 +664,12 @@ pub enum RowDrive {
     },
     /// The group master, after the mix (FR-1222, Q-632).
     GroupMaster,
+    /// One output of an XY pad or colour mixer to an input of an effect
+    /// instance (FR-1522).
+    Feed {
+        output: RowOutput,
+        name: String,
+    },
 }
 
 /// One link row of a control: a target, what the control drives on it and the
@@ -692,6 +712,8 @@ impl LinkRow {
                     RowDrive::Attribute { attribute: a } | RowDrive::Output { attribute: a, .. },
                     RowDrive::Attribute { attribute: b } | RowDrive::Output { attribute: b, .. },
                 ) => a == b,
+                // An input has one source, whichever output feeds it.
+                (RowDrive::Feed { name: a, .. }, RowDrive::Feed { name: b, .. }) => a == b,
                 (RowDrive::Value | RowDrive::ChannelValue, RowDrive::Value)
                 | (RowDrive::Value | RowDrive::ChannelValue, RowDrive::ChannelValue) => true,
                 (a, b) => a == b,
@@ -715,7 +737,7 @@ impl LinkRow {
             RowDrive::ChannelValue => "Channel value".into(),
             RowDrive::Speed => "Speed".into(),
             RowDrive::Size => "Size".into(),
-            RowDrive::Input { name } => name.clone(),
+            RowDrive::Input { name } | RowDrive::Feed { name, .. } => name.clone(),
             RowDrive::GroupMaster => "Group master".into(),
         };
         format!("{target} · {drive}")
@@ -807,9 +829,9 @@ pub struct Control {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<LinkRow>>")]
     pub rows: Vec<LinkRow>,
-    /// Whether the control is left out of the mix; every placement of a
-    /// control has the same (FR-1278, FR-1285).
-    // @req FR-1285
+    /// Whether the control is left out of the mix or its presses are ignored;
+    /// every placement of a control has the same mute (FR-1285, FR-1466).
+    // @req FR-1285, FR-1466
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[ts(optional, as = "Option<bool>")]
     pub muted: bool,
@@ -834,6 +856,33 @@ pub struct Control {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<String>>")]
     pub scenes: Vec<String>,
+    /// The description under the title, on every kind but a label
+    /// (FR-1437); without one the client shows its default.
+    // @req FR-1465, FR-1464: the example project sets these fields.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub caption: Option<String>,
+    /// The colour of a button, a control colour name or "#RRGGBB"
+    /// (FR-1452); it takes the place of `colour`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub fill: Option<String>,
+    /// The colour of a button while it is on; absent is Automatic (FR-1456).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub on_fill: Option<String>,
+    /// The symbol of a button (FR-1457).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub symbol: Option<ButtonSymbol>,
+    /// The symbol while the button is on; absent is Same as off (FR-1456).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub on_symbol: Option<ButtonSymbol>,
+    /// The number of the number badge, 1 to 99 (FR-1457).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub badge: Option<u8>,
 }
 
 impl Control {
@@ -859,6 +908,22 @@ impl Control {
         self.shape = None;
         self.sends.clear();
         self.rows.clear();
+        self.fill = None;
+        self.on_fill = None;
+        self.symbol = None;
+        self.on_symbol = None;
+        self.badge = None;
+        self.muted = false;
+    }
+
+    /// Whether the control takes the mute of FR-1466: a button, a scene list
+    /// or a colour row, which are no source of the mix (FR-1278).
+    // @req FR-1466
+    pub fn can_mute(&self) -> bool {
+        matches!(
+            self.kind,
+            ControlKind::Button | ControlKind::SceneList | ControlKind::ColourRow
+        )
     }
 
     /// Whether the control says on rows what it drives (FR-1220, FR-1239).
@@ -947,8 +1012,11 @@ impl Control {
             let picker = self.kind == ControlKind::ColourPicker;
             let targets = &self.targets;
             self.rows.retain(|r| {
-                matches!(r.drive, RowDrive::Output { output, .. } if parts.contains(&output))
-                    && (!picker || targets.contains(&r.target))
+                matches!(
+                    r.drive,
+                    RowDrive::Output { output, .. } | RowDrive::Feed { output, .. }
+                        if parts.contains(&output)
+                ) && (!picker || targets.contains(&r.target))
             });
         }
         if !self.has_rows() {
@@ -1085,8 +1153,31 @@ impl Control {
             linked: false,
             display: None,
             scenes: Vec::new(),
+            caption: None,
+            fill: None,
+            on_fill: None,
+            symbol: None,
+            on_symbol: None,
+            badge: None,
         }
     }
+}
+
+/// The symbols of a button (FR-1457), drawn by the client.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum ButtonSymbol {
+    Play,
+    Stop,
+    Pause,
+    Blackout,
+    Strobe,
+    Star,
+    Fog,
+    Bulb,
+    Left,
+    Right,
+    Number,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
@@ -1185,6 +1276,36 @@ fn inside(control: &Control) -> bool {
         && u16::from(control.y) + u16::from(control.h) - 1 <= u16::from(ROWS)
 }
 
+/// The colours and the badge number of a button are ones the client can
+/// draw (ADR-0152).
+// @req FR-1452, FR-1457
+fn check_look(control: &Control) -> Result<(), EngineError> {
+    const NAMES: [&str; 6] = ["Amber", "Blue", "Teal", "Pink", "Purple", "Grey"];
+    let colour = |text: &str| {
+        NAMES.contains(&text)
+            || text
+                .strip_prefix('#')
+                .is_some_and(|h| h.len() == 6 && h.chars().all(|c| c.is_ascii_hexdigit()))
+    };
+    if let Some(bad) = [&control.fill, &control.on_fill]
+        .into_iter()
+        .flatten()
+        .find(|c| !colour(c))
+    {
+        return Err(EngineError(format!(
+            "control '{}' has the colour '{bad}', which is no control colour or #RRGGBB",
+            control.name
+        )));
+    }
+    if control.badge.is_some_and(|b| !(1..=99).contains(&b)) {
+        return Err(EngineError(format!(
+            "control '{}' has a badge number outside 1 to 99",
+            control.name
+        )));
+    }
+    Ok(())
+}
+
 /// Checks that the layout has a name, lies on the 8 × 6 grid, and that every
 /// control lies inside its page and overlaps no other control.
 // @req FR-039, FR-382
@@ -1206,6 +1327,10 @@ pub fn check(layout: &Layout) -> Result<(), EngineError> {
                     control.name, page.name
                 )));
             }
+        }
+        // @req FR-1452, FR-1456, FR-1457
+        for control in &page.controls {
+            check_look(control)?;
         }
         // @req FR-1224
         for control in &page.controls {

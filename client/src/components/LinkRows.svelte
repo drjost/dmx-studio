@@ -13,11 +13,12 @@
   import type { State } from "../protocol/State";
   import { connectionText } from "../lib/effects";
   import { targetColour, typeName } from "../lib/livecard";
-  import { outputName, outputsOf } from "../lib/rows";
+  import { isOutputControl, outputName, outputsOf } from "../lib/rows";
   import type { RowOutput } from "../protocol/RowOutput";
   import {
     channelFunction,
     driveName,
+    fedInputNames,
     leftAloneText,
     nextDrive,
     rowChoices,
@@ -54,7 +55,7 @@
 
   // @req FR-1232
   function remember(row: LinkRow, drive: RowDrive | undefined) {
-    if (row.target.type !== "Effect" || drive?.to !== "Input") return;
+    if (row.target.type !== "Effect" || (drive?.to !== "Input" && drive?.to !== "Feed")) return;
     const name = row.target.name;
     const instance = show.effects?.instances?.find((i) => i.name === name);
     const connection = instance?.inputs?.[drive.name];
@@ -65,7 +66,7 @@
     replaced[inputKey(name, drive.name)] = connectionText(connection, unset ?? 0);
   }
   const before = (row: LinkRow) =>
-    row.target.type === "Effect" && row.drive.to === "Input"
+    row.target.type === "Effect" && (row.drive.to === "Input" || row.drive.to === "Feed")
       ? replaced[inputKey(row.target.name, row.drive.name)]
       : undefined;
 
@@ -95,7 +96,7 @@
   function chooseOutput(event: Event, index: number, row: LinkRow) {
     const select = event.target as HTMLSelectElement;
     const { drive } = row;
-    if (drive.to !== "Output") return;
+    if (drive.to !== "Output" && drive.to !== "Feed") return;
     const output = select.value as RowOutput;
     select.value = drive.output;
     send({ type: "SetRow", ...at(index), row: { ...row, drive: { ...drive, output } } });
@@ -142,7 +143,15 @@
       <!-- @req FR-1242 -->
       <span class="meaning">{fixed}</span>
     {:else if g.rows.length === 0}
-      <p class="note">No rows: nothing of this target is driven.</p>
+      <!-- @req FR-1522 -->
+      <p class="note">
+        {isOutputControl(control) &&
+        g.target.type === "Effect" &&
+        show.effects?.instances?.some((i) => i.name === (g.target as { name: string }).name) &&
+        fedInputNames(show, g.target.name).length === 0
+          ? "No inputs to feed"
+          : "No rows: nothing of this target is driven."}
+      </p>
     {/if}
     {#each g.rows as { row, index } (index)}
       {const choices = $derived(rowChoices(show, control, row))}
@@ -152,15 +161,19 @@
       {const reduced = $derived((row.send ?? 100) < 100)}
       {const channel = $derived(row.drive.to === "Value" || row.drive.to === "ChannelValue")}
       {const name = $derived(
-        `${g.name} · ${row.drive.to === "Output" ? driveName(row.drive) : (choices[current]?.text ?? "")}`,
+        `${g.name} · ${
+          row.drive.to === "Output" || row.drive.to === "Feed"
+            ? driveName(row.drive)
+            : (choices[current]?.text ?? "")
+        }`,
       )}
       <div class="line">
         <!-- @req FR-1230: the function of a channel stands where an attribute is chosen. -->
         {#if channel}
           <span class="function">{channelFunction(show, row.target)}</span>
         {/if}
-        <!-- @req FR-1239, FR-1241 -->
-        {#if row.drive.to === "Output"}
+        <!-- @req FR-1239, FR-1241, FR-1522 -->
+        {#if row.drive.to === "Output" || row.drive.to === "Feed"}
           <select
             class="output"
             aria-label={`Output of ${name}`}

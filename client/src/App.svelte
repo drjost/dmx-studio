@@ -2,6 +2,9 @@
   // The shell (ADR-0063): the wide layout from 1024 px with the screens in the
   // top bar, the phone layout below with tabs, masters bar and More. Screens
   // are registered in `screens/index.ts`; their names live in `lib/shell.ts`.
+  import { onDestroy } from "svelte";
+  import MasterMark from "./components/MasterMark.svelte";
+  import { NOTICE_MS, onNotice } from "./lib/notice";
   import type { State } from "./protocol/State";
   import type { FixtureType } from "./protocol/FixtureType";
   import type { Found } from "./protocol/Found";
@@ -37,6 +40,7 @@
   import type { FlowReport } from "./protocol/FlowReport";
   import type { NetworkStatus } from "./protocol/NetworkStatus";
   import type { NodeList } from "./protocol/NodeList";
+  import type { DeviceTraffic } from "./protocol/DeviceTraffic";
   import { followTarget } from "./lib/network";
   import {
     OUTPUT_TARGET,
@@ -58,6 +62,16 @@
 
   let show: State | undefined = $state();
   let error = $state("");
+  // @req FR-1409
+  let toast = $state("");
+  let toastTimer: ReturnType<typeof setTimeout> | undefined;
+  onDestroy(
+    onNotice((text) => {
+      toast = text;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => (toast = ""), NOTICE_MS);
+    }),
+  );
   let status = $state<Status>("connecting");
   let projects: ProjectList | undefined = $state();
   let flowReport: FlowReport | undefined = $state();
@@ -79,6 +93,8 @@
   let previousMaster: MasterStatus | null = $state(null);
   // The node list and the network settings of the server (US-034, US-022).
   let nodes: NodeList | undefined = $state();
+  // @req FR-1507
+  let traffic: DeviceTraffic[] | undefined = $state();
   let network: NetworkStatus | undefined = $state();
   let networkAt = $state(0);
   let newPortUnreachable = $state(false);
@@ -103,13 +119,13 @@
       error: (e) => (error = e),
       status: (s) => {
         status = s;
-        // @req FR-902, FR-011
+        // @req FR-1468, FR-011
         if (s === "connected") valueWatch.reconnected();
       },
       projects: (p) => (projects = p),
       // @req FR-374
       flow: (r) => (flowReport = r),
-      // @req FR-902
+      // @req FR-1468
       values: (r) => valueWatch.receive(r),
       // @req FR-337
       channels: (r) => (channelsReport = r),
@@ -119,6 +135,8 @@
       effectLibrary: (names) => (effectLibrary = names),
       // @req FR-085, FR-087, FR-088, FR-090
       nodes: (n) => (nodes = n),
+      // @req FR-1507
+      traffic: (t) => (traffic = t),
       // @req FR-045, FR-046
       network: (n) => {
         network = n;
@@ -264,6 +282,7 @@
           effectMoved,
           effectLibrary,
           nodes,
+          traffic,
           network: { status: network, at: networkAt, unreachable: newPortUnreachable },
           connected: status === "connected",
           midi: { router: midi, version: midiVersion },
@@ -348,6 +367,8 @@
             </span>
           </span>
         {/if}
+        <!-- @req FR-1417 -->
+        <MasterMark master={master?.master === true} onopen={() => open("Settings", "Master")} />
         {#if show}
           <button
             type="button"
@@ -429,6 +450,8 @@
           >
             {outputStateShort(show, width)}
           </button>
+          <!-- @req FR-1416 -->
+          <MasterMark master={master?.master === true} onopen={() => open("Settings", "Master")} />
           <span class="running" title="Running effects">▶ {runningCount(show)}</span>
           {#if placed.masters === "top"}
             <Masters {show} {send} place="top" />
@@ -443,6 +466,11 @@
       <p class={["notice", notice.kind]} role="status">{notice.text}</p>
     {/each}
     <Locate {show} {send} />
+  {/if}
+
+  {#if toast}
+    <!-- @req FR-1409 -->
+    <p class="toast" role="status">{toast}</p>
   {/if}
 
   {#if countdown}
@@ -774,6 +802,18 @@
     .layout-wide .top {
       gap: 8px;
     }
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--bar-h) + 16px);
+    z-index: 100;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 6px 14px;
+    background: var(--line-strong);
+    border-radius: 6px;
+    pointer-events: none;
   }
   .notice {
     flex-shrink: 0;

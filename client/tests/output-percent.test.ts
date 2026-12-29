@@ -1,0 +1,336 @@
+// The output in percent with the DMX value small below (US-800) and the ghost
+// mark of the group channel faders (US-801; ADR-0150).
+import { flushSync, mount, unmount, type Component } from "svelte";
+import { afterEach, describe, expect, it } from "vitest";
+import GroupMixer from "../src/GroupMixer.svelte";
+import SignalFlow from "../src/SignalFlow.svelte";
+import SignalFlowByControl from "../src/SignalFlowByControl.svelte";
+import WhySheet from "../src/WhySheet.svelte";
+import PhoneChannels from "../src/phone/PhoneChannels.svelte";
+import ChannelsScreen from "../src/screens/ChannelsScreen.svelte";
+import { groupGhost } from "../src/lib/channelsview";
+import { flowOutput } from "../src/lib/flowboard";
+import { forgetSearches } from "../src/lib/viewbar";
+import type { ChannelsReport } from "../src/protocol/ChannelsReport";
+import type { FlowChannel } from "../src/protocol/FlowChannel";
+import type { FlowReport } from "../src/protocol/FlowReport";
+import type { State } from "../src/protocol/State";
+import { desk, flows } from "./fixtures/bycontrol";
+import { must } from "./fixtures/dom";
+import { channel, flowReport, flowShow, source } from "./fixtures/flow";
+import { liveProps } from "./fixtures/props.svelte";
+import { fixture, show } from "./fixtures/show";
+
+let mounted: Record<string, unknown> | undefined;
+afterEach(async () => {
+  if (mounted) await unmount(mounted);
+  mounted = undefined;
+  document.body.innerHTML = "";
+  localStorage.clear();
+  forgetSearches();
+});
+
+function render<P extends Record<string, unknown>>(component: Component<P>, initial: P) {
+  const props = liveProps(initial);
+  mounted = mount(component, { target: document.body, props });
+  flushSync();
+  return props;
+}
+
+/** The first channel of Wash 2 in the report. */
+function washChannel(report: FlowReport): FlowChannel {
+  const found = report.fixtures[1]?.channels[0];
+  if (!found) throw new Error("no channel");
+  return found;
+}
+const text = (e: Element | null | undefined) => (e?.textContent ?? "").replace(/\s+/g, " ").trim();
+const one = (selector: string, within: ParentNode = document.body): HTMLElement => {
+  const found = within.querySelector<HTMLElement>(selector);
+  if (!found) throw new Error(`nothing matches ${selector}`);
+  return found;
+};
+
+describe("the output of a fixture channel", () => {
+  // @req US-800, FR-1400
+  it("is a whole percent of full with the DMX value beside it", () => {
+    const out = (dmx: number[]) =>
+      flowOutput(channel("Intensity", 1, 0, [], { dmx, addresses: dmx }));
+    expect(out([156])).toMatchObject({ value: "61%", dmx: "156", meter: 61 });
+    expect(out([128, 0])).toMatchObject({ value: "50%", dmx: "128/0", meter: 50 });
+  });
+
+  // @req US-800, FR-1400, FR-1402
+  it("shows in By fixture under the heading OUTPUT and follows the report", () => {
+    const report = flowReport();
+    // Wash 2: Wash 1 has no sources, so that its channels are hidden.
+    washChannel(report).dmx = [156];
+    const props = render(SignalFlow, {
+      show: flowShow(),
+      send: () => {},
+      report,
+      connected: true,
+      phone: false,
+      open: () => {},
+    });
+    const card = () => one('article section[aria-label$="· Intensity"]');
+    expect(text(one(".out .value", card()))).toBe("61%");
+    expect(text(one(".out .dmxsub", card()))).toBe("156");
+    const head = [...one("article .columns").querySelectorAll("span")].map(text);
+    expect(head).toContain("OUTPUT");
+    expect(head).not.toContain("DMX OUTPUT");
+
+    const next = flowReport();
+    washChannel(next).dmx = [255];
+    props.report = next;
+    flushSync();
+    expect(text(one(".out .value", card()))).toBe("100%");
+    expect(text(one(".out .dmxsub", card()))).toBe("255");
+  });
+
+  // @req US-800, FR-1401
+  it("shows in the OUTPUT column of By control and leaves SENDS alone", () => {
+    render(SignalFlowByControl, {
+      show: desk(),
+      send: () => {},
+      report: { query: { Fixtures: { fixtures: [1, 2, 3] } }, fixtures: flows() },
+      connected: true,
+    });
+    const row = one("article .out");
+    expect(text(one(".sends", row))).toBe("80%");
+    expect(text(one(".output .value", row))).toBe("80%");
+    expect(text(one(".output .dmxsub", row))).toBe("204");
+  });
+});
+
+const fader = {
+  addresses: [21],
+  attribute: "Intensity" as const,
+  max: 255 as const,
+  fixtures: [1],
+};
+
+function report(output: number, address: number): ChannelsReport {
+  const values = new Array<number>(512).fill(0);
+  values[address - 1] = output;
+  return { universe: 1, before: values, output: values, sources: [] };
+}
+
+function why(dmx: number) {
+  const flow = flowReport();
+  flow.fixtures = [
+    {
+      fixture: 1,
+      name: "Wash 1",
+      channels: [channel("Intensity", 21, 27, [source("Fader 1", "Counts", 27)], { dmx: [dmx] })],
+    },
+  ];
+  return flow;
+}
+
+describe('the sheet "Why this value?"', () => {
+  // @req US-800, FR-1403
+  it("shows the percent with the DMX value small on a wide screen", () => {
+    render(WhySheet, {
+      show: flowShow(),
+      universe: 1,
+      fader,
+      flow: why(69),
+      report: report(69, 21),
+      mode: "side" as const,
+      send: () => {},
+      onsignalflow: () => {},
+      onclose: () => {},
+    });
+    const out = one(".outputline");
+    expect(text(one(".pctvalue", out))).toBe("27%");
+    expect(text(one("small", out))).toBe("DMX 69");
+    expect(text(document.body)).not.toContain("DMX value sent");
+  });
+
+  // @req US-800, FR-1403
+  it("does so for a channel that no fixture uses", () => {
+    render(WhySheet, {
+      show: flowShow(),
+      universe: 1,
+      fader: { addresses: [200], attribute: null, max: 255 as const, fixtures: [] },
+      flow: undefined,
+      report: report(69, 200),
+      mode: "side" as const,
+      send: () => {},
+      onsignalflow: () => {},
+      onclose: () => {},
+    });
+    expect(text(one(".outputline .pctvalue"))).toBe("27%");
+    expect(text(one(".outputline small"))).toBe("DMX 69");
+  });
+});
+
+const phoneShow = () => flowShow();
+const phoneContext = (patch: Record<string, unknown> = {}) => ({
+  show: phoneShow(),
+  send: () => {},
+  selection: [],
+  connected: true,
+  channels: report(69, 21),
+  flow: why(69),
+  open: () => {},
+  ...patch,
+});
+
+describe("Channels on the phone", () => {
+  // @req US-800, FR-1404
+  it("shows the percent with the value from 0 to 255 small below", () => {
+    render(PhoneChannels as unknown as Component<Record<string, unknown>>, {
+      ctx: phoneContext(),
+    });
+    const row = must(one('input[aria-label="Wash 1 Intensity"]').parentElement);
+    expect(text(one(".val .pctvalue", row))).toBe("27%");
+    expect(text(one(".val small", row))).toBe("69");
+  });
+
+  // @req US-800, FR-1404
+  it("shows a 16-bit value from 0 to 65535", () => {
+    const s = show({
+      fixture_types: [
+        {
+          name: "Spot",
+          modes: [
+            {
+              name: "Standard",
+              channels: ["Pan", "Pan"],
+              details: [
+                { default: 0, fine_of: null, ranges: [] },
+                { default: 0, fine_of: 0, ranges: [] },
+              ],
+            },
+          ],
+        } as unknown as State["fixture_types"][number],
+      ],
+      fixtures: [fixture(1, "Head", ["Pan", "Pan"], 1)],
+    });
+    const values = new Array<number>(512).fill(0);
+    values[0] = 128;
+    render(PhoneChannels as unknown as Component<Record<string, unknown>>, {
+      ctx: phoneContext({
+        show: s,
+        channels: { universe: 1, before: values, output: values, sources: [] },
+      }),
+    });
+    expect(text(one(".val .pctvalue"))).toBe("50%");
+    expect(text(one(".val small"))).toBe("32768");
+  });
+
+  // @req US-800, FR-1403
+  it("names the percent in the title of the sheet", () => {
+    render(PhoneChannels as unknown as Component<Record<string, unknown>>, {
+      ctx: phoneContext(),
+    });
+    one('[aria-label="Why does Intensity 21 have this value?"]').click();
+    flushSync();
+    expect(text(document.body)).toContain("Why 27%?");
+    expect(text(one(".dmx"))).toBe("27% DMX 69");
+  });
+});
+
+/** The group "Front wash" with the group channel Intensity, not set or set by hand. */
+function groupShow(hand: number | null): State {
+  return flowShow({
+    group_channels: [
+      {
+        group: "Front wash",
+        channels: [
+          {
+            name: "Intensity",
+            kind: "Automatic",
+            changed: false,
+            attribute: "Intensity",
+            routes: [
+              { fixture: 1, attribute: "Intensity", scale: 100, invert: false },
+              { fixture: 2, attribute: "Intensity", scale: 100, invert: false },
+            ],
+            processing: { limit: 100, curve: "Linear", strength: 0, smooth_ms: 0 },
+          },
+        ],
+        offered: [],
+      },
+    ],
+    group_hand: hand === null ? [] : [{ group: "Front wash", channel: "Intensity", level: hand }],
+  } as Partial<State>);
+}
+
+const levels = (low: number, high: number): ChannelsReport => ({
+  ...report(0, 1),
+  group_levels: [{ group: "Front wash", channel: "Intensity", low, high }],
+});
+
+describe("the ghost mark of a group channel", () => {
+  // @req US-801, FR-1405
+  it("is at the level of the members where it differs from the fader's own value", () => {
+    const mark = (r: ChannelsReport | undefined, own: number | null) =>
+      groupGhost(r?.group_levels, "Front wash", "Intensity", own);
+    expect(mark(levels(100, 100), null)).toEqual({ low: 100, high: 100, text: "100%" });
+    expect(mark(levels(20, 80), null)).toEqual({ low: 20, high: 80, text: "20% to 80%" });
+    expect(mark(levels(20, 80), 50)).toEqual({ low: 20, high: 80, text: "20% to 80%" });
+    expect(mark(levels(50, 50), 50)).toBeUndefined();
+    expect(mark(levels(49.8, 50.2), 50)).toBeUndefined();
+    expect(mark(levels(0, 0), null)).toEqual({ low: 0, high: 0, text: "0%" });
+    expect(mark(undefined, null)).toBeUndefined();
+    expect(mark({ ...report(0, 1) }, null)).toBeUndefined();
+  });
+
+  const open = (channels: ChannelsReport, hand: number | null = null) =>
+    render(ChannelsScreen as unknown as Component<Record<string, unknown>>, {
+      ctx: {
+        show: groupShow(hand),
+        send: () => {},
+        layout: "wide",
+        width: 1440,
+        height: 900,
+        panels: "side",
+        selection: [],
+        select: () => {},
+        open: () => {},
+        flow: undefined,
+        channels,
+        connected: true,
+      },
+    });
+  const strip = () => one('section[aria-label="Group Front wash"]');
+
+  // @req US-801, FR-1405
+  it("shows on the group strip of Channels beside not set and moves with the level", () => {
+    const props = open(levels(100, 100));
+    expect(text(strip())).toContain("not set");
+    const mark = one(".ghostmark", strip());
+    expect(mark.getAttribute("aria-label")).toBe("Output 100%");
+    expect(mark.dataset.low).toBe("100");
+    (props.ctx as { channels: ChannelsReport }).channels = levels(20, 80);
+    flushSync();
+    expect(one(".ghostmark", strip()).getAttribute("aria-label")).toBe("Output 20% to 80%");
+    expect(one(".ghostmark", strip()).dataset.high).toBe("80");
+  });
+
+  // @req US-801, FR-1405
+  it("is hidden where it equals the value set by hand", () => {
+    open(levels(50, 50), 50);
+    expect(strip().querySelector(".ghostmark")).toBeNull();
+  });
+
+  // @req US-801, FR-1406
+  it('shows on the "Set by hand" fader of the chosen group channel', () => {
+    render(GroupMixer as unknown as Component<Record<string, unknown>>, {
+      show: groupShow(null),
+      send: () => {},
+      levels: levels(20, 80).group_levels,
+    });
+    const press = (name: RegExp) => {
+      must([...document.querySelectorAll("button")].find((b) => name.test(text(b)))).click();
+      flushSync();
+    };
+    press(/channels?$/);
+    press(/^Intensity/);
+    const mark = one(".ghostmark");
+    expect(mark.getAttribute("aria-label")).toBe("Output 20% to 80%");
+    expect(mark.closest("label")?.textContent).toContain("Set by hand");
+  });
+});

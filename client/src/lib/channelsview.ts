@@ -7,8 +7,10 @@ import type { ChannelsReport } from "../protocol/ChannelsReport";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { FixtureState } from "../protocol/FixtureState";
 import type { FlowChannel } from "../protocol/FlowChannel";
+import type { GroupLevel } from "../protocol/GroupLevel";
 import type { Rgb } from "../protocol/Rgb";
 import type { State } from "../protocol/State";
+import { outputText } from "./flowboard";
 import { fixtureColour } from "./groupcolours";
 import { addressLabel, masterLabel, ruleLabel } from "./mixing";
 import { cssColour } from "./palettes";
@@ -440,6 +442,38 @@ export function groupChannelText(level: number | null): string {
   return level === null ? "not set" : `${Math.round(level)} %`;
 }
 
+/** The output of a fader's channel as the sheet shows it, from a combined value. */
+// @req FR-1403
+export function faderOutput(value: number, fader: Fader): { percent: number; dmx: string } {
+  return outputText(fader.addresses.length > 1 ? [value >> 8, value & 255] : [value]);
+}
+
+/** The ghost mark of a group channel fader, in percent of the channel. */
+export interface Ghost {
+  low: number;
+  high: number;
+  text: string;
+}
+
+/**
+ * Where the fixtures of a group channel are, or nothing while they are at the
+ * fader's own value `own` (`null` is not set).
+ */
+// @req FR-1405, FR-1406
+export function groupGhost(
+  levels: GroupLevel[] | undefined,
+  group: string,
+  channel: string,
+  own: number | null,
+): Ghost | undefined {
+  const found = levels?.find((l) => l.group === group && l.channel === channel);
+  if (!found) return undefined;
+  const low = Math.round(found.low);
+  const high = Math.round(found.high);
+  if (own !== null && low === Math.round(own) && high === low) return undefined;
+  return { low, high, text: low === high ? `${low}%` : `${low}% to ${high}%` };
+}
+
 /** The content of the "Why this value?" sheet for one fixture channel. */
 export interface Why {
   function: string;
@@ -447,11 +481,13 @@ export interface Why {
   sources: { text: string; value: string; route: string; wins: boolean }[];
   rule: string;
   masters: string[];
+  /** Whole percent of full (FR-1403). */
+  percent: number;
   dmx: string;
 }
 
 /** Words the Signal flow report of one channel for the sheet (FR-347). */
-// @req FR-347
+// @req FR-347, FR-1403
 export function explain(channel: FlowChannel): Why {
   return {
     function: channelKind(channel.attribute).name,
@@ -467,7 +503,7 @@ export function explain(channel: FlowChannel): Why {
       })),
     rule: ruleLabel(channel.rule),
     masters: channel.masters.map(masterLabel),
-    dmx: channel.dmx.join("/"),
+    ...outputText(channel.dmx),
   };
 }
 

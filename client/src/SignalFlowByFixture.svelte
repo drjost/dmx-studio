@@ -254,10 +254,10 @@
           </p>
         {:else}
           {#if !phone}
-            <!-- @req FR-1104 -->
+            <!-- @req FR-1104, FR-1402 -->
             <div class="columns" aria-hidden="true">
               <span></span><span>SOURCES · TOP = HIGHER PRIORITY</span><span>MIX RULE</span>
-              <span>PROCESSING</span><span>MASTERS</span><span>DMX OUTPUT</span>
+              <span>PROCESSING</span><span>MASTERS</span><span>OUTPUT</span>
             </div>
           {/if}
           {#each channels as c, place (c.attribute)}

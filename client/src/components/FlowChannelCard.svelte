@@ -208,7 +208,11 @@
     <div class="meter">
       <span style:height={`${out.meter}%`} style:background={out.colour}></span>
     </div>
-    <span class="mono value">{out.value}</span>
+    <!-- @req FR-1400 -->
+    <span class="mono level">
+      <span class="value">{out.value}</span>
+      <span class="dmxsub">{out.dmx}</span>
+    </span>
   </div>
 </section>
 
@@ -353,10 +357,18 @@
     display: block;
     width: 100%;
   }
+  .level {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    min-width: 40px;
+  }
   .value {
-    width: 34px;
-    text-align: right;
     font-size: 14px;
     font-weight: 700;
+  }
+  .dmxsub {
+    font-size: 11px;
+    color: var(--muted);
   }
 </style>
