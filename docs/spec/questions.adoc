@@ -4522,6 +4522,6 @@ Applied in:: <<FR-1570>>
 [#Q-842]
 == Q-842: Which other views show the DMX value under the percent?
 Status:: open
-Traces to:: <<FR-1560>>, <<Q-700>>
+Traces to:: <<Q-700>>
 Asked:: 2026-12-29, agent (FR-1560 implementation status)
 Recommended:: Live faders and knobs and the Why-sheet source rows yes; fixture properties yes; masters no, because a master has no single DMX value.
