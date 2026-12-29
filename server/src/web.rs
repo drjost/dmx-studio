@@ -36,7 +36,7 @@ use crate::engine::{
     PROGRAMMER, PaletteChange, Percent, Processing, Quantise, Rgb, RowKey, ScenePart, SceneTiming,
     State, ValuesQuery, ValuesReport,
 };
-use crate::hotspot::{self, HotspotSettings};
+use crate::hotspot::HotspotSettings;
 use crate::import;
 use crate::layouts::{Layout, Link, LinkRow, OutputValue, StoredPosition};
 use crate::library::{self, Found, Library};
@@ -2299,16 +2299,12 @@ async fn project_message(
                 .await
                 .map_err(|e| e.to_string())?;
         }
-        // @req FR-1318, FR-1320
+        // @req FR-1318, FR-1550
         ClientMessage::SetHotspotPassword { password } => {
             let settings = HotspotSettings::new(&password).map_err(|e| e.0)?;
-            blocking(move || {
-                shared.store().set_hotspot(&settings)?;
-                hotspot::keep_boot_file(std::path::Path::new("/"), settings.password());
-                Ok::<_, ProjectError>(())
-            })
-            .await
-            .map_err(|e| e.to_string())?;
+            blocking(move || shared.store().set_hotspot(&settings))
+                .await
+                .map_err(|e| e.to_string())?;
         }
         _ => return Err("not a project message".into()),
     }

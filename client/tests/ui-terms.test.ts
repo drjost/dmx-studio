@@ -73,7 +73,7 @@ describe("terms", () => {
     expect(rows).toContain('"No row: nothing of this target is driven."');
     expect(rows).toContain("aria-label={`Row of ${name}`}");
     expect(rows).toContain("aria-label={`Send for ${name}`}");
-    expect(rows).toContain('title="Send: how much of this control reaches here"');
+    expect(rows).toContain('title="Send amount"');
     expect(rows).not.toContain("aria-label={`Send amount of ${name}`}");
     expect(sources["../src/components/ControlProperties.svelte"]).toContain(
       "aria-label={`Send for ${targetName(t, show)}`}",

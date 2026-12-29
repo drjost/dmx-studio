@@ -1,8 +1,10 @@
 <script lang="ts">
-  // The connection matrix (FR-435 to FR-439, ADR-0063, board Connections): one
-  // row per control, one column per fixture; what a control drives in each
-  // cell, what affects a fixture, and everything a control drives. Opened
-  // from Live and Setup. The details sit beside the matrix.
+  // The sub-view Connections of Signal flow: the connection matrix (FR-435 to
+  // FR-439, ADR-0063, ADR-0137, board Connections): one row per control, one
+  // column per fixture; what a control drives in each cell, what affects a
+  // fixture, and everything a control drives. It changes nothing in the show
+  // (FR-1274). The details sit beside the matrix.
+  // @req FR-1273, FR-1274
   import {
     CHIP_COLOURS,
     conflicts,
@@ -16,42 +18,61 @@
     headerName,
     type ChipKind,
     type MatrixRow,
-  } from "../lib/linking";
-  import ViewBar from "../components/ViewBar.svelte";
-  import { watchMessage } from "../lib/mixing";
-  import { panelOpen, storePanel, storeTab, storedTab } from "../lib/viewbar";
-  import Panel from "./Panel.svelte";
-  import type { ScreenContext } from "./context";
+  } from "./lib/linking";
+  import ViewBar, { type ViewTabs } from "./components/ViewBar.svelte";
+  import { watchMessage } from "./lib/mixing";
+  import { panelOpen, storePanel, storeTab, storedTab } from "./lib/viewbar";
+  import Panel from "./screens/Panel.svelte";
+  import type { ClientMessage } from "./protocol/ClientMessage";
+  import type { FlowReport } from "./protocol/FlowReport";
+  import type { State } from "./protocol/State";
 
-  let { ctx }: { ctx: ScreenContext } = $props();
+  let {
+    show,
+    send,
+    report,
+    connected,
+    tabs,
+    phone = false,
+    panels = "drawer",
+  }: {
+    show: State;
+    send: (message: ClientMessage) => void;
+    /** The last Signal flow report for what this device watches (ADR-0060). */
+    report: FlowReport | undefined;
+    connected: boolean;
+    /** The sub-views of Signal flow, for the view bar. */
+    tabs?: ViewTabs;
+    phone?: boolean;
+    /** How side panels open (FR-502). */
+    panels?: "sheet" | "drawer" | "side";
+  } = $props();
 
   let layoutName: string | undefined = $state();
-  // @req FR-1082
+  // @req FR-1082: the page shown last, kept under the name of the former view.
   const stored = storedTab("Connections");
   let asked: number | "all" = $state(stored === null || stored === "all" ? "all" : Number(stored));
   let fixture: number | undefined = $state();
   let row: string | undefined = $state();
 
-  const layout = $derived(
-    ctx.show.layouts.find((l) => l.name === layoutName) ?? ctx.show.layouts[0],
-  );
+  const layout = $derived(show.layouts.find((l) => l.name === layoutName) ?? show.layouts[0]);
   /** The page shown: all of them where the layout lacks the one asked for. */
   const page = $derived(asked !== "all" && !layout?.pages[asked] ? "all" : asked);
-  const matrix = $derived(layout ? matrixRows(layout, ctx.show, page) : undefined);
+  const matrix = $derived(layout ? matrixRows(layout, show, page) : undefined);
   const chosenRow = $derived(matrix?.rows.find((r) => rowKey(r) === row));
   const chosenFixture = $derived(matrix?.fixtures.find((f) => f.id === fixture));
   /** From 1280 px the details sit beside the matrix, below that they open as a panel (FR-502). */
-  const beside = $derived(ctx.panels === "side");
+  const beside = $derived(panels === "side");
 
   // The mix rules of the channels of the chosen fixture (FR-1480).
   const watched = $derived(chosenFixture?.id);
   $effect(() => {
-    if (watched === undefined || !ctx.connected) return;
-    ctx.send(watchMessage({ Fixtures: { fixtures: [watched] } }));
-    return () => ctx.send(watchMessage(null));
+    if (watched === undefined || !connected) return;
+    send(watchMessage({ Fixtures: { fixtures: [watched] } }));
+    return () => send(watchMessage(null));
   });
   const ruleOf = (universe: number, address: number) =>
-    ctx.flow?.fixtures
+    report?.fixtures
       .find((f) => f.fixture === watched)
       ?.channels.find((c) => c.universe === universe && c.addresses.includes(address))?.mix_rule;
   /** The details beside the matrix as left on this device, and the empty drawer (FR-1087). */
@@ -68,7 +89,7 @@
     drawerOpen = false;
   }
 
-  // @req FR-1087, FR-1101
+  // @req FR-1087, FR-1275
   function showDetails(open: boolean) {
     if (beside) {
       besideOpen = open;
@@ -229,18 +250,30 @@
   {/if}
 {/snippet}
 
-{#snippet layoutChoice()}
-  <label class="layoutpick">
-    <span class="visually-hidden">Layout</span>
-    <select bind:value={() => layout?.name, (v) => (layoutName = v)}>
-      {#each ctx.show.layouts as l (l.name)}
-        <option value={l.name}>{l.name}</option>
+<!-- @req FR-1275: the page and, with more than one, the layout, as drop-downs. -->
+{#snippet choices()}
+  <label class="pick">
+    <span class="visually-hidden">Page</span>
+    <select bind:value={() => String(page), pickPage}>
+      <option value="all">All</option>
+      {#each layout?.pages ?? [] as p, i (i)}
+        <option value={String(i)}>{p.name}</option>
       {/each}
     </select>
   </label>
+  {#if show.layouts.length > 1}
+    <label class="pick">
+      <span class="visually-hidden">Layout</span>
+      <select bind:value={() => layout?.name, (v) => (layoutName = v)}>
+        {#each show.layouts as l (l.name)}
+          <option value={l.name}>{l.name}</option>
+        {/each}
+      </select>
+    </label>
+  {/if}
 {/snippet}
 
-<!-- @req FR-1086, FR-1101 -->
+<!-- @req FR-1086, FR-1275 -->
 {#snippet legend()}
   <div class="legend" aria-label="Legend">
     {#each Object.entries(CHIP_COLOURS) as [name, colour] (name)}
@@ -249,23 +282,13 @@
   </div>
 {/snippet}
 
-<div class={["connections", { wide: ctx.layout === "wide", beside }]}>
-  <!-- @req FR-1080, FR-1090, FR-1101, FR-435 -->
+<div class={["connections", { beside }]}>
+  <!-- @req FR-1080, FR-1090, FR-1275, FR-435 -->
   <ViewBar
-    label="Connections"
-    name="Connections"
-    tabs={layout
-      ? {
-          label: "Page",
-          items: [
-            { id: "all", label: "All" },
-            ...layout.pages.map((p, i) => ({ id: String(i), label: p.name })),
-          ],
-          chosen: String(page),
-          onPick: pickPage,
-        }
-      : undefined}
-    filters={ctx.show.layouts.length > 1 ? layoutChoice : undefined}
+    label="Signal flow"
+    {phone}
+    {tabs}
+    filters={layout ? choices : undefined}
     help={legend}
     right={[
       {
@@ -383,7 +406,7 @@
       : chosenRow
         ? `What ${chosenRow.name} drives`
         : "Details"}
-    mode={ctx.panels}
+    mode={panels}
     onclose={closeDrawer}
   >
     {@render fixtureDetails()}
@@ -391,21 +414,19 @@
 {/if}
 
 <style>
-  /* Full height and edge to edge like the board. */
+  /* The whole of Signal flow, edge to edge like the board. */
   .connections {
     /* Widths of the label column and of one fixture column. */
     --label: 180px;
     --col: 64px;
+    flex: 1;
     display: flex;
     flex-direction: column;
+    min-width: 0;
     min-height: 0;
   }
   .connections.beside {
     --label: 220px;
-  }
-  .connections.wide {
-    margin: calc(-1 * var(--pad));
-    height: calc(100% + 2 * var(--pad));
   }
   .legend {
     display: flex;
@@ -439,6 +460,8 @@
     flex: 1;
     min-width: 0;
     overflow: auto;
+    /* @req FR-1277: on the phone the matrix is scrolled and zoomed by the browser. */
+    touch-action: pan-x pan-y pinch-zoom;
   }
   /* The room around the matrix scrolls with it, so that nothing shows beside
      the stuck header and label column. */
@@ -705,7 +728,7 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .layoutpick select {
+  .pick select {
     min-height: 36px;
   }
 </style>

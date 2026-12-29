@@ -45,14 +45,11 @@
     selection,
     send,
     phone = false,
-    onclose,
   }: {
     show: State;
     selection: number[];
     send: (message: ClientMessage) => void;
     phone?: boolean;
-    /** Closes the panel; the phone sheet has its own close button. */
-    onclose?: () => void;
   } = $props();
 
   // @req FR-1477
@@ -224,8 +221,8 @@
 
 <div class={["palettes", { phone }]} bind:this={root}>
   {#if !phone}
-    <header>
-      <h2>Palettes</h2>
+    <!-- @req FR-1267: the modes below the head of the panel. -->
+    <div class="modes">
       <div class="segment" role="group" aria-label="Mode">
         {#each paletteModes(phone) as m (m)}
           <button
@@ -242,10 +239,7 @@
           </button>
         {/each}
       </div>
-      <button type="button" class="close" aria-label="Close palettes" onclick={() => onclose?.()}>
-        ×
-      </button>
-    </header>
+    </div>
   {/if}
 
   <div class="body">
@@ -483,27 +477,10 @@
     min-height: 0;
     height: 100%;
   }
-  header {
+  .modes {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--line);
-  }
-  h2 {
-    flex: 1;
-    margin: 0;
-    font-size: 17px;
-    font-weight: 600;
-  }
-  .close {
-    width: 36px;
-    min-height: 36px;
-    padding: 0;
-    border-color: var(--line);
-    background: transparent;
-    color: var(--muted);
-    font-size: 18px;
+    justify-content: flex-end;
+    padding: 10px 16px 0;
   }
   .segment {
     display: flex;

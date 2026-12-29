@@ -550,7 +550,7 @@ export function batched(messages: ClientMessage[]): ClientMessage[] {
 }
 
 /** What an action asks of the pages of this device, if anything. */
-// @req FR-1062, FR-1271
+// @req FR-1062, FR-1271, FR-1553
 function pageRequestOf(action: Action): PageRequest[] {
   switch (action.type) {
     case "GoToPage":

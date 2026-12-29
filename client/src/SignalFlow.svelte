@@ -1,11 +1,12 @@
 <script lang="ts">
   // Signal flow: every output channel with its sources, mix rule, processing,
-  // masters and DMX output, by fixture or by control (ADR-0060, ADR-0124).
-  // Each sub-view draws the view bar with the switch between the two
-  // (ADR-0126). A standalone screen for the shell's screen slot (ADR-0063).
+  // masters and DMX output, by fixture or by control (ADR-0060, ADR-0124), and
+  // the connection matrix (ADR-0137). Each sub-view draws the view bar with
+  // the switch between the three (ADR-0126). A standalone screen for the shell's screen slot (ADR-0063).
   import { untrack } from "svelte";
   import SignalFlowByControl from "./SignalFlowByControl.svelte";
   import SignalFlowByFixture from "./SignalFlowByFixture.svelte";
+  import SignalFlowConnections from "./SignalFlowConnections.svelte";
   import type { PanelToggle, ViewTabs } from "./components/ViewBar.svelte";
   import { panelOpen, storePanel, storeTab, storedTab } from "./lib/viewbar";
   import Panel from "./screens/Panel.svelte";
@@ -23,6 +24,7 @@
     connected,
     phone = false,
     initial = null,
+    start,
     open,
     panels = "drawer",
   }: {
@@ -33,18 +35,27 @@
     phone?: boolean;
     /** The fixture to trace first, e.g. from a tile of a display (FR-910). */
     initial?: number | null;
+    /** The sub-view a link asks for (FR-1276). */
+    start?: "connections";
     open?: OpenView;
     /** How side panels open (FR-502). */
     panels?: "sheet" | "drawer" | "side";
   } = $props();
 
-  // @req FR-1082: the sub-view shown last; a link to a fixture shows By fixture.
-  let by: "fixture" | "control" = $state(
-    untrack(() => initial) === null && storedTab("Signal flow") === "control"
-      ? "control"
-      : "fixture",
+  type SubView = "fixture" | "control" | "connections";
+  const subView = (id: string | null | undefined): SubView =>
+    id === "control" || id === "connections" ? id : "fixture";
+  // @req FR-1082, FR-1276: the sub-view a link asks for, else the one shown
+  // last; a link to a fixture shows By fixture.
+  let by: SubView = $state(
+    untrack(() => start ?? (initial === null ? subView(storedTab("Signal flow")) : "fixture")),
   );
-  function pick(next: "fixture" | "control") {
+  if (untrack(() => start))
+    storeTab(
+      "Signal flow",
+      untrack(() => by),
+    );
+  function pick(next: SubView) {
     by = next;
     storeTab("Signal flow", next);
   }
@@ -56,9 +67,11 @@
     items: [
       { id: "fixture", label: "By fixture" },
       { id: "control", label: "By control" },
+      // @req FR-1273
+      { id: "connections", label: "Connections" },
     ],
     chosen: by,
-    onPick: (id) => pick(id === "control" ? "control" : "fixture"),
+    onPick: (id) => pick(subView(id)),
   });
 
   // @req FR-1087, FR-1098
@@ -99,6 +112,17 @@
       aside={mix}
       initial={asked ?? initial}
       {open}
+    />
+  {:else if by === "connections"}
+    <!-- @req FR-1275, FR-1277: no Mix defaults; on the phone the details open as a drawer. -->
+    <SignalFlowConnections
+      {show}
+      {send}
+      {report}
+      {connected}
+      {tabs}
+      {phone}
+      panels={phone ? "drawer" : panels}
     />
   {:else}
     <SignalFlowByControl

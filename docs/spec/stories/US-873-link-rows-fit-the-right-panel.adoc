@@ -1,0 +1,14 @@
+[#US-873]
+= US-873: Link rows fit the right panel
+Status:: draft
+Traces to:: <<FR-1530>>
+
+As a lighting operator, I want every row of the Link panel on one line in
+the narrow right panel, so that I can read what each row drives at a glance.
+
+== Acceptance criteria
+
+* Given a fader linked to a group with the row "Group master" at send 100 %, when the Link panel opens at 340 px, then the row shows "Group master", the send amount, Duplicate and Remove on one line and "Group master" is not cut.
+* Given rows set to "Channel value" and to every attribute the row offers, when the panel opens at 340 px, then no row wraps and no choice text is cut.
+* Given an effect row fed to an input named "Centre tilt of the big circle", then the choice shows the name shortened with "…" and the tooltip shows it whole.
+* Given a row, when the operator points at Duplicate, Remove or the send amount, then the tooltip names it; a screen reader reads "Duplicate …", "Remove …" and "Send amount of …".

@@ -261,7 +261,7 @@
       run: () => duplicate(selected),
     },
     { label: "Select none", disabled: selected.length === 0, run: () => ctx.select([]) },
-    { label: "Connections", run: () => ctx.open("Connections") },
+    { label: "Connections", run: () => ctx.open("Signal flow", "Connections") },
   ]);
 
   /** Properties of a fixture: quick fix on the phone, property panel on wide screens. */
@@ -637,8 +637,8 @@
       universes
     </span>
     <span class="grow"></span>
-    <!-- @req FR-435 -->
-    <button type="button" class="link" onclick={() => ctx.open("Connections")}>
+    <!-- @req FR-435, FR-1276 -->
+    <button type="button" class="link" onclick={() => ctx.open("Signal flow", "Connections")}>
       Connections
     </button>
     {#if selected.length > 0}

@@ -140,9 +140,24 @@ fn a_password_shorter_than_eight_characters_is_rejected_and_the_old_one_stays() 
     assert_eq!(settings.password(), "venue-2027");
 }
 
-// @req US-711, FR-1319, FR-1320
+/// Every file below `folder`.
+fn files(folder: &Path) -> Vec<PathBuf> {
+    std::fs::read_dir(folder)
+        .unwrap()
+        .flat_map(|entry| {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                files(&path)
+            } else {
+                vec![path]
+            }
+        })
+        .collect()
+}
+
+// @req US-875, FR-1319, FR-1550
 #[test]
-fn a_device_with_wifi_prints_its_password_at_start_and_writes_it_to_the_boot_partition() {
+fn a_device_with_wifi_prints_its_password_at_start_and_writes_no_file_outside_its_data() {
     for boot in ["boot/firmware", "boot"] {
         let root = pi(boot);
         let (mut store, _) = new_store();
@@ -153,8 +168,7 @@ fn a_device_with_wifi_prints_its_password_at_start_and_writes_it_to_the_boot_par
 
         let password = store.hotspot().unwrap().password().to_string();
         assert!(line.contains(&password), "{line}");
-        let file = root.join(boot).join("dmx-studio-hotspot.txt");
-        assert!(std::fs::read_to_string(file).unwrap().contains(&password));
+        assert_eq!(files(&root), [root.join(boot).join("config.txt")]);
     }
 }
 
@@ -169,12 +183,54 @@ fn a_computer_without_wifi_gets_no_password_and_prints_none() {
     assert_eq!(store.hotspot(), None);
 }
 
-// @req FR-1320
-#[test]
-fn without_a_boot_partition_no_file_is_written() {
-    let root = temp_dir("no-boot");
+/// A store whose device saved `password`, as an older version or Settings did.
+fn saved(password: &str) -> (ProjectStore, PathBuf) {
+    let (mut store, path) = new_store();
+    store
+        .set_hotspot(&HotspotSettings::new(password).unwrap())
+        .unwrap();
+    (store, path)
+}
 
-    assert_eq!(hotspot::write_boot_file(&root, "venue-2027").unwrap(), None);
+// @req US-875, FR-1551
+#[test]
+fn the_old_default_password_is_replaced_at_start_and_the_new_one_stays() {
+    let root = pi("boot");
+    let (mut store, path) = saved("dmx-studio");
+
+    let line = hotspot::at_start(&mut store, &root, &mut bytes(7))
+        .unwrap()
+        .expect("a line for the console");
+    drop(store);
+    let mut restarted = ProjectStore::open(&path).unwrap();
+
+    let password = restarted.hotspot().expect("kept").password().to_string();
+    assert_ne!(password, "dmx-studio");
+    assert_eq!(password.len(), PASSWORD_LENGTH);
+    assert!(line.contains(&password), "{line}");
+    let again = restarted.hotspot_or_generate(&mut bytes(200)).unwrap();
+    assert_eq!(again.password(), password);
+}
+
+// @req US-875, FR-1551
+#[test]
+fn a_saved_old_default_counts_as_not_set_before_it_is_replaced() {
+    let (mut store, _) = saved("dmx-studio");
+
+    assert_eq!(store.hotspot(), None);
+    let settings = store.hotspot_or_generate(&mut bytes(0)).unwrap();
+    assert_ne!(settings.password(), "dmx-studio");
+    assert_eq!(store.hotspot(), Some(settings));
+}
+
+// @req US-875, FR-1551
+#[test]
+fn a_password_the_operator_set_stays_at_start() {
+    let (mut store, _) = saved("stage-42");
+
+    hotspot::at_start(&mut store, &pi("boot"), &mut bytes(7)).unwrap();
+
+    assert_eq!(store.hotspot().unwrap().password(), "stage-42");
 }
 
 fn get(addr: SocketAddr, path: &str) -> String {

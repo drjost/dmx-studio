@@ -3777,6 +3777,16 @@ Answer:: As recommended.
 Answered by:: drjost, 2026-12-27 ("yes accept all recommendations for q-658 to q-662")
 Applied in:: <<FR-1308>>, <<ADR-0139>>
 
+[#Q-810]
+== Q-810: How does the Link panel fit the 340 pixel right panel, and are the removals of PR #167 OK?
+Status:: answered
+Traces to:: <<FR-1530>>, <<FR-1267>>, <<FR-1289>>
+Asked:: 2026-12-28, agent (review of PR #167)
+Recommended:: At 340 px "Remove ×" wraps to its own line and "Group master" is cut. Options: accept, go back to 360 px, or compact the rows. Also confirm the removed bits (tap-to-jump on a knob, sideways drag on a knob, Palettes 470 to 340 px, Palettes and properties not open at the same time) and that a vertical swipe that starts on a knob turns it on the phone (FR-1289), as faders do.
+Answer:: Compact rows; the removals are OK; a swipe on a knob turns it, like faders.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1530>>
+
 [#Q-730]
 == Q-730: What does the "M" do on a control that is not a source?
 Status:: answered

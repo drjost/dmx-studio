@@ -104,7 +104,6 @@ describe("More as a page", () => {
   // @req FR-511
   it("names the entries as the board does", () => {
     const names = MORE_LIST.map((m) => m.name);
-    expect(names).toContain("Connections");
     expect(names).toContain("Page editor");
     expect(names).toContain("Patch from the library");
   });

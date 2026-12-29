@@ -97,9 +97,8 @@ DMX_STUDIO_LIBRARY=<folder outside>/builtin.json.gz \
 === Fallback hotspot
 
 A Raspberry Pi with Wi-Fi makes its own hotspot password on the first start.
-*Settings -> Fallback Wi-Fi* and the console show it, and it is written to
-`dmx-studio-hotspot.txt` on the boot partition of the SD card when the server
-may write there.
+*Settings -> Fallback Wi-Fi* and the console show it. It is kept with the
+settings in the data folder and written to no other file.
 
 == Repository
 

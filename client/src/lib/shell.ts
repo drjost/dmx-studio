@@ -13,20 +13,14 @@ import type { State } from "../protocol/State";
 export type Screen = "Setup" | "Live" | "Channels" | "Signal flow" | "Effects";
 
 /** Everything the shell can show: the screens and the views behind the menus. */
-export type View = Screen | "Settings" | "Projects" | "Connections";
+export type View = Screen | "Settings" | "Projects";
 
 /** The tabs of the phone layout. */
 export type PhoneTab = "Live" | "Channels" | "Setup" | "More";
 
 /** The entries of More on the phone. */
 export type MoreItem =
-  | "Signal flow"
-  | "Effects"
-  | "Connections"
-  | "Page editor"
-  | "Fixture library"
-  | "Projects"
-  | "Settings";
+  "Signal flow" | "Effects" | "Page editor" | "Fixture library" | "Projects" | "Settings";
 
 // @req FR-501
 export const WIDE_SCREENS: Screen[] = ["Setup", "Live", "Channels", "Signal flow", "Effects"];
@@ -34,11 +28,10 @@ export const WIDE_SCREENS: Screen[] = ["Setup", "Live", "Channels", "Signal flow
 // @req FR-500
 export const PHONE_TABS: PhoneTab[] = ["Live", "Channels", "Setup", "More"];
 
-// @req FR-511, FR-526
+// @req FR-511, FR-526, FR-1277
 export const MORE_ITEMS: MoreItem[] = [
   "Signal flow",
   "Effects",
-  "Connections",
   "Page editor",
   "Fixture library",
   "Projects",

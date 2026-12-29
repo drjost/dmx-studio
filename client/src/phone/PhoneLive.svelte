@@ -136,7 +136,7 @@
   >
     Palettes
   </button>
-  <!-- @req FR-1090, FR-444: BPM, tap and launch quantisation stay reachable on
+  <!-- @req FR-1090, FR-444, FR-1552: BPM, tap and launch quantisation stay reachable on
        the phone now that the Session page is hidden, as "Tempo and launch" in
        the menu of Live does on wide screens (FR-1263). -->
   <button
