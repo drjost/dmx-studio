@@ -258,6 +258,17 @@ sequenceDiagram
   E->>E: flash, masters, freeze, blackout, output
 ----
 
+Source mute (<<ADR-0137>>, <<FR-1278>>, <<FR-1540>>, <<FR-1541>>):
+`engine/source_mute` decides which muted controls are sources and which
+channel values all their faders mute. The mix (`engine/mixing`) takes their
+contributions, and those of muted effect instances, out before it decides,
+so the next source counts; effect inputs read nothing from them
+(`engine/effects`); the Signal flow report keeps them as rows in the state
+Muted. Group master, Speed and Size rows scale or time other sources and
+are not muted. Buttons, scene lists and colour rows ignore presses instead
+(<<FR-1466>>). The client repeats the source rule in `lib/mute` (`isSource`)
+to show an active or a greyed "M"; the two change together.
+
 Live values on a Live page (<<US-600>>, <<US-601>>, <<ADR-0120>>): the
 state goes out only after a command, so it does not follow running effects.
 The displays and the knob stripes of the shown page say what they need, and

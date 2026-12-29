@@ -1834,9 +1834,12 @@ impl Engine {
 
     /// The control whose latest value a raw channel has, and that value.
     fn control_on_channel(&self, universe: u16, channel: u16) -> Option<(&str, u8)> {
+        // @req FR-1278
+        let muted = self.source_mute();
         self.channel_controls
             .range((universe, channel, String::new())..)
             .take_while(|((u, c, _), _)| *u == universe && *c == channel)
+            .filter(|((_, _, source), _)| !muted.dmx(source, universe, channel))
             .max_by_key(|(_, o)| o.order)
             .map(|((_, _, source), o)| (source.as_str(), o.value))
     }
@@ -4508,9 +4511,14 @@ pub enum Command {
         target: MuteTarget,
         on: bool,
     },
-    /// Mutes or unmutes a button, scene list or colour row (FR-1466).
+    /// Mutes or unmutes a source or a press control (FR-1278, FR-1466).
     SetControlMute {
         control: String,
+        on: bool,
+    },
+    /// Mutes or unmutes an effect instance as a source of the mix (FR-1283).
+    SetEffectMute {
+        instance: String,
         on: bool,
     },
     /// Solos or ends the solo of a group or a fixture (FR-367).
@@ -5481,6 +5489,7 @@ impl Worker {
                 Ok(())
             }
             Command::SetControlMute { control, on } => self.engine.set_control_mute(&control, on),
+            Command::SetEffectMute { instance, on } => self.engine.set_effect_mute(&instance, on),
             Command::SetSolo { target, on } => {
                 self.engine.set_solo(target, on);
                 Ok(())

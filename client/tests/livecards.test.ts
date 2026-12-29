@@ -399,9 +399,9 @@ describe("mute", () => {
     expect(hasMute(control("Status"))).toBe(false);
   });
 
-  // @req US-810, FR-1432
+  // @req US-810, FR-1432, FR-1540
   it("greys the M out where mute is not built yet", () => {
-    card(fader());
+    card(fader({ rows: [] }));
     const m = must(muteButton());
     expect(m.disabled).toBe(true);
     expect(m.title).toBe("Mute is not available for this control yet");
@@ -412,7 +412,7 @@ describe("mute", () => {
   // @req US-810, FR-1466, FR-1432
   it("mutes a button from its M", () => {
     card(button());
-    expect(canMute(button())).toBe(true);
+    expect(canMute(button(), show())).toBe(true);
     must(muteButton()).click();
     expect(sent).toEqual([{ type: "SetControlMute", control: "C", on: true }]);
   });

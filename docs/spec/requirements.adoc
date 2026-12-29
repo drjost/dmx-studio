@@ -11719,7 +11719,8 @@ Source:: drjost, 2026-12-27 (review remark 6: "it is no longer its own view"); t
 
 [#FR-1278]
 === FR-1278: A muted source contributes nothing
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>, <<NEED-044>>
 Priority:: should
 
@@ -11733,11 +11734,18 @@ positions, gobo wheel, colour grid; Q-648 for buttons) or an effect instance.
 Because the source drops out, the next source in the order counts, which a
 level of zero would not do under Last changed wins.
 
+Refined by:: FR-1540 (which controls are sources for now: positions, the
+gobo wheel, a crossfader without an effect input, what the colour wheel of a
+picker sends to fixtures and rows that drive a group master, Speed or Size
+are not), FR-1541 (a channel value shared by several faders) and FR-1542
+(muted values stay out of a saved look) (decided by drjost, 2026-12-28)
+
 Source:: drjost, 2026-12-27 (review remark 7: "a muted source contributes nothing: it drops out of every channel stack as if not linked"); ADR-0137
 
 [#FR-1279]
 === FR-1279: A muted source keeps its state
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>
 Priority:: should
 
@@ -11749,7 +11757,8 @@ Source:: drjost, 2026-12-27 (review remark 7: "its position or running state sta
 
 [#FR-1280]
 === FR-1280: Unmute a source
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>
 Priority:: should
 
@@ -11761,7 +11770,8 @@ Source:: drjost, 2026-12-27 (review remark 7); Q-649 (at once, no fade)
 
 [#FR-1281]
 === FR-1281: Mute in the Signal flow
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>, <<NEED-044>>
 Priority:: should
 
@@ -11776,7 +11786,8 @@ Source:: drjost, 2026-12-27 (review remark 7: "on Signal flow source rows (By fi
 
 [#FR-1282]
 === FR-1282: Mute on the Live control
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>, <<NEED-015>>
 Priority:: should
 
@@ -11787,13 +11798,16 @@ button in the top right corner of every Live control that is a source
 A long press is not used: on touch it opens the menu of an item (FR-515) and
 it would clash with moving a fader. The control properties offer no mute.
 
+Refined by:: FR-1540 (active "M" on sources; greyed "M" with a hint on
+other controls except displays and labels) (decided by drjost, 2026-12-28)
 Refined by:: FR-1432 (the "M" on every kind but displays and labels; Q-730) (review 2026-12-28)
 
 Source:: drjost, 2026-12-27 (review remark 7: "on the Live control itself (e.g. a corner button or long-press)", "NOT in control properties"); Q-647
 
 [#FR-1283]
 === FR-1283: Mute on an effect instance
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>, <<NEED-070>>
 Priority:: should
 
@@ -11808,7 +11822,8 @@ Source:: drjost, 2026-12-27 (review remark 7: "on each instance row in the Effec
 
 [#FR-1284]
 === FR-1284: Show a muted source
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>, <<NEED-044>>
 Priority:: should
 
@@ -11824,7 +11839,8 @@ Source:: drjost, 2026-12-27 (review remark 7: "dimmed plus an 'M' badge on the L
 
 [#FR-1285]
 === FR-1285: Keep the mute of a source in the show
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>, <<NEED-011>>
 Priority:: should
 
@@ -11842,7 +11858,8 @@ Source:: drjost, 2026-12-27 (review remark 7: "saved in the show, not in scenes"
 
 [#FR-1286]
 === FR-1286: Source mute and fixture mute together
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>
 Priority:: should
 
@@ -14905,3 +14922,75 @@ Every platform image is started before the push. Like `.github/scripts/smoke-ser
 image runs under emulation if the job runs on an x86-64 runner (ADR-0180).
 
 Source:: agent, 2026-12-28 (spec of the Docker target); TC-360
+
+== Decisions of 2026-12-28 on source mute
+
+drjost's decisions on PR #168 (in chat with the coordinator, 2026-12-28):
+mute stays with what is a source in the engine today; masters get no mute; a
+channel value shared by several faders drops when all of them are muted;
+muted values stay out of a newly saved look.
+
+[#FR-1540]
+=== FR-1540: The Live controls that are sources for now
+Status:: implemented
+Approved by:: drjost, 2026-12-28
+Traces to:: <<NEED-045>>, <<NEED-044>>
+Priority:: should
+
+The system shall treat as a source that a mute takes out (FR-1278) and that
+shows the "M" (FR-1282) a fader or knob with at least one row that drives an
+attribute, a group channel, a DMX channel, a channel value or an effect
+input, an XY pad or colour mixer with output rows, a colour picker with
+output rows or a Colour group channel among its targets, a colour grid with
+targets, and every Live control that feeds an effect input, and treat no
+other Live control as a source.
+
+Not sources for now, so with a greyed "M" and the hint "Mute is not available
+for this control yet": positions, the gobo wheel, a crossfader that feeds
+no effect input, the picker wheel's output, and controls without rows;
+their values are plain changes of the look or of the scenes on the
+crossfader, not a source in the channel stacks. A row that drives a group
+master, Speed or Size scales or times other sources and is a master, not a
+source: a fader or knob whose rows only drive these shows that greyed "M"
+with the same hint, and muting a fader that also has such rows leaves
+them working. A muted control keeps its "M" lit until it is unmuted, even
+when it stops being a source. Buttons, scene lists and colour rows are no
+sources (Q-648); the Live cards spec (PR #176) gives them a mute that
+ignores their presses. Building the controls above as sources is later
+work. Refines FR-1278 and FR-1282.
+
+Source:: drjost, 2026-12-28 (PR #168: "Narrow for now", "No M on masters", in chat with the coordinator); Q-820, Q-821
+Source:: drjost, 2026-12-28 evening ("Greyed M with hint", in chat with the coordinator)
+
+[#FR-1541]
+=== FR-1541: A channel value shared by several faders
+Status:: implemented
+Approved by:: drjost, 2026-12-28
+Traces to:: <<NEED-045>>, <<NEED-044>>
+Priority:: should
+
+While at least one of the faders and knobs that set one channel value
+(FR-721) is muted and another is not, the system shall keep that channel value in the mix at
+the value the unmuted ones set, and leave it out of the mix only while all
+of them are muted.
+
+Each fader is its own source of the channel value; when one is muted, the
+next unmuted one takes over. Refines FR-1278.
+
+Source:: drjost, 2026-12-28 (PR #168: "OK", in chat with the coordinator); Q-822
+
+[#FR-1542]
+=== FR-1542: Muted values stay out of a saved look
+Status:: implemented
+Approved by:: drjost, 2026-12-28
+Traces to:: <<NEED-045>>, <<NEED-081>>
+Priority:: should
+
+When the operator saves a scene, the system shall store in the look of each
+fixture no value that a muted Live control or effect instance sends, and
+store the position of a muted fader or knob as its part as for an unmuted
+one.
+
+The mute itself is not stored in a scene (FR-1285). Refines FR-1141.
+
+Source:: drjost, 2026-12-28 (PR #168: "OK", in chat with the coordinator); Q-823

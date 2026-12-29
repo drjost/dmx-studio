@@ -80,8 +80,8 @@ sends?: Array<TargetSend>,
  */
 rows?: Array<LinkRow>, 
 /**
- * Whether the presses of a button, scene list or colour row are
- * ignored; every placement of a control has the same (FR-1466).
+ * Whether the control is left out of the mix or its presses are ignored;
+ * every placement of a control has the same mute (FR-1285, FR-1466).
  */
 muted?: boolean, 
 /**

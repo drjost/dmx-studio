@@ -156,7 +156,7 @@
     {/if}
   </svelte:element>
   {#if mute}
-    <!-- @req FR-1432, FR-1463, FR-1466 -->
+    <!-- @req FR-1432, FR-1463, FR-1466, FR-1540 -->
     {const hint = $derived(mute.can ? "Mute" : "Mute is not available for this control yet")}
     <!-- Some browsers show no tooltip on a disabled button: the wrapper has it too. -->
     <span class="mutewrap" title={hint}>

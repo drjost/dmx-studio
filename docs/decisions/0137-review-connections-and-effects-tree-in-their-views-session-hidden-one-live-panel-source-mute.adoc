@@ -35,6 +35,20 @@ and mix before the mix, as if not linked; a level of zero would still win
 under Last changed wins. The mute is stored on the control or instance in the
 show, outside scenes; fixture mute and solo stay after the mix (ADR-0060).
 
+=== Amendment of 2026-12-28
+
+Amended by drjost, 2026-12-28 (Q-820 to Q-823, <<FR-1540>>, <<FR-1541>>,
+<<FR-1542>>): for now a source is what the engine already mixes as one: a
+fader or knob with a row that is no group master, Speed or Size row, an XY
+pad, colour mixer or colour picker with output rows, a picker with a Colour
+group channel, a colour grid with targets, and every control that feeds an
+effect input. Positions, the gobo wheel, a crossfader without an effect input
+and the picker wheel's output are not sources yet and show a greyed "M".
+Group master, Speed and Size rows are masters: a muted fader keeps them
+working. A channel value shared by several faders drops out only while all
+of them are muted. A newly saved look holds no value of a muted source. The
+rest of this decision stays.
+
 === Consequences
 
 * Good, because each view has one bar and one right panel that behave alike, and Live keeps only pages in use.

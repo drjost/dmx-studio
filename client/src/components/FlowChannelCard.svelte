@@ -133,7 +133,7 @@
 
   <div class="sources">
     {#if open}
-      <FlowSourceRows {rows} {needle} onmove={moveSource} />
+      <FlowSourceRows {rows} {needle} onmove={moveSource} {send} />
     {:else}
       <!-- @req FR-1018 -->
       <div class="summary">
