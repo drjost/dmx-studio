@@ -333,8 +333,9 @@ Project files are exchanged through the folder `projects` next to that file
 On a Linux host with a 64-bit system the same Linux program also runs in the
 container image `ghcr.io/drjost/dmx-studio` for linux/arm64 and linux/amd64
 (<<NFR-140>>, <<ADR-0180>>). The release workflow packs the programs of its
-own run into Debian 13 slim without compiling them again, starts each platform
-image and only then pushes it (<<FR-1570>>, <<FR-1571>>, <<FR-1579>>). In the
+own run into Debian 13 slim without compiling them again, builds and starts
+each platform image on a runner of that platform, pushes it by digest and then
+writes the multi-platform index (<<FR-1570>>, <<FR-1571>>, <<FR-1579>>). In the
 container `tini` is process 1 and passes the stop signal on (<<FR-1577>>); the
 server runs as user and group 1000 with the show file
 `/data/dmx-studio-show.db` and the folder `/data/projects` on the volume

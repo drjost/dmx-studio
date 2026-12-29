@@ -14961,7 +14961,7 @@ page on port 8080 within 60 seconds, then the release workflow shall fail
 without pushing the container image.
 
 Every platform image is started before the push. Like `.github/scripts/smoke-server.sh` for the programs (ADR-0021). The arm64
-image runs under emulation if the job runs on an x86-64 runner (ADR-0180).
+image is started on an arm64 runner (ADR-0180, amendment of 2026-12-29).
 
 Source:: agent, 2026-12-28 (spec of the Docker target); TC-360
 

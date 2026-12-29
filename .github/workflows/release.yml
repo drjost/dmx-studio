@@ -90,13 +90,19 @@ jobs:
           path: dist/*
           retention-days: 1
 
-  # One image for linux/amd64 and linux/arm64 from the Linux programs above
-  # (ADR-0180). Every platform is started before anything is pushed.
+  # One image per platform, built and started on a runner of that platform
+  # from the Linux program above, then pushed by its digest only
+  # (ADR-0180, amendment of 2026-12-29).
   image:
-    name: Container image
+    name: Container image (${{ matrix.arch }})
     needs: binaries
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, program: linux-x86_64, os: ubuntu-24.04 }
+          - { arch: arm64, program: linux-aarch64, os: ubuntu-24.04-arm }
     permissions:
       contents: read
       packages: write
@@ -104,38 +110,73 @@ jobs:
       IMAGE: ghcr.io/drjost/dmx-studio
     steps:
       - uses: actions/checkout@v7
-      - name: Collect the Linux programs
+      - name: Collect the Linux program
         uses: actions/download-artifact@v7
         with:
-          pattern: linux-*
+          name: ${{ matrix.program }}
           path: build/programs
-          merge-multiple: true
-      - name: Unpack them into the build context
+      - name: Unpack it into the build context
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          mkdir -p build/image/amd64 build/image/arm64
-          tar -xzf "build/programs/dmx-studio-$version-linux-x86_64.tar.gz" -C build/image/amd64
-          tar -xzf "build/programs/dmx-studio-$version-linux-aarch64.tar.gz" -C build/image/arm64
-      # The arm64 image is built and started under emulation.
-      - name: Set up QEMU and Buildx
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y qemu-user-static
-          docker buildx create --use --driver docker-container
-      - name: Build and start each platform image
-        run: |
-          for arch in amd64 arm64; do
-            docker buildx build --platform "linux/$arch" --load \
-              -f docker/Dockerfile -t "dmx-studio:smoke-$arch" build/image
-          done
-          .github/scripts/smoke-image.sh dmx-studio:smoke-amd64 linux/amd64
-          .github/scripts/smoke-image.sh dmx-studio:smoke-arm64 linux/arm64
+          mkdir -p "build/image/${{ matrix.arch }}"
+          tar -xzf "build/programs/dmx-studio-${GITHUB_REF_NAME#v}-${{ matrix.program }}.tar.gz" \
+            -C "build/image/${{ matrix.arch }}"
       - name: Log in to the GitHub Container Registry
         env:
           GH_TOKEN: ${{ github.token }}
         run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-      # The layers come from the cache of the builds above.
-      - name: Build and push the multi-platform image
+      # The image that is started is the one that is pushed: the second build
+      # takes every layer from the cache of the first.
+      - name: Build, start and push the image
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          platform="linux/${{ matrix.arch }}"
+          options=(--platform "$platform" --provenance=false -f docker/Dockerfile)
+          for label in \
+            "org.opencontainers.image.source=https://github.com/drjost/dmx-studio" \
+            "org.opencontainers.image.version=$version" \
+            "org.opencontainers.image.licenses=MIT" \
+            "org.opencontainers.image.revision=$GITHUB_SHA" \
+            "org.opencontainers.image.title=dmx-studio" \
+            "org.opencontainers.image.description=DMX lighting control server with a browser user interface"; do
+            options+=(--label "$label")
+          done
+          docker buildx create --use --driver docker-container
+          docker buildx build "${options[@]}" --load -t "dmx-studio:smoke-${{ matrix.arch }}" build/image
+          .github/scripts/smoke-image.sh "dmx-studio:smoke-${{ matrix.arch }}" "$platform"
+          docker buildx build "${options[@]}" --metadata-file build/metadata.json \
+            --output "type=image,name=$IMAGE,push-by-digest=true,name-canonical=true,push=true" build/image
+          mkdir -p build/digests
+          python3 -c 'import json; print(json.load(open("build/metadata.json"))["containerimage.digest"])' \
+            > "build/digests/${{ matrix.arch }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: digest-${{ matrix.arch }}
+          path: build/digests/*
+          retention-days: 1
+
+  # The multi-platform index over both digests, tagged X.Y.Z and latest.
+  image-index:
+    name: Container image (index)
+    needs: image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/drjost/dmx-studio
+    steps:
+      - name: Collect the digests
+        uses: actions/download-artifact@v7
+        with:
+          pattern: digest-*
+          path: build/digests
+          merge-multiple: true
+      - name: Log in to the GitHub Container Registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Write and push the index
         run: |
           version="${GITHUB_REF_NAME#v}"
           options=()
@@ -146,14 +187,18 @@ jobs:
             "org.opencontainers.image.revision=$GITHUB_SHA" \
             "org.opencontainers.image.title=dmx-studio" \
             "org.opencontainers.image.description=DMX lighting control server with a browser user interface"; do
-            options+=(--label "$label" --annotation "index:$label")
+            options+=(--annotation "index:$label")
           done
-          docker buildx build --platform linux/amd64,linux/arm64 --provenance=false \
-            "${options[@]}" -f docker/Dockerfile \
-            -t "$IMAGE:$version" -t "$IMAGE:latest" --push build/image
+          sources=()
+          for arch in amd64 arm64; do
+            sources+=("$IMAGE@$(cat "build/digests/$arch")")
+          done
+          docker buildx imagetools create "${options[@]}" \
+            -t "$IMAGE:$version" -t "$IMAGE:latest" "${sources[@]}"
+          docker buildx imagetools inspect "$IMAGE:$version"
 
   release:
-    needs: [binaries, image]
+    needs: [binaries, image, image-index]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -180,9 +225,11 @@ jobs:
           format: spdx-json
           output-file: build/sbom.spdx.json
           upload-artifact: false
+      # Only the program archives, not the image digests.
       - name: Collect the server programs
         uses: actions/download-artifact@v7
         with:
+          pattern: "{windows,macos,linux}-*"
           path: build/programs
           merge-multiple: true
       - name: Checksums
