@@ -3,6 +3,7 @@
 use crate::engine::Attribute::{Blue, Green, Intensity, Red, White};
 use crate::engine::{Attribute, FixtureKey, FixtureType, Mode, Source};
 use std::io::Read;
+use std::path::Path;
 use std::sync::OnceLock;
 
 use flate2::read::GzDecoder;
@@ -51,6 +52,55 @@ pub fn unpack(bytes: &[u8]) -> Result<Vec<FixtureType>, String> {
         .read_to_string(&mut json)
         .map_err(|e| e.to_string())?;
     serde_json::from_str(&json).map_err(|e| e.to_string())
+}
+
+/// Name of the library file next to the program or in the data folder.
+pub const LIBRARY_FILE: &str = "fixture-library.json.gz";
+
+/// The fixture types of the library file in the folder of the program, else
+/// in the data folder, with the line for the console. The error is the line
+/// for a file that cannot be read; then no file adds types. Types that
+/// [`check`] refuses, as a hand-edited file may hold, are left out and
+/// counted on the line (FR-182).
+// @req US-881, FR-1580, FR-1581
+pub fn read_file(program: &Path, data: &Path) -> Result<(Vec<FixtureType>, String), String> {
+    for folder in [program, data] {
+        let file = folder.join(LIBRARY_FILE);
+        let read = match std::fs::read(&file) {
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
+            read => read.map_err(|e| e.to_string()),
+        };
+        return match read.and_then(|bytes| unpack(&bytes)) {
+            Ok(types) => {
+                let read = types.len();
+                let types: Vec<FixtureType> =
+                    types.into_iter().filter(|t| check(t).is_ok()).collect();
+                let skipped = match read - types.len() {
+                    0 => String::new(),
+                    n => format!(", {n} invalid left out"),
+                };
+                let line = format!(
+                    "Fixture library: loaded {} ({} type{}{skipped})",
+                    file.display(),
+                    types.len(),
+                    if types.len() == 1 { "" } else { "s" }
+                );
+                Ok((types, line))
+            }
+            Err(error) => Err(format!(
+                "Fixture library: built-in only ({} cannot be read: {error})",
+                file.display()
+            )),
+        };
+    }
+    Ok((
+        Vec::new(),
+        format!(
+            "Fixture library: built-in only (no {LIBRARY_FILE} in {} or {})",
+            program.display(),
+            data.display()
+        ),
+    ))
 }
 
 /// The generic fixture types, which need no unpacking.
