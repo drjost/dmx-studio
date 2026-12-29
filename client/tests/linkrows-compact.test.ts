@@ -52,6 +52,9 @@ describe("link rows in the 340 px panel", () => {
     ]);
     expect(source).toMatch(/\.line \{[^}]*flex-wrap: nowrap;/);
     expect(source).toMatch(/\.head \{[^}]*white-space: nowrap;/);
+    // "100" is cut to "1" when the spin buttons keep their room in a 32 px field.
+    expect(source).toMatch(/\.send input \{[^}]*appearance: textfield;/);
+    expect(source).toMatch(/\.send input::-webkit-inner-spin-button/);
   });
 
   // @req US-873, FR-1530

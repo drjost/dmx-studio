@@ -342,13 +342,21 @@
     font-weight: 600;
     color: var(--muted);
   }
+  /* @req FR-1530: "100" in full; the spin buttons would take its room (arrow keys still step). */
   .send input {
-    width: 32px;
+    width: 36px;
     min-height: 30px;
     box-sizing: border-box;
     padding: 0 4px;
     font-size: 12px;
     text-align: right;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  .send input::-webkit-inner-spin-button,
+  .send input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
   }
   .send.reduced,
   .send.reduced input {
