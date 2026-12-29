@@ -19,8 +19,8 @@ const settled = async () => {
   flushSync();
 };
 
-async function wifi(password: string | null, sent: ClientMessage[] = []) {
-  const fetcher = vi.fn(() => Promise.resolve(Response.json({ password })));
+async function wifi(password: string | null, sent: ClientMessage[] = [], available = true) {
+  const fetcher = vi.fn(() => Promise.resolve(Response.json({ password, available })));
   vi.stubGlobal("fetch", fetcher);
   view = mount(Settings, {
     target: document.body,
@@ -73,5 +73,16 @@ describe("Settings > Fallback Wi-Fi", () => {
 
     expect(sent).toEqual([{ type: "SetHotspotPassword", password: "venue-2027" }]);
     expect(text()).toContain("Password: venue-2027");
+  });
+
+  // @req US-880, FR-1578
+  it("says that the fallback Wi-Fi is not available on this computer, without an error", async () => {
+    await wifi("aaaa-bbbb-cccc", [], false);
+
+    expect(text()).toContain("The fallback Wi-Fi is not available on this computer.");
+    expect(text()).not.toContain("Raspberry Pi");
+    expect(text()).toContain("Password: aaaa-bbbb-cccc");
+    expect(document.querySelector("input[type=password]")).not.toBeNull();
+    expect(document.querySelector("[role=alert], .error")).toBeNull();
   });
 });

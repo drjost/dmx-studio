@@ -65,13 +65,19 @@
 
   /** The password of this device; `undefined` until the server has answered. */
   let current: string | null | undefined = $state();
+  /** Whether this computer can open the hotspot (no NetworkManager in a container). */
+  let available = $state(true);
   let reread: ReturnType<typeof setTimeout> | undefined;
 
-  // @req FR-1319
+  // @req FR-1319, FR-1578
   async function readPassword() {
     try {
       const response = await fetch("/api/hotspot");
-      if (response.ok) current = ((await response.json()) as HotspotPassword).password;
+      if (response.ok) {
+        const answer = (await response.json()) as HotspotPassword;
+        current = answer.password;
+        available = answer.available;
+      }
     } catch {
       current = undefined;
     }
@@ -208,9 +214,14 @@
 {#if part !== "universes"}
   <section>
     <h2>Fallback Wi-Fi</h2>
+    <!-- @req FR-1578 -->
     <p class="hint">
-      On a Raspberry Pi without a network 2 minutes after start, the server opens the Wi-Fi
-      "dmx-studio". Each server has a password of its own.
+      {#if available}
+        On a Raspberry Pi without a network 2 minutes after start, the server opens the Wi-Fi
+        "dmx-studio". Each server has a password of its own.
+      {:else}
+        The fallback Wi-Fi is not available on this computer.
+      {/if}
     </p>
     {#if current}
       <!-- @req FR-1319 -->

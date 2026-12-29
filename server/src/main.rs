@@ -81,24 +81,34 @@ fn main() -> std::io::Result<()> {
     engine.set_grand_master(store.grand_master());
     // @req FR-540
     engine.restore_mute_solo(store.mute_solo());
+    let running = engine::spawn(engine, output);
+    // Asked after the output started, so that light does not wait.
+    // @req FR-1578
+    let network_manager = hotspot::network_manager_available("nmcli");
     // @req FR-1319, FR-1550
     let random = || std::fs::File::open(hotspot::RANDOM_SOURCE);
-    match random()
+    let password_line = match random()
         .map_err(|e| e.to_string())
         .and_then(|mut random| hotspot::at_start(&mut store, Path::new("/"), &mut random))
     {
-        Ok(Some(line)) => println!("{line}"),
-        Ok(None) => {}
+        Ok(line) => line,
         // Computers without /dev/urandom open no hotspot either.
-        Err(error) if cfg!(target_os = "linux") => eprintln!("Wi-Fi hotspot password: {error}"),
-        Err(_) => {}
+        Err(error) if cfg!(target_os = "linux") => {
+            eprintln!("Wi-Fi hotspot password: {error}");
+            None
+        }
+        Err(_) => None,
+    };
+    if let Some(line) = hotspot::console_line(network_manager, password_line) {
+        println!("{line}");
     }
-    let hotspot_file = show_file.clone();
-    hotspot::watch(move || {
-        let mut store = ProjectStore::open(&hotspot_file).ok()?;
-        store.hotspot_or_generate(&mut random().ok()?).ok()
-    });
-    let running = engine::spawn(engine, output);
+    if network_manager {
+        let hotspot_file = show_file.clone();
+        hotspot::watch(move || {
+            let mut store = ProjectStore::open(&hotspot_file).ok()?;
+            store.hotspot_or_generate(&mut random().ok()?).ok()
+        });
+    }
     // Unpacked after the output started, so that light does not wait
     // (ADR-0046).
     running.send(Command::SetLibrary {
@@ -153,6 +163,7 @@ fn main() -> std::io::Result<()> {
             host_name: _announcer.as_ref().map(|_| host_name.clone()),
             ..NetworkOptions::default()
         }),
+        hotspot_unavailable: !network_manager,
     };
     // @req FR-045, FR-046
     // A kept web port that cannot be used gives way to the default one, so

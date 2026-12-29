@@ -28,6 +28,11 @@ mod updates;
 pub mod watchdog;
 pub mod web;
 
+// The container image (US-880, ADR-0180) is met outside the code, checked by
+// tests/it/container.rs and by the release workflow: docker/Dockerfile,
+// release.yml, .github/scripts/smoke-image.sh and the README.
+// @req NFR-140, FR-1570, FR-1571, FR-1572, FR-1573, FR-1574, FR-1575, FR-1576, FR-1577, FR-1579
+
 /// Version of the server, taken from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 

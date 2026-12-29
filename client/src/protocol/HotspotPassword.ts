@@ -7,4 +7,8 @@ export type HotspotPassword = {
 /**
  * `None` before this device has one.
  */
-password: string | null, };
+password: string | null, 
+/**
+ * Whether this computer can open the fallback hotspot (FR-1578).
+ */
+available: boolean, };

@@ -1,6 +1,6 @@
 [#US-880]
 = US-880: Run dmx-studio on a Raspberry Pi 5 with Docker
-Status:: draft
+Status:: implemented
 Traces to:: <<NFR-140>>, <<FR-1570>>, <<FR-1571>>, <<FR-1572>>, <<FR-1573>>, <<FR-1574>>, <<FR-1575>>, <<FR-1576>>, <<FR-1577>>, <<FR-1578>>, <<FR-1579>>
 
 As a venue technician who runs his services with Docker, I want to start
@@ -10,7 +10,7 @@ across updates.
 
 == Acceptance criteria
 
-* Given a Raspberry Pi 5 with 64-bit Raspberry Pi OS and Docker, when I run the Compose file of the README, then Docker pulls the arm64 image from `ghcr.io/drjost/dmx-studio` and the user interface answers at `http://<pi>:8080` from my phone.
+* Given a Raspberry Pi 5 with 64-bit Raspberry Pi OS and Docker, when I run the Compose file of the README, then Docker pulls the arm64 image from `ghcr.io/drjost/dmx-studio` and the user interface answers at `http://PI-ADDRESS:8080` from my phone.
 * Given the container runs with the host network, when I patch a fixture and move a fader, then an Art-Net node in the venue network receives the values, and the node list shows the nodes that answer ArtPoll.
 * Given a show in the `/data` volume, when I replace the container with the image of a newer version, then the show, the imported fixture library and the settings are still there.
 * Given the container runs, when I open Settings > Fallback Wi-Fi, then it says that the fallback Wi-Fi is not available on this computer, and no error appears.
