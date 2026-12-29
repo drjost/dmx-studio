@@ -15039,7 +15039,7 @@ Source:: drjost, 2026-12-28 (PR #168: "OK", in chat with the coordinator); Q-823
 
 [#FR-1580]
 === FR-1580: Fixture library file next to the program
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-29
 Traces to:: <<NEED-084>>, <<NEED-083>>
 Priority:: should
@@ -15062,7 +15062,7 @@ Source:: drjost, 2026-12-29 (in chat with the coordinator)
 
 [#FR-1581]
 === FR-1581: Unreadable library file
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-29
 Traces to:: <<NEED-084>>
 Priority:: should

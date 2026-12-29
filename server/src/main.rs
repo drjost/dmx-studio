@@ -9,6 +9,7 @@ use dmx_studio::autostart::{self, Action};
 use dmx_studio::discovery::{self, Config, IcmpPinger, NoPinger, Pinger};
 use dmx_studio::engine::{self, Command};
 use dmx_studio::hotspot;
+use dmx_studio::library;
 use dmx_studio::mdns::{self, HostName};
 use dmx_studio::network::{DEFAULT_WEB_PORT, HostSystem, NetworkSettings, System};
 use dmx_studio::projects::Folder;
@@ -111,6 +112,7 @@ fn main() -> std::io::Result<()> {
     }
     // Unpacked after the output started, so that light does not wait
     // (ADR-0046).
+    load_library_file(&mut store, &show_file)?;
     running.send(Command::SetLibrary {
         types: store.library(),
     });
@@ -197,6 +199,24 @@ fn main() -> std::io::Result<()> {
     loop {
         std::thread::park();
     }
+}
+
+/// Adds the library file next to the program or in the data folder, the one
+/// of the show file, and says on the console which.
+// @req US-881, FR-1580, FR-1581
+fn load_library_file(store: &mut ProjectStore, show_file: &Path) -> std::io::Result<()> {
+    let show_file = std::path::absolute(show_file)?;
+    let data = show_file.parent().unwrap_or(&show_file);
+    let program = std::env::current_exe().ok();
+    let program = program.as_deref().and_then(Path::parent).unwrap_or(data);
+    match library::read_file(program, data) {
+        Ok((types, line)) => {
+            println!("{line}");
+            store.set_library_file(types);
+        }
+        Err(line) => eprintln!("{line}"),
+    }
+    Ok(())
 }
 
 /// Starts finding and watching the nodes (ADR-0031) and keeps the nodes to

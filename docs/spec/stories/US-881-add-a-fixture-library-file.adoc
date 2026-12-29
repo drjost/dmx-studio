@@ -1,6 +1,6 @@
 [#US-881]
 = US-881: Add a fixture library file without building the program
-Status:: approved
+Status:: implemented
 Traces to:: <<FR-1580>>, <<FR-1581>>
 
 As an operator, I want to put a fixture library file next to dmx-studio, so
