@@ -13,7 +13,7 @@ use dmx_studio::hotspot::{
 use dmx_studio::output::Output;
 use dmx_studio::projects::Folder;
 use dmx_studio::store::ProjectStore;
-use dmx_studio::web::{Assets, WebServer};
+use dmx_studio::web::{Assets, Parts, WebServer};
 
 use crate::common::{temp_dir, temp_path};
 
@@ -270,4 +270,61 @@ fn the_server_tells_settings_the_current_password() {
         serde_json::from_str(&get(server.local_addr(), "/api/hotspot")).expect("JSON");
 
     assert_eq!(answer["password"], password.as_str());
+}
+
+// @req US-880, FR-1578
+#[test]
+fn network_manager_counts_as_available_only_if_its_check_exits_with_0() {
+    assert!(!hotspot::network_manager_available("no-such-nmcli"));
+    // Cargo knows no command `networking`: it runs and does not exit with 0.
+    assert!(!hotspot::network_manager_available(env!("CARGO")));
+    #[cfg(unix)]
+    assert!(hotspot::network_manager_available("true"));
+}
+
+// @req US-880, FR-1578, FR-1319
+#[test]
+fn without_network_manager_the_console_says_so_and_shows_no_password() {
+    let line = Some("Wi-Fi hotspot 'dmx-studio', password: abc".to_string());
+
+    assert_eq!(hotspot::console_line(true, line.clone()), line);
+    assert_eq!(hotspot::console_line(true, None), None);
+    for password_line in [line, None] {
+        assert_eq!(
+            hotspot::console_line(false, password_line).as_deref(),
+            Some("Fallback Wi-Fi not available: NetworkManager not found")
+        );
+    }
+}
+
+// @req US-880, FR-1578
+#[test]
+fn the_server_tells_settings_whether_the_fallback_wifi_is_available() {
+    for unavailable in [false, true] {
+        let (mut store, _) = new_store();
+        let password = store
+            .hotspot_or_generate(&mut bytes(11))
+            .unwrap()
+            .password()
+            .to_string();
+        let running = engine::spawn(Engine::new(), Output::new().unwrap());
+        let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/client");
+        let server = WebServer::start_with(
+            "127.0.0.1:0".parse().unwrap(),
+            Assets::Dir(assets),
+            running.handle(),
+            Parts {
+                projects: Some((store, Folder::new(temp_dir("hotspot-folder")))),
+                hotspot_unavailable: unavailable,
+                ..Parts::default()
+            },
+        )
+        .expect("server starts");
+
+        let answer: serde_json::Value =
+            serde_json::from_str(&get(server.local_addr(), "/api/hotspot")).expect("JSON");
+
+        assert_eq!(answer["available"], !unavailable);
+        assert_eq!(answer["password"], password.as_str(), "still shown");
+    }
 }

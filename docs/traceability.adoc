@@ -3236,16 +3236,27 @@
 |<<FR-1552,FR-1552>> |Tempo and launch on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-004,NEED-004>>, <<NEED-009,NEED-009>> |<<US-876,US-876>> |– |`+client/tests/session-hidden.test.ts+` |`+client/src/phone/PhoneLive.svelte+`
 |<<FR-1553,FR-1553>> |An action that goes to the Session page does nothing |implemented |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-876,US-876>> |– |`+client/tests/session-hidden.test.ts+` |`+client/src/lib/buttonactions.ts+` +
 `+client/src/lib/controls.ts+`
-|<<FR-1570,FR-1570>> |A container image in every release |draft |<<NEED-002,NEED-002>> |<<US-880,US-880>> |<<ADR-0180,ADR-0180>> |<<TC-360,TC-360>> |–
-|<<FR-1571,FR-1571>> |A small base image |draft |<<NEED-002,NEED-002>> |<<US-880,US-880>> |<<ADR-0180,ADR-0180>> |– |–
-|<<FR-1572,FR-1572>> |The data folder on a volume |draft |<<NEED-003,NEED-003>> |<<US-880,US-880>> |<<ADR-0180,ADR-0180>> |<<TC-360,TC-360>> |–
-|<<FR-1573,FR-1573>> |The ports of the container |draft |<<NEED-002,NEED-002>> |<<US-880,US-880>> |– |– |–
-|<<FR-1574,FR-1574>> |Licence files in the image |draft |<<NEED-083,NEED-083>> |<<US-880,US-880>> |– |– |–
-|<<FR-1575,FR-1575>> |Labels of the image |draft |<<NEED-083,NEED-083>> |<<US-880,US-880>> |– |– |–
-|<<FR-1576,FR-1576>> |Run the image with the host network |draft |<<NEED-017,NEED-017>> |<<US-880,US-880>> |<<ADR-0180,ADR-0180>> |<<TC-360,TC-360>> |–
-|<<FR-1577,FR-1577>> |The container stops at once |draft |<<NEED-003,NEED-003>> |<<US-880,US-880>> |<<ADR-0180,ADR-0180>> |<<TC-360,TC-360>> |–
-|<<FR-1578,FR-1578>> |Say that the fallback Wi-Fi is not available |draft |<<NEED-017,NEED-017>> |<<US-880,US-880>> |<<ADR-0180,ADR-0180>> |<<TC-360,TC-360>> |–
-|<<FR-1579,FR-1579>> |Start the image before it is pushed |draft |<<NEED-002,NEED-002>> |<<US-880,US-880>> |<<ADR-0180,ADR-0180>> |<<TC-360,TC-360>> |–
+|<<FR-1570,FR-1570>> |A container image in every release |implemented |<<NEED-002,NEED-002>> |<<US-880,US-880>> |<<ADR-0180,ADR-0180>> |<<TC-360,TC-360>> +
+`+server/tests/it/container.rs+` |`+server/src/lib.rs+`
+|<<FR-1571,FR-1571>> |A small base image |implemented |<<NEED-002,NEED-002>> |<<US-880,US-880>> |<<ADR-0180,ADR-0180>> |`+server/tests/it/container.rs+` |`+server/src/lib.rs+`
+|<<FR-1572,FR-1572>> |The data folder on a volume |implemented |<<NEED-003,NEED-003>> |<<US-880,US-880>> |<<ADR-0180,ADR-0180>> |<<TC-360,TC-360>> +
+`+server/tests/it/container.rs+` |`+server/src/lib.rs+`
+|<<FR-1573,FR-1573>> |The ports of the container |implemented |<<NEED-002,NEED-002>> |<<US-880,US-880>> |– |`+server/tests/it/container.rs+` |`+server/src/lib.rs+`
+|<<FR-1574,FR-1574>> |Licence files in the image |implemented |<<NEED-083,NEED-083>> |<<US-880,US-880>> |– |`+server/tests/it/container.rs+` |`+server/src/lib.rs+`
+|<<FR-1575,FR-1575>> |Labels of the image |implemented |<<NEED-083,NEED-083>> |<<US-880,US-880>> |– |`+server/tests/it/container.rs+` |`+server/src/lib.rs+`
+|<<FR-1576,FR-1576>> |Run the image with the host network |implemented |<<NEED-017,NEED-017>> |<<US-880,US-880>> |<<ADR-0180,ADR-0180>> |<<TC-360,TC-360>> +
+`+server/tests/it/container.rs+` |`+server/src/lib.rs+`
+|<<FR-1577,FR-1577>> |The container stops at once |implemented |<<NEED-003,NEED-003>> |<<US-880,US-880>> |<<ADR-0180,ADR-0180>> |<<TC-360,TC-360>> +
+`+server/tests/it/container.rs+` |`+server/src/lib.rs+`
+|<<FR-1578,FR-1578>> |Say that the fallback Wi-Fi is not available |implemented |<<NEED-017,NEED-017>> |<<US-880,US-880>> |<<ADR-0180,ADR-0180>> |<<TC-360,TC-360>> +
+`+client/tests/hotspot.test.ts+` +
+`+server/tests/it/container.rs+` +
+`+server/tests/it/hotspot.rs+` |`+client/src/Settings.svelte+` +
+`+server/src/hotspot.rs+` +
+`+server/src/main.rs+` +
+`+server/src/web.rs+`
+|<<FR-1579,FR-1579>> |Start the image before it is pushed |implemented |<<NEED-002,NEED-002>> |<<US-880,US-880>> |<<ADR-0180,ADR-0180>> |<<TC-360,TC-360>> +
+`+server/tests/it/container.rs+` |`+server/src/lib.rs+`
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/it/large_patch.rs+` +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
@@ -3400,7 +3411,8 @@
 `+client/tests/state-changes.test.ts+` +
 `+server/tests/it/state_changes.rs+` |–
 |<<NFR-133,NFR-133>> |State updates cost little on a Raspberry Pi 4 |approved |<<NEED-017,NEED-017>> |<<US-850,US-850>> |<<ADR-0170,ADR-0170>> |<<TC-351,TC-351>> |–
-|<<NFR-140,NFR-140>> |Container image platforms |draft |<<NEED-002,NEED-002>>, <<NEED-017,NEED-017>> |<<US-880,US-880>> |<<ADR-0180,ADR-0180>> |<<TC-360,TC-360>> |–
+|<<NFR-140,NFR-140>> |Container image platforms |implemented |<<NEED-002,NEED-002>>, <<NEED-017,NEED-017>> |<<US-880,US-880>> |<<ADR-0180,ADR-0180>> |<<TC-360,TC-360>> +
+`+server/tests/it/container.rs+` |`+server/src/lib.rs+`
 |===
 
 == Questions

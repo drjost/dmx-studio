@@ -36,6 +36,10 @@ const MIN_PASSWORD: usize = 8;
 /// WPA2 accepts at most 63 characters.
 const MAX_PASSWORD: usize = 63;
 
+/// What the console says once at start without NetworkManager.
+// @req FR-1578
+const NOT_AVAILABLE: &str = "Fallback Wi-Fi not available: NetworkManager not found";
+
 /// Name of the NetworkManager connection of the hotspot.
 pub const CONNECTION: &str = "dmx-studio-hotspot";
 
@@ -157,9 +161,27 @@ pub fn nmcli_args(settings: &HotspotSettings) -> Vec<String> {
     .collect()
 }
 
+/// Whether NetworkManager is available: `program` (`nmcli`) runs its
+/// connectivity check and exits with 0.
+// @req FR-1578
+pub fn network_manager_available(program: &str) -> bool {
+    connectivity(program).is_some()
+}
+
+/// The line about the hotspot for the console at start: without NetworkManager
+/// no password of a hotspot that never opens, but that there is none.
+// @req FR-1578, FR-1319
+pub fn console_line(network_manager: bool, password_line: Option<String>) -> Option<String> {
+    if network_manager {
+        password_line
+    } else {
+        Some(NOT_AVAILABLE.to_string())
+    }
+}
+
 /// Whether NetworkManager reports a network; `None` without NetworkManager.
-fn network_found() -> Option<bool> {
-    let output = Command::new("nmcli")
+fn connectivity(program: &str) -> Option<bool> {
+    let output = Command::new(program)
         .args(["networking", "connectivity", "check"])
         .output()
         .ok()?;
@@ -188,7 +210,7 @@ pub fn watch(settings: impl FnOnce() -> Option<HotspotSettings> + Send + 'static
             // @req NFR-106
             crate::threads::lower_priority();
             thread::sleep(WAIT);
-            let Some(found) = network_found() else {
+            let Some(found) = connectivity("nmcli") else {
                 return;
             };
             if !should_open(found, WAIT) {
