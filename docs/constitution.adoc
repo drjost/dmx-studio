@@ -15,11 +15,11 @@ Documentation:: English, AsciiDoc
 
 . *Focused context.* Load only the material needed for the current task.
 Preserve applicable requirements, constraints, verification evidence and
-human gates in every profile (<<ADR-0183>>).
+human gates in every profile (TADR-0013).
 . *Equal quality across profiles.* Model selection may optimise execution
 cost. Every profile preserves specification quality, independent tests,
 verification criteria, independent Strong review and human approval gates
-(<<ADR-0182>>).
+(TADR-0012).
 . *Spec first, spec anchored.* Code is written only for an approved
 requirement, and spec and code change together for the system's lifetime.
 . *Just enough spec.* Use the least formality that removes ambiguity: a
@@ -53,7 +53,7 @@ mistake, add a check, test or rule so it cannot happen again.
 
 == Definition of ready (before implementation)
 
-The orchestrator selects a process per change (<<ADR-0181>>). A person can
+The orchestrator selects a process per change (TADR-0011). A person can
 override it. The optional `Process::` field on an FR or NFR defaults to
 `standard`. Selection and examples are in <<process-variants>>.
 

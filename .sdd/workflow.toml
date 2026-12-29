@@ -14,14 +14,14 @@
 # Reorder or remove phases to fit the project; record the change as an ADR.
 # Per FR/NFR, Process:: defaults to standard. Extended schedules risk and
 # architecture for missing links. The orchestrator also assesses impact
-# on smaller changes and handles review and release (ADR-0181).
+# on smaller changes and handles review and release (TADR-0011).
 
 [[phase]]
 id = "init"
 actor = "agent"
 skill = "sdd-init"
 role = "specifier"
-action = "choose a language profile and fill the constitution"
+action = "initialise the project, profile, owners and constitution"
 
 [[phase]]
 id = "stakeholders"
@@ -114,7 +114,7 @@ action = "bring items up to the definition of done (sdd_check.py --done ID)"
 [model_policy]
 profile = "balanced"  # economy | balanced | quality
 
-# Base assignments. The profile and risk can raise them (ADR-0182).
+# Base assignments. The profile and risk can raise them (TADR-0012).
 [skills]
 sdd-stakeholders = "strong"
 sdd-requirements = "strong"

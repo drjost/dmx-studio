@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check common agent inputs against static budgets (ADR-0183)."""
+"""Check common agent inputs against static budgets (TADR-0013)."""
 import argparse
 import sys
 from pathlib import Path

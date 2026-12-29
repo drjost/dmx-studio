@@ -40,7 +40,7 @@ generated files current) and a human review of the spec changes.
 The orchestrator checks the following rows in order. State the selection
 and reason in one sentence. A person can override the selection. Reassess
 when the scope changes. Keep tests first, traceability, human approvals
-and review in every variant (<<ADR-0181>>).
+and review in every variant (TADR-0011).
 
 [cols="1,3,4",options="header"]
 |===
@@ -155,7 +155,7 @@ results across different branches or unverified hand-offs.
 
 Question log:: record specification questions in `docs/spec/questions.adoc`
 and complete them with the answer, person, date and where it was applied.
-Preserve old IDs (<<ADR-0006>>, <<ADR-0181>>).
+Preserve old IDs (<<ADR-0006>>, TADR-0011).
 
 Roles:: specifier (needs, requirements, clarification, stories), architect
 (risks, architecture, decisions), tester (tests first), implementer
@@ -177,7 +177,7 @@ names are configured there, one table per tool. If
 gaps remain after one rework, the next tier takes over (see <<ADR-0081>>).
 Use a Strong orchestrator. Follow the link:quality.adoc[quality guide]
 for profile floors, isolated implementation commits, independent review
-and optional measurements (<<ADR-0182>>).
+and optional measurements (TADR-0012).
 
 == Where things are
 
@@ -239,7 +239,7 @@ Multi-item `--done` runs every check, reports failures and groups manual
 reminders. Use `--verbose` for every criterion. Single-item reports retain
 full detail. Add `--code` when actual lint and test execution is required.
 
-CI runs `python tools/sdd_tokens.py check` (ADR-0183). It estimates common
+CI runs `python tools/sdd_tokens.py check` (TADR-0013). It estimates common
 inputs from UTF-8 bytes divided by 3.5, rounded up. This proxy suits the
 English template and can undercount other content. For a tokenizer-specific
 comparison, use `--encoding o200k_base` with an optional installed
