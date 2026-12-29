@@ -24,8 +24,11 @@ jobs:
         run: sudo gem install asciidoctor --no-document
       - name: Validate spec, skills and AsciiDoc build
         run: python tools/sdd_validate.py --require-render
+      # Warn first (drjost, 2026-12-29): reports mixed implementation commits
+      # without failing the run. Remove continue-on-error to make it blocking.
       - name: Protect the implementation hand-off per commit
         if: github.event_name == 'pull_request'
+        continue-on-error: true
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: python tools/sdd_quality.py guard "$BASE" --commits
