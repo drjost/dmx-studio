@@ -39,23 +39,37 @@ fn assert_all(text: &str, parts: &[&str]) {
 // @req US-880, NFR-140, FR-1570
 #[test]
 fn the_release_builds_one_image_for_both_platforms_and_pushes_it() {
+    // One job per platform on a runner of that platform (ADR-0180, amendment
+    // of 2026-12-29), each pushing its image by digest.
     let image = job("image");
     assert_all(
         &image,
         &[
             "needs: binaries",
             "packages: write",
-            "pattern: linux-*",
-            "linux-x86_64",
-            "linux-aarch64",
-            "linux/amd64,linux/arm64",
+            "{ arch: amd64, program: linux-x86_64, os: ubuntu-24.04 }",
+            "{ arch: arm64, program: linux-aarch64, os: ubuntu-24.04-arm }",
             "ghcr.io/drjost/dmx-studio",
-            ":latest",
-            "--push",
+            "push-by-digest=true",
+            // imagetools create refuses index annotations otherwise.
+            "oci-mediatypes=true",
         ],
     );
     assert!(!image.contains("cargo "), "the image job compiles nothing");
-    assert!(job("release").contains("needs: [binaries, image]"));
+    // The index over both digests carries the version and latest.
+    let index = job("image-index");
+    assert_all(
+        &index,
+        &[
+            "needs: image",
+            "packages: write",
+            "pattern: digest-*",
+            "imagetools create",
+            "for arch in amd64 arm64",
+            "-t \"$IMAGE:$version\" -t \"$IMAGE:latest\"",
+        ],
+    );
+    assert!(job("release").contains("needs: [binaries, image, image-index]"));
 }
 
 // @req US-880, NFR-140, FR-1570, FR-1571
@@ -113,30 +127,34 @@ fn the_image_holds_the_licence_files() {
 // @req US-880, FR-1575
 #[test]
 fn the_image_and_its_index_carry_the_oci_labels() {
-    let image = job("image");
-    for label in [
-        "source",
-        "version",
-        "licenses",
-        "revision",
-        "title",
-        "description",
+    for (job_name, option) in [
+        ("image", "--label"),
+        ("image-index", "--annotation \"index:"),
     ] {
-        assert!(
-            image.contains(&format!("org.opencontainers.image.{label}=")),
-            "label {label}"
+        let text = job(job_name);
+        for label in [
+            "source",
+            "version",
+            "licenses",
+            "revision",
+            "title",
+            "description",
+        ] {
+            assert!(
+                text.contains(&format!("org.opencontainers.image.{label}=")),
+                "label {label} in {job_name}"
+            );
+        }
+        assert_all(
+            &text,
+            &[
+                "https://github.com/drjost/dmx-studio",
+                "licenses=MIT",
+                "title=dmx-studio",
+                option,
+            ],
         );
     }
-    assert_all(
-        &image,
-        &[
-            "https://github.com/drjost/dmx-studio",
-            "licenses=MIT",
-            "title=dmx-studio",
-            "--label",
-            "--annotation \"index:",
-        ],
-    );
 }
 
 // @req US-880, FR-1577
@@ -150,15 +168,14 @@ fn tini_passes_the_stop_signal_to_the_server() {
 // @req US-880, FR-1579
 #[test]
 fn every_platform_image_is_started_before_the_push() {
+    // Each platform job starts its image on its own runner before it pushes.
     let image = job("image");
-    let amd64 = image
-        .find("smoke-image.sh dmx-studio:smoke-amd64 linux/amd64")
-        .expect("amd64 image is started");
-    let arm64 = image
-        .find("smoke-image.sh dmx-studio:smoke-arm64 linux/arm64")
-        .expect("arm64 image is started");
-    let push = image.find("--push").expect("push");
-    assert!(amd64 < push && arm64 < push);
+    let start = image
+        .find("smoke-image.sh \"dmx-studio:smoke-${{ matrix.arch }}\" \"$platform\"")
+        .expect("the image is started");
+    let push = image.find("push=true").expect("push");
+    assert!(start < push);
+    assert!(image.contains("platform=\"linux/${{ matrix.arch }}\""));
     assert_all(
         &file(".github/scripts/smoke-image.sh"),
         &[

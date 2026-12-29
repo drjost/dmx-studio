@@ -2,7 +2,7 @@
 = ADR-0180: Distribution as a multi-platform container image on GHCR, built from the release programs on Debian 13 slim, run with the host network
 :status: accepted
 :date: 2026-12-28
-:decision-makers: drjost (accepted 2026-12-28)
+:decision-makers: drjost (accepted 2026-12-28; amended 2026-12-29)
 
 Status:: {status}
 Traces to:: <<NFR-140>>, <<FR-1570>>, <<FR-1571>>, <<FR-1572>>, <<FR-1576>>, <<FR-1577>>, <<FR-1578>>, <<FR-1579>>, <<NFR-007>>, <<ADR-0021>>, <<ADR-0139>>
@@ -104,3 +104,25 @@ shows the labels of FR-1575; the image size is read from GHCR (FR-1571).
 * Hotspot in a container: would need the host's D-Bus socket mounted and `nmcli` in the image; not planned.
 * Docker Hub, a `X.Y` tag or a 32-bit image: revisit when users ask.
 * Open: Q-840 (user in the container), Q-841 (does the release wait for the image).
+
+== Amendment of 2026-12-29: one job per platform on native runners
+
+drjost chose on 2026-12-29 (in chat with the coordinator) to build the image
+on native runners instead of one job with QEMU, option 2 of "How the
+multi-platform image is made". This replaces the decision "Build: one job with
+QEMU" above.
+
+* Each platform has a job of its own: amd64 on `ubuntu-24.04`, arm64 on
+  `ubuntu-24.04-arm`, the runner that already builds the `linux-aarch64`
+  program. The job builds the image from that program, starts it with the smoke
+  test of FR-1579 and pushes it by digest only, with OCI media types: the index
+  annotations of FR-1575 need an OCI index, and `imagetools create` writes a
+  Docker manifest list over Docker manifests.
+* A job `image-index` writes the multi-platform index over both digests with
+  the tags `X.Y.Z` and `latest` and the index annotations of FR-1575. The
+  release waits for it (Q-841).
+* Good, because the arm64 image is started on real ARM hardware, as on a
+  Raspberry Pi 5, and no emulator has to be set up; no new action or other
+  dependency.
+* Bad, because the workflow has two more jobs, and a push by digest leaves
+  untagged platform images in the package if the index job fails.
