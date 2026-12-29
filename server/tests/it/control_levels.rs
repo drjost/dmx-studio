@@ -1,5 +1,5 @@
 // The last position of a fader or knob is kept and shown on every device, also
-// after a device leaves the page and returns (FR-401, FR-009); a control on a
+// after a device leaves the page and returns (FR-1228, FR-009); a control on a
 // raw channel is not a value set by hand (FR-420, FR-371).
 
 use crate::common;
@@ -39,7 +39,7 @@ async fn send(socket: &mut Socket, message: Value) {
         .unwrap();
 }
 
-// @req FR-401, FR-009
+// @req FR-1228, FR-009
 #[tokio::test(flavor = "multi_thread")]
 async fn the_position_of_a_fader_is_reported_to_every_device() {
     let mut engine = Engine::new();

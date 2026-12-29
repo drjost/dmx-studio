@@ -1,9 +1,8 @@
 <script lang="ts">
   import { addressText } from "../lib/format";
   // The properties of the control selected in edit mode (FR-389): label,
-  // targets or the actions of a button, behaviour, colour and size, and the
-  // settings of its kind.
-  import type { Attribute } from "../protocol/Attribute";
+  // link rows of a fader or knob, the targets or the actions of other
+  // controls, colour and size, and the settings of each kind.
   import type { ClientMessage } from "../protocol/ClientMessage";
   import type { Control } from "../protocol/Control";
   import type { ControlColour } from "../protocol/ControlColour";
@@ -13,12 +12,9 @@
   import type { State } from "../protocol/State";
   import {
     addPreset,
-    attributeChoices,
     behaviourOf,
-    behavioursOf,
     deletePreset,
     editRow,
-    leftAlone,
     presetTable,
     presetsOf,
     renamePreset,
@@ -38,6 +34,7 @@
     duplicateControl,
     kindInfo,
     labelOf,
+    ownTargets,
     removeTarget,
     resizeControlBy,
     setColour,
@@ -48,7 +45,11 @@
     type DrawerTab,
     type Edit,
   } from "../lib/pages";
-  import { BEHAVIOUR_HELP, targetColour, typeName } from "../lib/livecard";
+  import { description, targetColour, typeName } from "../lib/livecard";
+  import ButtonLookProperties from "./ButtonLookProperties.svelte";
+  import { applyRows, tickedTargets, type TargetList } from "../lib/linkpanel";
+  import { isOutputControl, sameTarget } from "../lib/rows";
+  import LinkRows from "./LinkRows.svelte";
   import {
     currentLevel,
     fixedAttribute,
@@ -101,14 +102,18 @@
   const control: Control = $derived(layout.pages[page]!.controls[index]!);
   const targets = $derived(targetsOf(control));
   const behaviour = $derived(behaviourOf(control));
-  const behaviours = $derived(behavioursOf(control));
-  const choices = $derived(attributeChoices(control, show, selection));
-  const alone = $derived(behaviour === "Attribute" ? leftAlone(control, show, selection) : []);
+  /** A fader or knob says on rows what it drives (FR-1220). */
+  const level = $derived(control.kind === "Fader" || control.kind === "Knob");
+  /** Faders, knobs, XY pads and colour mixers have the two lists of rows (FR-1234). */
+  const rowed = $derived(level || isOutputControl(control));
+  /** Positions and a colour picker link targets with a fixed meaning (FR-1242). */
+  const targetsOnly = $derived(control.kind === "Positions" || control.kind === "ColourPicker");
   const MIXER_MODES: MixerMode[] = ["Rgb", "Rgbw", "Rgba", "Rgbaw", "RgbawUv"];
   const COLOUR_NAMES = Object.keys(COLOURS) as ControlColour[];
 
   const PICKED: Link["type"][] = ["Group", "GroupChannel", "Fixture", "Channel"];
-  let picking = $state(false);
+  /** The list whose picker is open. */
+  let picking: TargetList | undefined = $state();
   let pickingIndicator = $state(false);
   /** Automatic is stored as no indicator (FR-915). */
   function setIndicator(indicator: Control["indicator"]) {
@@ -117,6 +122,8 @@
   }
   // A source that is gone shows as Automatic (FR-904).
   const shown = $derived(indicatorText(control.indicator, show));
+  const LIGHT = "Light of the first fixture";
+  const picked_source = $derived(!["Automatic", "None", LIGHT].includes(shown));
   let preset = $state(0);
   const presets = $derived(presetsOf(control));
   const chosen = $derived(Math.min(preset, presets.length - 1));
@@ -126,8 +133,13 @@
   }
 
   /** The picker sets the groups, fixtures and channels; other targets stay, send amounts stay with their targets (FR-433). */
-  // @req FR-410, FR-433
+  // @req FR-410, FR-433, FR-1236
   function applyPicked(links: Link[]) {
+    if (rowed) {
+      onedit(updateControl(layout, page, index, applyRows(control, picking ?? "fixtures", links)));
+      picking = undefined;
+      return;
+    }
     const others = targets.filter((t) => !PICKED.includes(t.type));
     const all = [...others, ...links];
     const kept = keepSendsFor(control, all);
@@ -138,7 +150,7 @@
         sends: kept.sends,
       }),
     );
-    picking = false;
+    picking = undefined;
   }
 
   /** Writes the shaping and send amounts of a changed control (ADR-0074). */
@@ -192,7 +204,19 @@
   }
 
   /** The targets that are not groups, fixtures or channels: "What it operates" (FR-393). */
-  const operated = $derived(targets.flatMap((t, i) => (PICKED.includes(t.type) ? [] : [{ t, i }])));
+  const operated = $derived(
+    level
+      ? // Those that stand on no row, such as a palette dropped on a fader.
+        ownTargets(control).map((t, i) => ({ t, i }))
+      : ownTargets(control).flatMap((t, i) =>
+          PICKED.includes(t.type) || (rowed && t.type === "Effect") ? [] : [{ t, i }],
+        ),
+  );
+  /** Removes a target that stands on a list of rows without rows of its own. */
+  function removeListed(target: Link) {
+    const at = ownTargets(control).findIndex((t) => sameTarget(t, target));
+    onedit(removeTarget(layout, page, index, at));
+  }
   const picked = $derived(targets.flatMap((t, i) => (PICKED.includes(t.type) ? [{ t, i }] : [])));
   /** Controls that show the box of fixtures and channels. */
   const reaching = $derived(
@@ -226,10 +250,11 @@
   );
 </script>
 
-<aside class="side" aria-label="Link">
+<!-- @req FR-1470 -->
+<aside class="side" aria-label="Link panel">
   <div class="side-head" role="region" aria-label="Selected control">
     <div class="titles">
-      <h2>{isDisplay(control) ? "Display" : "Link"}</h2>
+      <h2>{isDisplay(control) ? "Display" : "Link panel"}</h2>
       <span class="sub">{kindInfo(control.kind).name} · {control.w} × {control.h} cells</span>
     </div>
     <button
@@ -255,6 +280,27 @@
       />
     </label>
 
+    {#if control.kind !== "Label"}
+      <!-- @req FR-1437, FR-1440 -->
+      <label class="field">
+        Description
+        <input
+          type="text"
+          aria-label="Description"
+          value={control.caption ?? ""}
+          placeholder={description({ ...control, caption: undefined }, show).text}
+          onchange={(e) => {
+            const text = (e.target as HTMLInputElement).value;
+            onedit(
+              updateControl(layout, page, index, {
+                caption: text.trim() === "" ? undefined : text,
+              }),
+            );
+          }}
+        />
+      </label>
+    {/if}
+
     {#if isDisplay(control)}
       <!-- @req FR-907, FR-908 -->
       <DisplayProperties
@@ -263,7 +309,7 @@
         {send}
         onset={(change) => onedit(setDisplay(layout, page, index, change))}
       />
-    {:else if control.kind !== "Label"}
+    {:else if control.kind !== "Label" && (!(rowed || targetsOnly) || operated.length > 0)}
       <!-- @req FR-392, FR-393, FR-458 -->
       <div class="field">
         {#if hasLists}
@@ -344,7 +390,8 @@
             {/each}
           </select>
         {/if}
-        {#if !hasLists}
+        <!-- @req FR-1234: these take their targets by picker or drop only. -->
+        {#if !hasLists && !rowed && !targetsOnly}
           <select
             class="add"
             aria-label="Add a target"
@@ -373,49 +420,63 @@
     {#if reaching && !(control.kind === "Button" && hasRow)}
       <div class="box">
         <div class="boxhead">
-          <span class="caption">Fixtures and channels</span>
+          <!-- @req FR-1470 -->
+          <span class="caption">Fixtures &amp; channels</span>
           <button type="button" class="plain link" onclick={() => onmatrix?.()}>
             Open in Connections
           </button>
         </div>
-        <!-- @req FR-410, FR-424, FR-425 -->
-        <div class="chips">
-          {#each picked as { t, i } (i)}
-            <span class="chip">
-              <span class="mark small" style:background={targetColour(t)}></span>
-              {targetName(t, show)}
-              <!-- The send amount of a button is the level of its Flash channel action. -->
-              {#if behaviour !== "ChannelValue" && control.kind !== "ColourGrid" && !hasLists}
-                <label
-                  class={["send", { reduced: amountOf(t) < 100 }]}
-                  title="Send: how much of this control reaches this target"
+        {#if rowed || targetsOnly}
+          <LinkRows
+            {layout}
+            {control}
+            {show}
+            {send}
+            list="fixtures"
+            fixed={targetsOnly ? fixed : null}
+            onremove={removeListed}
+          />
+        {:else}
+          <!-- @req FR-410, FR-1227 -->
+          <div class="chips">
+            {#each picked as { t, i } (i)}
+              <span class="chip">
+                <span class="mark small" style:background={targetColour(t)}></span>
+                {targetName(t, show)}
+                <!-- The send amount of a button is the level of its Flash channel action. -->
+                {#if behaviour !== "ChannelValue" && control.kind !== "ColourGrid" && !hasLists}
+                  <label
+                    class={["send", { reduced: amountOf(t) < 100 }]}
+                    title="Send: how much of this control reaches this target"
+                  >
+                    <!-- @req FR-1470 -->
+                    Send
+                    <input
+                      type="number"
+                      class="mono"
+                      min="0"
+                      max="100"
+                      step="5"
+                      value={amountOf(t)}
+                      aria-label={`Send for ${targetName(t, show)}`}
+                      onchange={(e) => reshape(setSend(control, t, num(e)))}
+                    />
+                    %
+                  </label>
+                {/if}
+                <button
+                  type="button"
+                  class="plain x"
+                  aria-label={`Remove ${targetName(t, show)}`}
+                  onclick={() => onedit(removeTarget(layout, page, index, i))}
                 >
-                  send
-                  <input
-                    type="number"
-                    class="mono"
-                    min="0"
-                    max="100"
-                    step="5"
-                    value={amountOf(t)}
-                    aria-label={`Send amount of ${targetName(t, show)}`}
-                    onchange={(e) => reshape(setSend(control, t, num(e)))}
-                  />
-                  %
-                </label>
-              {/if}
-              <button
-                type="button"
-                class="plain x"
-                aria-label={`Remove ${targetName(t, show)}`}
-                onclick={() => onedit(removeTarget(layout, page, index, i))}
-              >
-                ×
-              </button>
-            </span>
-          {/each}
-        </div>
-        <button type="button" class="dashed" onclick={() => (picking = true)}>
+                  ×
+                </button>
+              </span>
+            {/each}
+          </div>
+        {/if}
+        <button type="button" class="dashed" onclick={() => (picking = "fixtures")}>
           <svg
             width="16"
             height="16"
@@ -430,37 +491,9 @@
           Choose groups, fixtures, channels…
         </button>
 
-        {#if (control.kind === "Fader" || control.kind === "Knob") && behaviour === "Attribute"}
-          <!-- @req FR-411 -->
-          <label class="field">
-            Attribute · only those the fixtures have
-            <select
-              value={control.attribute ?? ""}
-              onchange={(e) =>
-                onedit(
-                  updateControl(layout, page, index, {
-                    attribute: (e.target as HTMLSelectElement).value as Attribute,
-                  }),
-                )}
-            >
-              <option value="" disabled>choose…</option>
-              {#each choices as c (c.attribute)}
-                <option value={c.attribute}>{c.attribute} · {c.text}</option>
-              {/each}
-            </select>
-          </label>
-        {/if}
-        {#if fixed && !(behaviour === "Attribute" && (control.kind === "Fader" || control.kind === "Knob"))}
-          <!-- @req FR-415 -->
+        {#if fixed && !rowed && !targetsOnly}
+          <!-- @req FR-1242 -->
           <span class="fixed">Attribute: <strong>{fixed}</strong></span>
-        {/if}
-        {#if alone.length > 0}
-          <!-- @req FR-413 -->
-          <p class="warnline">
-            Left alone: {alone.join(", ")}
-            {alone.length === 1 ? "has" : "have"} no {control.attribute}
-            channel.
-          </p>
         {/if}
 
         {#if rows.length > 0}
@@ -585,46 +618,37 @@
       </div>
     {/if}
 
-    {#if behaviours.length > 0 || control.kind === "ColourMixer"}
-      <div class="field">
-        <span>How it behaves</span>
-        {#if behaviours.length > 0}
-          <!-- @req FR-399, FR-401, FR-402 -->
-          <div class="segment" role="group" aria-label="Behaviour">
-            {#each behaviours as b (b)}
-              <button
-                type="button"
-                class={{ on: behaviour === b }}
-                aria-pressed={behaviour === b}
-                title={BEHAVIOUR_HELP[b]}
-                onclick={() => onedit(updateControl(layout, page, index, { behaviour: b }))}
-              >
-                {b === "ChannelValue" ? "Channel value" : b}
-              </button>
-            {/each}
-          </div>
-          <span class="help">{BEHAVIOUR_HELP[behaviour]}</span>
-        {/if}
-        {#if control.kind === "ColourMixer"}
-          <!-- @req FR-407 -->
-          <label class="field">
-            Colour channels
-            <select
-              value={control.mixer ?? "Rgb"}
-              onchange={(e) =>
-                onedit(
-                  updateControl(layout, page, index, {
-                    mixer: (e.target as HTMLSelectElement).value as MixerMode,
-                  }),
-                )}
-            >
-              {#each MIXER_MODES as m (m)}
-                <option value={m}>{m.replace("Uv", "+UV").toUpperCase()}</option>
-              {/each}
-            </select>
-          </label>
-        {/if}
+    {#if rowed}
+      <!-- @req FR-1234, FR-1235 -->
+      <div class="box">
+        <div class="boxhead">
+          <span class="caption">Effects</span>
+        </div>
+        <LinkRows {layout} {control} {show} {send} list="effects" onremove={removeListed} />
+        <button type="button" class="dashed" onclick={() => (picking = "effects")}>
+          Choose effects…
+        </button>
       </div>
+    {/if}
+
+    {#if control.kind === "ColourMixer" || control.kind === "ColourPicker"}
+      <!-- @req FR-407, FR-1243 -->
+      <label class="field">
+        Colour channels
+        <select
+          value={control.mixer ?? "Rgb"}
+          onchange={(e) =>
+            onedit(
+              updateControl(layout, page, index, {
+                mixer: (e.target as HTMLSelectElement).value as MixerMode,
+              }),
+            )}
+        >
+          {#each MIXER_MODES as m (m)}
+            <option value={m}>{m.replace("Uv", "+UV").toUpperCase()}</option>
+          {/each}
+        </select>
+      </label>
     {/if}
 
     {#if control.kind === "SceneList"}
@@ -672,21 +696,32 @@
           >
             None
           </button>
+          <!-- @req FR-1468 -->
           <button
             type="button"
-            class={{ on: shown !== "Automatic" && shown !== "None" }}
-            aria-pressed={shown !== "Automatic" && shown !== "None"}
+            class={{ on: shown === LIGHT }}
+            aria-pressed={shown === LIGHT}
+            onclick={() => setIndicator({ type: "FirstFixture" })}
+          >
+            {LIGHT}
+          </button>
+          <button
+            type="button"
+            class={{ on: picked_source }}
+            aria-pressed={picked_source}
             onclick={() => (pickingIndicator = true)}
           >
-            {shown !== "Automatic" && shown !== "None" ? shown : "Choose source…"}
+            {picked_source ? shown : "Choose knob stripe…"}
           </button>
         </div>
         <span class="help">
           {shown === "Automatic"
-            ? "Shows the light of the first fixture the fader reaches."
+            ? "Shows the colour of the track."
             : shown === "None"
               ? "The knob has no stripe."
-              : "Shows this source; the fader does not operate it."}
+              : shown === LIGHT
+                ? "Shows the light of the first fixture the fader reaches."
+                : "Shows this source; the fader does not operate it."}
         </span>
       </div>
     {/if}
@@ -904,30 +939,38 @@
       </div>
     {/if}
 
-    <!-- @req FR-396 -->
-    <div class="field" role="group" aria-label="Colour">
-      <span>Colour</span>
-      <div class="swatches">
-        {#each COLOUR_NAMES as c (c)}
+    {#if hasLists}
+      <!-- @req FR-1452, FR-1456, FR-1457 -->
+      <ButtonLookProperties
+        {control}
+        onchange={(change) => onedit(updateControl(layout, page, index, change))}
+      />
+    {:else}
+      <!-- @req FR-396 -->
+      <div class="field" role="group" aria-label="Colour">
+        <span>Colour</span>
+        <div class="swatches">
+          {#each COLOUR_NAMES as c (c)}
+            <button
+              type="button"
+              class="swatch"
+              style:--swatch={COLOURS[c]}
+              aria-label={c}
+              aria-pressed={control.colour === c}
+              onclick={() => onedit(setColour(layout, page, index, c))}
+            ></button>
+          {/each}
           <button
             type="button"
-            class="swatch"
-            style:--swatch={COLOURS[c]}
-            aria-label={c}
-            aria-pressed={control.colour === c}
-            onclick={() => onedit(setColour(layout, page, index, c))}
-          ></button>
-        {/each}
-        <button
-          type="button"
-          class="auto"
-          aria-pressed={!control.colour}
-          onclick={() => onedit(setColour(layout, page, index, null))}
-        >
-          Auto
-        </button>
+            class="auto"
+            aria-pressed={!control.colour}
+            onclick={() => onedit(setColour(layout, page, index, null))}
+          >
+            Auto
+          </button>
+        </div>
       </div>
-    </div>
+    {/if}
 
     <!-- @req FR-395 -->
     <div class="two sizes">
@@ -1016,11 +1059,14 @@
 {#if picking}
   <TargetPicker
     {show}
-    chosen={targets.filter((t) => PICKED.includes(t.type))}
+    chosen={rowed
+      ? tickedTargets(control, picking)
+      : targets.filter((t) => PICKED.includes(t.type))}
     title={`What “${labelOf(control, show)}” operates`}
     onapply={applyPicked}
     colour={control.kind === "ColourPicker"}
-    onclose={() => (picking = false)}
+    effects={picking === "effects"}
+    onclose={() => (picking = undefined)}
   />
 {/if}
 
@@ -1317,7 +1363,7 @@
   }
   .segment {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
   }
   .segment button {

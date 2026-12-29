@@ -31,6 +31,8 @@ import { COLOUR_CHANNEL, COLOUR_PARTS, colourLinks, hasGroupColour } from "./gro
 import { targetsOf } from "./pages";
 import { pageNames } from "./placements";
 import { linkKey } from "./targetpicker";
+import { rowLines } from "./linkpanel";
+import { drivenByRows, hasOutputRows, isOutputControl, rowTargets, sameTarget } from "./rows";
 
 /** Range, invert, curve and fan of a control, with their defaults (FR-416 to FR-419). */
 export interface Shape {
@@ -104,19 +106,29 @@ export function setShape(control: Control, change: Partial<Shape>): Control {
 }
 
 /** The send amount of a target in percent; 100 where none is set (FR-424). */
-// @req FR-424
+// @req FR-1227
 export function sendOf(control: Control, link: Link): number {
   const key = linkKey(link);
   return sendsOf(control).find((s) => s.target === key)?.amount ?? 100;
 }
 
-/** The send amounts, those of a button with lists as its actions have them. */
-// @req FR-1054
-const sendsOf = (control: Control) =>
-  hasActions(control) ? actionSends(control) : (control.sends ?? []);
+/** Whether all a control drives stands on output rows: an XY pad or colour mixer with rows. */
+const outputRows = (control: Control) => isOutputControl(control) && hasOutputRows(control);
 
-/** Sets the send amount of a target; 100% removes the entry (FR-424, FR-425). */
-// @req FR-424, FR-425
+/** The send amounts, those of a button with lists as its actions have them. */
+// @req FR-1054, FR-1227
+const sendsOf = (control: Control) => {
+  if (hasActions(control)) return actionSends(control);
+  if (!drivenByRows(control) && !outputRows(control)) return control.sends ?? [];
+  const rows = control.rows ?? [];
+  return rowTargets(rows).map((target) => ({
+    target: linkKey(target),
+    amount: rows.find((r) => sameTarget(r.target, target))?.send ?? 100,
+  }));
+};
+
+/** Sets the send amount of a target; 100 % removes the entry (FR-424, FR-425). */
+// @req FR-1227
 export function setSend(control: Control, link: Link, amount: number): Control {
   const key = linkKey(link);
   const others = sendsOf(control).filter((s) => s.target !== key);
@@ -141,7 +153,7 @@ export function keepSendsFor(control: Control, links: Link[]): Control {
  * The send amount a fixture gets: that of its own target, else that of the
  * first group target it is a member of (FR-424).
  */
-// @req FR-424
+// @req FR-1227
 export function fixtureSend(control: Control, show: State, fixture: number): number {
   const targets = targetsOf(control);
   const own = targets.find((t) => t.type === "Fixture" && t.fixture === fixture);
@@ -164,6 +176,17 @@ const COLOUR_EXTRAS: Attribute[] = ["Amber", "Lime", "UV", "Cyan", "Magenta", "Y
 /** The attributes the kind (and behaviour) of a control drives on fixtures. */
 // @req FR-414, FR-710
 export function drivenAttributes(control: Control): Attribute[] {
+  // @req FR-1229: the attributes of the rows.
+  if (drivenByRows(control)) {
+    const found = (control.rows ?? []).flatMap((r): Attribute[] =>
+      r.drive.to === "Attribute"
+        ? [r.drive.attribute]
+        : r.drive.to === "GroupMaster"
+          ? ["Intensity"]
+          : [],
+    );
+    return [...new Set(found)];
+  }
   switch (control.kind) {
     case "PositionPad":
     case "Positions":
@@ -198,7 +221,7 @@ export function drivenAttributes(control: Control): Attribute[] {
 }
 
 /** The attribute a control kind fixes, shown in place of a choice (FR-415); none where it is chosen. */
-// @req FR-415
+// @req FR-1242
 export function fixedAttribute(control: Control): string | null {
   switch (control.kind) {
     case "PositionPad":
@@ -223,6 +246,8 @@ export interface ReachChannel {
   universe: number;
   address: number;
   function: string;
+  /** The send amount of the row that drives it, on a control with rows. */
+  send?: number;
 }
 
 /** A fixture a control reaches and the channels it drives there. */
@@ -240,6 +265,8 @@ export interface Reach {
   via?: "raw" | "group channel" | "effect";
   /** Why no channel is driven, if so. */
   note?: string;
+  /** Reached by link rows: its words are listed with commas (FR-1229). */
+  perRow?: boolean;
 }
 
 function channelsOf(f: FixtureState, attributes: Attribute[]): ReachChannel[] {
@@ -247,6 +274,14 @@ function channelsOf(f: FixtureState, attributes: Attribute[]): ReachChannel[] {
     attributes.includes(a) ? [{ universe: f.universe, address: f.address + i, function: a }] : [],
   );
 }
+
+/** What a colour mixer derives from its parts beside its rows. */
+const DERIVED: Attribute[] = ["Lime", "Cyan", "Magenta", "Yellow"];
+
+const memberOf = (show: State, target: Link, fixture: number) =>
+  target.type === "Fixture"
+    ? target.fixture === fixture
+    : target.type === "Group" && groupMembers(show, target.name).includes(fixture);
 
 function wordOf(attributes: Attribute[]): string {
   const has = (a: Attribute) => attributes.includes(a);
@@ -267,13 +302,16 @@ const ownerOf = (show: State, universe: number, channel: number) =>
  * FR-436, FR-437, FR-439). A fixture a target names but that has no channel
  * for the control has no channels and a note.
  */
-// @req FR-414, FR-422, FR-423, FR-436
+// @req FR-414, FR-422, FR-423, FR-436, FR-1229
 export function reaches(control: Control, show: State, selection: number[]): Reach[] {
   const out: Reach[] = [];
+  const rows = drivenByRows(control) || outputRows(control) ? (control.rows ?? []) : undefined;
+  const separator = rows ? ", " : " + ";
+  const sendFor = (t: Link) => (rows ? { send: sendOf(control, t) } : {});
   const entry = (f: FixtureState): Reach => {
     let r = out.find((x) => x.fixture.id === f.id);
     if (!r) {
-      r = { fixture: f, channels: [], word: "" };
+      r = { fixture: f, channels: [], word: "", ...(rows ? { perRow: true } : {}) };
       out.push(r);
     }
     return r;
@@ -284,20 +322,61 @@ export function reaches(control: Control, show: State, selection: number[]): Rea
         r.channels.push(c);
       }
     }
-    if (channels.length > 0 && !r.word.split(" + ").includes(word)) {
-      r.word = r.word === "" ? word : `${r.word} + ${word}`;
+    if (channels.length > 0 && !r.word.split(separator).includes(word)) {
+      r.word = r.word === "" ? word : `${r.word}${separator}${word}`;
     }
   };
   const attributes = drivenAttributes(control);
   const targets = targetsOf(control);
   // A picker that only remotes a group colour does not work on the selection (FR-726).
   const remoteOnly = colourLinks(control).length > 0 && !hasFixtureTargets(control);
-  if (attributes.length > 0 && !remoteOnly) {
+  // @req FR-1227, FR-1229: each row on the fixtures of its own target; a
+  // fixture's own row gives it its send amount, not that of its group.
+  for (const row of rows ?? []) {
+    const { target, drive } = row;
+    if (target.type !== "Group" && target.type !== "Fixture") continue;
+    if (drive.to !== "Attribute" && drive.to !== "GroupMaster" && drive.to !== "Output") continue;
+    const attribute = drive.to === "GroupMaster" ? "Intensity" : drive.attribute;
+    const ids =
+      target.type === "Fixture"
+        ? [target.fixture]
+        : (show.groups.find((g) => g.name === target.name)?.fixtures ?? []);
+    for (const id of ids) {
+      const f = show.fixtures.find((x) => x.id === id);
+      if (!f) continue;
+      const r = entry(f);
+      const channels = channelsOf(f, [attribute]).map((c) => ({
+        ...c,
+        function: channelName(show, f.id, c.function),
+        send: row.send ?? 100,
+      }));
+      if (target.type === "Fixture") {
+        for (const c of channels) {
+          const found = r.channels.find((x) => x.address === c.address);
+          if (found) found.send = c.send;
+        }
+      }
+      add(r, channels, attribute === "Intensity" ? "Dim" : channelName(show, f.id, attribute));
+    }
+  }
+  // @req FR-1239, FR-710: a mixer also derives lime, cyan, magenta and yellow.
+  if (rows && control.kind === "ColourMixer") {
+    for (const r of out) add(r, channelsOf(r.fixture, DERIVED), "Colour");
+  }
+  if (!rows && attributes.length > 0 && !remoteOnly) {
     for (const id of fixturesOf(control, show, selection)) {
       const f = show.fixtures.find((x) => x.id === id);
       if (!f) continue;
       const r = entry(f);
       add(r, channelsOf(f, attributes), wordOf(attributes));
+    }
+  }
+  // @req FR-1245: the parts of a colour picker beside its wheel.
+  for (const row of control.kind === "ColourPicker" ? (control.rows ?? []) : []) {
+    if (row.drive.to !== "Output") continue;
+    for (const r of out) {
+      if (!memberOf(show, row.target, r.fixture.id)) continue;
+      add(r, channelsOf(r.fixture, [row.drive.attribute]), row.drive.attribute);
     }
   }
   for (const t of targets) {
@@ -308,7 +387,13 @@ export function reaches(control: Control, show: State, selection: number[]): Rea
       const function_ = channelName(show, f.id, f.channels[t.channel - f.address] ?? "Channel");
       const r = entry(f);
       if (r.word === "") r.via = "raw";
-      add(r, [{ universe: t.universe, address: t.channel, function: function_ }], function_);
+      const raw = {
+        universe: t.universe,
+        address: t.channel,
+        function: function_,
+        ...sendFor(t),
+      };
+      add(r, [raw], function_);
     } else if (t.type === "GroupChannel") {
       const members = show.groups.find((g) => g.name === t.group)?.fixtures ?? [];
       // The colour of a group stands for its red, green and blue channel (FR-726).
@@ -333,6 +418,7 @@ export function reaches(control: Control, show: State, selection: number[]): Rea
           const channels = channelsOf(f, routes).map((c) => ({
             ...c,
             function: channelName(show, f.id, c.function),
+            ...sendFor(t),
           }));
           const [first] = routes;
           add(
@@ -367,7 +453,7 @@ export interface LinkRow {
 }
 
 /** The table of the Link panel: per fixture the channels with function and output at `level` (FR-414). */
-// @req FR-414, FR-424
+// @req FR-414, FR-1227
 export function linkRows(
   control: Control,
   show: State,
@@ -379,7 +465,47 @@ export function linkRows(
   const raw = new Set(
     targetsOf(control).flatMap((t) => (t.type === "Channel" ? [`${t.universe}.${t.channel}`] : [])),
   );
+  // @req FR-1227, FR-1230: with rows, each channel with the send of its row,
+  // fanned across the fixtures of the same attribute.
+  const rowOut = (r: Reach, c: ReachChannel) => {
+    const sharing = all.filter((x) => x.channels.some((y) => y.function === c.function));
+    const value =
+      behaviourOf(control) === "ChannelValue"
+        ? level
+        : (shapedLevel(control, level, sharing.indexOf(r), Math.max(1, sharing.length)) *
+            (c.send ?? 100)) /
+          100;
+    const channel = { universe: c.universe, address: c.address, function: c.function };
+    return raw.has(`${c.universe}.${c.address}`)
+      ? { ...channel, out: Math.round((value / 100) * 255), unit: "DMX" as const }
+      : { ...channel, out: Math.round(value * 100) / 100, unit: "%" as const };
+  };
   return all.map((r) => {
+    // @req FR-1239: a pad or mixer shows what the fixture has on the channel now.
+    if (outputRows(control)) {
+      return {
+        fixture: r.fixture.id,
+        name: r.fixture.name,
+        channels: r.channels.map((c) => {
+          const offset = c.address - r.fixture.address;
+          const attribute = r.fixture.channels[offset];
+          const out = (attribute && r.fixture.levels[attribute]) ?? 0;
+          const { send: _send, ...channel } = c;
+          void _send;
+          return { ...channel, out: Math.round(out * 100) / 100, unit: "%" as const };
+        }),
+        ...(r.note ? { note: r.note } : {}),
+      };
+    }
+    if (drivenByRows(control)) {
+      return {
+        fixture: r.fixture.id,
+        name: r.fixture.name,
+        channels: r.channels.map((c) => rowOut(r, c)),
+        ...(r.routed !== undefined ? { routed: r.routed } : {}),
+        ...(r.note ? { note: r.note } : {}),
+      };
+    }
     const index = Math.max(0, ids.indexOf(r.fixture.id));
     const value = shapedLevel(control, level, index, Math.max(1, ids.length));
     const send = fixtureSend(control, show, r.fixture.id) / 100;
@@ -414,6 +540,8 @@ export interface MatrixRow {
   reaches: Reach[];
   /** The effect instances the control starts or feeds (FR-917). */
   instances: InstanceRow[];
+  /** Its link rows in words: target, attribute and send amount (FR-1229). */
+  lines: string[];
 }
 
 /** An effect instance and what it drives on the fixtures of its group. */
@@ -535,6 +663,8 @@ export function matrixRows(layout: Layout, show: State, page: number | "all"): M
         control,
         reaches: reaches(control, show, []),
         instances: instances.filter((i) => own.has(i.name)),
+        // @req FR-1229
+        lines: rowLines(show, control),
       });
     });
   });
@@ -567,13 +697,16 @@ export const CHIP_COLOURS: Record<ChipKind, string> = {
 
 const COLOUR_WORDS = ["Colour", "RGBW", "Red", "Green", "Blue", "White", "Amber", "UV", "Hue"];
 
+/** What separates the words of a matrix cell. */
+const WORDS = /, | \+ /;
+
 /** The kind of a chip from the way the fixture is reached and its word (FR-436). */
 // @req FR-436
 export function chipKind(via: Reach["via"], word: string): ChipKind {
   if (via === "effect") return "Effect";
   if (via === "raw") return "Channel";
   if (via === "group channel") return "Group channel";
-  const first = word.split(" + ")[0] ?? "";
+  const first = word.split(WORDS)[0] ?? "";
   if (first === "Anim" || first === "Effect") return "Effect";
   if (first === "Dim" || first === "Intensity") return "Intensity";
   if (first === "P/T" || first === "Pan" || first === "Tilt" || first === "Pan+Tilt") {
@@ -606,9 +739,10 @@ export function matrixCell(
     ...(row.instances ?? []).flatMap((i) => i.reaches.filter(at)),
   ];
   if (all.length === 0) return { kind: "empty", text: "" };
-  const words = [...new Set(all.flatMap((r) => (r.word === "" ? [] : r.word.split(" + "))))];
+  const words = [...new Set(all.flatMap((r) => (r.word === "" ? [] : r.word.split(WORDS))))];
   if (words.length === 0) return { kind: "dash", text: "–" };
-  const text = words.join(" + ");
+  // @req FR-1229: a cell names the attributes of all rows, "Dim, Red".
+  const text = words.join(own?.perRow ? ", " : " + ");
   return { kind: "text", text, chip: chipKind(own?.word ? own.via : "effect", text) };
 }
 

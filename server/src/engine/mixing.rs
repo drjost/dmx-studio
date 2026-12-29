@@ -2272,7 +2272,7 @@ fn toggle(list: &mut Vec<MuteTarget>, target: MuteTarget, on: bool) {
 }
 
 /// Every attribute, for names of implicit group channels.
-const ALL_ATTRIBUTES: [Attribute; 24] = [
+pub(super) const ALL_ATTRIBUTES: [Attribute; 24] = [
     Attribute::Intensity,
     Attribute::Red,
     Attribute::Green,

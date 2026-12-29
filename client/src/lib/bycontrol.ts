@@ -16,6 +16,7 @@ import { channelKind } from "./channelsview";
 import { CHANNEL_VALUE, channelSourceName, feedsChannel, isChannelRemote } from "./channelvalue";
 import { flowOutput, kindColour, SOURCE_COLOURS } from "./flowboard";
 import { fedInstances, groupChannelLabel } from "./mixing";
+import { rowLine, rowLines, sourceLines } from "./linkpanel";
 import { kindInfo } from "./pages";
 
 export type CardKind = "control" | "scene" | "effect";
@@ -72,6 +73,8 @@ export interface Card {
   colour: string;
   /** The control of a card of the kind control, if a page holds it. */
   control?: Control;
+  /** The link rows of that control in words (FR-1229). */
+  rows?: string[];
   outputs: Output[];
 }
 
@@ -172,6 +175,7 @@ interface Member {
   where: string;
   colour: string;
   control?: Control;
+  rows?: string[];
   /** The source of the card among those of the channel, if it is connected. */
   pick: (fixture: number, channel: FlowChannel, sources: FlowSource[]) => Pick | undefined;
 }
@@ -206,7 +210,11 @@ function pagesOf(show: State, name: string): string {
 function controlMember(show: State, control: Control): Member {
   const remote = isChannelRemote(control);
   // A Level fader on a scene sends through the fader of that scene.
-  const fed = new Set(fedInstances(show, control.name).map((i) => i.name));
+  const fed = new Set([
+    ...fedInstances(show, control.name).map((i) => i.name),
+    // @req FR-1229: and the instances of its Speed and Size rows.
+    ...(control.rows ?? []).flatMap((r) => (r.target.type === "Effect" ? [r.target.name] : [])),
+  ]);
   const own = (channel: FlowChannel, s: FlowSource) =>
     remote
       ? s.kind === "Control" && s.name === CHANNEL_VALUE && feedsChannel(control, channel, s)
@@ -219,6 +227,7 @@ function controlMember(show: State, control: Control): Member {
     where: `${kindInfo(control.kind).name.toLowerCase()} · ${pagesOf(show, control.name)}`,
     colour: SOURCE_COLOURS.control,
     control,
+    ...(control.rows?.length ? { rows: rowLines(show, control) } : {}),
     pick: (_, channel, sources) =>
       best(sources.filter((s) => own(channel, s))) ??
       best(sources.filter((s) => s.kind === "Effect" && fed.has(s.name))),
@@ -307,6 +316,25 @@ function members(show: State, flows: FixtureFlow[]): Member[] {
   ];
 }
 
+/** The rows of the card's control that drive the channel (FR-1229). */
+// @req FR-1229
+function rowsBehind(
+  show: State,
+  fixture: number,
+  channel: FlowChannel,
+  mine: FlowSource,
+  control?: Control,
+): string {
+  if (!control?.rows?.length) return "";
+  if (mine.kind === "Effect") {
+    return control.rows
+      .filter((r) => r.target.type === "Effect" && r.target.name === mine.name)
+      .map((r) => rowLine(show, r))
+      .join("; ");
+  }
+  return sourceLines(show, fixture, channel, mine);
+}
+
 // @req FR-1026, FR-1028
 function output(
   show: State,
@@ -314,6 +342,7 @@ function output(
   channel: FlowChannel,
   sources: FlowSource[],
   { mine, other }: Pick,
+  control?: Control,
 ): Output {
   const fixture = show.fixtures.find((f) => f.id === flow.fixture);
   const number = (fixture?.channels.indexOf(channel.attribute) ?? 0) + 1;
@@ -325,7 +354,9 @@ function output(
     key: `${flow.fixture}-${channel.attribute}`,
     fixture: flow.fixture,
     name: `${flow.name} · ${kind.name}`,
-    via: through ? `via ${through}` : "direct",
+    via:
+      rowsBehind(show, flow.fixture, channel, mine, control) ||
+      (through ? `via ${through}` : "direct"),
     number,
     universe: channel.universe,
     addresses: channel.addresses,
@@ -366,9 +397,10 @@ export function controlCards(show: State, flows: FixtureFlow[]): Card[] {
   return members(show, flows).flatMap(({ pick, ...member }): Card[] => {
     const outputs = channels.flatMap(({ flow, channel, sources }) => {
       const picked = pick(flow.fixture, channel, sources);
-      return picked ? [output(show, flow, channel, sources, picked)] : [];
+      return picked ? [output(show, flow, channel, sources, picked, member.control)] : [];
     });
-    return outputs.length > 0 ? [{ ...member, outputs }] : [];
+    // A control with rows is listed with them, also where it reaches nothing.
+    return outputs.length > 0 || member.rows ? [{ ...member, outputs }] : [];
   });
 }
 
@@ -401,6 +433,7 @@ export function searchCards(cards: Card[], search: string, filter: Filter): Show
         (query === "" || nameHit || hits.has(o.key)) &&
         (filter === "all" || (filter === "now") === o.drives),
     );
-    return outputs.length > 0 ? [{ card, outputs, nameHit, hits }] : [];
+    const bare = card.outputs.length === 0 && filter === "all" && (query === "" || nameHit);
+    return outputs.length > 0 || bare ? [{ card, outputs, nameHit, hits }] : [];
   });
 }

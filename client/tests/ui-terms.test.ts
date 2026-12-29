@@ -67,6 +67,25 @@ describe("terms", () => {
     expect(found(/Create a layout|Center out/)).toEqual([]);
   });
 
+  // @req FR-1470
+  it("uses row and Send terms in the merged Link panel", () => {
+    const rows = sources["../src/components/LinkRows.svelte"];
+    expect(rows).toContain('"No row: nothing of this target is driven."');
+    expect(rows).toContain("aria-label={`Row of ${name}`}");
+    expect(rows).toContain("aria-label={`Send for ${name}`}");
+    expect(rows).toContain('title="Send: how much of this control reaches here"');
+    expect(rows).not.toContain("aria-label={`Send amount of ${name}`}");
+    expect(sources["../src/components/ControlProperties.svelte"]).toContain(
+      "aria-label={`Send for ${targetName(t, show)}`}",
+    );
+    expect(sources["../src/components/ControlProperties.svelte"]).toContain(
+      '"Choose knob stripe…"',
+    );
+    expect(sources["../src/components/ControlProperties.svelte"]).toContain(
+      'aria-label="Link panel"',
+    );
+  });
+
   // @req US-830, FR-1470
   it("names a new control after its kind in the drawer", () => {
     const added = (kind: "ColourPicker" | "PositionPad" | "ColourMixer") =>

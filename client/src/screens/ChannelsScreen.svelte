@@ -336,7 +336,7 @@
                     )}
                     {const byte = $derived(held ?? Math.round((c.level ?? 0) * 2.55))}
                     {const set = $derived(held !== undefined || c.level !== null)}
-                    {const fraction = $derived((c.level ?? 0) / 100)}
+                    {const fraction = $derived(byte / 255)}
                     {const paint = $derived(channelPaint(look, fraction))}
                     <div class="chan" style={`width: 58px; background: ${paint.tint}`}>
                       <div

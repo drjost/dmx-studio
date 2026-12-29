@@ -102,7 +102,7 @@ fn a_speed_fader_changes_the_speed_of_its_instances_without_a_restart() {
     play(&mut engine, start, 0.0, 1.0);
     assert_percent(&engine, start + secs(1.0), 1, 25.0);
 
-    engine.set_control_level("Tempo", 200.0);
+    engine.set_control_level("Tempo", 100.0);
     assert_percent(&engine, start + secs(1.0), 1, 25.0);
     play(&mut engine, start, 1.0, 2.0);
     assert_percent(&engine, start + secs(2.0), 1, 75.0);
@@ -119,7 +119,7 @@ fn a_speed_fader_changes_the_speed_of_its_instances_without_a_restart() {
 fn a_speed_fader_counts_on_top_of_the_speed_master() {
     let (mut engine, start) = two_ramps();
     engine.set_speed_master(200.0, start);
-    engine.set_control_level("Tempo", 50.0);
+    engine.set_control_level("Tempo", 25.0);
     play(&mut engine, start, 0.0, 1.0);
     assert_percent(&engine, start + secs(1.0), 1, 25.0);
     assert_percent(&engine, start + secs(1.0), 2, 50.0);
@@ -148,7 +148,7 @@ fn a_speed_fader_scales_the_built_in_tempo_input() {
     play(&mut engine, start, 0.0, 0.5);
     assert_eq!(dmx(&engine, start + secs(0.5), 1), 120);
 
-    engine.set_control_level("Tempo", 50.0);
+    engine.set_control_level("Tempo", 25.0);
     play(&mut engine, start, 0.5, 1.0);
     assert_eq!(dmx(&engine, start + secs(1.0), 1), 60);
 }

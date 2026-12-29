@@ -76,7 +76,7 @@ fn report(engine: &Engine, query: &ValuesQuery) -> ValuesReport {
     engine.values(query, Instant::now())
 }
 
-// @req FR-902, FR-900
+// @req FR-900, FR-1468
 #[test]
 fn a_fixture_is_reported_before_and_after_the_masters() {
     let (mut engine, ids) = rig();
@@ -92,7 +92,7 @@ fn a_fixture_is_reported_before_and_after_the_masters() {
     assert_eq!(report.channels[0].output, 51);
 }
 
-// @req FR-902
+// @req FR-1468
 #[test]
 fn blackout_darkens_the_output_but_not_the_values_before_the_masters() {
     let (mut engine, ids) = rig();
@@ -125,7 +125,7 @@ fn a_group_channel_is_the_highest_of_its_fixtures_and_an_output_its_level() {
     assert_eq!(report.fixtures[0].output[1], 77, "the effect drives red");
 }
 
-// @req FR-902
+// @req FR-1468
 #[test]
 fn the_sources_of_a_fixture_are_reported_only_when_asked() {
     let (engine, ids) = rig();
@@ -140,7 +140,7 @@ fn the_sources_of_a_fixture_are_reported_only_when_asked() {
     assert_eq!(source.kind, SourceKind::Programmer);
 }
 
-// @req FR-903
+// @req FR-1468
 #[test]
 fn what_does_not_exist_is_left_out_of_the_report() {
     let (engine, _) = rig();
@@ -391,7 +391,7 @@ fn serve(engine: Engine) -> (engine::Running, WebServer, String) {
     (running, server, url)
 }
 
-// @req FR-902, NFR-090
+// @req FR-1468, NFR-090
 #[tokio::test(flavor = "multi_thread")]
 async fn a_watching_device_gets_values_only_when_they_change() {
     let (engine, ids) = rig();

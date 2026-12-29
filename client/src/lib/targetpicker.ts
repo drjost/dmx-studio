@@ -151,7 +151,7 @@ export function toggleTarget(chosen: Link[], link: Link): Link[] {
 
 // ---- The tree of the target picker (FR-426 to FR-434, NFR-048, NFR-049) ----
 
-export type NodeKind = "group" | "groupchannel" | "fixture" | "channel";
+export type NodeKind = "group" | "groupchannel" | "fixture" | "channel" | "effect";
 
 /** A node of the tree of groups, fixtures and channels. */
 export interface TreeNode {
@@ -167,7 +167,7 @@ export interface TreeNode {
 }
 
 export interface TreeSection {
-  title: "Groups" | "Not in a group" | "Everything";
+  title: "Groups" | "Not in a group" | "Everything" | "Effects";
   nodes: TreeNode[];
 }
 
@@ -287,6 +287,22 @@ export function buildTree(show: State, colour = false): TreeSection[] {
   if (rest.length > 0) sections.push({ title: "Not in a group", nodes: rest });
   if (everything) sections.push({ title: "Everything", nodes: [groupNode(everything)] });
   return sections.filter((s) => s.nodes.length > 0);
+}
+
+/** The effect instances of the show, for the list "Effects" (FR-1235). */
+// @req FR-1235
+export function buildEffectTree(show: State): TreeSection[] {
+  const nodes = (show.effects?.instances ?? []).map((i) =>
+    node(
+      linkKey({ type: "Effect", name: i.name }),
+      { type: "Effect", name: i.name },
+      "effect",
+      i.name,
+      i.definition,
+      "effect",
+    ),
+  );
+  return nodes.length > 0 ? [{ title: "Effects", nodes }] : [];
 }
 
 /** A visible row: a node with its path and depth. */
@@ -496,6 +512,12 @@ export function summaryOf(chosen: Link[], show: State): Summary {
   const groupChannels = count("GroupChannel");
   const fixtures = count("Fixture");
   const channels = count("Channel");
+  // @req FR-1235: the picker of effects ticks effects only.
+  const effects = count("Effect");
+  if (effects > 0) {
+    const text = `${effects} effect${effects === 1 ? "" : "s"} ticked`;
+    return { groups, groupChannels, fixtures, channels, included: 0, text };
+  }
   const members = new Set<number>();
   for (const l of chosen) {
     if (l.type === "Group")

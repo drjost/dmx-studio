@@ -353,18 +353,20 @@ fn opening_a_show_recalls_its_default_scene_at_once() {
 
     assert_eq!(engine.current_scene(), Some("Default"));
     assert_eq!(engine.control_level("Front"), Some(50.0));
-    assert_eq!(engine.groups()[0].master, 50.0);
+    // The fader drives the intensity channels, under the master (FR-1228).
+    assert_eq!(engine.groups()[0].master, 90.0);
+    assert_eq!(engine.frame_at(now).universe(1)[0], 115);
 }
 
 // @req US-656, FR-1142
 #[test]
 fn a_show_file_of_the_format_before_scene_parts_is_refused() {
-    assert_eq!(FORMAT_VERSION, 3);
+    assert_eq!(FORMAT_VERSION, 4);
     let old = br#"{"format": "dmx-studio-project", "version": 2, "name": "Old"}"#;
 
     let error = projects::from_file(old).unwrap_err();
 
-    assert_eq!(error, ProjectError::OlderVersion { file: 2, server: 3 });
+    assert_eq!(error, ProjectError::OlderVersion { file: 2, server: 4 });
 }
 
 // @req US-656, FR-1144

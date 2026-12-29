@@ -1,6 +1,6 @@
 {
   "format": "dmx-studio-project",
-  "version": 3,
+  "version": 4,
   "name": "Demo Venue",
   "fixture_types": [
     {
@@ -1090,7 +1090,7 @@
         "Front PARs": 100.0,
         "Movers": 100.0,
         "Size": 100.0,
-        "Speed": 100.0,
+        "Speed": 50.0,
         "Stage wash": 85.0,
         "Wash and PARs": 85.0,
         "White fan": 18.0,
@@ -4533,15 +4533,19 @@
               "y": 1,
               "w": 1,
               "h": 3,
-              "targets": [
-                {
-                  "type": "Group",
-                  "name": "Front PARs"
-                }
-              ],
               "label": "Front PARs",
               "colour": "Amber",
-              "behaviour": "Level"
+              "rows": [
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Front PARs"
+                  },
+                  "drive": {
+                    "to": "GroupMaster"
+                  }
+                }
+              ]
             },
             {
               "name": "Back bars",
@@ -4550,22 +4554,26 @@
               "y": 1,
               "w": 1,
               "h": 3,
-              "targets": [
-                {
-                  "type": "Group",
-                  "name": "Back bars"
-                }
-              ],
               "label": "Back bars",
               "colour": "Blue",
-              "behaviour": "Level",
               "shape": {
                 "low": 0.0,
                 "high": 100.0,
                 "curve": "SCurve",
                 "strength": 50.0,
                 "fan": 0.0
-              }
+              },
+              "rows": [
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Back bars"
+                  },
+                  "drive": {
+                    "to": "GroupMaster"
+                  }
+                }
+              ]
             },
             {
               "name": "Movers",
@@ -4574,15 +4582,19 @@
               "y": 1,
               "w": 1,
               "h": 3,
-              "targets": [
-                {
-                  "type": "Group",
-                  "name": "Movers"
-                }
-              ],
               "label": "Movers",
               "colour": "Purple",
-              "behaviour": "Level"
+              "rows": [
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Movers"
+                  },
+                  "drive": {
+                    "to": "GroupMaster"
+                  }
+                }
+              ]
             },
             {
               "name": "Stage wash",
@@ -4591,15 +4603,19 @@
               "y": 1,
               "w": 1,
               "h": 3,
-              "targets": [
-                {
-                  "type": "Group",
-                  "name": "Stage wash"
-                }
-              ],
               "label": "Wash",
               "colour": "Teal",
-              "behaviour": "Level"
+              "rows": [
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Stage wash"
+                  },
+                  "drive": {
+                    "to": "GroupMaster"
+                  }
+                }
+              ]
             },
             {
               "name": "Wash and PARs",
@@ -4608,19 +4624,8 @@
               "y": 1,
               "w": 1,
               "h": 3,
-              "targets": [
-                {
-                  "type": "Group",
-                  "name": "Stage wash"
-                },
-                {
-                  "type": "Group",
-                  "name": "Front PARs"
-                }
-              ],
               "label": "Wash + PARs",
               "colour": "Pink",
-              "behaviour": "Level",
               "shape": {
                 "low": 10.0,
                 "high": 90.0,
@@ -4628,10 +4633,25 @@
                 "strength": 40.0,
                 "fan": 0.0
               },
-              "sends": [
+              "rows": [
                 {
-                  "target": "group:Front PARs",
-                  "amount": 50.0
+                  "target": {
+                    "type": "Group",
+                    "name": "Stage wash"
+                  },
+                  "drive": {
+                    "to": "GroupMaster"
+                  }
+                },
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Front PARs"
+                  },
+                  "drive": {
+                    "to": "GroupMaster"
+                  },
+                  "send": 50.0
                 }
               ]
             },
@@ -4642,23 +4662,27 @@
               "y": 1,
               "w": 1,
               "h": 3,
-              "targets": [
-                {
-                  "type": "Group",
-                  "name": "Front PARs"
-                }
-              ],
               "label": "White fan",
               "colour": "Grey",
-              "behaviour": "Attribute",
-              "attribute": "White",
               "shape": {
                 "low": 0.0,
                 "high": 100.0,
                 "curve": "Linear",
                 "strength": 0.0,
                 "fan": 60.0
-              }
+              },
+              "rows": [
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Front PARs"
+                  },
+                  "drive": {
+                    "to": "Attribute",
+                    "attribute": "White"
+                  }
+                }
+              ]
             },
             {
               "name": "Movers XY",
@@ -4667,14 +4691,32 @@
               "y": 1,
               "w": 2,
               "h": 3,
-              "targets": [
-                {
-                  "type": "Group",
-                  "name": "Movers"
-                }
-              ],
               "label": "Movers",
-              "colour": "Purple"
+              "colour": "Purple",
+              "rows": [
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Movers"
+                  },
+                  "drive": {
+                    "to": "Output",
+                    "output": "X",
+                    "attribute": "Pan"
+                  }
+                },
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Movers"
+                  },
+                  "drive": {
+                    "to": "Output",
+                    "output": "Y",
+                    "attribute": "Tilt"
+                  }
+                }
+              ]
             },
             {
               "name": "Colours",
@@ -4752,15 +4794,19 @@
               "y": 4,
               "w": 1,
               "h": 1,
-              "targets": [
-                {
-                  "type": "Group",
-                  "name": "Movers"
-                }
-              ],
               "label": "Zoom",
-              "behaviour": "Attribute",
-              "attribute": "Zoom"
+              "rows": [
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Movers"
+                  },
+                  "drive": {
+                    "to": "Attribute",
+                    "attribute": "Zoom"
+                  }
+                }
+              ]
             },
             {
               "name": "Flash PARs",
@@ -4797,14 +4843,54 @@
               "y": 4,
               "w": 2,
               "h": 2,
-              "targets": [
-                {
-                  "type": "Group",
-                  "name": "Front PARs"
-                }
-              ],
               "label": "Mixer",
-              "mixer": "Rgbw"
+              "mixer": "Rgbw",
+              "rows": [
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Front PARs"
+                  },
+                  "drive": {
+                    "to": "Output",
+                    "output": "Red",
+                    "attribute": "Red"
+                  }
+                },
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Front PARs"
+                  },
+                  "drive": {
+                    "to": "Output",
+                    "output": "Green",
+                    "attribute": "Green"
+                  }
+                },
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Front PARs"
+                  },
+                  "drive": {
+                    "to": "Output",
+                    "output": "Blue",
+                    "attribute": "Blue"
+                  }
+                },
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Front PARs"
+                  },
+                  "drive": {
+                    "to": "Output",
+                    "output": "White",
+                    "attribute": "White"
+                  }
+                }
+              ]
             },
             {
               "name": "Positions",
@@ -5211,26 +5297,45 @@
               "y": 3,
               "w": 1,
               "h": 1,
-              "targets": [
-                {
-                  "type": "Effect",
-                  "name": "PAR chase"
-                },
-                {
-                  "type": "Effect",
-                  "name": "Colour wave"
-                },
-                {
-                  "type": "Effect",
-                  "name": "Mover circle"
-                },
-                {
-                  "type": "Effect",
-                  "name": "Wash pulse"
-                }
-              ],
               "label": "Speed",
-              "behaviour": "Speed"
+              "rows": [
+                {
+                  "target": {
+                    "type": "Effect",
+                    "name": "PAR chase"
+                  },
+                  "drive": {
+                    "to": "Speed"
+                  }
+                },
+                {
+                  "target": {
+                    "type": "Effect",
+                    "name": "Colour wave"
+                  },
+                  "drive": {
+                    "to": "Speed"
+                  }
+                },
+                {
+                  "target": {
+                    "type": "Effect",
+                    "name": "Mover circle"
+                  },
+                  "drive": {
+                    "to": "Speed"
+                  }
+                },
+                {
+                  "target": {
+                    "type": "Effect",
+                    "name": "Wash pulse"
+                  },
+                  "drive": {
+                    "to": "Speed"
+                  }
+                }
+              ]
             },
             {
               "name": "Size",
@@ -5239,26 +5344,45 @@
               "y": 3,
               "w": 1,
               "h": 1,
-              "targets": [
-                {
-                  "type": "Effect",
-                  "name": "PAR chase"
-                },
-                {
-                  "type": "Effect",
-                  "name": "Colour wave"
-                },
-                {
-                  "type": "Effect",
-                  "name": "Mover circle"
-                },
-                {
-                  "type": "Effect",
-                  "name": "Wash pulse"
-                }
-              ],
               "label": "Size",
-              "behaviour": "Size"
+              "rows": [
+                {
+                  "target": {
+                    "type": "Effect",
+                    "name": "PAR chase"
+                  },
+                  "drive": {
+                    "to": "Size"
+                  }
+                },
+                {
+                  "target": {
+                    "type": "Effect",
+                    "name": "Colour wave"
+                  },
+                  "drive": {
+                    "to": "Size"
+                  }
+                },
+                {
+                  "target": {
+                    "type": "Effect",
+                    "name": "Mover circle"
+                  },
+                  "drive": {
+                    "to": "Size"
+                  }
+                },
+                {
+                  "target": {
+                    "type": "Effect",
+                    "name": "Wash pulse"
+                  },
+                  "drive": {
+                    "to": "Size"
+                  }
+                }
+              ]
             },
             {
               "name": "Crossfader",

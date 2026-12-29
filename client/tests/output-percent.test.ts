@@ -191,7 +191,7 @@ describe("Channels on the phone", () => {
   });
 
   // @req US-800, FR-1404, FR-1560
-  it("shows a 16-bit value as coarse and fine", () => {
+  it.each([32768, 32769])("shows a 16-bit value as coarse and fine (%i)", (value) => {
     const s = show({
       fixture_types: [
         {
@@ -211,7 +211,8 @@ describe("Channels on the phone", () => {
       fixtures: [fixture(1, "Head", ["Pan", "Pan"], 1)],
     });
     const values = new Array<number>(512).fill(0);
-    values[0] = 128;
+    values[0] = value >> 8;
+    values[1] = value & 255;
     render(PhoneChannels as unknown as Component<Record<string, unknown>>, {
       ctx: phoneContext({
         show: s,
@@ -219,7 +220,7 @@ describe("Channels on the phone", () => {
       }),
     });
     expect(text(one(".val .pctvalue"))).toBe("50%");
-    expect(text(one(".val small"))).toBe("128/0");
+    expect(text(one(".val small"))).toBe(`128/${value & 255}`);
   });
 
   // @req US-800, FR-1403
@@ -371,7 +372,7 @@ describe("percent first, DMX value small", () => {
   });
 
   // @req FR-1560
-  it("shows a 16-bit channel of Channels as coarse and fine", () => {
+  it.each([32768, 32769])("shows a 16-bit channel of Channels as coarse and fine (%i)", (value) => {
     const s = show({
       fixture_types: [
         {
@@ -391,21 +392,24 @@ describe("percent first, DMX value small", () => {
       fixtures: [fixture(1, "Head", ["Pan", "Pan"], 1)],
     });
     const values = new Array<number>(512).fill(0);
-    values[0] = 128;
+    values[0] = value >> 8;
+    values[1] = value & 255;
     open(s, { universe: 1, before: values, output: values, sources: [] });
     expect(text(one(".chan .val"))).toBe("50%");
-    expect(text(one(".chan .dmxsub"))).toBe("128/0");
+    expect(text(one(".chan .dmxsub"))).toBe(`128/${value & 255}`);
   });
 
   // @req FR-1560
   it("shows a group channel in percent that follows the held fader", () => {
     open(groupShow(50), levels(50, 50));
     const chan = () => strip();
+    const tintBefore = one(".chan", chan()).getAttribute("style");
     expect(text(one(".val", chan()))).toBe("50%");
     expect(text(one(".dmxsub", chan()))).toBe("127");
     slide(one('input[aria-label="Front wash › Intensity"]'), 255);
     expect(text(one(".val", chan()))).toBe("100%");
     expect(text(one(".dmxsub", chan()))).toBe("255");
+    expect(one(".chan", chan()).getAttribute("style")).not.toBe(tintBefore);
   });
 
   // @req FR-1560

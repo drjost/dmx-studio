@@ -28,12 +28,15 @@
     show,
     send,
     phone = false,
+    framed = true,
   }: {
     control: Control;
     show: State;
     /** Only for the watch of live values; a display sets nothing (FR-907). */
     send: (message: ClientMessage) => void;
     phone?: boolean;
+    /** With its own title and frame; a card of a page brings them (FR-1430). */
+    framed?: boolean;
   } = $props();
 
   const open = getContext<OpenView | undefined>(OPEN_VIEW);
@@ -104,8 +107,8 @@
   </button>
 {/snippet}
 
-<div class="display" role="group" aria-label={label}>
-  <span class="title">{label}</span>
+<div class={["display", { framed }]} role="group" aria-label={label}>
+  {#if framed}<span class="title">{label}</span>{/if}
   {#if control.kind === "Status"}
     <StatusDisplay {show} {phone} />
   {:else if control.kind === "LevelMeter"}
@@ -183,14 +186,18 @@
 
 <style>
   .display {
-    height: 100%;
+    flex: 1;
+    min-height: 0;
     min-width: 0;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 8px 10px;
     overflow: hidden;
+  }
+  .display.framed {
+    height: 100%;
+    padding: 8px 10px;
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 10px;

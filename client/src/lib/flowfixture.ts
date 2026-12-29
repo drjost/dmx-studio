@@ -3,6 +3,7 @@
 // (ADR-0124, US-636, US-637). The engine mixes and keeps the priority order;
 // this module only arranges the report and builds the commands.
 import { percentText } from "./format";
+import { sourceLines } from "./linkpanel";
 import type { Attribute } from "../protocol/Attribute";
 import type { ChannelRule } from "../protocol/ChannelRule";
 import type { ChannelType } from "../protocol/ChannelType";
@@ -156,7 +157,14 @@ function named(show: State, channel: FlowChannel, source: FlowSource) {
 /** The sources of a channel as rows, in the order of the report (top = higher). */
 // @req FR-1016
 export function sourceRows(show: State, channel: FlowChannel): SourceRow[] {
+  const fixture = show.fixtures.find(
+    (f) =>
+      f.universe === channel.universe &&
+      channel.addresses.some((a) => a >= f.address && a < f.address + f.channels.length),
+  );
   return channel.sources.map((source, i) => {
+    // @req FR-1229: the rows that drive this channel.
+    const lines = fixture ? sourceLines(show, fixture.id, channel, source) : "";
     const { group, channel: through, key } = source;
     const state = source.state ?? (source.counts ? "Counts" : "Below");
     const silent = state === "NotSending";
@@ -164,7 +172,12 @@ export function sourceRows(show: State, channel: FlowChannel): SourceRow[] {
       id: key ? JSON.stringify(key) : `${source.kind}-${source.name}-${i}`,
       key,
       ...named(show, channel, source),
-      via: group && through ? `via ${group} · ${groupChannelLabel(show, group, through)}` : "",
+      via: [
+        group && through ? `via ${group} · ${groupChannelLabel(show, group, through)}` : "",
+        lines,
+      ]
+        .filter(Boolean)
+        .join("; "),
       colour: kindColour(source.kind),
       sent: silent ? "–" : `${percentText(source.sent)}`,
       level: silent ? "–" : `${percentText(source.level)}`,

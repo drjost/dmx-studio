@@ -1,6 +1,6 @@
 [#US-695]
 = US-695: A fader on a single channel
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1230>>
 
 As a lighting operator, I want a DMX channel or a group channel on a fader

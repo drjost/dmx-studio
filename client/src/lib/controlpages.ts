@@ -305,7 +305,10 @@ export function phoneGrid(
     const w = full ? PHONE_COLUMNS : Math.min(Math.max(control.w, 1), PHONE_COLUMNS);
     // The status card holds less than on the wide layout, so it takes only what it shows.
     const wide = control.kind === "Status" ? 0 : control.h;
-    const h = Math.max(wide, minHeight(control), PHONE_MIN_HEIGHT);
+    // @req FR-1458: a button one cell high takes one row of 54 pixels.
+    const oneRow =
+      control.kind === "Button" && control.h === 1 && targetsOf(control)[0]?.type !== "Palette";
+    const h = oneRow ? 1 : Math.max(wide, minHeight(control), PHONE_MIN_HEIGHT);
     let slot = cursor;
     for (;;) {
       const x = (slot % PHONE_COLUMNS) + 1;

@@ -8,7 +8,7 @@
 //! those after the mix and before the masters (FR-330), "output" values
 //! those sent. What the query names and the show does not have is left out.
 //!
-//! @req FR-902, FR-904, NFR-090
+//! @req FR-904, FR-1468, NFR-090
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::time::Instant;
@@ -124,7 +124,7 @@ pub struct ValuesReport {
 
 impl Engine {
     /// The values `query` asks for at `now`.
-    // @req FR-900, FR-902, FR-904
+    // @req FR-900, FR-904, FR-1468
     pub fn values(&self, query: &ValuesQuery, now: Instant) -> ValuesReport {
         let before = self.mixed_frame(now);
         let output = self.frame_on(before.clone(), now);
@@ -281,7 +281,7 @@ impl Engine {
                 .is_ok_and(|list| list.iter().any(|c| c.name == channel))
         };
         match indicator {
-            Indicator::Off => true,
+            Indicator::Off | Indicator::FirstFixture => true,
             // The group channel Colour needs red, green and blue (FR-725).
             Indicator::GroupColour { group } => ["Red", "Green", "Blue"]
                 .iter()

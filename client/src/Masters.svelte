@@ -433,11 +433,14 @@
   .right .master input {
     width: 100%;
   }
-  /* 96 px hold "Grand master" and the value in two lines. */
+  /* @req FR-503, FR-1470: one line keeps Tap inside a 390 px sideways phone. */
   .right .master .gm {
     display: flex;
-    flex-direction: column;
-    white-space: normal;
+    flex-direction: row;
+    gap: 2px;
+    font-size: 10px;
+    line-height: 16px;
+    white-space: nowrap;
   }
 
   /* The strip of Live and Session, from the board: 136 px wide, big targets. */

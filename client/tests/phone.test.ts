@@ -137,7 +137,7 @@ describe("control cards", () => {
     const palette = control("ColourRow", { w: 2, h: 2 });
     expect(cardMinHeight(palette)).toBe(3);
     expect(cardMinHeight(control("Fader"))).toBe(2);
-    const placed = phoneGrid([palette, control("Button", { x: 3 })], cardMinHeight);
+    const placed = phoneGrid([palette, control("Button", { x: 3, h: 2 })], cardMinHeight);
     expect(placed[0]?.h).toBe(3);
     expect(placed[1]?.h).toBe(2);
   });
@@ -238,5 +238,12 @@ describe("the masters bar of the phone", () => {
     expect(masters).toMatch(/TAP/);
     expect(masters).toMatch(/aria-label="Blackout"/);
     expect(masters).toMatch(/aria-label="Stop all effects"/);
+  });
+  // @req FR-503, FR-1470
+  it("keeps the sideways Grand master label on one line so Tap fits", () => {
+    expect(masters).toMatch(/\.right \.master \.gm\s*\{[^}]*flex-direction:\s*row;/);
+    expect(masters).toMatch(/\.right \.master \.gm\s*\{[^}]*white-space:\s*nowrap;/);
+    expect(masters).toMatch(/\.right \.master \.gm\s*\{[^}]*line-height:\s*16px;/);
+    expect(masters).toMatch(/<span>Grand master<\/span>/);
   });
 });

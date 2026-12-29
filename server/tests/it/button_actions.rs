@@ -166,7 +166,7 @@ fn an_action_sets_speed_and_size_and_moves_the_faders_of_the_instance() {
         .map(|l| (l.control, l.level))
         .collect();
     levels.sort_by(|a, b| a.0.cmp(&b.0));
-    assert_eq!(levels, [("Deep".into(), 0.0), ("Fast".into(), 150.0)]);
+    assert_eq!(levels, [("Deep".into(), 0.0), ("Fast".into(), 75.0)]);
     let at = t0 + Duration::from_millis(500);
     engine.tick(at);
     assert_eq!(engine.frame_at(at).universe(1)[1], 0, "size 0 %");

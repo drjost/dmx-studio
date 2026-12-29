@@ -1,6 +1,6 @@
 [#US-690]
 = US-690: Link a fader to an attribute of a group
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1220>>, <<FR-1221>>, <<FR-1222>>, <<FR-1223>>, <<FR-1237>>
 
 As a lighting operator, I want to drop a group on a fader and see on its row
