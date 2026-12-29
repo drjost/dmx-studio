@@ -3,6 +3,9 @@
 # (NFR-007, ADR-0021). Usage: smoke-server.sh <path to program>
 set -euo pipefail
 program="$1"
+# A bare name such as the macOS universal program "dmx-studio" is a file in
+# the current folder, not a command on PATH.
+case "$program" in */*) ;; *) program="./$program" ;; esac
 "$program" &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
