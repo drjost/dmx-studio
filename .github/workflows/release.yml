@@ -111,7 +111,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Collect the Linux program
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: ${{ matrix.program }}
           path: build/programs
@@ -169,7 +169,7 @@ jobs:
       IMAGE: ghcr.io/drjost/dmx-studio
     steps:
       - name: Collect the digests
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           pattern: digest-*
           path: build/digests
@@ -235,7 +235,7 @@ jobs:
           upload-artifact: false
       # Only the program archives, not the image digests.
       - name: Collect the server programs
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           pattern: "{windows,macos,linux}-*"
           path: build/programs
