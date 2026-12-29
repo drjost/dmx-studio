@@ -111,7 +111,7 @@ describe("the right panel of Live from 1280 px", () => {
     const p = panel();
     const modes = must(p.querySelector('[role="group"][aria-label="Mode"]'));
     expect(must(p.querySelector(".dock-head")).contains(modes)).toBe(false);
-    expect(all("button", modes).map(text)).toEqual(["Apply", "Edit"]);
+    expect(all("button", modes).map(text)).toEqual(["Use", "Edit"]);
   });
 
   // @req US-702, FR-1268
@@ -179,7 +179,7 @@ describe("the right panel of Live in edit mode", () => {
     click("Close Scenes");
     expect(properties()).toBe("Page");
     select();
-    expect(properties()).toBe("Link");
+    expect(properties()).toBe("Link panel");
     press("Palettes");
     expect(panels()).toEqual([panel()]);
     expect(heading(panel())).toBe("Palettes");
@@ -192,7 +192,7 @@ describe("the right panel of Live in edit mode", () => {
     edit();
     press("Position");
     select();
-    expect(properties()).toBe("Link");
+    expect(properties()).toBe("Link panel");
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     expect(pressed()).toEqual([]);
     expect(panels()).toHaveLength(1);

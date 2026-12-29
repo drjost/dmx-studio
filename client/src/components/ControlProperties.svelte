@@ -254,7 +254,7 @@
 <aside class="side" aria-label="Link panel">
   <div class="side-head" role="region" aria-label="Selected control">
     <div class="titles">
-      <h2>{isDisplay(control) ? "Display" : "Link panel"}</h2>
+      <h2>{isDisplay(control) ? "Display" : "Link"}</h2>
       <span class="sub">{kindInfo(control.kind).name} · {control.w} × {control.h} cells</span>
     </div>
     <button
