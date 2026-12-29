@@ -435,7 +435,7 @@ impl Engine {
 
     /// The look of every fixture: the values set, by a scene, for selected
     /// fixtures or by hand, a channel set by hand as raw value included.
-    // @req FR-1120, FR-1141
+    // @req FR-1120, FR-1141, FR-1542
     fn looks_now(&self) -> BTreeMap<FixtureId, Look> {
         let mut levels = self.programmed_levels();
         self.fixtures

@@ -1,6 +1,8 @@
 <script lang="ts">
   // Effects on the phone: a plain list to start and stop them; nothing of an
   // instance or definition is edited here (ADR-0122, board Phone).
+  import MuteButton from "../components/MuteButton.svelte";
+  import { effectMute } from "../lib/mute";
   import { FLASH_WARNING, phoneRows } from "../lib/effects";
   import type { ScreenContext } from "../screens/context";
 
@@ -19,7 +21,7 @@
     <p class="warn" role="alert">⚠ {message}</p>
   {/each}
   {#each rows as row (row.name)}
-    <div class={["row", { running: row.on }]}>
+    <div class={["row", { running: row.on, muted: row.muted }]}>
       <div class="text">
         <span class="name">{row.name}</span>
         <span class="type">
@@ -32,6 +34,12 @@
           <span class="warn" role="alert">⚠ {FLASH_WARNING}</span>
         {/if}
       </div>
+      <!-- @req FR-1283, FR-1284 -->
+      <MuteButton
+        name={row.name}
+        muted={row.muted ?? false}
+        onclick={() => ctx.send(effectMute(row.name, !row.muted))}
+      />
       <button
         type="button"
         class="toggle"
@@ -103,6 +111,10 @@
   .warn {
     font-size: var(--fs-small);
     color: var(--warn-text);
+  }
+  /* @req FR-1284 */
+  .row.muted .text {
+    opacity: 0.5;
   }
   .toggle {
     min-width: 84px;

@@ -3,17 +3,22 @@
   // dragging or with the buttons; read-only without `onmove` (FR-1016,
   // FR-1043, FR-1031).
   import FlowMark from "./FlowMark.svelte";
+  import MuteButton from "./MuteButton.svelte";
+  import type { ClientMessage } from "../protocol/ClientMessage";
   import type { SourceRow } from "../lib/flowfixture";
 
   let {
     rows,
     needle = "",
     onmove,
+    send,
   }: {
     rows: SourceRow[];
     needle?: string;
     /** Moves the movable row `from` to the place `to`. */
     onmove?: (from: number, to: number) => void;
+    /** Sends a mute; without it the rows offer none. */
+    send?: ((message: ClientMessage) => void) | undefined;
   } = $props();
 
   const movable = $derived(rows.filter((r) => r.key).map((r) => r.id));
@@ -46,13 +51,24 @@
   }
 </script>
 
+<!-- @req FR-1281 -->
+{#snippet mute(row: SourceRow)}
+  {#if row.mute && send}
+    {const found = $derived(row.mute)}
+    <MuteButton name={found.name} muted={found.muted} onclick={() => send(found.toggle)} />
+  {/if}
+{/snippet}
+
 <!-- @req FR-1016 -->
-<ul>
+<ul class={{ moves: onmove }}>
   {#each rows as r (r.id)}
     {const place = $derived(movable.indexOf(r.id))}
     {const move = $derived(onmove !== undefined && place >= 0)}
     <li
-      class={["source", { counts: r.counts, over: place >= 0 && over === place }]}
+      class={[
+        "source",
+        { counts: r.counts, muted: r.mute?.muted, over: place >= 0 && over === place },
+      ]}
       style:--kind={r.colour}
       draggable={move}
       ondragstart={(e) => move && start(e, place)}
@@ -100,7 +116,9 @@
           </svg>
         </span>
       {:else}
-        <span class="grip"></span>
+        <span class="grip">
+          {#if !onmove}{@render mute(r)}{/if}
+        </span>
       {/if}
       <span class="sq"></span>
       <span class="who">
@@ -113,6 +131,9 @@
       <span class="num sent" title="sent">{r.sent}</span>
       <span class="num" title="after processing">{r.level}</span>
       <span class="state">{r.state}</span>
+      {#if onmove}
+        <span>{@render mute(r)}</span>
+      {/if}
     </li>
   {:else}
     <li class="none">nothing sends</li>
@@ -140,9 +161,16 @@
     background: var(--bg);
     color: var(--muted);
   }
+  .moves li {
+    grid-template-columns: 34px 9px minmax(0, 1fr) 40px 40px 84px 24px;
+  }
   li.counts {
     border-color: var(--kind);
     color: var(--text);
+  }
+  /* @req FR-1284 */
+  li.muted > :is(.sq, .who, .num, .state) {
+    opacity: 0.5;
   }
   li.over {
     border-color: var(--accent);

@@ -17,6 +17,7 @@ import { drivenByRows } from "./rows";
 import { fedSwitches } from "./effects";
 import { actionName, colourOf, targetName, targetsOf, type DrawerTab } from "./pages";
 import { hasActions } from "./actions";
+import { isSource } from "./mute";
 
 /** The inputs of effect instances that read the position of a control ("Glow · Speed"). */
 // @req FR-989
@@ -438,7 +439,10 @@ export function buttonWord(
 export const hasMute = (control: Control): boolean =>
   control.kind !== "Label" && !isDisplay(control);
 
-/** Whether that "M" mutes; the sources wait for FR-1278. */
-// @req FR-1432, FR-1466
-export const canMute = (control: Control): boolean =>
-  control.kind === "Button" || control.kind === "SceneList" || control.kind === "ColourRow";
+/** Whether that "M" mutes a press control or a source. */
+// @req FR-1432, FR-1466, FR-1540, FR-1282
+export const canMute = (control: Control, show: State): boolean =>
+  hasMute(control) &&
+  (control.muted === true ||
+    ["Button", "SceneList", "ColourRow"].includes(control.kind) ||
+    isSource(show, control));

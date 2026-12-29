@@ -184,7 +184,7 @@
               )}
               {const on = $derived(running.has(instance.name))}
               <li
-                class={["instance", { on: chosen }]}
+                class={["instance", { on: chosen, muted: instance.muted }]}
                 data-instance={instance.name}
                 aria-current={chosen ? "true" : undefined}
               >
@@ -206,6 +206,10 @@
                 >
                   {instance.name}
                 </button>
+                <!-- @req FR-1284 -->
+                {#if instance.muted}
+                  <span class="mbadge" role="img" aria-label="muted">M</span>
+                {/if}
               </li>
             {/each}
           </ul>
@@ -280,6 +284,20 @@
   .instance {
     padding-left: 36px;
     font-size: 12px;
+  }
+  /* @req FR-1284 */
+  .instance.muted .pick {
+    opacity: 0.5;
+  }
+  .mbadge {
+    flex: none;
+    margin-right: 6px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--warn);
+    color: #000;
+    font-size: 11px;
+    font-weight: 800;
   }
   .on {
     background: var(--accent-bg);

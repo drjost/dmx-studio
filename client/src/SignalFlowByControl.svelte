@@ -4,6 +4,8 @@
   // SignalFlow.svelte places it and passes what it shows.
   import { untrack, type Snippet } from "svelte";
   import FlowHelp from "./components/FlowHelp.svelte";
+  import MuteButton from "./components/MuteButton.svelte";
+  import { muteOfControl, muteOfEffect } from "./lib/mute";
   import { createHold } from "./lib/hold.svelte";
   import ViewBar, { type PanelToggle, type ViewTabs } from "./components/ViewBar.svelte";
   import { keepSearch, searchText } from "./lib/viewbar";
@@ -109,6 +111,14 @@
     if (onopenfixture) onopenfixture(fixture);
     else open?.("Signal flow", String(fixture));
   }
+
+  // @req FR-1281: the source of a card of a control or an instance.
+  const muteOf = (card: Card) =>
+    card.kind === "effect"
+      ? muteOfEffect(show, card.source)
+      : card.kind === "control"
+        ? muteOfControl(show, card.source)
+        : undefined;
 
   // Faders and knobs: the position moved here is held (FR-1506).
   const positions = createHold();
@@ -228,7 +238,8 @@
     {#each shown as { card, outputs: rows, nameHit, hits } (card.id)}
       {const open = $derived(!(searching ? foldedFound : folded).includes(card.id))}
       {const now = $derived(card.outputs.filter((o) => o.drives).length)}
-      <article class={["card", { found: nameHit }]} aria-label={card.name}>
+      {const mute = $derived(muteOf(card))}
+      <article class={["card", { found: nameHit, muted: mute?.muted }]} aria-label={card.name}>
         <button
           class="fold"
           aria-expanded={open}
@@ -247,6 +258,10 @@
               <span class="where">{card.where}</span>
             </div>
             <div class="state">
+              <!-- @req FR-1281, FR-1284 -->
+              {#if mute}
+                <MuteButton name={mute.name} muted={mute.muted} onclick={() => send(mute.toggle)} />
+              {/if}
               {#if card.kind !== "control"}
                 {const on = $derived(playing(card))}
                 <button
@@ -387,6 +402,12 @@
 </div>
 
 <style>
+  /* @req FR-1284 */
+  .card.muted .body .who,
+  .card.muted .outputs,
+  .card.muted .summary {
+    opacity: 0.5;
+  }
   .under {
     flex: 1;
     min-height: 0;

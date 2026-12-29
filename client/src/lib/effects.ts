@@ -1571,17 +1571,20 @@ export interface PhoneRow {
   flashing: boolean;
   /** The unset places of the definition (FR-808). */
   warn: number;
+  /** Left out of the mix (FR-1284). */
+  muted?: boolean;
 }
 
 /** One row per instance, without anything to edit (FR-992). */
 // @req FR-992
 export function phoneRows(show: State): PhoneRow[] {
-  return (show.effects?.instances ?? []).map(({ name, definition }) => {
+  return (show.effects?.instances ?? []).map(({ name, definition, muted = false }) => {
     const found = show.effects?.definitions?.find((d) => d.name === definition);
     const queued = show.queued_effects?.find((q) => q.name === name);
     return {
       name,
       definition,
+      ...(muted ? { muted } : {}),
       on: queued ? queued.start : (show.running_effects?.includes(name) ?? false),
       waiting: queued ? `${queued.start ? "starts" : "stops"} on the beat` : "",
       flashing: flashes(show, name),
