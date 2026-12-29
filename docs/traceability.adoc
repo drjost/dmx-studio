@@ -3152,7 +3152,9 @@
 `+client/tests/ui-terms.test.ts+` |`+client/src/lib/linking.ts+`
 |<<FR-1481,FR-1481>> |A universe without a node points to Universe settings |implemented |<<NEED-002,NEED-002>>, <<NEED-024,NEED-024>> |<<US-830,US-830>> |– |`+client/tests/ui-terms.test.ts+` |`+client/src/screens/SettingsScreen.svelte+` +
 `+client/src/screens/setup/AddressView.svelte+`
-|<<FR-1482,FR-1482>> |One colour per meaning |implemented |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |`+client/tests/colours.test.ts+` |`+client/src/app.css+`
+|<<FR-1482,FR-1482>> |One colour per meaning |implemented |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |`+client/tests/colours.test.ts+` +
+`+client/tests/phone.test.ts+` |`+client/src/Masters.svelte+` +
+`+client/src/app.css+`
 |<<FR-1483,FR-1483>> |Source kinds in the colours of the Signal flow legend everywhere |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |`+client/tests/colours.test.ts+` |`+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/pages.ts+`
 |<<FR-1484,FR-1484>> |Status colours agree |implemented |<<NEED-023,NEED-023>>, <<NEED-056,NEED-056>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |`+client/tests/colours.test.ts+` |`+client/src/App.svelte+`

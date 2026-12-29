@@ -245,4 +245,9 @@ describe("the masters bar of the phone", () => {
     expect(masters).toMatch(/\.right \.master \.gm\s*\{[^}]*line-height:\s*16px;/);
     expect(masters).toMatch(/<span>Grand master<\/span>/);
   });
+  // @req FR-503, FR-1482
+  it("draws the phone grand master amber only while it is below 100%", () => {
+    expect(masters).not.toMatch(/\.bar \.master input\s*\{[^}]*var\(--warn\)/);
+    expect(masters).toMatch(/\.bar \.master\.lowered input\s*\{[^}]*accent-color:\s*var\(--warn\)/);
+  });
 });

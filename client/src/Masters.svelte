@@ -360,6 +360,9 @@
     height: 26px;
     --fader-knob-across: 26px;
     margin: 0;
+  }
+  /* @req FR-1482: amber only while the grand master is below 100%. */
+  .bar .master.lowered input {
     accent-color: var(--warn);
     --fader-fill: var(--warn);
   }
