@@ -4,7 +4,8 @@
 
 use dmx_studio::engine::{Command, Engine};
 use dmx_studio::layouts::{
-    ButtonSymbol, COLUMNS, Control, ControlKind, Indicator, Layout, Page, ROWS, check,
+    ButtonSymbol, COLUMNS, Control, ControlKind, Indicator, Layout, Link, LinkRow, Page, ROWS,
+    RowDrive, check,
 };
 use dmx_studio::projects;
 
@@ -135,12 +136,17 @@ fn the_light_of_the_first_fixture_is_an_indicator_of_a_fader() {
 #[test]
 fn a_button_a_scene_list_and_a_colour_row_can_be_muted() {
     let mut engine = Engine::new();
+    let mut fader = control("F", ControlKind::Fader, 4);
+    fader.rows.push(LinkRow::new(
+        Link::Channel { universe: 1, channel: 1 },
+        RowDrive::Value,
+    ));
     engine
         .set_layout(layout(vec![
             control("B", ControlKind::Button, 1),
             control("S", ControlKind::SceneList, 2),
             control("R", ControlKind::ColourRow, 3),
-            control("F", ControlKind::Fader, 4),
+            fader,
         ]))
         .unwrap();
 
@@ -149,8 +155,8 @@ fn a_button_a_scene_list_and_a_colour_row_can_be_muted() {
     }
 
     assert!(controls(&engine)[..3].iter().all(|c| c.muted));
-    // A source is muted by FR-1278, which is not built yet.
-    assert!(engine.set_control_mute("F", true).is_err());
+    engine.set_control_mute("F", true).unwrap();
+    assert!(controls(&engine)[3].muted);
     assert!(engine.set_control_mute("Gone", true).is_err());
     engine.set_control_mute("B", false).unwrap();
     assert!(!controls(&engine)[0].muted);

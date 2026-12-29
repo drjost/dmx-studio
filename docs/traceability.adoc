@@ -2849,8 +2849,7 @@
 `+client/src/lib/flowfixture.ts+` +
 `+client/src/lib/mute.ts+` +
 `+server/src/web.rs+`
-|<<FR-1282,FR-1282>> |Mute on the Live control |approved |<<NEED-015,NEED-015>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |– |`+client/tests/source-mute.test.ts+` |`+client/src/components/LiveControl.svelte+` +
-`+client/src/components/MuteButton.svelte+` +
+|<<FR-1282,FR-1282>> |Mute on the Live control |approved |<<NEED-015,NEED-015>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |– |`+client/tests/source-mute.test.ts+` |`+client/src/components/MuteButton.svelte+` +
 `+client/src/lib/mute.ts+` +
 `+server/src/engine/source_mute.rs+` +
 `+server/src/web.rs+`
@@ -3010,7 +3009,8 @@
 |<<FR-1431,FR-1431>> |The title on one line |implemented |<<NEED-015,NEED-015>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |– |<<TC-310,TC-310>> +
 `+client/tests/livecards.test.ts+` |`+client/src/components/LiveCard.svelte+`
 |<<FR-1432,FR-1432>> |"M" on every kind but displays and labels |implemented |<<NEED-045,NEED-045>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |<<ADR-0151,ADR-0151>> |<<TC-310,TC-310>> +
-`+client/tests/livecards.test.ts+` |`+client/src/components/LiveCard.svelte+` +
+`+client/tests/livecards.test.ts+` +
+`+client/tests/source-mute.test.ts+` |`+client/src/components/LiveCard.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/livecard.ts+`
 |<<FR-1433,FR-1433>> |The value is never cut |implemented |<<NEED-090,NEED-090>> |<<US-810,US-810>> |<<ADR-0151,ADR-0151>> |<<TC-310,TC-310>> +
@@ -3090,6 +3090,7 @@
 |<<FR-1464,FR-1464>> |Example project with descriptions, colours and symbols |implemented |<<NEED-030,NEED-030>>, <<NEED-090,NEED-090>> |<<US-811,US-811>>, <<US-812,US-812>> |– |`+server/tests/it/live_cards.rs+` |`+server/src/layouts.rs+`
 |<<FR-1465,FR-1465>> |The new fields join show format 4 |implemented |<<NEED-030,NEED-030>>, <<NEED-090,NEED-090>> |<<US-811,US-811>>, <<US-812,US-812>> |<<ADR-0152,ADR-0152>> |`+server/tests/it/live_cards.rs+` |`+server/src/layouts.rs+`
 |<<FR-1466,FR-1466>> |A muted control that is not a source ignores presses |implemented |<<NEED-045,NEED-045>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |<<ADR-0151,ADR-0151>> |`+client/tests/livecards.test.ts+` +
+`+client/tests/source-mute.test.ts+` +
 `+server/tests/it/live_cards.rs+` |`+client/src/components/ColourGrid.svelte+` +
 `+client/src/components/LiveCard.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
@@ -3200,9 +3201,10 @@
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/link_rows.rs+`
 |<<FR-1523,FR-1523>> |Choose palettes and functions in the Link panel |draft |<<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-872,US-872>> |– |– |–
-|<<FR-1540,FR-1540>> |The Live controls that are sources for now |draft |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-874,US-874>> |– |– |–
-|<<FR-1541,FR-1541>> |A channel value shared by several faders |draft |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-874,US-874>> |– |– |–
-|<<FR-1542,FR-1542>> |Muted values stay out of a saved look |draft |<<NEED-045,NEED-045>>, <<NEED-081,NEED-081>> |<<US-874,US-874>> |– |– |–
+|<<FR-1540,FR-1540>> |The Live controls that are sources for now |approved |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-874,US-874>> |– |`+client/tests/source-mute.test.ts+` +
+`+server/tests/it/source_mute.rs+` |–
+|<<FR-1541,FR-1541>> |A channel value shared by several faders |approved |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-874,US-874>> |– |`+server/tests/it/source_mute.rs+` |–
+|<<FR-1542,FR-1542>> |Muted values stay out of a saved look |approved |<<NEED-045,NEED-045>>, <<NEED-081,NEED-081>> |<<US-874,US-874>> |– |`+server/tests/it/source_mute.rs+` |–
 |<<FR-1550,FR-1550>> |Keep the hotspot password in the data folder |draft |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-875,US-875>> |– |– |–
 |<<FR-1551,FR-1551>> |The old default hotspot password counts as not set |draft |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-875,US-875>> |– |– |–
 |<<FR-1552,FR-1552>> |Tempo and launch on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-004,NEED-004>>, <<NEED-009,NEED-009>> |<<US-876,US-876>> |– |– |–

@@ -11791,10 +11791,8 @@ button in the top right corner of every Live control that is a source
 A long press is not used: on touch it opens the menu of an item (FR-515) and
 it would clash with moving a fader. The control properties offer no mute.
 
-Refined by:: FR-1540 (the controls that are sources for now; no "M" on
-positions, gobo wheels, crossfaders without an effect input and faders or
-knobs whose rows only drive a group master, Speed or Size) (decided by
-drjost, 2026-12-28)
+Refined by:: FR-1540 (active "M" on sources; greyed "M" with a hint on
+other controls except displays and labels) (decided by drjost, 2026-12-28)
 Refined by:: FR-1432 (the "M" on every kind but displays and labels; Q-730) (review 2026-12-28)
 
 Source:: drjost, 2026-12-27 (review remark 7: "on the Live control itself (e.g. a corner button or long-press)", "NOT in control properties"); Q-647
@@ -14868,6 +14866,7 @@ Every platform image is started before the push. Like `.github/scripts/smoke-ser
 image runs under emulation if the job runs on an x86-64 runner (ADR-0180).
 
 Source:: agent, 2026-12-28 (spec of the Docker target); TC-360
+
 == Decisions of 2026-12-28 on source mute
 
 drjost's decisions on PR #168 (in chat with the coordinator, 2026-12-28):
@@ -14877,7 +14876,8 @@ muted values stay out of a newly saved look.
 
 [#FR-1540]
 === FR-1540: The Live controls that are sources for now
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-045>>, <<NEED-044>>
 Priority:: should
 
@@ -14889,25 +14889,27 @@ output rows or a Colour group channel among its targets, a colour grid with
 targets, and every Live control that feeds an effect input, and treat no
 other Live control as a source.
 
-Not sources for now, so without "M": positions, the gobo wheel, a crossfader
-that feeds no effect input, what the colour wheel of a colour picker sends
-to fixtures, and controls without rows that work on the selected fixtures;
+Not sources for now, so with a greyed "M" and the hint "Mute is not available
+for this control yet": positions, the gobo wheel, a crossfader that feeds
+no effect input, the picker wheel's output, and controls without rows;
 their values are plain changes of the look or of the scenes on the
 crossfader, not a source in the channel stacks. A row that drives a group
 master, Speed or Size scales or times other sources and is a master, not a
-source: a fader or knob whose rows only drive these shows no "M", and
-muting a fader that also has such rows leaves them working (drjost: "No M
-on masters"). A muted control keeps its "M" lit until it is unmuted, even
+source: a fader or knob whose rows only drive these shows that greyed "M"
+with the same hint, and muting a fader that also has such rows leaves
+them working. A muted control keeps its "M" lit until it is unmuted, even
 when it stops being a source. Buttons, scene lists and colour rows are no
 sources (Q-648); the Live cards spec (PR #176) gives them a mute that
 ignores their presses. Building the controls above as sources is later
 work. Refines FR-1278 and FR-1282.
 
 Source:: drjost, 2026-12-28 (PR #168: "Narrow for now", "No M on masters", in chat with the coordinator); Q-820, Q-821
+Source:: drjost, 2026-12-28 evening ("Greyed M with hint", in chat with the coordinator)
 
 [#FR-1541]
 === FR-1541: A channel value shared by several faders
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-045>>, <<NEED-044>>
 Priority:: should
 
@@ -14923,7 +14925,8 @@ Source:: drjost, 2026-12-28 (PR #168: "OK", in chat with the coordinator); Q-822
 
 [#FR-1542]
 === FR-1542: Muted values stay out of a saved look
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-045>>, <<NEED-081>>
 Priority:: should
 

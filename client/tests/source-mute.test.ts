@@ -10,6 +10,7 @@ import EffectsScreen from "../src/screens/EffectsScreen.svelte";
 import PhoneEffects from "../src/phone/PhoneEffects.svelte";
 import PhoneControl from "../src/phone/PhoneControl.svelte";
 import { isSource, muteOfControl } from "../src/lib/mute";
+import { canMute, hasMute } from "../src/lib/livecard";
 import { forgetSearches } from "../src/lib/viewbar";
 import type { ScreenContext } from "../src/screens/context";
 import type { ClientMessage } from "../src/protocol/ClientMessage";
@@ -87,9 +88,9 @@ describe("mute on the Live control", () => {
     expect(sent).toContainEqual({ type: "SetControlMute", control: "Front", on: false });
   });
 
-  // @req US-705, FR-1278
-  it("offers no mute on a control that is no source", () => {
-    const button: Control = { name: "Go", kind: "Button", x: 1, y: 1, w: 1, h: 1 };
+  // @req US-874, FR-1540, FR-1432, FR-1466
+  it("shows an active M on sources and press controls, a greyed M on other controls, and no M on displays or labels", () => {
+    const pressControl: Control = { name: "Go", kind: "Button", x: 1, y: 1, w: 1, h: 1 };
     const tempo: Control = {
       ...fader,
       name: "Pace",
@@ -97,13 +98,27 @@ describe("mute on the Live control", () => {
     };
     const crossfader: Control = { name: "X", kind: "Crossfader", x: 1, y: 1, w: 3, h: 1 };
     const fed = state([make({ inputs: { Level: { from: "Control", control: "X" } } })]) as State;
-    expect(isSource(rig([button]), button)).toBe(false);
+    expect(isSource(rig([pressControl]), pressControl)).toBe(false);
     expect(isSource(rig([tempo]), tempo)).toBe(false);
     expect(isSource(rig([crossfader]), crossfader)).toBe(false);
     expect(isSource(fed, crossfader)).toBe(true);
     expect(isSource(rig([fader]), fader)).toBe(true);
-    live(button);
-    expect(document.querySelector('[aria-label="Mute Go"]')).toBeNull();
+    expect(canMute(fader)).toBe(true);
+    expect(canMute(pressControl)).toBe(true);
+    expect(canMute(tempo)).toBe(false);
+    for (const kind of ["Positions", "GoboWheel", "ColourPicker", "Fader"] as const) {
+      const control: Control = { name: kind, kind, x: 1, y: 1, w: 1, h: 1 };
+      expect(hasMute(control)).toBe(true);
+      expect(canMute(control)).toBe(false);
+    }
+    for (const kind of ["Label", "LevelMeter"] as const) {
+      const control: Control = { name: kind, kind, x: 1, y: 1, w: 1, h: 1 };
+      expect(hasMute(control)).toBe(false);
+    }
+    live(pressControl);
+    expect(button("Mute Go").hasAttribute("disabled")).toBe(false);
+    click("Mute Go");
+    expect(sent).toContainEqual({ type: "SetControlMute", control: "Go", on: true });
   });
 });
 
@@ -117,13 +132,13 @@ describe("mute on the phone", () => {
     flushSync();
     const mute = button("Mute Front");
     expect(mute.getAttribute("aria-pressed")).toBe("true");
-    expect(document.querySelector(".card.muted")).not.toBeNull();
+    expect(document.querySelector(".live.muted")).not.toBeNull();
     click("Mute Front");
     expect(sent).toContainEqual({ type: "SetControlMute", control: "Front", on: false });
   });
 
   // @req US-705, FR-1282
-  it("offers no M on a phone fader that only drives a group master", () => {
+  it("offers a greyed M with a hint on a phone fader that only drives a group master", () => {
     const master: Control = {
       ...fader,
       name: "Master",
@@ -134,7 +149,9 @@ describe("mute on the phone", () => {
       props: { control: master, show: rig([master]), selection: [], send },
     });
     flushSync();
-    expect(document.querySelector('[aria-label="Mute Master"]')).toBeNull();
+    const mute = button("Mute Master");
+    expect(mute.hasAttribute("disabled")).toBe(true);
+    expect(mute.title).toBe("Mute is not available for this control yet");
   });
 });
 
