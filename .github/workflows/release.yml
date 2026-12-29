@@ -9,16 +9,39 @@ permissions:
   contents: write
 
 jobs:
+  # The spec checks run first, so nothing is built or pushed for a tag that
+  # would not be released.
+  verify:
+    name: Spec and definition of done
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install Asciidoctor
+        run: sudo gem install asciidoctor --no-document
+      - name: Verify spec and traceability
+        run: |
+          python tools/sdd_validate.py --require-render
+          python tools/sdd_trace.py check
+          python tools/sdd_trace.py matrix --check
+      - name: Definition of done for every implemented item
+        run: python tools/sdd_check.py --done
+
   # One server program per platform of NFR-007 (ADR-0021).
   binaries:
     name: Server program (${{ matrix.name }})
+    needs: verify
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     strategy:
       matrix:
         include:
           - { name: windows-x86_64, os: windows-latest }
           - { name: macos-universal, os: macos-latest }
-          - { name: linux-x86_64, os: ubuntu-latest }
+          - { name: linux-x86_64, os: ubuntu-24.04 }
           - { name: linux-aarch64, os: ubuntu-24.04-arm }
     defaults:
       run:
@@ -72,7 +95,8 @@ jobs:
   image:
     name: Container image
     needs: binaries
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     permissions:
       contents: read
       packages: write
@@ -130,7 +154,8 @@ jobs:
 
   release:
     needs: [binaries, image]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -140,15 +165,11 @@ jobs:
           python-version: "3.13"
       - name: Install Asciidoctor
         run: sudo gem install asciidoctor asciidoctor-pdf --no-document
-      - name: Verify spec and traceability
-        run: |
-          python tools/sdd_validate.py --require-render
-          python tools/sdd_trace.py check
-          python tools/sdd_trace.py matrix --check
-      - name: Definition of done for every implemented item
-        run: python tools/sdd_check.py --done
+      # The section is AsciiDoc; GitHub shows the notes as Markdown.
       - name: Release notes from CHANGELOG.adoc
-        run: python tools/sdd_release.py section "${GITHUB_REF_NAME#v}" > release-notes.md
+        run: |
+          python tools/sdd_release.py section "${GITHUB_REF_NAME#v}" \
+            | sed -E 's/^=== /### /' > release-notes.md
       - name: Build specification
         run: python tools/sdd_docs.py --pdf
       - name: SBOM
