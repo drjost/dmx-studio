@@ -5,10 +5,24 @@ import type { Control } from "../protocol/Control";
 import type { Scene } from "../protocol/Scene";
 import type { ScenePart } from "../protocol/ScenePart";
 import type { State } from "../protocol/State";
+import { outputName, outputsOf } from "./rows";
 
 /** The scene every show has; it cannot be renamed, deleted or unticked. */
 // @req FR-1126
 export const DEFAULT_SCENE = "Default";
+
+/** The first choice of the scene picker and the Scenes panel (FR-1419). */
+export const NO_SCENE = "No scene";
+
+/** Leaves the current scene (FR-1509). */
+// @req FR-1509, FR-1419
+export const leaveSceneMessage = (): ClientMessage => ({ type: "LeaveScene" });
+
+/** The name of the Scenes toggle; on a wide screen it says which scene is current. */
+// @req FR-1132, FR-1420
+export function scenesToggle(show: State, wide: boolean): string {
+  return wide ? `Scenes · ${show.current_scene ?? NO_SCENE}` : "Scenes";
+}
 
 // @req FR-015
 export function renameSceneMessage(from: string, to: string): ClientMessage {
@@ -39,7 +53,7 @@ export function lookFixtures(scene: Scene): number[] {
 /** How many parts the scene holds. */
 export function partCount(scene: Scene): number {
   return (
-    Object.keys(scene.controls ?? {}).length +
+    new Set([...Object.keys(scene.controls ?? {}), ...Object.keys(scene.outputs ?? {})]).size +
     Object.keys(scene.effects ?? {}).length +
     (scene.palette ? 1 : 0) +
     lookFixtures(scene).length
@@ -63,7 +77,7 @@ export function sceneMark(show: State, name: string): "off" | "active" | "modifi
 /** The status of the current scene in the SCENE block; `fadingMs` is the time a recall still fades. */
 // @req FR-1128
 export function statusText(show: State, fadingMs: number): string {
-  if (show.current_scene === undefined) return "no scene";
+  if (show.current_scene === undefined) return NO_SCENE;
   if (fadingMs > 0) return `fading ${Math.ceil(fadingMs / 1000)} s`;
   return show.scene_modified ? "● modified" : "as saved";
 }
@@ -89,7 +103,7 @@ export function partKey(part: ScenePart): string {
 export function holds(scene: Scene, part: ScenePart): boolean {
   switch (part.type) {
     case "Control":
-      return scene.controls?.[part.name] !== undefined;
+      return scene.controls?.[part.name] !== undefined || scene.outputs?.[part.name] !== undefined;
     case "Effect":
       return scene.effects?.[part.name] !== undefined;
     case "Palette":
@@ -99,11 +113,21 @@ export function holds(scene: Scene, part: ScenePart): boolean {
   }
 }
 
-/** The faders and knobs of the control pages, each name once. */
-export function levelControls(show: State): Control[] {
+/**
+ * Whether the control is a part of scenes: a fader or knob, and an XY pad,
+ * colour mixer or colour picker with outputs and link rows.
+ */
+// @req FR-1520
+export const isScenePart = (control: Control): boolean =>
+  control.kind === "Fader" ||
+  control.kind === "Knob" ||
+  ((control.rows?.length ?? 0) > 0 && outputsOf(control).length > 0);
+
+/** The controls of the control pages that are parts of scenes, each name once. */
+export function partControls(show: State): Control[] {
   const found = new Map<string, Control>();
   for (const control of (show.layouts ?? []).flatMap((l) => l.pages.flatMap((p) => p.controls))) {
-    if ((control.kind === "Fader" || control.kind === "Knob") && !found.has(control.name)) {
+    if (isScenePart(control) && !found.has(control.name)) {
       found.set(control.name, control);
     }
   }
@@ -114,7 +138,7 @@ export function levelControls(show: State): Control[] {
 export function partName(show: State, part: ScenePart): string {
   switch (part.type) {
     case "Control": {
-      const control = levelControls(show).find((c) => c.name === part.name);
+      const control = partControls(show).find((c) => c.name === part.name);
       return control?.label ?? part.name;
     }
     case "Effect":
@@ -126,13 +150,22 @@ export function partName(show: State, part: ScenePart): string {
   }
 }
 
+const OUTPUTS = ["X", "Y", "Red", "Green", "Blue", "White", "Amber", "Uv"] as const;
+
 /** What the scene stores for the part, as the contents list it; empty if it does not hold it. */
 // @req FR-1134
 export function storedText(scene: Scene, part: ScenePart): string {
   if (!holds(scene, part)) return "";
   switch (part.type) {
-    case "Control":
-      return `${Math.round(scene.controls?.[part.name] ?? 0)} %`;
+    case "Control": {
+      // @req FR-1520: the outputs of a pad or mixer, such as "X 40% · Y 75%".
+      const outputs = scene.outputs?.[part.name];
+      if (!outputs) return `${Math.round(scene.controls?.[part.name] ?? 0)} %`;
+      return OUTPUTS.flatMap((output) => {
+        const level = outputs[output];
+        return level === undefined ? [] : [`${outputName(output)} ${Math.round(level)}%`];
+      }).join(" · ");
+    }
     case "Effect": {
       const effect = scene.effects?.[part.name];
       if (!effect) return "";
@@ -154,7 +187,7 @@ export function storedText(scene: Scene, part: ScenePart): string {
 /** Every part of the show: controls, effects, the palette and the looks. */
 export function showParts(show: State): ScenePart[] {
   return [
-    ...levelControls(show).map((c): ScenePart => ({ type: "Control", name: c.name })),
+    ...partControls(show).map((c): ScenePart => ({ type: "Control", name: c.name })),
     ...(show.effects?.instances ?? []).map((i): ScenePart => ({ type: "Effect", name: i.name })),
     ...(show.master_palette !== undefined ? [{ type: "Palette" } as ScenePart] : []),
     ...show.fixtures.map((f): ScenePart => ({ type: "Look", fixture: f.id })),

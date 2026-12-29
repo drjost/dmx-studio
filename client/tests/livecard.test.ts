@@ -27,7 +27,7 @@ describe("live control cards (UI prototype 2, board Live)", () => {
     expect(subText(control("Label"))).toBe("");
   });
 
-  // @req FR-401
+  // @req FR-1228
   it("puts the attribute in front of the value of an attribute fader only", () => {
     const f = control("Fader", { behaviour: "Attribute", attribute: "Zoom" });
     expect(valueText(f, 42.4)).toBe("Zoom 42 %");
@@ -35,7 +35,7 @@ describe("live control cards (UI prototype 2, board Live)", () => {
     expect(valueText(control("Fader", { behaviour: "Level" }), 7)).toBe("7 %");
   });
 
-  // @req FR-402
+  // @req FR-1237
   it("draws the arc and the needle of a knob and keeps them in range", () => {
     expect(dial(0).arc).toBe("0.0 200");
     expect(dial(100).arc).toBe("89.5 200");
@@ -70,7 +70,7 @@ describe("live control cards (UI prototype 2, board Live)", () => {
     expect(chipLook("Controls").hint).toBe("empty");
   });
 
-  // @req FR-399, FR-401, FR-402, FR-721, FR-950
+  // @req FR-399, FR-1228, FR-1237, FR-721, FR-950
   it("explains every behaviour in one line", () => {
     for (const text of Object.values(BEHAVIOUR_HELP)) expect(text.length).toBeGreaterThan(10);
     expect(Object.keys(BEHAVIOUR_HELP)).toHaveLength(9);

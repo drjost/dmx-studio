@@ -1,6 +1,6 @@
 [#US-605]
 = US-605: See displays on a phone
-Status:: implemented
+Status:: draft
 Traces to:: <<FR-914>>, <<FR-902>>
 
 As a lighting operator, I want the displays of my Live page on my phone,

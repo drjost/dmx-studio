@@ -5,7 +5,6 @@
   import type { Control } from "../protocol/Control";
   import type { State } from "../protocol/State";
   import { gridColours, gridPressMessages, gridShape, screenColour } from "../lib/colourgrid";
-  import { subText } from "../lib/livecard";
   import { labelOf } from "../lib/pages";
 
   let {
@@ -13,15 +12,17 @@
     show,
     selection,
     send,
+    sent = $bindable(),
   }: {
     control: Control;
     show: State;
     selection: number[];
     send: (message: ClientMessage) => void;
+    /** The colour sent last from this device (Q-590). */
+    sent?: string | undefined;
   } = $props();
 
   const label = $derived(labelOf(control, show));
-  const sub = $derived(subText(control, show));
   const colours = $derived(gridColours(control));
   let width = $state(0);
   let height = $state(0);
@@ -29,57 +30,36 @@
   const shape = $derived(
     gridShape(colours.length, width || control.w * 100, height || control.h * 80),
   );
-  /** The colour sent last from this device (Q-590). */
-  let sent: string | undefined = $state();
 </script>
 
-<div class="card" role="group" aria-label={label}>
-  <span class="title">
-    {label}
-    {#if sub}<span class="sub">· {sub}</span>{/if}
-  </span>
-  <div
-    class="cells"
-    bind:clientWidth={width}
-    bind:clientHeight={height}
-    style:--columns={shape.columns}
-    style:--rows={shape.rows}
-  >
-    {#each colours as c (c.name)}
-      <button
-        type="button"
-        class={["cell", { lit: sent === c.name }]}
-        style:background={screenColour(c)}
-        title={c.name}
-        aria-label={c.name}
-        aria-pressed={sent === c.name}
-        onclick={() => {
-          sent = c.name;
-          for (const m of gridPressMessages(control, show, selection, c)) send(m);
-        }}
-      ></button>
-    {:else}
-      <small>{label}: no colours</small>
-    {/each}
-  </div>
+<div
+  class="cells"
+  bind:clientWidth={width}
+  bind:clientHeight={height}
+  style:--columns={shape.columns}
+  style:--rows={shape.rows}
+>
+  {#each colours as c (c.name)}
+    <button
+      type="button"
+      class={["cell", { lit: sent === c.name }]}
+      style:background={screenColour(c)}
+      title={c.name}
+      aria-label={c.name}
+      aria-pressed={sent === c.name}
+      onclick={() => {
+        // @req FR-1466
+        if (control.muted) return;
+        sent = c.name;
+        for (const m of gridPressMessages(control, show, selection, c)) send(m);
+      }}
+    ></button>
+  {:else}
+    <small>{label}: no colours</small>
+  {/each}
 </div>
 
 <style>
-  .card {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 8px 10px;
-    color: var(--text);
-  }
-  .title {
-    font-size: 13px;
-    font-weight: 700;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .sub,
   small {
     font-size: var(--fs-label);
     font-weight: 500;

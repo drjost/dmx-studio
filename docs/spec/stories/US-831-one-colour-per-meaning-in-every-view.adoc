@@ -1,0 +1,22 @@
+[#US-831]
+= US-831: One colour per meaning in every view
+Status:: draft
+Traces to:: <<FR-1482>>, <<FR-1483>>, <<FR-1484>>, <<NFR-120>>
+
+As an operator in a dark venue, I want a colour to mean the same in every
+view, so that I read sources and states at a glance.
+
+== Acceptance criteria
+
+* Given an effect that drives a channel, when I look at Signal flow,
+Channels, Live, Session and Connections, then the effect is shown in teal
+in each.
+* Given a group target on a Live control, when I look at the control, then
+the target is shown in mint.
+* Given a channel set by a control, when I look at Channels, then its
+source is shown in the Control colour, not as a scene.
+* Given the connection to the server is lost, when I look at the top bar
+and the notice, then both are in the danger colour.
+* Given the client source, when the colour test runs, then it finds no
+colour literal outside `client/src/app.css` except the stored control and
+group colours.

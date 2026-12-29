@@ -93,7 +93,7 @@ describe("the view bar of Live", () => {
     expect(zones()).toEqual(["tabs", "actions", "menu", "right"]);
     expect(names("tabs")).toEqual(["‹", "Show", "Page 2", "›"]);
     expect(names("actions")).toEqual(["Edit page"]);
-    expect(names("right")).toEqual(["Scenes", "Palettes · Brand", "Position"]);
+    expect(names("right")).toEqual(["Scenes · No scene", "Palettes · Brand", "Position"]);
     // The masters stay in their strip, without a toggle (FR-380).
     expect(document.body.textContent).toContain("Blackout");
     expect(bar().textContent).not.toContain("Blackout");
@@ -116,14 +116,14 @@ describe("the view bar of Live", () => {
     open(LiveScreen);
     click("Palettes · Brand", bar());
     expect(button("Palettes · Brand").getAttribute("aria-pressed")).toBe("true");
-    click("Scenes", bar());
+    click("Scenes · No scene", bar());
     expect(button("Palettes · Brand").getAttribute("aria-pressed")).toBe("false");
     expect(dialog("Scenes")).toBeTruthy();
     expect(dialog("Palettes")).toBeUndefined();
     await leave();
     open(LiveScreen);
     expect(dialog("Scenes")).toBeTruthy();
-    click("Scenes", bar());
+    click("Scenes · No scene", bar());
     expect(dialog("Scenes")).toBeUndefined();
     await leave();
     open(LiveScreen);
@@ -269,7 +269,7 @@ describe("the view bar of Signal flow", () => {
       "MIX RULE",
       "PROCESSING",
       "MASTERS",
-      "DMX OUTPUT",
+      "OUTPUT",
     ]) {
       expect(head).toContain(heading);
     }

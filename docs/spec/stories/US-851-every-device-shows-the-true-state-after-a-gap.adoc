@@ -1,0 +1,25 @@
+[#US-851]
+= US-851: Every device shows the true state after a gap
+Status:: implemented
+Traces to:: <<FR-1500>>, <<FR-1501>>, <<FR-1502>>, <<FR-1503>>, <<FR-1508>>, <<NFR-132>>
+
+As a lighting operator, I want each device to show what the server really
+does, also after a weak network or a reconnect, so that I never act on a
+wrong display.
+
+== Acceptance criteria
+
+* Given a device connects or reconnects, when the connection opens, then
+it first gets the complete state and shows it.
+* Given a device misses a change, when the next change arrives with
+another base number, then the device does not apply it and asks for the
+full state.
+* Given the device asked for the full state, when it has not arrived after
+2 s, then the device shows its state as outdated until it arrives.
+* Given the server restarted, when the device reconnects, then it takes
+the new full state and applies no change of the earlier run.
+* Given a device connected for a while, when 10 s pass without a full
+state, then the server sends it the full state.
+* Given another device edits universe 1 while I edit it (US-050), when the
+change arrives as a partial update, then my input stays and the notice
+shows their values as today.

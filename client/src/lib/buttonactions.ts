@@ -207,6 +207,10 @@ export const ACTION_KINDS: Record<Action["type"], ActionKind> = {
   PreviousScene: plain("Previous scene", "Scenes", { type: "PreviousScene" }),
   DefaultScene: plain("Default scene", "Scenes", { type: "DefaultScene" }),
   SaveScene: plain("Save current scene", "Scenes", { type: "SaveScene" }),
+  // @req FR-1411, FR-1509
+  SaveState: plain("Save state", "Scenes", { type: "SaveState" }),
+  RecallState: plain("Recall state", "Scenes", { type: "RecallState" }),
+  NoScene: plain("No scene", "Scenes", { type: "NoScene" }),
   FlashScene: ofName("Flash scene", "Flash", "Scene", "name", scenes, (name) => ({
     type: "FlashScene",
     name,
@@ -457,7 +461,7 @@ export const ACTION_KINDS: Record<Action["type"], ActionKind> = {
 };
 
 /** Whether the action works on the hidden Session page (FR-1262). */
-// @req FR-1262
+// @req FR-1262, FR-1553
 export function isSessionAction(action: Action): boolean {
   if (action.type === "GoToPage") return action.page === undefined;
   return ACTION_KINDS[action.type].session ?? false;

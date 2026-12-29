@@ -59,9 +59,9 @@ describe("cards of the view By control", () => {
   it("lists every connected channel once with via, address, sends and output", () => {
     const one = card(controlCards(desk(), flows()), "Fader 1");
     expect(one.outputs.map((o) => [o.name, o.via, o.label, o.sends, o.value, o.meter])).toEqual([
-      ["Wash 1 · Intensity", "via Front · Intensity", "Ch 1 · U1 · 21", "80%", "204", 80],
-      ["Wash 2 · Intensity", "via Front · Intensity", "Ch 1 · U1 · 41", "80%", "242", 95],
-      ["Wash 3 · Intensity", "via Front · Intensity", "Ch 1 · U1 · 61", "80%", "51", 20],
+      ["Wash 1 · Intensity", "via Front · Intensity", "Ch 1 · U1 · 21", "80%", "80%", 80],
+      ["Wash 2 · Intensity", "via Front · Intensity", "Ch 1 · U1 · 41", "80%", "95%", 95],
+      ["Wash 3 · Intensity", "via Front · Intensity", "Ch 1 · U1 · 61", "80%", "20%", 20],
     ]);
     const nine = card(controlCards(desk(), flows()), "Fader 9");
     expect(nine.outputs.map((o) => o.via)).toEqual(["direct"]);

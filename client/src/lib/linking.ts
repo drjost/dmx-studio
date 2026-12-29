@@ -103,7 +103,7 @@ export function setShape(control: Control, change: Partial<Shape>): Control {
 }
 
 /** The send amount of a target in percent; 100 where none is set (FR-424). */
-// @req FR-424
+// @req FR-1227
 export function sendOf(control: Control, link: Link): number {
   const key = linkKey(link);
   return sendsOf(control).find((s) => s.target === key)?.amount ?? 100;
@@ -125,7 +125,7 @@ const sendsOf = (control: Control) => {
 };
 
 /** Sets the send amount of a target; 100 % removes the entry (FR-424, FR-425). */
-// @req FR-424, FR-425
+// @req FR-1227
 export function setSend(control: Control, link: Link, amount: number): Control {
   const key = linkKey(link);
   const others = sendsOf(control).filter((s) => s.target !== key);
@@ -150,7 +150,7 @@ export function keepSendsFor(control: Control, links: Link[]): Control {
  * The send amount a fixture gets: that of its own target, else that of the
  * first group target it is a member of (FR-424).
  */
-// @req FR-424
+// @req FR-1227
 export function fixtureSend(control: Control, show: State, fixture: number): number {
   const targets = targetsOf(control);
   const own = targets.find((t) => t.type === "Fixture" && t.fixture === fixture);
@@ -218,7 +218,7 @@ export function drivenAttributes(control: Control): Attribute[] {
 }
 
 /** The attribute a control kind fixes, shown in place of a choice (FR-415); none where it is chosen. */
-// @req FR-415
+// @req FR-1242
 export function fixedAttribute(control: Control): string | null {
   switch (control.kind) {
     case "PositionPad":
@@ -450,7 +450,7 @@ export interface LinkRow {
 }
 
 /** The table of the Link panel: per fixture the channels with function and output at `level` (FR-414). */
-// @req FR-414, FR-424
+// @req FR-414, FR-1227
 export function linkRows(
   control: Control,
   show: State,

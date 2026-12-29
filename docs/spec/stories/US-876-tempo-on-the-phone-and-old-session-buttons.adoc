@@ -1,0 +1,15 @@
+[#US-876]
+= US-876: Tempo on the phone and old Session buttons
+Status:: implemented
+Traces to:: <<FR-1552>>, <<FR-1553>>
+
+As a lighting operator, I want to set the tempo from my phone and have old
+buttons that went to the Session page do nothing harmful, so that the
+hidden Session page costs me no function.
+
+== Acceptance criteria
+
+* Given the phone layout on Live, when the operator presses "Tempo" beside "Palettes", then the sheet "Tempo and launch" opens with BPM, tap tempo and the launch quantisation.
+* Given a Live page with a Status display, then bar and beat show there; without one, no other place on Live shows them.
+* Given a button with the actions "Go to page: Session page" and "Start Strobe", when the operator presses it, then Strobe starts and the shown page does not change.
+* Given that button in edit mode, then its properties list "Go to page: Session page" marked "Session" with a Remove button.

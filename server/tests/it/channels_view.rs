@@ -7,7 +7,9 @@ use crate::common;
 use std::time::{Duration, Instant};
 
 use common::fixture_type;
-use dmx_studio::engine::{self, Attribute, ChannelsReport, Engine, FixtureId, Percent, SourceKind};
+use dmx_studio::engine::{
+    self, Attribute, ChannelRoute, ChannelsReport, Engine, FixtureId, Percent, SourceKind,
+};
 use dmx_studio::output::Output;
 use dmx_studio::web::{Assets, WebServer};
 use futures_util::{SinkExt, StreamExt};
@@ -181,4 +183,70 @@ async fn a_device_watching_a_universe_gets_its_values_within_200_ms_of_a_change(
         .unwrap();
     drop(server);
     running.stop();
+}
+
+/// The lowest and highest level of the group channel Intensity of "Front".
+fn group_level(engine: &Engine) -> Option<(f32, f32)> {
+    engine
+        .channels(1, Instant::now())
+        .group_levels
+        .iter()
+        .find(|l| l.group == "Front" && l.channel == "Intensity")
+        .map(|l| (l.low, l.high))
+}
+
+/// Two pars in the group "Front", nothing sending.
+fn pars() -> (Engine, Vec<FixtureId>) {
+    let mut engine = Engine::new();
+    let par = fixture_type("Par", &[Attribute::Intensity, Attribute::Red]);
+    let ids = vec![
+        engine.add_fixture("Par 1", &par, "Standard", 1, 1).unwrap(),
+        engine.add_fixture("Par 2", &par, "Standard", 1, 3).unwrap(),
+    ];
+    engine.save_group("Front", &ids).unwrap();
+    (engine, ids)
+}
+
+// @req US-801, FR-1405, FR-1406
+#[test]
+fn the_report_gives_the_level_of_a_group_channel_as_its_fixtures_send_it() {
+    let (mut engine, ids) = pars();
+    assert_eq!(group_level(&engine), None, "nothing sends");
+
+    engine.set(&ids, Attribute::Intensity, Percent(100.0));
+    assert_eq!(group_level(&engine), Some((100.0, 100.0)));
+
+    engine.set(&ids[..1], Attribute::Intensity, Percent(20.0));
+    engine.set(&ids[1..], Attribute::Intensity, Percent(80.0));
+    assert_eq!(group_level(&engine), Some((20.0, 80.0)));
+
+    engine.set_grand_master(Percent(50.0));
+    assert_eq!(
+        group_level(&engine),
+        Some((20.0, 80.0)),
+        "before the masters"
+    );
+}
+
+// @req US-801, FR-1405
+#[test]
+fn the_level_is_given_in_the_range_of_the_group_channel() {
+    let (mut engine, ids) = pars();
+    for (fixture, scale, invert) in [(ids[0], 50.0, false), (ids[1], 100.0, true)] {
+        engine
+            .set_channel_route(
+                "Front",
+                "Intensity",
+                ChannelRoute {
+                    fixture,
+                    attribute: Some(Attribute::Intensity),
+                    scale,
+                    invert,
+                },
+            )
+            .unwrap();
+    }
+    engine.set(&ids, Attribute::Intensity, Percent(30.0));
+
+    assert_eq!(group_level(&engine), Some((60.0, 70.0)));
 }

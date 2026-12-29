@@ -81,7 +81,7 @@ fn main() -> std::io::Result<()> {
     engine.set_grand_master(store.grand_master());
     // @req FR-540
     engine.restore_mute_solo(store.mute_solo());
-    // @req FR-1319, FR-1320
+    // @req FR-1319, FR-1550
     let random = || std::fs::File::open(hotspot::RANDOM_SOURCE);
     match random()
         .map_err(|e| e.to_string())

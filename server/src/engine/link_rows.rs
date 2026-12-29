@@ -111,11 +111,24 @@ impl Engine {
         }
     }
 
-    /// Feeds the output rows of the XY pad or colour control `control` with
-    /// the values of its outputs. A colour mixer also mixes white and amber
-    /// for fixtures without such a channel (FR-407, FR-1240).
-    // @req FR-1239, FR-1241, FR-1228
+    /// Takes the values of outputs the operator moved on an XY pad or colour
+    /// control: a fade of the control ends there (FR-1521).
+    // @req FR-1239, FR-1241, FR-1228, FR-1521
     pub fn set_control_outputs(
+        &mut self,
+        control: &str,
+        outputs: &[OutputValue],
+    ) -> Result<(), EngineError> {
+        self.drive_outputs(control, outputs)?;
+        self.end_output_fade(control);
+        Ok(())
+    }
+
+    /// Keeps the values of outputs and feeds the output rows of the control
+    /// with them. A colour mixer also mixes white and amber for fixtures
+    /// without such a channel (FR-407, FR-1240).
+    // @req FR-1239, FR-1241, FR-1228
+    pub(super) fn drive_outputs(
         &mut self,
         control: &str,
         outputs: &[OutputValue],
@@ -123,6 +136,10 @@ impl Engine {
         let rows = self.rows_by_control().remove(control).ok_or_else(|| {
             EngineError(format!("there is no control '{control}' with link rows"))
         })?;
+        let kept = self.control_outputs.entry(control.to_string()).or_default();
+        for value in outputs {
+            kept.insert(value.output, value.level.clamp(0.0, 100.0));
+        }
         let fed = rows.iter().filter_map(|r| {
             let RowDrive::Output { output, attribute } = r.drive else {
                 return None;
@@ -265,6 +282,80 @@ impl Engine {
         }
     }
 
+    /// The rows "output → input" a new effect target of an XY pad or colour
+    /// mixer gets: each output the next input that is not a Switch input, as
+    /// far as there are such inputs (FR-1522).
+    // @req FR-1522
+    fn feed_rows(&self, control: &Control, instance: &str) -> Vec<LinkRow> {
+        if !matches!(
+            control.kind,
+            ControlKind::PositionPad | ControlKind::ColourMixer
+        ) {
+            return Vec::new();
+        }
+        control
+            .outputs()
+            .into_iter()
+            .zip(self.fed_inputs(instance))
+            .map(|(output, name)| {
+                LinkRow::new(
+                    Link::Effect {
+                        name: instance.into(),
+                    },
+                    RowDrive::Feed { output, name },
+                )
+            })
+            .collect()
+    }
+
+    /// The inputs of an instance that a row can feed, in their order.
+    fn fed_inputs(&self, instance: &str) -> Vec<String> {
+        let show = &self.effects.show;
+        show.instances
+            .iter()
+            .find(|i| i.name == instance)
+            .and_then(|i| show.definitions.iter().find(|d| d.name == i.definition))
+            .into_iter()
+            .flat_map(|d| &d.inputs)
+            .filter(|i| i.kind != LaneType::Switch && i.builtin.is_none())
+            .map(|i| i.name.clone())
+            .collect()
+    }
+
+    /// Gives the effects picked into the targets of an XY pad or colour mixer
+    /// of `layout` their rows; one without inputs stays a target (FR-1522).
+    // @req FR-1522
+    pub(super) fn add_effect_feeds(&self, layout: &mut crate::layouts::Layout) {
+        let old = self.layouts.iter().find(|l| l.name == layout.name);
+        for control in layout.pages.iter_mut().flat_map(|p| &mut p.controls) {
+            let had: Vec<Link> = old
+                .into_iter()
+                .flat_map(|l| &l.pages)
+                .flat_map(|p| &p.controls)
+                .filter(|c| c.name == control.name)
+                .flat_map(|c| c.targets.clone())
+                .collect();
+            for target in control.targets.clone() {
+                let Link::Effect { name } = &target else {
+                    continue;
+                };
+                if had.contains(&target) {
+                    continue;
+                }
+                let rows = self.feed_rows(control, name);
+                if rows.is_empty() {
+                    continue;
+                }
+                control.targets.retain(|t| t != &target);
+                for row in rows {
+                    if !control.rows.iter().any(|r| r.same_drive(&row)) {
+                        control.rows.push(row);
+                    }
+                }
+            }
+        }
+    }
+
     /// The rows of every control, those of all its placements together.
     pub(super) fn rows_by_control(&self) -> RowsByControl {
         let mut found = RowsByControl::new();
@@ -376,12 +467,7 @@ impl Engine {
 
     /// The shaping and send amount with which the control `name` feeds the
     /// input `input` of the instance `instance`.
-    pub(super) fn input_row(
-        &self,
-        name: &str,
-        instance: &str,
-        input: &str,
-    ) -> Option<(Option<crate::layouts::Shaping>, f32)> {
+    pub(super) fn input_row(&self, name: &str, instance: &str, input: &str) -> Option<InputRow> {
         self.layouts
             .iter()
             .flat_map(|l| &l.pages)
@@ -389,7 +475,14 @@ impl Engine {
             .filter(|c| c.name == name)
             .find_map(|c| {
                 let row = c.rows.iter().find(|r| feeds(r, instance, input))?;
-                Some((c.shape.clone(), row.send))
+                Some(InputRow {
+                    shape: c.shape.clone(),
+                    send: row.send,
+                    output: match row.drive {
+                        RowDrive::Feed { output, .. } => Some(output),
+                        _ => None,
+                    },
+                })
             })
     }
 
@@ -414,16 +507,14 @@ impl Engine {
             }
             self.release_rows(name, was, is);
             for row in was {
-                if let (Link::Effect { name: instance }, RowDrive::Input { name: input }) =
-                    (&row.target, &row.drive)
+                if let Some((instance, input)) = feeding(row)
                     && !is.iter().any(|r| feeds(r, instance, input))
                 {
                     self.unfeed_input(name, row, instance, input);
                 }
             }
             for row in is {
-                if let (Link::Effect { name: instance }, RowDrive::Input { name: input }) =
-                    (&row.target, &row.drive)
+                if let Some((instance, input)) = feeding(row)
                     && !was.iter().any(|r| feeds(r, instance, input))
                 {
                     self.feed_input(name, instance, input);
@@ -479,8 +570,17 @@ impl Engine {
             .flat_map(|p| &p.controls)
             .find(|c| c.name == name)
             .and_then(|c| c.shape.clone());
-        let value = self.control_level(name).and_then(|level| {
-            let level = shaped_level(shape.as_ref(), level, 0, 1) * row.send / 100.0;
+        let sent = match row.drive {
+            RowDrive::Feed { output, .. } => self
+                .control_outputs
+                .get(name)
+                .and_then(|o| o.get(&output).copied()),
+            _ => self
+                .control_level(name)
+                .map(|level| shaped_level(shape.as_ref(), level, 0, 1)),
+        };
+        let value = sent.and_then(|level| {
+            let level = level * row.send / 100.0;
             let kind = self.input_type(instance, input)?;
             Some(kind.denormalise(level / 100.0))
         });
@@ -519,16 +619,18 @@ impl Engine {
             }
         }
         for control in self.controls_mut() {
+            let name = control.name.clone();
+            control.rows.retain(|r| {
+                feeding(r).is_none_or(|(instance, input)| {
+                    connected
+                        .iter()
+                        .any(|(c, i, n)| c == &name && i == instance && n == input)
+                })
+            });
+            // Which output of a pad feeds an input only its row says.
             if !control.is_level() {
                 continue;
             }
-            let name = control.name.clone();
-            control.rows.retain(|r| match (&r.target, &r.drive) {
-                (Link::Effect { name: instance }, RowDrive::Input { name: input }) => connected
-                    .iter()
-                    .any(|(c, i, n)| c == &name && i == instance && n == input),
-                _ => true,
-            });
             for (_, instance, input) in connected.iter().filter(|c| c.0 == name) {
                 if !control.rows.iter().any(|r| feeds(r, instance, input)) {
                     control.rows.push(LinkRow::new(
@@ -616,8 +718,24 @@ impl Engine {
     pub fn add_row(&mut self, layout: &str, name: &str, target: Link) -> Result<(), EngineError> {
         let mut control = self.row_control(layout, name)?.clone();
         self.check_row_target(&target)?;
-        let rows = control.first_rows(&target);
+        let rows = match &target {
+            // @req FR-1522
+            Link::Effect { name } if !control.is_level() => self.feed_rows(&control, name),
+            _ => control.first_rows(&target),
+        };
         let picker = control.kind == ControlKind::ColourPicker;
+        // An instance without inputs to feed is listed without a row.
+        let bare = matches!(target, Link::Effect { .. })
+            && matches!(
+                control.kind,
+                ControlKind::PositionPad | ControlKind::ColourMixer
+            )
+            && rows.is_empty();
+        if bare && !control.targets.contains(&target) {
+            control.targets.push(target);
+            self.edit_rows(layout, control);
+            return Ok(());
+        }
         if rows.is_empty() && !picker {
             return Err(EngineError(format!(
                 "the control '{name}' cannot drive this target"
@@ -728,6 +846,13 @@ impl Engine {
     /// What the choice of a row offers, in order.
     // @req FR-1222, FR-1231, FR-1241
     fn choices(&self, row: &LinkRow) -> Vec<RowDrive> {
+        if let (Link::Effect { name }, &RowDrive::Feed { output, .. }) = (&row.target, &row.drive) {
+            return self
+                .fed_inputs(name)
+                .into_iter()
+                .map(|name| RowDrive::Feed { output, name })
+                .collect();
+        }
         if let Link::Effect { name } = &row.target {
             let mut choices = vec![RowDrive::Speed, RowDrive::Size];
             let show = &self.effects.show;
@@ -838,6 +963,14 @@ impl Engine {
                 control.kind == ControlKind::Fader && single_channel && control.rows.len() == 1
             }
             RowDrive::Speed | RowDrive::Size => level && effect,
+            RowDrive::Feed { output, name } => {
+                matches!(
+                    control.kind,
+                    ControlKind::PositionPad | ControlKind::ColourMixer
+                ) && control.outputs().contains(output)
+                    && matches!(&row.target, Link::Effect { name: instance }
+                        if self.fed_inputs(instance).contains(name))
+            }
             RowDrive::Input { name } => {
                 let Link::Effect { name: instance } = &row.target else {
                     return Err(EngineError("only an effect has inputs".into()));
@@ -858,10 +991,27 @@ impl Engine {
     }
 }
 
+/// How a row feeds an input of an instance.
+#[derive(Clone, Debug)]
+pub(super) struct InputRow {
+    pub shape: Option<crate::layouts::Shaping>,
+    pub send: f32,
+    /// The output of an XY pad or colour mixer; none for a fader or knob.
+    pub output: Option<RowOutput>,
+}
+
+/// The instance and input the row feeds, if it feeds one.
+fn feeding(row: &LinkRow) -> Option<(&str, &str)> {
+    match (&row.target, &row.drive) {
+        (
+            Link::Effect { name: instance },
+            RowDrive::Input { name } | RowDrive::Feed { name, .. },
+        ) => Some((instance, name)),
+        _ => None,
+    }
+}
+
 /// Whether the row feeds the input `input` of the instance `instance`.
 fn feeds(row: &LinkRow, instance: &str, input: &str) -> bool {
-    matches!(
-        (&row.target, &row.drive),
-        (Link::Effect { name: i }, RowDrive::Input { name: n }) if i == instance && n == input
-    )
+    feeding(row) == Some((instance, input))
 }

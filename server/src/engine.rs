@@ -20,7 +20,7 @@ use crate::effects::{
 use crate::fade::fade_point;
 use crate::layouts::{
     self, Action, ControlKind, Display, Indicator, Layout, Link, LinkRow, MeterSource, Named,
-    OutputValue, StoredPosition,
+    OutputValue, RowOutput, StoredPosition,
 };
 use crate::library;
 use crate::midi::{self, MidiInput, MidiLink};
@@ -37,6 +37,7 @@ mod channel_value;
 mod effect_targets;
 mod effects;
 mod link_rows;
+mod source_mute;
 pub use effects::{EffectCellError, EffectRate, QueuedEffect};
 mod mixing;
 mod reports;
@@ -60,8 +61,8 @@ pub use mixing::RowState;
 pub use mixing::{
     ChannelRoute, ChannelSource, ChannelsReport, FixtureFlow, FlowChannel, FlowMaster,
     FlowProcessing, FlowQuery, FlowReport, FlowSource, GroupChannel, GroupChannelKind,
-    GroupChannelState, GroupChannels, GroupHandSet, HandSet, MixRule, MuteSolo, MuteTarget,
-    OfferedAttribute, PROGRAMMER, Processing, ResponseCurve, SourceKind,
+    GroupChannelState, GroupChannels, GroupHandSet, GroupLevel, HandSet, MixRule, MuteSolo,
+    MuteTarget, OfferedAttribute, PROGRAMMER, Processing, ResponseCurve, SourceKind,
 };
 pub use palettes::{DEFAULT_COLOUR_NAMES, DEFAULT_FADE_MS, PaletteChange};
 use rows::ChannelSettings;
@@ -449,6 +450,12 @@ pub struct Scene {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     #[ts(as = "Option<BTreeMap<String, f32>>", optional)]
     pub controls: BTreeMap<String, f32>,
+    /// The outputs of XY pads, colour mixers and picker sliders the scene
+    /// holds, by control name (FR-1520).
+    // @req FR-1520
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    #[ts(as = "Option<BTreeMap<String, BTreeMap<RowOutput, f32>>>", optional)]
+    pub outputs: BTreeMap<String, BTreeMap<RowOutput, f32>>,
     /// The effect instances the scene holds, by name.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     #[ts(as = "Option<BTreeMap<String, SceneEffect>>", optional)]
@@ -861,6 +868,8 @@ struct Crossfader {
     from: HashMap<(FixtureId, Attribute), f32>,
     /// The positions of the controls of the next scene then.
     controls: BTreeMap<String, f32>,
+    /// Their outputs then (FR-1521).
+    outputs: BTreeMap<String, BTreeMap<RowOutput, f32>>,
 }
 
 /// The attribute types that a scene can time on their own (FR-110).
@@ -1005,6 +1014,9 @@ pub struct Engine {
     sends: Vec<GroupSend>,
     /// The last position of each fader and knob, by control name (FR-1228, FR-009).
     control_levels: BTreeMap<String, f32>,
+    /// The last values of the outputs of XY pads and colour controls with
+    /// link rows, by control name (FR-1520).
+    control_outputs: BTreeMap<String, BTreeMap<RowOutput, f32>>,
     /// The values of the faders with the behaviour Channel value (FR-721).
     channel_values: BTreeMap<ValueChannel, f32>,
     /// The groups and fixtures that are muted or soloed (FR-366, FR-367).
@@ -1744,6 +1756,18 @@ impl Engine {
             .map(|(control, &level)| ControlLevel {
                 control: control.clone(),
                 level,
+            })
+            .collect()
+    }
+
+    /// The values of the outputs of each XY pad and colour control.
+    // @req FR-1521
+    pub fn control_outputs(&self) -> Vec<ControlOutputs> {
+        self.control_outputs
+            .iter()
+            .map(|(control, values)| ControlOutputs {
+                control: control.clone(),
+                outputs: output_values(values),
             })
             .collect()
     }
@@ -2754,8 +2778,11 @@ impl Engine {
     pub fn set_layout(&mut self, mut layout: Layout) -> Result<(), EngineError> {
         layouts::convert(&mut layout);
         layouts::check(&layout)?;
+        self.keep_control_mutes(&mut layout);
         let old = self.rows_by_control();
         self.add_new_parts(&mut layout);
+        // @req FR-1522
+        self.add_effect_feeds(&mut layout);
         match self.layouts.iter_mut().find(|l| l.name == layout.name) {
             Some(existing) => *existing = layout,
             None => self.layouts.push(layout),
@@ -2998,7 +3025,10 @@ impl Engine {
             || self.columns.values().any(|run| run.playing() == Some(name))
             || self.scenes.iter().any(|s| {
                 s.name == name
-                    && !(s.controls.is_empty() && s.effects.is_empty() && s.palette.is_none())
+                    && !(s.controls.is_empty()
+                        && s.outputs.is_empty()
+                        && s.effects.is_empty()
+                        && s.palette.is_none())
             });
         on.then_some(name)
     }
@@ -3111,6 +3141,7 @@ impl Engine {
         self.controls.clear();
         self.sends.clear();
         self.control_levels.clear();
+        self.control_outputs.clear();
         self.channel_values.clear();
         // @req FR-536
         self.hand.clear();
@@ -3699,12 +3730,14 @@ impl Engine {
             })
             .collect();
         let controls = self.control_positions(&scene);
+        let outputs = self.output_positions(&scene);
         self.crossfaders.insert(
             crossfader,
             Crossfader {
                 next: scene.name,
                 from,
                 controls,
+                outputs,
             },
         );
         Ok(())
@@ -3772,6 +3805,8 @@ impl Engine {
         }
         // @req FR-1145
         self.crossfade_controls(&scene, &fader.controls, share, now);
+        // @req FR-1521
+        self.crossfade_outputs(&scene, &fader.outputs, share);
         Ok(())
     }
 
@@ -4287,6 +4322,11 @@ pub enum Command {
     },
     /// Recalls the scene that was current before the last recall (FR-1063).
     RecallPreviousScene,
+    /// Saves into or recalls the state slot (FR-1407, FR-1408).
+    SaveState,
+    RecallState,
+    /// Makes no scene current (FR-1509).
+    LeaveScene,
     /// The show setting "Buttons may save scenes" (Q-563).
     SetButtonsSave {
         on: bool,
@@ -4466,6 +4506,11 @@ pub enum Command {
     /// Mutes or unmutes a group or a fixture (FR-366).
     SetMute {
         target: MuteTarget,
+        on: bool,
+    },
+    /// Mutes or unmutes a button, scene list or colour row (FR-1466).
+    SetControlMute {
+        control: String,
         on: bool,
     },
     /// Solos or ends the solo of a group or a fixture (FR-367).
@@ -4761,6 +4806,10 @@ pub struct State {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     #[ts(optional, as = "Option<bool>")]
     pub scene_modified: bool,
+    /// Whether the state slot holds a state (FR-1409).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub state_saved: bool,
     /// The parts changed since the current scene was recalled (FR-1130).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<ScenePart>>")]
@@ -4797,6 +4846,10 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<ControlLevel>>")]
     pub control_levels: Vec<ControlLevel>,
+    /// The values of the outputs of XY pads and colour controls (FR-1521).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<ControlOutputs>>")]
+    pub control_outputs: Vec<ControlOutputs>,
     /// The channel values of the faders with that behaviour (FR-722).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<ChannelValue>>")]
@@ -4866,6 +4919,23 @@ pub struct ControlLevel {
     pub level: f32,
 }
 
+/// The outputs of an XY pad or colour control, as devices show them.
+// @req FR-1521
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ControlOutputs {
+    pub control: String,
+    pub outputs: Vec<OutputValue>,
+}
+
+/// The outputs as the messages name them.
+fn output_values(values: &BTreeMap<RowOutput, f32>) -> Vec<OutputValue> {
+    values
+        .iter()
+        .map(|(&output, &level)| OutputValue { output, level })
+        .collect()
+}
+
 /// A crossfader and its next scene, as devices show it.
 #[derive(Clone, Debug, PartialEq, Serialize, TS)]
 #[ts(export)]
@@ -4911,6 +4981,15 @@ impl EngineHandle {
     /// Queues a command for the next frame.
     pub fn send(&self, command: Command) {
         let _ = self.messages.send(Message::Command(command, None));
+    }
+
+    /// Queues a command and returns where the engine answers, so that the
+    /// next one can be queued for the same frame.
+    pub(crate) fn submit(&self, command: Command) -> oneshot::Receiver<Result<(), EngineError>> {
+        let (reply, result) = oneshot::channel();
+        // A stopped engine drops the reply, which the receiver reports.
+        let _ = self.messages.send(Message::Command(command, Some(reply)));
+        result
     }
 
     /// Queues a command and waits until the engine has applied or refused it.
@@ -5401,6 +5480,7 @@ impl Worker {
                 self.engine.set_mute(target, on);
                 Ok(())
             }
+            Command::SetControlMute { control, on } => self.engine.set_control_mute(&control, on),
             Command::SetSolo { target, on } => {
                 self.engine.set_solo(target, on);
                 Ok(())
@@ -5578,6 +5658,19 @@ impl Worker {
             }
             // @req FR-1063
             Command::RecallPreviousScene => self.engine.recall_previous_scene(Instant::now()),
+            // @req FR-1407, FR-1408, FR-1509
+            Command::SaveState => {
+                self.engine.save_state(Instant::now());
+                Ok(())
+            }
+            Command::RecallState => {
+                self.engine.recall_state(Instant::now());
+                Ok(())
+            }
+            Command::LeaveScene => {
+                self.engine.leave_scene();
+                Ok(())
+            }
             // @req FR-1065
             Command::SetButtonsSave { on } => {
                 self.engine.set_buttons_save(on);
@@ -5909,6 +6002,7 @@ impl Worker {
             status_scene: self.engine.status_scene().map(str::to_string),
             scene_modified,
             changed_parts,
+            state_saved: self.engine.state_saved(),
             scene_fading_ms: self
                 .engine
                 .scene_fading(Instant::now())
@@ -5938,6 +6032,7 @@ impl Worker {
                 .collect(),
             group_hand: self.engine.group_channels_by_hand(),
             control_levels: self.engine.control_levels(),
+            control_outputs: self.engine.control_outputs(),
             channel_values: self.engine.channel_values(Instant::now()),
             session: self.engine.session_state(Instant::now()),
             effects: self.engine.effects().clone(),

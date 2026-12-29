@@ -25,12 +25,13 @@ import { slotNames } from "./show";
 import { targetsOf, PAGE_FUNCTIONS } from "./pages";
 import { buttonBehaviour, hasActions, isFlashAction, toActions } from "./actions";
 import { requestPage, type PageRequest } from "./navigate";
+import { slotNotices } from "./notice";
 import { DEFAULT_CHANGE } from "./palettes";
 import { clampTempo, createShowTap, tapTempoMessage } from "./tempo";
 import type { Action } from "../protocol/Action";
 
 /** The behaviour of a control: the one set, else the one its kind and first target suggest. */
-// @req FR-393, FR-399, FR-401
+// @req FR-393, FR-399, FR-1228
 export function behaviourOf(control: Control): Behaviour {
   // @req FR-1237: on a fader or knob the rows say what it does.
   if (drivenByRows(control)) return rowBehaviour(control);
@@ -123,6 +124,13 @@ export function functionMessages(fn: ControlFunction, show: State): ClientMessag
       );
     case "StopAllEffects":
       return [{ type: "StopAllEffects" }];
+    // @req FR-1412, FR-1421
+    case "SaveState":
+      return [{ type: "SaveState" }];
+    case "RecallState":
+      return [{ type: "RecallState" }];
+    case "NoScene":
+      return [{ type: "LeaveScene" }];
     // The device changes its page itself (FR-1272).
     case "NextPage":
     case "PreviousPage":
@@ -333,6 +341,17 @@ function listMessages(
       case "StopColumn":
         messages.push({ type: "StopColumn", column: a.column });
         break;
+      // @req FR-1411, FR-1509
+      case "SaveState":
+        messages.push({ type: "SaveState" });
+        break;
+      case "RecallState":
+        messages.push({ type: "RecallState" });
+        break;
+      case "NoScene":
+        scene = undefined;
+        messages.push({ type: "LeaveScene" });
+        break;
       // @req FR-1063, FR-1064, FR-1065
       case "PreviousScene":
         messages.push({ type: "RecallPreviousScene" });
@@ -477,6 +496,8 @@ export function pressMessages(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _selection: number[],
 ): ClientMessage[] {
+  // @req FR-1466: a muted button ignores its presses, from MIDI too.
+  if (control.muted) return [];
   const c = toActions(control);
   const skips = hasActions(control);
   if (!c.latch) return listMessages(c, show, c.press ?? [], skips);
@@ -494,6 +515,10 @@ export function pressMessages(
   ];
 }
 
+/** Only the end of the Flash actions of the press list. */
+const batchedEnd = (control: Control, show: State) =>
+  endFlashes(control, show, control.press ?? []);
+
 /**
  * The messages the release of a button sends: the end of its Flash actions,
  * then its release list; none for a Latch button.
@@ -507,6 +532,8 @@ export function releaseMessages(
 ): ClientMessage[] {
   const c = toActions(control);
   if (c.latch) return [];
+  // @req FR-1466: no release list; a flash held before the mute still ends.
+  if (control.muted) return batchedEnd(c, show);
   return [
     ...endFlashes(c, show, c.press ?? []),
     ...listMessages(c, show, lasting(c.release ?? []), hasActions(control)),
@@ -523,7 +550,7 @@ export function batched(messages: ClientMessage[]): ClientMessage[] {
 }
 
 /** What an action asks of the pages of this device, if anything. */
-// @req FR-1062, FR-1271
+// @req FR-1062, FR-1271, FR-1553
 function pageRequestOf(action: Action): PageRequest[] {
   switch (action.type) {
     case "GoToPage":
@@ -561,11 +588,13 @@ export function operateButton(
   down: boolean,
   send: (message: ClientMessage) => void,
 ): void {
-  const pages = pagesOf(control, show, down);
+  // @req FR-1466
+  const pages = control.muted ? [] : pagesOf(control, show, down);
   const messages = down
     ? pressMessages(control, show, selection)
     : releaseMessages(control, show, selection);
   for (const message of batched(messages)) send(message);
+  slotNotices(messages, show);
   pages.forEach(requestPage);
 }
 
@@ -702,7 +731,7 @@ export function travelOf(control: Control): number {
  * channels take the level as 0 to 255. Speed and Size send only their
  * position, which the server applies to the effect instances (FR-916).
  */
-// @req FR-401, FR-402, FR-410, FR-412, FR-1223
+// @req FR-1228, FR-1237, FR-410, FR-412, FR-1223
 export function levelMessages(
   control: Control,
   show: State,
@@ -821,13 +850,13 @@ function hasNewFixtureTargets(control: Control): boolean {
 }
 
 /** The message that makes the server keep the position of a fader or knob for every device (FR-401, FR-009). */
-// @req FR-401, FR-009
+// @req FR-1228, FR-009
 export function positionMessage(control: Control, level: number): ClientMessage {
   return { type: "SetControlLevel", control: control.name, level };
 }
 
 /** The last position of a fader or knob that any device moved, if the server has it. */
-// @req FR-401, FR-009
+// @req FR-1228, FR-009
 export function rememberedLevel(control: Control, show: State): number | undefined {
   // The faders of a channel share its value, not their own positions (FR-722).
   if (behaviourOf(control) === "ChannelValue") return undefined;
@@ -866,7 +895,7 @@ export function derivedLevel(
   if (show.recalled_controls?.includes(control.name)) return undefined;
   // A Level fader drives the group master of its groups (Q-302), so the
   // intensity of their fixtures does not tell where it stands.
-  // @req FR-401, FR-541, FR-009
+  // @req FR-1228, FR-541, FR-009
   const group = behaviour === "Level" ? onlyGroups(control) : undefined;
   if (group !== undefined) {
     const plain = !control.shape && sendOf(control, group) === 100;
@@ -912,7 +941,7 @@ const ATTRIBUTE_ORDER: Attribute[] = [
 ];
 
 /** The attributes a knob offers (FR-402); hue waits for the attribute model (Q-303). */
-// @req FR-402, FR-708, FR-709
+// @req FR-1237, FR-708, FR-709
 const KNOB_ATTRIBUTES: Attribute[] = ["Zoom", "Focus", "Iris", "GoboRotation", "PrismRotation"];
 
 /**
@@ -1134,7 +1163,7 @@ export function pickerParts(control: Control): MixerChannel[] {
   return mixerChannels(control.mixer ?? "Rgb").slice(3);
 }
 
-const OUTPUT_OF: Record<MixerChannel, RowOutput> = {
+export const OUTPUT_OF: Record<MixerChannel, RowOutput> = {
   Red: "Red",
   Green: "Green",
   Blue: "Blue",
@@ -1214,6 +1243,8 @@ export function rowPressMessages(
   selection: number[],
   colour: string,
 ): ClientMessage[] {
+  // @req FR-1466
+  if (control.muted) return [];
   const fixtures = fixturesOf(control, show, selection);
   if (control.colours) {
     const own = control.colours.find((c) => c.name === colour);

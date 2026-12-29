@@ -7,6 +7,8 @@
   import type { State } from "../protocol/State";
   import {
     changedOutside,
+    leaveSceneMessage,
+    NO_SCENE,
     recallSceneMessage,
     samePart,
     saveAsNewMessage,
@@ -39,7 +41,8 @@
 
   function recall(event: Event) {
     const name = (event.target as HTMLSelectElement).value;
-    if (name) send(recallSceneMessage(name));
+    // @req FR-1419
+    send(name ? recallSceneMessage(name) : leaveSceneMessage());
   }
 
   function save() {
@@ -52,9 +55,7 @@
 <div class={["sceneblock", { compact: !editable }]} role="group" aria-label="Scene">
   <span class="cap">Scene</span>
   <select value={show.current_scene ?? ""} onchange={recall} aria-label="Recall scene">
-    {#if show.current_scene === undefined}
-      <option value="">none</option>
-    {/if}
+    <option value="">{NO_SCENE}</option>
     {#each show.scenes as s (s.name)}
       <option value={s.name}>{s.name}</option>
     {/each}
