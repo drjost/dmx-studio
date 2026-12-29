@@ -1433,6 +1433,7 @@
 |<<FR-525,FR-525>> |Edit scenes in a Scenes panel opened from Live |implemented |<<NEED-003,NEED-003>> |<<US-178,US-178>> |<<ADR-0063,ADR-0063>> |`+client/tests/session.test.ts+` |`+client/src/lib/session.ts+` +
 `+client/src/screens/LiveScreen.svelte+`
 |<<FR-526,FR-526>> |Projects and Settings from the show name |implemented |<<NEED-016,NEED-016>>, <<NEED-031,NEED-031>> |<<US-104,US-104>>, <<US-108,US-108>> |<<ADR-0063,ADR-0063>> |<<TC-092,TC-092>> +
+`+client/tests/phone-settings.test.ts+` +
 `+client/tests/phone.test.ts+` +
 `+client/tests/shell.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/lib/shell.ts+` +
@@ -2207,7 +2208,8 @@
 `+client/src/components/FlowSourceRows.svelte+` +
 `+client/src/lib/channelsview.ts+` +
 `+client/src/lib/flowfixture.ts+`
-|<<FR-1017,FR-1017>> |Signal flow of a fixture: choose the mix rule of a channel |implemented |<<NEED-044,NEED-044>>, <<NEED-078,NEED-078>> |<<US-635,US-635>> (obsolete), <<US-636,US-636>>, <<US-640,US-640>> |– |`+client/tests/flowbyfixture.test.ts+` |`+client/src/components/FlowChannelCard.svelte+` +
+|<<FR-1017,FR-1017>> |Signal flow of a fixture: choose the mix rule of a channel |implemented |<<NEED-044,NEED-044>>, <<NEED-078,NEED-078>> |<<US-635,US-635>> (obsolete), <<US-636,US-636>>, <<US-640,US-640>> |– |`+client/tests/flowbyfixture.test.ts+` +
+`+client/tests/phone-settings.test.ts+` |`+client/src/components/FlowChannelCard.svelte+` +
 `+client/src/lib/flowfixture.ts+` +
 `+client/src/screens/SettingsScreen.svelte+`
 |<<FR-1018,FR-1018>> |Fold a channel to the source that counts |implemented |<<NEED-044,NEED-044>> |<<US-637,US-637>> |– |`+client/tests/flowbyfixture.test.ts+` |`+client/src/components/FlowChannelCard.svelte+` +
@@ -2998,7 +3000,8 @@
 |<<FR-1414,FR-1414>> |A new show starts with the Standard palette |implemented |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-803,US-803>> |– |`+server/tests/it/standard_palette.rs+` |`+server/src/projects.rs+` +
 `+server/src/store.rs+`
 |<<FR-1415,FR-1415>> |Add the Standard palette to a show |obsolete |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |– |– |– |–
-|<<FR-1416,FR-1416>> |Master icon in the top bar of the master device |implemented |<<NEED-023,NEED-023>> |<<US-804,US-804>> |– |`+client/tests/state-slot.test.ts+` |`+client/src/App.svelte+` +
+|<<FR-1416,FR-1416>> |Master icon in the top bar of the master device |implemented |<<NEED-023,NEED-023>> |<<US-804,US-804>> |– |`+client/tests/phone-settings.test.ts+` +
+`+client/tests/state-slot.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/components/MasterMark.svelte+` +
 `+client/src/screens/SettingsScreen.svelte+`
 |<<FR-1417,FR-1417>> |Master icon in the phone header |implemented |<<NEED-002,NEED-002>>, <<NEED-023,NEED-023>> |<<US-804,US-804>> |– |`+client/tests/state-slot.test.ts+` |`+client/src/App.svelte+` +
@@ -3150,7 +3153,8 @@
 |<<FR-1479,FR-1479>> |Help texts of Signal flow |implemented |<<NEED-002,NEED-002>>, <<NEED-044,NEED-044>> |<<US-830,US-830>> |– |`+client/tests/ui-terms.test.ts+` |`+client/src/lib/flowboard.ts+`
 |<<FR-1480,FR-1480>> |The Connections warning names the mix rule of the channel |implemented |<<NEED-048,NEED-048>>, <<NEED-078,NEED-078>> |<<US-830,US-830>> |– |`+client/tests/signalflow-connections.test.ts+` +
 `+client/tests/ui-terms.test.ts+` |`+client/src/lib/linking.ts+`
-|<<FR-1481,FR-1481>> |A universe without a node points to Universe settings |implemented |<<NEED-002,NEED-002>>, <<NEED-024,NEED-024>> |<<US-830,US-830>> |– |`+client/tests/ui-terms.test.ts+` |`+client/src/screens/SettingsScreen.svelte+` +
+|<<FR-1481,FR-1481>> |A universe without a node points to Universe settings |implemented |<<NEED-002,NEED-002>>, <<NEED-024,NEED-024>> |<<US-830,US-830>> |– |`+client/tests/phone-settings.test.ts+` +
+`+client/tests/ui-terms.test.ts+` |`+client/src/screens/SettingsScreen.svelte+` +
 `+client/src/screens/setup/AddressView.svelte+`
 |<<FR-1482,FR-1482>> |One colour per meaning |implemented |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |`+client/tests/colours.test.ts+` +
 `+client/tests/phone.test.ts+` |`+client/src/Masters.svelte+` +
