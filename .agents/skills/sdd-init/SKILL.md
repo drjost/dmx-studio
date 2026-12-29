@@ -3,30 +3,17 @@ name: sdd-init
 description: Use when starting a project or choosing a language profile.
 ---
 
-# Initialise the project
+# Initialise a new project
 
-Progress:
-- [ ] 1. Ask, in one message, only what is missing: project name, one-sentence
-      purpose, language profile (`python tools/sdd_profile.py list`), changes
-      to the default quality targets.
-- [ ] 2. Fill *Project* and *Quality targets* in `docs/constitution.adoc`.
-      Keep the inherited `.sdd/template-version` unchanged.
-      Keep the principles unless the person asks to change them.
-- [ ] 3. Apply the profile:
-      `python tools/sdd_profile.py apply <profile>`, then `run setup`.
-- [ ] 4. Offer to rename the placeholder package (`app` / `App`) to the project name.
-- [ ] 5. Record the profile choice with `sdd-decision`.
-- [ ] 5a. Remove template entries and release sections from
-      `CHANGELOG.adoc` (keep *Unreleased*), set the version in the profile's build file to
-      `0.1.0`, and replace `@drjost` in `.github/CODEOWNERS` with the
-      project's owners.
-
-## Finish
-
-Run `python tools/sdd_check.py --code` once including the smoke test and report as in AGENTS.md *Finish*. Usual next step:
-`sdd-stakeholders`. Ask the person to confirm the profile ADR.
-
-## Gotchas
-
-- `apply` never overwrites existing files; it prints `keep` for them.
-- The profile choice is stored in `.sdd/profile`; commit it, CI reads it.
+1. Ask together for missing project name, purpose, profile, owners and
+   changes to quality targets. List profiles with `python tools/sdd_profile.py list`.
+2. Run `python tools/sdd_init.py <profile> --name "..." --purpose "..."`.
+   Repeat `--owner @user` or `--owner @org/team` for confirmed owners only.
+   If a file differs, preserve it and resolve the conflict before retrying.
+   Existing projects use the upstream migration guide, never a fresh init.
+3. Review quality targets and license with the person. Retain original
+   notices. Offer to rename the placeholder package. Run
+   `python tools/sdd_profile.py run setup` and follow AGENTS.md Finish
+   including the smoke test. Commit setup separately.
+4. Continue with `sdd-stakeholders`. Record material project decisions via
+   `sdd-decision` when made. Never approve a choice or seed project items.

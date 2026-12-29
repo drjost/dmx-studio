@@ -102,7 +102,7 @@ def steps(ci: bool, code: bool, strict: bool) -> list[tuple[str, list[str]]]:
 
 def profile_steps() -> list[tuple[str, list[str]]]:
     if not (ROOT / ".sdd" / "profile").exists():
-        print("skip   lint/test: no language profile applied (python tools/sdd_profile.py apply NAME)")
+        print("skip   lint/test: no language profile applied (python tools/sdd_init.py --help)")
         return []
     return [(s, [sys.executable, "tools/sdd_profile.py", "run", s]) for s in ("lint", "test")]
 

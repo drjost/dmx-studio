@@ -5,8 +5,8 @@ description: Use to prepare version bumps, notes and releases.
 
 # Prepare a release
 
-The steps below apply to project releases and leave `.sdd/template-version`
-intact; it changes only when a template release is ported (`CONTRIBUTING.adoc`).
+For project releases keep `.sdd/template-version` unchanged. It changes only
+when a template release is ported (`CONTRIBUTING.adoc`).
 
 1. Run `python tools/sdd_check.py --done --code`: every implemented story and
    requirement must meet the definition of done. Do not release otherwise;

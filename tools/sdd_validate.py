@@ -9,7 +9,7 @@ Checks the *quality* of the specification, where sdd_trace.py checks its
            form and acceptance criteria, open questions blocking approval,
            a person named in 'Approved by' / ADR decision-makers,
            AsciiDoc anchors, and every cross reference pointing to an anchor
-  template template baseline in .sdd/template-version
+  template baseline version and empty starting state (explicit check or upstream only)
   skills   agent skills against the Agent Skills specification (agentskills.io),
            token budgets, a model tier for every skill and role
   render   AsciiDoc build of docs/index.adoc with warnings as errors
@@ -364,6 +364,14 @@ def main(argv: list[str] | None = None) -> int:
 
         try:
             release.template_version(root)
+            upstream = (root / ".sdd/template").is_dir() and not (root / ".sdd/profile").exists()
+            if a.checks or upstream:
+                import sdd_init as init
+
+                for problem in init.empty_errors(root):
+                    rep.error("template", problem)
+                if (root / init.BUNDLE).is_dir():
+                    init.verify(root)
         except (OSError, ValueError) as exc:
             rep.error(str(release.TEMPLATE_VERSION), str(exc))
     if "skills" in checks:
