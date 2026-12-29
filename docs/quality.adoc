@@ -1,0 +1,176 @@
+= Model selection and quality checks
+:toc:
+
+== Configure a project
+
+Set `profile` in `[model_policy]` in `.sdd/workflow.toml`. A missing profile
+defaults to `balanced`. This is independent of the language profile and
+the requirement's process. Select the profile before handing out work.
+
+[cols="3,1,1,1",options="header"]
+|===
+|Skill or task |Economy |Balanced |Quality
+|Init, verify, status |Light |Standard |Strong
+|Stories, release |Standard |Standard |Strong
+|Independent tests |Standard |Strong |Strong
+|Isolated implementation or bug fix |Light |Standard |Strong
+|Other implementation or bug fix |Standard |Standard |Strong
+|Critical or extended work, orchestration, review, stakeholders, requirements, clarification, changes, risk, architecture and decisions |Strong |Strong |Strong
+|===
+
+These are floors. A configured skill may raise them. Scripted checks run
+identically in every profile. After changing settings, run and commit the
+updated adapters with the configuration.
+
+[source,bash]
+----
+python tools/sdd_skills.py models
+python tools/sdd_skills.py sync
+python tools/sdd_validate.py skills
+python tools/sdd_skills.py check
+----
+
+Model names for Claude, Codex, Copilot and Gemini are editable suggestions.
+Check client support, account permissions and data handling before use.
+The CLI resolves names offline. Pass the actual model inventory via repeated
+`--available` options when the client exposes it. An unknown tool or missing
+choice stops selection. Use an authorised equivalent or higher model and
+record the substitution. Never silently downgrade or send data elsewhere.
+Dynamic clients pass the result at invocation. Static Claude and Copilot
+role files are fallbacks. For example, an implementer defaults to Standard
+even in Economy until isolation is established. Switch sessions if needed.
+Clients without independent agents need separate sessions or a human tester
+and reviewer. Never claim independence from a second prompt in the same context.
+
+== From failing test to review
+
+. The Strong orchestrator chooses the process and records the risk reason.
+Use `critical` for trust boundaries, personal data, security, concurrency,
+migration, performance constraints, public API changes, multiple components,
+intermittent bugs or a failed prior fix. Extended requirements force Strong.
+. The independent tester covers all acceptance criteria and failure paths.
+Run the tests and retain the failing test names and reason. Confirm the
+existing suite passes. Missing infrastructure does not count as a red test.
+A manual-only case needs recorded before/after evidence and excludes Light.
+. Obtain explicit approvals. Commit the setup, approved spec and tests before
+coding. Keep the baseline SHA in the hand-off. For a regression include the
+new failing test. Check readiness for the whole story or standalone requirement.
+. Use `isolated` only for a single well-defined local change with complete
+automated coverage, settled design, existing interfaces, no new dependencies
+and low risk. A local bug must have a known reproducible cause. Existing
+business logic normally requires Standard. Supply `--red` only after DOR-5
+is confirmed. It is an attestation, not automatic detection.
+
+[source,bash]
+----
+python tools/sdd_quality.py select sdd-tests codex --id US-001
+python tools/sdd_check.py --ready US-001
+python tools/sdd_quality.py select sdd-implement claude --id US-001 --red --risk isolated
+----
+
+Pass `--baseline <tester-sha>` on every retry within the implementation phase.
+If review reopens a closed phase, first verify the original guarded commit
+and the intervening status edits independently. Confirm the failure on the
+reviewed revision. Use that clean hand-off as the new baseline and preserve
+the earlier evidence and attempt history. Count failed attempts from zero.
+Pass `--failures 1` for one retry at the same tier, then `--failures 2` to
+escalate. After one retry at Strong, stop for a person. Blocking review
+findings require `--blocking` and an immediate Strong assignment. Reset
+the counter on that escalation and retain Strong. Route spec or test gaps
+back to their owners. A corrected baseline requires fresh evidence and review.
+
+[source,bash]
+----
+python tools/sdd_check.py --code
+python tools/sdd_quality.py guard <tester-baseline-sha>
+----
+
+The implementer may edit production files and add unit test sources in
+`<test-root>/unit/`. The generated matrix must match. Existing tests,
+acceptance tests, spec, ADRs, profiles, thresholds, tools and workflows
+are outside this scope. Commit production changes separately. The
+orchestrator rechecks the guard on the clean implementation commit before
+updating statuses, changelog and generated files in a separate commit.
+Run the final spec checks and batched done checks. Reuse passing lint and
+test results only for unchanged inputs. Check all applicable security and
+coverage jobs before merge.
+
+PR CI runs `guard <base> --commits` on non-merge commits after a language
+profile has been installed. It flags production edits combined with
+protected paths. CI validates the final generated matrix separately.
+Keep commits distinct until review. The path guard cannot identify authors,
+prove test quality, or detect weakening in a separate commit. Review the
+whole diff, including configuration, ignored files and merge resolutions.
+Use protected branches, required checks and independent owners for enforcement.
+
+Have a fresh Strong reviewer check the requirements, tests, diff and
+evidence before reading the implementer's rationale. Prefer a different
+model family where available. Record the actual reviewer, model, reviewed
+SHA and findings. Recheck changes after review. Block on unresolved blocking
+findings or absent independent evidence. A person approves the merge.
+
+== Optional local measurements
+
+Record one outcome per requirement per delivery, including blocked work.
+Use a unique run key and the original profile. Repeat `--attempt` in order
+with actual implementation tiers and model names. Include all effort
+(planning, tests, retries and review) in tokens and USD. Split shared costs
+once across requirements. Omit unknown values. Count findings across all
+reviews in order of blocking, should fix and nit. Only mark an outcome
+accepted after independent review and human acceptance.
+
+[source,bash]
+----
+python tools/sdd_quality.py record feature42-FR001 FR-001 accepted --attempt standard=sonnet --attempt strong=opus --findings 1 1 0 --tokens 9800 --usd 0.19
+python tools/sdd_quality.py regression feature42-FR001
+python tools/sdd_quality.py report
+----
+
+The numbers are illustrative. Record each later confirmed regression once
+against the original run. Local JSON files in `.sdd/metrics/` are ignored by
+Git. No network calls, prompt content, user names or automated approvals
+are involved. Keep a single writer per run. Retain the directory separately
+if the working copy is ephemeral.
+
+The JSON report groups by starting profile, tier and model. This charges
+escalation overhead to the original choice. First-pass rate counts accepted
+runs with one attempt divided by all recorded runs. Rework counts attempts
+after the first. Escalation rate counts runs with a tier increase divided
+by all runs. USD per accepted requirement includes blocked effort in the
+numerator. Missing usage makes the corresponding aggregate null. Compare
+similar risk mixes and observation windows before changing policy.
+
+== Token measurements
+
+If the platform reports usage per skill, save the counters for one
+requirement as a JSON list outside version control. Include every call
+and retry exactly once. Use a separate row for each skill or call.
+For example, save this as `.sdd/usage.json` in a local test project.
+
+[source,json]
+----
+[
+  {"skill":"sdd-tests","input":800,"output":200,"cached":400,"tool":140,"rework":0,"peak":920,"window":8192},
+  {"skill":"sdd-implement","input":1400,"output":600,"cached":350,"tool":100,"rework":280,"peak":1650,"window":8192}
+]
+----
+
+[source,bash]
+----
+python tools/sdd_quality.py record run42 FR-001 accepted --attempt standard=sonnet --usage-file .sdd/usage.json
+python tools/sdd_quality.py report
+----
+
+Only `skill`, `input` and `output` are mandatory per entry. Total tokens
+are input (including cached tokens) plus output. Cached input, tool
+output and rework are diagnostic counters and never added to that sum.
+Count rework across retries. Supply peak context size and model window
+together. The report shows the largest observed peak/window fraction.
+Omit unavailable counters. Optional sums with incomplete entries are null.
+
+`usage.runs` counts runs with a breakdown. Per-skill figures cover only
+those runs. `tokens_per_accepted` includes the effort of blocked runs
+and is null when any measured total is missing or none was accepted.
+Use exactly one of `--usage-file`, `--tokens` (provider total) or
+`--estimated-tokens` (local estimate), or omit all three. Estimates have
+their own count and sum. Only supply counters, never transcripts.

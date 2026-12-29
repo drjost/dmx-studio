@@ -25,3 +25,7 @@ dist/
 
 # Show file of a local server (ADR-0026)
 dmx-studio-show.db*
+
+# Optional local quality measurements
+.sdd/metrics/
+.sdd/usage.json
