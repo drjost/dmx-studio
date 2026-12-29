@@ -10,7 +10,6 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 === Added
 
 * Link rows fit the 340 px right panel on one line, keep system names whole, shorten operator names with a tooltip, and show compact icon actions and send amounts (US-873: FR-1530).
-
 * Live: a knob is turned by pressing it and moving up or down (the full travel over 200 pixels, a tenth with Shift), with mouse or finger; the fader below the dial is gone, and arrows, Page Up and Down, Home and End still change it (US-707: FR-1287, FR-1288, FR-1289, FR-1290).
 * Live (tablet and computer): Scenes, Palettes and Position open as one right panel, as wide as the Properties panel of Setup and with its head (title, subtitle, Close); Apply and Edit of Palettes stand below the head. In edit mode the page and control properties are the same panel, one at a time (US-702: FR-1267, FR-1268; ADR-0137).
 * Scenes keep the outputs of XY pads and colour mixers and the white, amber and UV sliders of colour pickers that have link rows; a recall fades them over the scene fade, a crossfader moves them and every device shows them (US-870: FR-1520, FR-1521).
@@ -98,8 +97,6 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 * Device chains, the expression device and the earlier animations (also scene animations, script clips and their controls) are gone, replaced by effects; an older project file still loads and names what was left out (FR-225, FR-814, FR-837; FR-016 to FR-020, FR-043, FR-053, FR-100 to FR-104, FR-108, FR-109, FR-113, FR-115, FR-118, FR-119, FR-141, FR-142, FR-144, FR-146 to FR-149, FR-228, FR-442, FR-457, FR-460 to FR-499, FR-524, FR-546 to FR-551, FR-554, NFR-053 to NFR-055 are obsolete).
 
 === Added
-
-* Link rows fit the 340 px right panel on one line, keep system names whole, shorten operator names with a tooltip, and show compact icon actions and send amounts (US-873: FR-1530).
 
 * Speed and Size faders and knobs drive the running effect instances among their targets: Speed from 0 to 200 % on top of the speed master without a restart, Size the share with which the outputs count (US-610: FR-916).
 * Effects warn next to an instance, in its dialog, on its phone card and under the test preview when an intensity or colour output flashes more than 3 times per second; a damaged effect definition of a project or the library is refused alone with a message that names it, and the rest loads (US-606, US-607: FR-838, NFR-072).

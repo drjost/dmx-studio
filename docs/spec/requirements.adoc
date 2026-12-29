@@ -12835,6 +12835,8 @@ with a boot partition, the system shall write the current password to the
 file `dmx-studio-hotspot.txt` on the boot partition, readable from the SD
 card on any computer.
 
+To be replaced by:: FR-1550 (the password stays in the data folder; nothing is written to the boot partition, which needs root on a Pi); dropped by drjost, 2026-12-28 (Q-830), so this becomes obsolete in the first commit that removes the write to the boot partition and its @req markers
+
 == Decisions of 2026-12-28 on the Live right panel: compact link rows
 
 drjost's decision on PR #167 (in chat with the coordinator, 2026-12-28):
@@ -12864,7 +12866,6 @@ the tooltip. The head of a target (name, type, Remove) stays on one line
 the same way. Refines FR-1220, FR-1227 and FR-1267.
 
 Source:: drjost, 2026-12-28 (PR #167: "Compact rows, removals OK", in chat with the coordinator); Q-810
-To be replaced by:: FR-1550 (the password stays in the data folder; nothing is written to the boot partition, which needs root on a Pi); dropped by drjost, 2026-12-28 (Q-830), so this becomes obsolete in the first commit that removes the write to the boot partition and its @req markers
 
 [#FR-1400]
 === FR-1400: Output in percent with the DMX value below in By fixture
