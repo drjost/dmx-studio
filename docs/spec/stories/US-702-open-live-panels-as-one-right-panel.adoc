@@ -1,6 +1,6 @@
 [#US-702]
 = US-702: Open Scenes, Palettes and Position as one right panel
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1267>>, <<FR-1268>>
 
 As a lighting operator, I want Scenes, Palettes and Position to open the same
