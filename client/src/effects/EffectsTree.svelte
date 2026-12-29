@@ -295,7 +295,7 @@
     padding: 1px 5px;
     border-radius: 4px;
     background: var(--warn);
-    color: #000;
+    color: var(--warn-ink);
     font-size: 11px;
     font-weight: 800;
   }

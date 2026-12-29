@@ -3,13 +3,13 @@
   let { name, muted, onclick }: { name: string; muted: boolean; onclick: () => void } = $props();
 </script>
 
-<!-- @req FR-1281, FR-1282, FR-1283, FR-1284 -->
+<!-- @req FR-1281, FR-1282, FR-1283, FR-1284, FR-1478 -->
 <button
   type="button"
   class={["mute", { on: muted }]}
   aria-label={`Mute ${name}`}
   aria-pressed={muted}
-  title={muted ? "Muted: press to unmute" : "Mute"}
+  title={muted ? "Muted: press to unmute" : "Mute this source: it leaves the mix"}
   {onclick}
 >
   M
@@ -35,7 +35,7 @@
   button.on {
     border-color: var(--warn);
     background: var(--warn);
-    color: #000;
+    color: var(--warn-ink);
   }
   /* @req NFR-020: a finger reaches beyond the small button. */
   @media (pointer: coarse) {

@@ -3142,7 +3142,11 @@
 |<<FR-1475,FR-1475>> |Project, not show |implemented |<<NEED-002,NEED-002>>, <<NEED-031,NEED-031>> |<<US-830,US-830>> |– |`+client/tests/ui-terms.test.ts+` |`+client/src/App.svelte+`
 |<<FR-1476,FR-1476>> |A control without a target says "No target" |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-830,US-830>> |– |`+client/tests/ui-terms.test.ts+` |`+client/src/lib/livecard.ts+`
 |<<FR-1477,FR-1477>> |The modes Use and Edit of Palettes |implemented |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-830,US-830>> |– |`+client/tests/ui-terms.test.ts+` |`+client/src/Palettes.svelte+`
-|<<FR-1478,FR-1478>> |Tooltips of mute and solo |implemented |<<NEED-002,NEED-002>>, <<NEED-045,NEED-045>> |<<US-830,US-830>> |– |`+client/tests/ui-terms.test.ts+` |`+client/src/app.css+`
+|<<FR-1478,FR-1478>> |Tooltips of mute and solo |implemented |<<NEED-002,NEED-002>>, <<NEED-045,NEED-045>> |<<US-830,US-830>> |– |`+client/tests/livecards.test.ts+` +
+`+client/tests/source-mute.test.ts+` +
+`+client/tests/ui-terms.test.ts+` |`+client/src/app.css+` +
+`+client/src/components/LiveCard.svelte+` +
+`+client/src/components/MuteButton.svelte+`
 |<<FR-1479,FR-1479>> |Help texts of Signal flow |implemented |<<NEED-002,NEED-002>>, <<NEED-044,NEED-044>> |<<US-830,US-830>> |– |`+client/tests/ui-terms.test.ts+` |`+client/src/lib/flowboard.ts+`
 |<<FR-1480,FR-1480>> |The Connections warning names the mix rule of the channel |implemented |<<NEED-048,NEED-048>>, <<NEED-078,NEED-078>> |<<US-830,US-830>> |– |`+client/tests/signalflow-connections.test.ts+` +
 `+client/tests/ui-terms.test.ts+` |`+client/src/lib/linking.ts+`
@@ -3882,5 +3886,5 @@
 |<<Q-834,Q-834>> |May the operator set "dmx-studio" as hotspot password again? |answered |<<FR-1551,FR-1551>> |<<FR-1551,FR-1551>> |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-840,Q-840>> |Which user runs the server in the container? |answered |<<FR-1572,FR-1572>>, <<ADR-0180,ADR-0180>> |<<FR-1572,FR-1572>> |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-841,Q-841>> |Does the GitHub release wait for the container image? |answered |<<FR-1570,FR-1570>>, <<FR-1579,FR-1579>>, <<ADR-0180,ADR-0180>> |<<FR-1570,FR-1570>> |drjost, 2026-12-28 (in chat with the coordinator)
-|<<Q-842,Q-842>> |Which other views show the DMX value under the percent? |open |<<Q-700,Q-700>> |– |–
+|<<Q-842,Q-842>> |Which other views show the DMX value under the percent? |open |<<FR-1560,FR-1560>>, <<Q-700,Q-700>> |– |–
 |===

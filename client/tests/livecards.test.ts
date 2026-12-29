@@ -409,6 +409,18 @@ describe("mute", () => {
     expect(m.parentElement?.title).toBe(m.title);
   });
 
+  // @req US-830, FR-1478
+  it("tells a source mute apart by its tooltip", () => {
+    card(fader());
+    expect(must(muteButton()).title).toBe("Mute this source: it leaves the mix");
+  });
+
+  // @req US-830, FR-1478
+  it("says how to unmute a muted source", () => {
+    card(fader({ muted: true }));
+    expect(must(muteButton()).title).toBe("Muted: press to unmute");
+  });
+
   // @req US-810, FR-1466, FR-1432
   it("mutes a button from its M", () => {
     card(button());

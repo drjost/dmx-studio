@@ -218,7 +218,7 @@ describe("mute in the Signal flow", () => {
     expect(sent).toContainEqual({ type: "SetControlMute", control: "Fader 1", on: false });
   });
 
-  // @req US-705, FR-1281
+  // @req US-705, FR-1281, FR-1478
   it("offers the toggle on the source rows of the phone", () => {
     mounted = mount(FlowPhoneChannel, {
       target: document.body,
@@ -232,6 +232,7 @@ describe("mute in the Signal flow", () => {
       } as never,
     });
     flushSync();
+    expect(button("Mute Fader 9").title).toBe("Mute this source: it leaves the mix");
     click("Mute Fader 9");
     expect(sent).toContainEqual({ type: "SetControlMute", control: "Fader 9", on: true });
   });
