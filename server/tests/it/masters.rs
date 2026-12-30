@@ -14,15 +14,15 @@ use common::fixture_type;
 use dmx_studio::effects::{BuiltIn, EffectInput, EffectInstance, LaneType, StepKind};
 use dmx_studio::engine::{
     self, Attribute, ChannelDetail, Command, Engine, EngineHandle, FixtureId, FlowChannel,
-    FlowQuery, Mode, Percent, Quantise, Running, State,
+    FlowQuery, Master, MasterInput, MasterTarget, Mode, Percent, Quantise, Running, State,
 };
 use dmx_studio::layouts::{
-    COLUMNS, Control, ControlKind, Layout, Link, LinkRow, Page, ROWS, RowDrive,
+    Control, ControlKind, Layout, Link, LinkRow, Page, RowDrive, COLUMNS, ROWS,
 };
 use dmx_studio::output::Output;
 use dmx_studio::projects::{self, Project};
 use dmx_studio::web::ClientMessage;
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 
 const INTENSITY: Attribute = Attribute::Intensity;
 const RED: Attribute = Attribute::Red;
@@ -150,6 +150,16 @@ fn only(id: FixtureId) -> Value {
     json!({"type": "Fixture", "fixture": id})
 }
 
+fn control_master(name: &str, target: MasterTarget) -> Master {
+    Master {
+        input: MasterInput::Control {
+            control: name.into(),
+        },
+        target,
+        attribute: INTENSITY,
+    }
+}
+
 fn master(input: Value, target: Value, attribute: Attribute) -> Value {
     json!({"input": input, "target": target, "attribute": attribute})
 }
@@ -241,7 +251,7 @@ impl Desk {
     fn assert_masters(&self, expected: &[Value]) {
         let deadline = Instant::now() + Duration::from_secs(2);
         loop {
-            let current = masters_of(&*self.handle.state().borrow().clone());
+            let current = masters_of(&self.handle.state().borrow().clone());
             if current.len() == expected.len() && expected.iter().all(|m| current.contains(m)) {
                 return;
             }
@@ -317,6 +327,8 @@ fn two_masters_and_the_grand_master_multiply_in_series() {
         .as_array()
         .unwrap()
         .iter()
+        // FR-541's group master remains in this unit and has its own GroupMaster entry.
+        .filter(|m| m["kind"] != "GroupMaster")
         .map(|m| m["kind"].clone())
         .collect();
     assert_eq!(kinds, ["Input", "Input", "GrandMaster"]);
@@ -948,7 +960,6 @@ fn a_master_multiplies_all_bytes_of_a_16_bit_channel() {
                 ..ChannelDetail::default()
             },
         ],
-        ..Mode::default()
     }];
     let id = engine
         .add_fixture("Fine", &fine, "Standard", 1, 201)
@@ -962,4 +973,261 @@ fn a_master_multiplies_all_bytes_of_a_16_bit_channel() {
     let dmx = desk.channel(id, INTENSITY).dmx;
     let value = u16::from_be_bytes([dmx[0], dmx[1]]);
     assert!(value.abs_diff(32768) <= 1, "{dmx:?}");
+}
+
+// @req US-895, FR-1602
+#[test]
+fn a_recalled_master_fader_dims_at_the_position_shown_during_its_fade() {
+    let (mut engine, ids) = rig();
+    let id = ids[0];
+    let start = Instant::now();
+    engine.set_control_level("Front dim", 100.0);
+    let scene = engine.save_scene_as_new(start).unwrap();
+    engine
+        .set_scene_fade(&scene, Duration::from_secs(2))
+        .unwrap();
+    engine.set_control_level("Front dim", 0.0);
+    engine
+        .add_master(control_master(
+            "Front dim",
+            MasterTarget::Fixture { fixture: id },
+        ))
+        .unwrap();
+
+    engine.recall_scene(&scene, start).unwrap();
+    for (elapsed, shown, expected) in [(0, 0.0, 0), (1, 50.0, 102), (2, 100.0, 204)] {
+        let now = start + Duration::from_secs(elapsed);
+        engine.tick(now);
+        let actual = engine.frame_at(now).universe(1)[0];
+        assert_eq!(actual, expected, "at {elapsed}s, master shows {shown}%");
+    }
+}
+
+// @req US-894, FR-1597
+#[test]
+fn two_masters_round_the_eight_bit_product_only_once() {
+    let (mut engine, ids) = rig();
+    engine.set_by_hand(&[ids[0]], INTENSITY, Percent(5.0 * 100.0 / 255.0));
+    let desk = start(engine);
+    desk.level("Front dim", 50.0);
+    desk.level("All stage", 50.0);
+    desk.add(control("Front dim"), only(ids[0]), INTENSITY);
+    desk.add(control("All stage"), only(ids[0]), INTENSITY);
+
+    assert_eq!(desk.out(ids[0], INTENSITY), 1, "round(5 x .5 x .5)");
+}
+
+// @req US-894, FR-1597
+#[test]
+fn a_master_and_grand_master_round_the_eight_bit_product_only_once() {
+    let (mut engine, ids) = rig();
+    engine.set_by_hand(&[ids[0]], INTENSITY, Percent(5.0 * 100.0 / 255.0));
+    let desk = start(engine);
+    desk.level("Front dim", 50.0);
+    desk.add(control("Front dim"), only(ids[0]), INTENSITY);
+    desk.ok(json!({"type": "SetGrandMaster", "level": 50.0}));
+
+    assert_eq!(desk.out(ids[0], INTENSITY), 1, "round(5 x .5 x .5)");
+}
+
+// @req US-894, FR-1597
+#[test]
+fn two_masters_round_the_sixteen_bit_product_only_once() {
+    let (mut engine, _) = rig();
+    let mut fine = fixture_type("Fine rounding", &[]);
+    fine.modes = vec![Mode {
+        name: "Standard".into(),
+        channels: vec![INTENSITY, INTENSITY],
+        details: vec![
+            ChannelDetail::default(),
+            ChannelDetail {
+                fine_of: Some(0),
+                ..ChannelDetail::default()
+            },
+        ],
+    }];
+    let id = engine
+        .add_fixture("Fine rounding", &fine, "Standard", 1, 201)
+        .unwrap();
+    engine.set_by_hand(&[id], INTENSITY, Percent(101.0 * 100.0 / 65535.0));
+    let desk = start(engine);
+    desk.level("Front dim", 50.0);
+    desk.level("All stage", 50.0);
+    desk.add(control("Front dim"), only(id), INTENSITY);
+    desk.add(control("All stage"), only(id), INTENSITY);
+
+    let dmx = desk.channel(id, INTENSITY).dmx;
+    assert_eq!(
+        u16::from_be_bytes([dmx[0], dmx[1]]),
+        25,
+        "round(101 x .5 x .5): {dmx:?}"
+    );
+}
+
+// @req US-894, FR-1597
+#[test]
+fn a_master_and_grand_master_round_the_sixteen_bit_product_only_once() {
+    let (mut engine, _) = rig();
+    let mut fine = fixture_type("Fine rounding", &[]);
+    fine.modes = vec![Mode {
+        name: "Standard".into(),
+        channels: vec![INTENSITY, INTENSITY],
+        details: vec![
+            ChannelDetail::default(),
+            ChannelDetail {
+                fine_of: Some(0),
+                ..ChannelDetail::default()
+            },
+        ],
+    }];
+    let id = engine
+        .add_fixture("Fine rounding", &fine, "Standard", 1, 201)
+        .unwrap();
+    engine.set_by_hand(&[id], INTENSITY, Percent(101.0 * 100.0 / 65535.0));
+    let desk = start(engine);
+    desk.level("Front dim", 50.0);
+    desk.add(control("Front dim"), only(id), INTENSITY);
+    desk.ok(json!({"type": "SetGrandMaster", "level": 50.0}));
+
+    let dmx = desk.channel(id, INTENSITY).dmx;
+    assert_eq!(
+        u16::from_be_bytes([dmx[0], dmx[1]]),
+        25,
+        "round(101 x .5 x .5): {dmx:?}"
+    );
+}
+
+// @req US-894, FR-1596
+#[test]
+fn an_explicit_live_source_link_is_refused_without_changing_the_layout_or_master() {
+    let (desk, ids) = desk();
+    desk.front_dim_at_half();
+    let state = desk.published("layout", |s| !s.layouts.is_empty());
+    let mut linked = state.layouts[0].clone();
+    linked.pages[0].controls[0].rows = vec![intensity_row("Front PARs")];
+
+    let error = desk
+        .send(json!({"type": "SetLayout", "layout": linked}))
+        .unwrap_err();
+    assert!(!error.is_empty());
+    desk.assert_masters(&[master(control("Front dim"), front(), INTENSITY)]);
+    let after = desk.published("unchanged layout", |s| !s.layouts.is_empty());
+    assert_eq!(after.layouts[0], state.layouts[0]);
+    desk.assert_out(ids[0], INTENSITY, 40.0, "master still acts");
+}
+
+// @req US-894, FR-1596
+#[test]
+fn an_explicit_effect_output_target_is_refused_without_changing_the_instance() {
+    let (desk, ids) = with_beat();
+    desk.ok(json!({"type": "StartEffect", "name": "Beat"}));
+    desk.add(effect_output("Beat"), front(), INTENSITY);
+    let state = desk.published("instance", |s| !s.effects.instances.is_empty());
+    let mut changed = state.effects.instances[0].clone();
+    changed.targets.push(effect_group("Front PARs"));
+
+    let error = desk
+        .send(json!({"type": "SetEffectInstance", "instance": changed}))
+        .unwrap_err();
+    assert!(!error.is_empty());
+    desk.assert_masters(&[master(effect_output("Beat"), front(), INTENSITY)]);
+    let after = desk.published("unchanged instance", |s| !s.effects.instances.is_empty());
+    assert_eq!(after.effects.instances, state.effects.instances);
+    desk.assert_out(ids[0], INTENSITY, 56.0, "master still acts");
+}
+
+// @req US-894, FR-1596
+#[test]
+fn joining_a_group_excludes_its_source_input_from_masters_on_that_channel() {
+    let (desk, ids) = desk();
+    desk.level("Back dim", 50.0);
+    desk.add(control("Back dim"), front(), INTENSITY);
+    desk.add(control("Back dim"), only(ids[0]), INTENSITY);
+    desk.assert_out(ids[0], INTENSITY, 40.0, "before joining Back");
+
+    desk.ok(json!({"type": "SetGroupFixtures", "name": "Back",
+        "fixtures": [ids[8], ids[0]]}));
+
+    desk.assert_out(ids[0], INTENSITY, 80.0, "scene wins; source excludes its own master");
+    assert!(desk.inputs(ids[0], INTENSITY).is_empty());
+    assert!(desk
+        .channel(ids[0], INTENSITY)
+        .sources
+        .iter()
+        .any(|s| s.name == "Back dim"));
+    desk.assert_out(ids[1], INTENSITY, 40.0, "still a master elsewhere");
+    desk.ok(json!({"type": "SetGroupFixtures", "name": "Back", "fixtures": [ids[8]]}));
+    desk.assert_out(ids[0], INTENSITY, 40.0, "master returns when source goes");
+}
+
+// @req US-894, FR-1596
+#[test]
+fn rerouting_a_group_channel_makes_its_source_replace_its_master_until_the_route_goes() {
+    let (desk, ids) = desk();
+    let wash = ids[8];
+    desk.ok(json!({"type": "SetByHand", "fixtures": [wash],
+        "attribute": INTENSITY, "level": 80.0}));
+    desk.ok(json!({"type": "SetGroupChannelByHand", "group": "Back",
+        "channel": "Red", "level": 50.0}));
+    desk.add(group_fader("Back", "Red"), only(wash), INTENSITY);
+    desk.assert_out(wash, INTENSITY, 40.0, "master before reroute");
+
+    desk.ok(
+        json!({"type": "SetChannelRoute", "group": "Back", "channel": "Red",
+        "route": {"fixture": wash, "attribute": INTENSITY, "scale": 100.0, "invert": false}}),
+    );
+    desk.ok(json!({"type": "ReleaseByHand", "fixtures": [wash]}));
+
+    assert_eq!(
+        desk.out(wash, INTENSITY),
+        Percent(50.0).to_dmx(),
+        "the rerouted source sends 50%, without scaling itself"
+    );
+    assert!(desk.inputs(wash, INTENSITY).is_empty());
+    assert!(desk
+        .channel(wash, INTENSITY)
+        .sources
+        .iter()
+        .any(|s| s.name.contains("Red")));
+    desk.ok(json!({"type": "ResetGroupChannel", "group": "Back", "channel": "Red"}));
+    desk.ok(json!({"type": "SetByHand", "fixtures": [wash],
+        "attribute": INTENSITY, "level": 80.0}));
+    desk.assert_out(wash, INTENSITY, 40.0, "master after route reset");
+}
+
+// @req US-894, FR-1596
+#[test]
+fn another_output_of_the_same_effect_can_master_a_channel_it_sources() {
+    let (mut engine, ids) = rig();
+    engine
+        .set_effect_definition(definition(
+            "Two",
+            vec![
+                input("Source", LaneType::Dmx8, 178.5),
+                input("Dim", LaneType::Dmx8, 127.5),
+            ],
+            vec![],
+            &["Source", "Dim"],
+        ))
+        .unwrap();
+    engine
+        .set_effect_instance(EffectInstance {
+            name: "Two".into(),
+            definition: "Two".into(),
+            targets: vec![effect_group("Front PARs")],
+            channels: drives(&[("Source", INTENSITY)]),
+            ..EffectInstance::default()
+        })
+        .unwrap();
+    engine.start_effect("Two", Instant::now()).unwrap();
+    let desk = start(engine);
+
+    desk.add(
+        json!({"from": "Output", "instance": "Two", "output": "Dim"}),
+        only(ids[0]),
+        INTENSITY,
+    );
+
+    desk.assert_out(ids[0], INTENSITY, 40.0, "80% mix at 50% Dim");
+    assert_eq!(desk.inputs(ids[0], INTENSITY).len(), 1);
 }
