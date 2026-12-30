@@ -2,7 +2,7 @@
   // The shell (ADR-0063): the wide layout from 1024 px with the screens in the
   // top bar, the phone layout below with tabs, masters bar and More. Screens
   // are registered in `screens/index.ts`; their names live in `lib/shell.ts`.
-  import { onDestroy } from "svelte";
+  import { onDestroy, setContext } from "svelte";
   import MasterMark from "./components/MasterMark.svelte";
   import { NOTICE_MS, onNotice } from "./lib/notice";
   import type { State } from "./protocol/State";
@@ -34,7 +34,7 @@
   } from "./lib/phone";
   import { MidiRouter, resumeMidi } from "./lib/midi";
   import { SCREENS } from "./screens";
-  import type { ScreenContext } from "./screens/context";
+  import { WINDOW_LAYOUT, type ScreenContext, type WindowLayout } from "./screens/context";
   import type { ChannelsReport } from "./protocol/ChannelsReport";
   import type { EffectPreviewReport } from "./protocol/EffectPreviewReport";
   import type { FlowReport } from "./protocol/FlowReport";
@@ -243,6 +243,7 @@
 
   // @req FR-500, FR-501
   const layout = $derived(layoutFor(width));
+  setContext<WindowLayout>(WINDOW_LAYOUT, () => layout);
   const view: View = $derived(
     layout === "wide" ? wideView : (phoneMore ?? (phoneTab === "More" ? "Live" : phoneTab)),
   );

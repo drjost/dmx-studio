@@ -20,6 +20,11 @@ export type OpenView = (view: View, section?: string) => void;
 /** The context key under which Live offers its {@link OpenView}. */
 export const OPEN_VIEW = "dmx-studio.open-view";
 
+/** The layout of the window itself, also where a screen is drawn wide on a phone (FR-500). */
+export type WindowLayout = () => "phone" | "wide";
+/** The context key under which the shell offers its {@link WindowLayout}. */
+export const WINDOW_LAYOUT = "dmx-studio.window-layout";
+
 export interface ScreenContext {
   show: State;
   send: (message: ClientMessage) => void;
