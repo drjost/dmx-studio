@@ -342,7 +342,8 @@ describe("source labels", () => {
       sources: [
         { address: 1, kind: "Scene", name: "Look", group: null },
         { address: 2, kind: "ByHand", name: "", group: null },
-        { address: 3, kind: "Control", name: "", group: "Front" },
+        // What the server sends for a group fader (FR-1584).
+        { address: 3, kind: "GroupFader", name: "", group: "Front", channel: "Red" } as never,
         { address: 4, kind: "Effect", name: "Chase", group: null },
       ],
     });

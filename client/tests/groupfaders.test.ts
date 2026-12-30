@@ -6,12 +6,18 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import Scenes from "../src/Scenes.svelte";
 import ChannelsScreen from "../src/screens/ChannelsScreen.svelte";
 import type { ScreenContext } from "../src/screens/context";
-import { groupChannelText, releaseAllMessages } from "../src/lib/channelsview";
+import { channelSource } from "../src/lib/channelsboard";
+import { groupChannelText, releaseAllMessages, type Fader } from "../src/lib/channelsview";
+import { flowSourceChips, kindColour } from "../src/lib/flowboard";
 import { pressMessages } from "../src/lib/controls";
 import { midiMessages } from "../src/lib/midi";
+import { partKind } from "../src/lib/scenes";
 import { scenesView } from "../src/lib/scenesview.svelte";
+import type { ChannelsReport } from "../src/protocol/ChannelsReport";
+import type { ChannelSource } from "../src/protocol/ChannelSource";
 import type { ClientMessage } from "../src/protocol/ClientMessage";
 import type { Control } from "../src/protocol/Control";
+import type { FlowChannel } from "../src/protocol/FlowChannel";
 import type { GroupChannelState } from "../src/protocol/GroupChannelState";
 import type { Link } from "../src/protocol/Link";
 import type { Scene } from "../src/protocol/Scene";
@@ -326,5 +332,148 @@ describe("the group faders among the contents of a scene", () => {
     click("Front › Red");
 
     expect(scenesView.include).toEqual([part("Red")]);
+  });
+});
+
+/**
+ * What the server sends for a DMX channel that a group fader gives its value.
+ * The generated type has no `channel` yet.
+ */
+const fromFader = (address: number, channel: string) =>
+  ({ address, kind: "GroupFader", name: "", group: "Front", channel }) as ChannelSource;
+
+/** Universe 1 with the Red of PAR 1 (address 2) from the group fader. */
+const redFromFader = (): ChannelsReport => ({
+  universe: 1,
+  before: new Array<number>(512).fill(0),
+  output: new Array<number>(512).fill(0),
+  sources: [fromFader(2, "Red")],
+});
+
+describe("the source under a fader that a group fader gives its value", () => {
+  const red: Fader = { addresses: [2], attribute: "Red", max: 255, fixtures: [1] };
+
+  // @req US-884, FR-338, FR-1584
+  it("is named with its group and group channel, as a group channel", () => {
+    expect(channelSource(redFromFader(), red, false, rig())).toEqual({
+      text: "Front › Red",
+      kind: "group",
+    });
+  });
+
+  // @req US-884, FR-338, FR-1584
+  it("is shown in the Channels view in the colour of group channels", () => {
+    const { props } = open(rig({ group_hand: [sending("Red")] }));
+    props.ctx = { ...props.ctx, channels: redFromFader() };
+    flushSync();
+
+    const why = all('button[title="Why this value?"]') as HTMLElement[];
+    const named = why.filter((b) => text(b) !== "");
+
+    expect(named.map(text)).toEqual(["Front › Red"]);
+    expect(named[0]?.getAttribute("style")).toContain("var(--kind-group-channel)");
+  });
+});
+
+describe("a group fader elsewhere", () => {
+  // @req US-884, FR-374, FR-1584
+  it("is named where it overrules a control", () => {
+    const source = (kind: "Control" | "GroupFader", counts: boolean) => ({
+      kind,
+      name: kind === "Control" ? "Live" : "",
+      group: "Front",
+      channel: "Red",
+      sent: 50,
+      level: 50,
+      counts,
+    });
+    const channel = {
+      attribute: "Red",
+      sources: [source("Control", false), source("GroupFader", true)],
+    } as unknown as FlowChannel;
+
+    const chips = flowSourceChips(channel, "Live");
+
+    expect(chips.map((c) => c.name)).toEqual(["Live · overruled by Front › Red"]);
+  });
+
+  // @req US-884, FR-374, FR-1483
+  it("has the colour of group channels", () => {
+    expect(kindColour("GroupFader")).toBe("var(--kind-group-channel)");
+  });
+
+  // @req US-893, FR-1594, FR-1134
+  it('is called a "group fader" among the parts of a scene', () => {
+    expect(partKind({ type: "GroupFader", group: "Front", channel: "Red" })).toBe("group fader");
+  });
+});
+
+/** The text of an element and what it says to assistive technology, without titles. */
+function readable(within: Element): string {
+  const elements = [within, ...all("*", within)];
+  const described = elements
+    .flatMap((e) => (e.getAttribute("aria-describedby") ?? "").split(/\s+/))
+    .map((id) => text(id ? document.getElementById(id) : null));
+  const labels = elements.flatMap((e) => [
+    e.getAttribute("aria-label"),
+    e.getAttribute("aria-description"),
+  ]);
+  return [text(within), ...described, ...labels].join(" | ");
+}
+
+describe("the fixtures a group fader leaves alone", () => {
+  // @req US-884, FR-1584
+  it("can be read without hovering", () => {
+    open(rig({ group_hand: [sending("Intensity")] }));
+
+    expect(readable(fader("Intensity"))).toMatch(/left alone/i);
+    expect(readable(fader("Intensity"))).toContain("Batten");
+    expect(readable(fader("Red"))).not.toMatch(/left alone/i);
+  });
+});
+
+describe("a released group fader that only another scene stores", () => {
+  const scene = (name: string, held: boolean) =>
+    ({
+      name,
+      fade_ms: 2000,
+      values: [],
+      group_faders: held ? [{ group: "Front", channel: "Intensity", level: 70 }] : [],
+    }) as unknown as Scene;
+
+  function contentsOf(selected: string) {
+    scenesView.selected = selected;
+    mounted = mount(Scenes, {
+      target: document.body,
+      props: {
+        show: rig({
+          scenes: [scene("Default", false), scene("Chorus", false), scene("Verse", true)],
+          current_scene: "Chorus",
+        }),
+        selection: [],
+        send: () => {},
+      },
+    });
+    flushSync();
+    const rows = all(".contents .parts li") as HTMLElement[];
+    const row = must(rows.find((li) => text(li).includes("Front › Intensity")));
+    return { row, tick: must(row.querySelector("input")) };
+  }
+
+  // @req US-893, FR-1594, FR-1134
+  it("cannot be ticked, and says why", () => {
+    const { row, tick } = contentsOf("Chorus");
+
+    expect(tick.disabled).toBe(true);
+    const titles = [row, ...all("[title]", row)].map((e) => e.getAttribute("title"));
+    expect([readable(row), ...titles].join(" | ")).toContain("not sending");
+  });
+
+  // @req US-893, FR-1594, FR-1134
+  it("can still be unticked in the scene that holds it", () => {
+    const { tick } = contentsOf("Verse");
+
+    expect(tick.checked).toBe(true);
+    expect(tick.disabled).toBe(false);
   });
 });
