@@ -220,7 +220,18 @@ export function showParts(show: State): ScenePart[] {
   ];
 }
 
+/** Why the part cannot be added to the scene; empty if it can, or if the scene holds it. */
+// @req FR-1594, FR-1134
+export function cannotAdd(show: State, scene: Scene, part: ScenePart): string {
+  if (part.type !== "GroupFader" || holds(scene, part)) return "";
+  const sending = (show.group_hand ?? []).some(
+    (f) => f.group === part.group && f.channel === part.channel,
+  );
+  return sending ? "" : "not sending";
+}
+
 export function partKind(part: ScenePart): string {
+  if (part.type === "GroupFader") return "group fader";
   return part.type === "Control" ? "control" : part.type.toLowerCase();
 }
 

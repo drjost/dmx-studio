@@ -207,6 +207,10 @@ export function channelSource(
       text: source.group ? `Group ${source.group}` : "By hand",
       kind: source.group ? "group" : "hand",
     };
+  // @req FR-1584
+  if (source.kind === "GroupFader") {
+    return { text: `${source.group} › ${source.channel}`, kind: "group" };
+  }
   if (source.kind === "Effect") return { text: source.name, kind: "effect" };
   if (source.kind === "Scene") {
     return { text: `${source.kind} ${source.name}`, kind: "scene" };

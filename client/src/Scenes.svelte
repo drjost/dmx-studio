@@ -8,6 +8,7 @@
   import type { ScenePart } from "./protocol/ScenePart";
   import type { State } from "./protocol/State";
   import {
+    cannotAdd,
     changedOutside,
     DEFAULT_SCENE,
     deleteSceneMessage,
@@ -197,19 +198,20 @@
     <div class="contents" role="group" aria-label={`Contents of ${selected.name}`}>
       <h3>{selected.name}</h3>
       {#snippet row(part: ScenePart)}
+        {const refused = $derived(cannotAdd(show, selected, part))}
         <li>
           <label class="check">
             <input
               type="checkbox"
               checked={holds(selected, part)}
-              disabled={!editable || selected.name === DEFAULT_SCENE}
+              disabled={!editable || selected.name === DEFAULT_SCENE || refused !== ""}
               onchange={(e) =>
                 send(partMessage(selected.name, part, (e.target as HTMLInputElement).checked))}
             />
             <span class="grow">{partName(show, part)}</span>
           </label>
           <span class="meta">{partKind(part)}</span>
-          <span class="meta">{storedText(selected, part)}</span>
+          <span class="meta">{refused || storedText(selected, part)}</span>
         </li>
       {/snippet}
       <ul class="list parts">

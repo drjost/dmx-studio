@@ -351,10 +351,11 @@
                     {const set = $derived(held !== undefined || c.level !== null)}
                     {const fraction = $derived(byte / 255)}
                     {const paint = $derived(channelPaint(look, fraction))}
+                    {const alone = $derived(leftAlone(strip.group, c.name))}
                     <div
                       class="chan"
                       style={`width: 58px; background: ${paint.tint}`}
-                      title={leftAlone(strip.group, c.name) || undefined}
+                      title={alone || undefined}
                     >
                       <div
                         class="disc"
@@ -409,6 +410,10 @@
                       <span class="src" style="color: var(--kind-group-channel); font-weight: 600">
                         {set ? `To ${strip.fixtures} fixtures` : ""}
                       </span>
+                      {#if alone}
+                        <!-- @req FR-1584 -->
+                        <span class="alone">{alone}</span>
+                      {/if}
                       {#if set}
                         <!-- @req FR-1593, NFR-043 -->
                         <button
@@ -911,6 +916,18 @@
   .dmxsub {
     font-size: 11px;
     color: var(--b-muted);
+  }
+  .alone {
+    max-height: 56px;
+    font-size: 11px;
+    line-height: 1.25;
+    text-align: center;
+    padding: 0 3px;
+    color: var(--b-muted);
+    overflow: hidden auto;
+    overflow-wrap: anywhere;
+    box-sizing: border-box;
+    width: 100%;
   }
   .src {
     height: 28px;
