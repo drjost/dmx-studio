@@ -11,11 +11,11 @@ use std::time::{Duration, Instant};
 use common::fixture_type;
 use dmx_studio::engine::{
     Attribute, ChannelRule, Engine, FixtureId, FlowChannel, FlowQuery, FlowSource, Percent,
-    Quantise, RowKey, RowKind, RowState, SourceKind,
+    Quantise, RowKey, RowKind, RowState, Scene, ScenePart, SourceKind,
 };
 use dmx_studio::layouts::Layout;
 use dmx_studio::projects::{self, Project};
-use serde_json::json;
+use serde_json::{Value, json};
 
 const INTENSITY: Attribute = Attribute::Intensity;
 const RED: Attribute = Attribute::Red;
@@ -505,4 +505,186 @@ fn a_saved_show_keeps_the_group_fader_part_of_a_scene() {
     reopened.tick(now + 3 * SEC);
 
     assert_eq!(level_of(&reopened, "Front", "Intensity"), Some(70.0));
+}
+
+// @req US-893, FR-1594
+#[test]
+fn a_released_group_fader_fades_from_the_value_of_its_group_channel() {
+    let (mut engine, _) = rig();
+    live_fader_on(&mut engine, "Intensity");
+    live(&mut engine, "Intensity", 20.0);
+    saved_at_70(&mut engine);
+    // The scene holds the group fader only, not the Live fader below it.
+    let live_part = ScenePart::Control { name: LIVE.into() };
+    engine
+        .set_scene_part("Scene 1", &live_part, false, Instant::now())
+        .unwrap();
+    engine
+        .set_scene_fade("Scene 1", Duration::from_secs(2))
+        .unwrap();
+    engine.release_group_channel("Front", "Intensity").unwrap();
+    assert_near(output(&engine, 1), 20.0, "released");
+    let now = Instant::now();
+
+    engine.recall_scene("Scene 1", now).unwrap();
+    engine.tick(now);
+
+    let start = level_of(&engine, "Front", "Intensity").expect("sending");
+    assert!((start - 20.0).abs() < 1.0, "starts at {start}");
+    assert!(engine.frame_at(now).universe(1)[0].abs_diff(dmx(20.0)) <= 1);
+    engine.tick(now + SEC);
+    let half = level_of(&engine, "Front", "Intensity").expect("sending");
+    assert!((half - 45.0).abs() < 1.0, "half way: {half}");
+    engine.tick(now + 3 * SEC);
+    assert_eq!(level_of(&engine, "Front", "Intensity"), Some(70.0));
+}
+
+/// The part of a scene that the fader of a group channel is, in the assumed
+/// shape `{"type": "GroupFader", "group": .., "channel": ..}`.
+fn part_json(group: &str, channel: &str) -> Value {
+    json!({"type": "GroupFader", "group": group, "channel": channel})
+}
+
+#[track_caller]
+fn group_part(group: &str, channel: &str) -> ScenePart {
+    serde_json::from_value(part_json(group, channel)).expect("a scene part for a group fader")
+}
+
+fn scene<'a>(engine: &'a Engine, name: &str) -> &'a Scene {
+    engine.scenes().iter().find(|s| s.name == name).unwrap()
+}
+
+/// The group faders a scene stores, in the assumed field `group_faders`.
+fn stored(engine: &Engine, name: &str) -> Value {
+    serde_json::to_value(scene(engine, name)).unwrap()["group_faders"].clone()
+}
+
+/// Releases `channel` of "Front", recalls `name` and gives the level the
+/// fader has afterwards.
+fn recalled(engine: &mut Engine, name: &str, channel: &str) -> Option<f32> {
+    engine.release_group_channel("Front", channel).unwrap();
+    let now = Instant::now();
+    engine.recall_scene(name, now).unwrap();
+    engine.tick(now + 3 * SEC);
+    level_of(engine, "Front", channel)
+}
+
+// @req US-893, FR-1594, FR-1125
+#[test]
+fn moving_a_group_fader_that_the_current_scene_holds_marks_it_modified() {
+    let (mut engine, _) = rig();
+    saved_at_70(&mut engine);
+    assert!(!engine.scene_modified(), "just saved");
+
+    group_fader(&mut engine, "Front", "Intensity", 50.0);
+
+    assert!(engine.scene_modified());
+    engine.save_current_scene(&[], Instant::now()).unwrap();
+    assert!(!engine.scene_modified(), "saved");
+    assert_eq!(recalled(&mut engine, "Scene 1", "Intensity"), Some(50.0));
+    assert!(!engine.scene_modified(), "the recall itself");
+}
+
+// @req US-893, FR-1594, FR-1130
+#[test]
+fn a_moved_group_fader_that_the_current_scene_does_not_hold_is_offered_on_save() {
+    let (mut engine, ids) = rig();
+    engine.save_group("Back", &ids[2..3]).unwrap();
+    saved_at_70(&mut engine);
+
+    group_fader(&mut engine, "Back", "Intensity", 30.0);
+
+    assert!(!engine.scene_modified(), "not held");
+    let changed = serde_json::to_value(engine.changed_parts()).unwrap();
+    assert!(
+        changed
+            .as_array()
+            .unwrap()
+            .contains(&part_json("Back", "Intensity")),
+        "offered: {changed}"
+    );
+    engine
+        .save_current_scene(&[group_part("Back", "Intensity")], Instant::now())
+        .unwrap();
+    engine.release_group_channel("Back", "Intensity").unwrap();
+    let now = Instant::now();
+    engine.recall_scene("Scene 1", now).unwrap();
+    engine.tick(now + 3 * SEC);
+    assert_eq!(level_of(&engine, "Back", "Intensity"), Some(30.0));
+}
+
+// @req US-893, FR-1594, FR-1134
+#[test]
+fn a_scene_lists_each_group_fader_that_sent_when_it_was_saved_with_its_level() {
+    let (mut engine, _) = rig();
+
+    saved_at_70(&mut engine);
+
+    // "Red" was never moved: it is no part.
+    assert_eq!(
+        stored(&engine, "Scene 1"),
+        json!([{"group": "Front", "channel": "Intensity", "level": 70.0}])
+    );
+}
+
+// @req US-893, FR-1594, FR-1134
+#[test]
+fn a_group_fader_is_unticked_and_ticked_as_a_part_of_a_scene() {
+    let (mut engine, _) = rig();
+    saved_at_70(&mut engine);
+    let part = group_part("Front", "Intensity");
+
+    engine
+        .set_scene_part("Scene 1", &part, false, Instant::now())
+        .unwrap();
+
+    assert_eq!(recalled(&mut engine, "Scene 1", "Intensity"), None);
+    group_fader(&mut engine, "Front", "Intensity", 40.0);
+    engine
+        .set_scene_part("Scene 1", &part, true, Instant::now())
+        .unwrap();
+    assert_eq!(recalled(&mut engine, "Scene 1", "Intensity"), Some(40.0));
+}
+
+// @req US-893, FR-1594, FR-1126
+#[test]
+fn the_default_scene_gets_a_group_fader_when_it_sends_and_keeps_it() {
+    let (mut engine, _) = rig();
+
+    group_fader(&mut engine, "Front", "Intensity", 70.0);
+
+    // "Red" was never moved: it is no part.
+    assert_eq!(
+        stored(&engine, "Default"),
+        json!([{"group": "Front", "channel": "Intensity", "level": 70.0}])
+    );
+    let part = group_part("Front", "Intensity");
+    let unticked = engine.set_scene_part("Default", &part, false, Instant::now());
+    assert!(unticked.is_err(), "Default holds every part");
+    group_fader(&mut engine, "Front", "Intensity", 30.0);
+    assert_eq!(recalled(&mut engine, "Default", "Intensity"), Some(70.0));
+}
+
+// @req US-884, FR-1584, FR-725
+#[test]
+fn picking_a_colour_on_a_group_makes_its_colour_faders_sources() {
+    let mut engine = Engine::new();
+    let par = fixture_type("RGB", &[RED, Attribute::Green, Attribute::Blue]);
+    let id = engine.add_fixture("PAR 1", &par, "Standard", 1, 1).unwrap();
+    engine.save_group("Front", &[id]).unwrap();
+
+    // What picking a colour sends (`groupColourMessages`).
+    for (channel, level) in [("Red", 100.0), ("Green", 40.0), ("Blue", 0.0)] {
+        group_fader(&mut engine, "Front", channel, level);
+    }
+
+    assert_eq!((output(&engine, 1), output(&engine, 2)), (255, dmx(40.0)));
+    assert!(engine.by_hand().is_empty());
+    for (channel, attribute) in [
+        ("Red", RED),
+        ("Green", Attribute::Green),
+        ("Blue", Attribute::Blue),
+    ] {
+        fader_row(&engine, id, attribute, channel);
+    }
 }

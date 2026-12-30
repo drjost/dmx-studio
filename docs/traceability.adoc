@@ -199,6 +199,7 @@
 `+server/src/midi.rs+` +
 `+server/src/web.rs+`
 |<<FR-032,FR-032>> |Act on MIDI input |implemented |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0078,ADR-0078>> |<<TC-114,TC-114>> +
+`+client/tests/groupfaders.test.ts+` +
 `+client/tests/midi.test.ts+` +
 `+server/tests/it/midi.rs+` |`+client/src/lib/midi.ts+`
 |<<FR-033,FR-033>> |Reconnect a MIDI controller |implemented |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0015,ADR-0015>>, <<ADR-0078,ADR-0078>> |<<TC-114,TC-114>> +
@@ -878,8 +879,7 @@
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-342,FR-342>> |Release one fixture |implemented |<<NEED-020,NEED-020>> |<<US-147,US-147>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/FixtureProperties.svelte+` +
 `+client/src/lib/channelsview.ts+`
-|<<FR-343,FR-343>> |Release all channels |implemented |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-147,US-147>> |<<ADR-0185,ADR-0185>> |<<TC-104,TC-104>> +
-`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
+|<<FR-343,FR-343>> |Release all channels |implemented |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-147,US-147>> |<<ADR-0185,ADR-0185>> |<<TC-104,TC-104>> |`+client/src/lib/channelsview.ts+` +
 `+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-344,FR-344>> |Choose groups, fixtures or both in the Channels view |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-148,US-148>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
@@ -1049,8 +1049,7 @@
 `+client/tests/controlpages.test.ts+` +
 `+client/tests/groups.test.ts+` +
 `+server/tests/it/signal_flow.rs+` |–
-|<<FR-379,FR-379>> |Set a group channel in the Channels view |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>>, <<ADR-0185,ADR-0185>> |`+client/tests/mixing.test.ts+` +
-`+server/tests/it/mixing.rs+` |`+client/src/GroupMixer.svelte+` +
+|<<FR-379,FR-379>> |Set a group channel in the Channels view |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>>, <<ADR-0185,ADR-0185>> |– |`+client/src/GroupMixer.svelte+` +
 `+client/src/GroupStrips.svelte+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
@@ -1636,7 +1635,8 @@
 `+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-725,FR-725>> |Automatic group channel Colour |implemented |<<NEED-018,NEED-018>> |<<US-422,US-422>> |– |`+client/tests/colourpickers.test.ts+` +
-`+server/tests/it/group_colour.rs+` |`+client/src/GroupMixer.svelte+` +
+`+server/tests/it/group_colour.rs+` +
+`+server/tests/it/group_faders.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/lib/groupcolour.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
@@ -2338,7 +2338,8 @@
 `+client/src/lib/buttonactions.ts+` +
 `+client/src/lib/controls.ts+`
 |<<FR-1054,FR-1054>> |The links and behaviours of today as actions |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` +
-`+client/tests/button-editor.test.ts+` |`+client/src/lib/actions.ts+` +
+`+client/tests/button-editor.test.ts+` +
+`+client/tests/groupfaders.test.ts+` |`+client/src/lib/actions.ts+` +
 `+client/src/lib/buttonactions.ts+` +
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/linking.ts+` +
@@ -2388,7 +2389,8 @@
 |<<FR-1067,FR-1067>> |Next and previous master palette |implemented |<<NEED-077,NEED-077>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` |`+client/src/lib/controls.ts+`
 |<<FR-1068,FR-1068>> |Lit state of a button with several actions |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/button-editor.test.ts+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+`
-|<<FR-1069,FR-1069>> |MIDI buttons run the action lists of a Live button |implemented |<<NEED-012,NEED-012>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |<<ADR-0125,ADR-0125>> |`+client/tests/actions.test.ts+` |`+client/src/lib/midi.ts+`
+|<<FR-1069,FR-1069>> |MIDI buttons run the action lists of a Live button |implemented |<<NEED-012,NEED-012>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |<<ADR-0125,ADR-0125>> |`+client/tests/actions.test.ts+` +
+`+client/tests/groupfaders.test.ts+` |`+client/src/lib/midi.ts+`
 |<<FR-1070,FR-1070>> |Edit the action list of a button in edit mode |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-642,US-642>> |– |`+client/tests/button-editor.test.ts+` |`+client/src/components/ButtonActions.svelte+` +
 `+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/actions.ts+` +
@@ -2517,10 +2519,12 @@
 `+server/src/engine/scenes.rs+` +
 `+server/src/engine/session.rs+`
 |<<FR-1124,FR-1124>> |MIDI faders without motor pick up the recalled level |implemented |<<NEED-012,NEED-012>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |– |`+client/tests/scenes-live.test.ts+` |`+client/src/lib/midi.ts+`
-|<<FR-1125,FR-1125>> |Current scene and modified marker |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-651,US-651>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/scene_parts.rs+` |`+client/src/lib/scenes.ts+` +
+|<<FR-1125,FR-1125>> |Current scene and modified marker |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-651,US-651>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/group_faders.rs+` +
+`+server/tests/it/scene_parts.rs+` |`+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-1126,FR-1126>> |A Default scene in every show |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-653,US-653>> |<<ADR-0127,ADR-0127>> |`+client/tests/scenes-live.test.ts+` +
+`+server/tests/it/group_faders.rs+` +
 `+server/tests/it/scene_parts.rs+` |`+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/effects.rs+` +
@@ -2533,7 +2537,9 @@
 |<<FR-1129,FR-1129>> |Save into the current scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-006,US-006>>, <<US-651,US-651>> |<<ADR-0127,ADR-0127>> |`+client/tests/scenes-live.test.ts+` +
 `+server/tests/it/scene_parts.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
-|<<FR-1130,FR-1130>> |Offer changed controls that are not in the scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-651,US-651>> |– |`+client/tests/scenes-live.test.ts+` +
+|<<FR-1130,FR-1130>> |Offer changed controls that are not in the scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-651,US-651>> |– |`+client/tests/groupfaders.test.ts+` +
+`+client/tests/scenes-live.test.ts+` +
+`+server/tests/it/group_faders.rs+` +
 `+server/tests/it/scene_parts.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/scenes.ts+` +
 `+server/src/engine/scenes.rs+`
@@ -2543,8 +2549,10 @@
 |<<FR-1132,FR-1132>> |The Scenes toggle shows the current scene |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |`+client/tests/viewbar-live.test.ts+` |`+client/src/lib/scenes.ts+` +
 `+client/src/screens/LiveScreen.svelte+`
 |<<FR-1133,FR-1133>> |List and recall scenes in the Scenes panel |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |`+client/tests/scenes-live.test.ts+` |`+client/src/Scenes.svelte+`
-|<<FR-1134,FR-1134>> |Contents of the selected scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |`+client/tests/scene-outputs.test.ts+` +
+|<<FR-1134,FR-1134>> |Contents of the selected scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |`+client/tests/groupfaders.test.ts+` +
+`+client/tests/scene-outputs.test.ts+` +
 `+client/tests/scenes-live.test.ts+` +
+`+server/tests/it/group_faders.rs+` +
 `+server/tests/it/scene_parts.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+` +
@@ -3292,8 +3300,12 @@
 `+server/src/main.rs+`
 |<<FR-1582,FR-1582>> |Show connected effects after the mix even when stopped |draft |<<NEED-044,NEED-044>> |<<US-882,US-882>> |– |– |–
 |<<FR-1583,FR-1583>> |Identify the Live controls linked to a group master |obsolete |<<NEED-044,NEED-044>> |<<US-883,US-883>> (obsolete) |– |– |–
-|<<FR-1584,FR-1584>> |A group channel fader is a source like a Live fader |approved |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>>, <<NEED-078,NEED-078>> |<<US-884,US-884>> |<<ADR-0185,ADR-0185>> |`+client/tests/groupfaders.test.ts+` +
-`+server/tests/it/group_faders.rs+` |–
+|<<FR-1584,FR-1584>> |A group channel fader is a source like a Live fader |approved |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>>, <<NEED-078,NEED-078>> |<<US-884,US-884>> |<<ADR-0185,ADR-0185>> |`+client/tests/channelsview.test.ts+` +
+`+client/tests/groupfaders.test.ts+` +
+`+client/tests/mixing.test.ts+` +
+`+server/tests/it/channels_view.rs+` +
+`+server/tests/it/group_faders.rs+` +
+`+server/tests/it/mixing.rs+` |–
 |<<FR-1585,FR-1585>> |Signal flow: group faders, processing and masters |draft |<<NEED-006,NEED-006>>, <<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-885,US-885>>, <<US-892,US-892>>, <<US-895,US-895>> |– |– |–
 |<<FR-1586,FR-1586>> |Effects that read the mixed value and masters act after the mix |draft |<<NEED-006,NEED-006>>, <<NEED-070,NEED-070>>, <<NEED-078,NEED-078>> |<<US-886,US-886>> |– |– |–
 |<<FR-1587,FR-1587>> |Choose the attribute on the row |draft |<<NEED-018,NEED-018>>, <<NEED-082,NEED-082>> |<<US-887,US-887>> |– |– |–
@@ -3302,10 +3314,17 @@
 |<<FR-1590,FR-1590>> |A muted source contributes nothing |draft |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-889,US-889>> |– |– |–
 |<<FR-1591,FR-1591>> |The Live controls that are sources for now |draft |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-890,US-890>> |– |– |–
 |<<FR-1592,FR-1592>> |Link rows fit the right panel on one line |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-891,US-891>> |– |– |–
-|<<FR-1593,FR-1593>> |Release a group fader |approved |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-893,US-893>> |<<ADR-0185,ADR-0185>> |`+client/tests/groupfaders.test.ts+` +
+|<<FR-1593,FR-1593>> |Release a group fader |approved |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-893,US-893>> |<<ADR-0185,ADR-0185>> |`+client/tests/channelsview.test.ts+` +
+`+client/tests/groupfaders.test.ts+` +
+`+client/tests/mixing.test.ts+` +
+`+client/tests/output-percent.test.ts+` +
 `+server/tests/it/group_faders.rs+` |–
-|<<FR-1594,FR-1594>> |Group faders are parts of a scene |approved |<<NEED-018,NEED-018>>, <<NEED-081,NEED-081>> |<<US-893,US-893>> |– |`+server/tests/it/group_faders.rs+` |–
-|<<FR-1595,FR-1595>> |Release all releases group faders too |approved |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-893,US-893>> |– |`+client/tests/groupfaders.test.ts+` |–
+|<<FR-1594,FR-1594>> |Group faders are parts of a scene |approved |<<NEED-018,NEED-018>>, <<NEED-081,NEED-081>> |<<US-893,US-893>> |– |`+client/tests/groupfaders.test.ts+` +
+`+server/tests/it/group_faders.rs+` |–
+|<<FR-1595,FR-1595>> |Release all releases group faders too |approved |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-893,US-893>> |– |`+client/tests/boardlooks.test.ts+` +
+`+client/tests/channelsview.test.ts+` +
+`+client/tests/groupfaders.test.ts+` +
+`+client/tests/viewbar-screens.test.ts+` |–
 |<<FR-1596,FR-1596>> |Connect an input as a master of an output channel |draft |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>>, <<NEED-044,NEED-044>> |<<US-894,US-894>> |<<ADR-0185,ADR-0185>> |– |–
 |<<FR-1597,FR-1597>> |Masters multiply in series |draft |<<NEED-001,NEED-001>>, <<NEED-035,NEED-035>> |<<US-894,US-894>> |<<ADR-0185,ADR-0185>> |– |–
 |<<FR-1598,FR-1598>> |Channels that take masters |draft |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-894,US-894>> |– |– |–

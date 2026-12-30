@@ -137,9 +137,9 @@ fn opening_a_project_releases_every_channel_set_by_hand() {
     assert_eq!(output(&engine, 2), 0);
 }
 
-// @req US-119, FR-379
+// @req US-119, US-884, FR-1584, FR-371
 #[test]
-fn a_group_channel_set_in_the_channels_view_counts_as_set_by_hand() {
+fn a_group_channel_fader_is_mixed_with_the_scene_and_loses_to_a_value_set_by_hand() {
     let (mut engine, ids) = rig();
     let now = Instant::now();
     engine.recall_scene("Look", now).unwrap();
@@ -151,10 +151,26 @@ fn a_group_channel_set_in_the_channels_view_counts_as_set_by_hand() {
 
     assert_eq!(output(&engine, 1), dmx(10.0), "fixture set by hand itself");
     for channel in [5, 9, 13] {
-        assert_eq!(output(&engine, channel), dmx(60.0), "channel {channel}");
+        assert_eq!(
+            output(&engine, channel),
+            dmx(80.0),
+            "the scene is higher on channel {channel}"
+        );
     }
+    engine
+        .set_group_channel_by_hand("Front", "Intensity", Percent(90.0), now)
+        .unwrap();
+    assert_eq!(output(&engine, 1), dmx(10.0), "still set by hand");
+    assert_eq!(output(&engine, 5), dmx(90.0), "the fader is higher");
     engine.release_group_channel("Front", "Intensity").unwrap();
+    assert_eq!(
+        output(&engine, 1),
+        dmx(10.0),
+        "the hand value is not released"
+    );
     assert_eq!(output(&engine, 5), dmx(80.0), "released: the scene again");
+    engine.release_by_hand(&ids[..1]);
+    assert_eq!(output(&engine, 1), dmx(80.0));
 }
 
 // @req US-120, FR-1037
