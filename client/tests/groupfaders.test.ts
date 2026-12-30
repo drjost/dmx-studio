@@ -3,11 +3,19 @@
 // in `group_hand`.
 import { flushSync, mount, unmount, type Component } from "svelte";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import Scenes from "../src/Scenes.svelte";
 import ChannelsScreen from "../src/screens/ChannelsScreen.svelte";
 import type { ScreenContext } from "../src/screens/context";
-import { groupChannelText } from "../src/lib/channelsview";
+import { groupChannelText, releaseAllMessages } from "../src/lib/channelsview";
+import { pressMessages } from "../src/lib/controls";
+import { midiMessages } from "../src/lib/midi";
+import { scenesView } from "../src/lib/scenesview.svelte";
 import type { ClientMessage } from "../src/protocol/ClientMessage";
+import type { Control } from "../src/protocol/Control";
 import type { GroupChannelState } from "../src/protocol/GroupChannelState";
+import type { Link } from "../src/protocol/Link";
+import type { Scene } from "../src/protocol/Scene";
+import type { ScenePart } from "../src/protocol/ScenePart";
 import type { State } from "../src/protocol/State";
 import { forgetSearches } from "../src/lib/viewbar";
 import { liveProps } from "./fixtures/props.svelte";
@@ -19,6 +27,8 @@ let mounted: ReturnType<typeof mount> | undefined;
 beforeEach(() => {
   window.localStorage.clear();
   forgetSearches();
+  scenesView.selected = null;
+  scenesView.include = [];
 });
 afterEach(async () => {
   if (mounted) await unmount(mounted);
@@ -178,5 +188,143 @@ describe("Release all with group faders", () => {
     click("Release all", bar());
 
     expect(sent.filter((m) => m.type === "ReleaseGroupChannel")).toHaveLength(2);
+  });
+});
+
+describe("one group fader", () => {
+  // @req US-893, FR-1595
+  it("is counted in the singular in the view bar", () => {
+    open(rig({ group_hand: [sending("Red")] }));
+    expect(status()).toMatch(/0 set by hand · 1 group fader$/);
+  });
+});
+
+describe('a button with the action "Release all channels"', () => {
+  const release: Control = {
+    name: "Clear",
+    kind: "Button",
+    x: 1,
+    y: 1,
+    w: 1,
+    h: 1,
+    targets: [],
+    press: [{ type: "Function", function: "ReleaseAllChannels" }],
+  };
+  /** DMX channel 7, one fixture channel and one group fader to release. */
+  const held = () =>
+    rig({
+      universes: [{ universe: 1, route: null, values: [], set_channels: [7] }],
+      by_hand: [{ fixture: 1, attribute: "Intensity" }],
+      group_hand: [sending("Red")],
+      layouts: [
+        {
+          name: "Desk",
+          columns: 8,
+          rows: 6,
+          pages: [{ name: "Show", controls: [release] }],
+        },
+      ],
+    });
+  const everything: ClientMessage[] = [
+    { type: "ReleaseChannel", universe: 1, channel: 7 },
+    { type: "ReleaseByHand", fixtures: [1] },
+    { type: "ReleaseGroupChannel", group: "Front", channel: "Red" },
+  ];
+  /** The messages out of the one frame a press is sent in. */
+  const unbatched = (messages: ClientMessage[]) =>
+    messages.flatMap((m) => (m.type === "Batch" ? m.messages : [m]));
+
+  const midi = (link: Link) => {
+    const input = { device: "d", kind: "Note" as const, channel: 1, number: 1 };
+    const event = { kind: "Note" as const, channel: 1, number: 1, value: 127 };
+    return unbatched(midiMessages({ input, link }, event, false, held(), []));
+  };
+
+  // @req US-893, FR-1595, FR-1054
+  it("releases what Release all releases", () => {
+    expect(releaseAllMessages(held())).toEqual(everything);
+    expect(pressMessages(release, held(), [])).toEqual(everything);
+  });
+
+  // @req US-893, FR-1595, FR-1069
+  it("does so when a MIDI control presses it", () => {
+    expect(midi({ type: "Button", layout: "Desk", control: "Clear" })).toEqual(everything);
+  });
+
+  // @req US-893, FR-1595, FR-032
+  it("does so as the function of a MIDI control", () => {
+    expect(midi({ type: "Function", function: "ReleaseAllChannels" })).toEqual(everything);
+  });
+});
+
+describe("the group faders among the contents of a scene", () => {
+  // The assumed shape of the part and of what a scene stores for it.
+  const part = (channel: string) =>
+    ({ type: "GroupFader", group: "Front", channel }) as unknown as ScenePart;
+  const chorus = {
+    name: "Chorus",
+    fade_ms: 2000,
+    values: [],
+    group_faders: [{ group: "Front", channel: "Intensity", level: 70 }],
+  } as unknown as Scene;
+  const state = (patch: Partial<State> = {}) =>
+    rig({
+      scenes: [{ name: "Default", fade_ms: 2000, values: [] }, chorus],
+      current_scene: "Chorus",
+      // Intensity is stored and released, Red sends and is not stored; the
+      // others neither.
+      group_hand: [sending("Red")],
+      ...patch,
+    });
+
+  function contents(patch: Partial<State> = {}) {
+    const sent: ClientMessage[] = [];
+    mounted = mount(Scenes, {
+      target: document.body,
+      props: { show: state(patch), selection: [], send: (m: ClientMessage) => void sent.push(m) },
+    });
+    flushSync();
+    return sent;
+  }
+  const rows = () => all(".contents .parts li") as HTMLElement[];
+  const row = (name: string) => must(rows().find((li) => text(li).includes(name)));
+  const tick = (name: string) => must(row(name).querySelector("input"));
+
+  // @req US-893, FR-1594, FR-1134
+  it("lists each that is stored or sends, with its level and tick", () => {
+    scenesView.selected = "Chorus";
+    contents();
+
+    const names = rows().map(text).join(" | ");
+    expect(names).toContain("Front › Intensity");
+    expect(names).toContain("Front › Red");
+    expect(names).not.toContain("Front › Green");
+    expect(text(row("Front › Intensity"))).toContain("70%");
+    expect(tick("Front › Intensity").checked).toBe(true);
+    expect(tick("Front › Red").checked).toBe(false);
+  });
+
+  // @req US-893, FR-1594, FR-1134
+  it("unticks and ticks a group fader", () => {
+    scenesView.selected = "Chorus";
+    const sent = contents();
+
+    expect(rows().map(text).join(" | ")).toContain("Front › Intensity");
+    tick("Front › Intensity").click();
+    tick("Front › Red").click();
+
+    expect(sent).toEqual([
+      { type: "SetScenePart", scene: "Chorus", part: part("Intensity"), on: false },
+      { type: "SetScenePart", scene: "Chorus", part: part("Red"), on: true },
+    ]);
+  });
+
+  // @req US-893, FR-1594, FR-1130
+  it("offers a changed one that the scene does not hold for Save", () => {
+    contents({ changed_parts: [part("Red")] });
+
+    click("Front › Red");
+
+    expect(scenesView.include).toEqual([part("Red")]);
   });
 });

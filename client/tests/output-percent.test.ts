@@ -235,7 +235,7 @@ describe("Channels on the phone", () => {
   });
 });
 
-/** The group "Front wash" with the group channel Intensity, not set or set by hand. */
+/** The group "Front wash" with the group channel Intensity, released or sending. */
 function groupShow(hand: number | null): State {
   return flowShow({
     group_channels: [
@@ -300,10 +300,11 @@ describe("the ghost mark of a group channel", () => {
     });
   const strip = () => one('section[aria-label="Group Front wash"]');
 
-  // @req US-801, FR-1405
-  it("shows on the group strip of Channels beside not set and moves with the level", () => {
+  // @req US-801, US-893, FR-1405, FR-1593
+  it("shows on the group strip of Channels beside not sending and moves with the level", () => {
     const props = open(levels(100, 100));
-    expect(text(strip())).toContain("not set");
+    expect(text(strip())).toContain("not sending");
+    expect(text(strip())).not.toContain("not set");
     const mark = one(".ghostmark", strip());
     expect(mark.getAttribute("aria-label")).toBe("Output 100%");
     expect(mark.dataset.low).toBe("100");
@@ -314,13 +315,13 @@ describe("the ghost mark of a group channel", () => {
   });
 
   // @req US-801, FR-1405
-  it("is hidden where it equals the value set by hand", () => {
+  it("is hidden where it equals the value of the group fader", () => {
     open(levels(50, 50), 50);
     expect(strip().querySelector(".ghostmark")).toBeNull();
   });
 
-  // @req US-801, FR-1406
-  it('shows on the "Set by hand" fader of the chosen group channel', () => {
+  // @req US-801, US-893, FR-1406, FR-1593
+  it("shows on the fader of the chosen group channel, which is not set by hand", () => {
     render(GroupMixer as unknown as Component<Record<string, unknown>>, {
       show: groupShow(null),
       send: () => {},
@@ -334,7 +335,10 @@ describe("the ghost mark of a group channel", () => {
     press(/^Intensity/);
     const mark = one(".ghostmark");
     expect(mark.getAttribute("aria-label")).toBe("Output 20% to 80%");
-    expect(mark.closest("label")?.textContent).toContain("Set by hand");
+    const fader = must(mark.closest("label"));
+    expect(fader.textContent).not.toMatch(/set by hand/i);
+    expect(fader.textContent).toContain("Release");
+    expect(fader.textContent).toContain("not sending");
   });
 });
 

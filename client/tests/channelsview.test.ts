@@ -336,13 +336,13 @@ describe("source labels", () => {
   const red: Fader = { addresses: [2], attribute: "Red", max: 255, fixtures: [1] };
   const intensity: Fader = { addresses: [1], attribute: "Intensity", max: 255, fixtures: [1] };
 
-  // @req US-146, FR-338
-  it("names the scene, effect or control, 'By hand', the group, or nothing", () => {
+  // @req US-146, US-884, FR-338, FR-1584
+  it("names the scene, effect or control, 'By hand', the group of a group fader, or nothing", () => {
     const r = report({
       sources: [
         { address: 1, kind: "Scene", name: "Look", group: null },
         { address: 2, kind: "ByHand", name: "", group: null },
-        { address: 3, kind: "ByHand", name: "", group: "Front" },
+        { address: 3, kind: "Control", name: "", group: "Front" },
         { address: 4, kind: "Effect", name: "Chase", group: null },
       ],
     });
@@ -406,10 +406,11 @@ describe("set by hand and release", () => {
     expect(releaseFixtureMessages(handShow(), 3)).toEqual([]);
   });
 
-  // @req US-147, FR-343
-  it("releases everything set by hand in every universe and counts it", () => {
+  // @req US-147, US-893, FR-1595
+  it("releases everything set by hand and every group fader, and counts what is by hand", () => {
     const s = handShow();
-    expect(handCount(s)).toBe(6);
+    // Four DMX channels and one fixture channel; the group fader is not one.
+    expect(handCount(s)).toBe(5);
     expect(releaseAllMessages(s)).toEqual([
       { type: "ReleaseChannel", universe: 1, channel: 2 },
       { type: "ReleaseChannel", universe: 1, channel: 11 },
@@ -490,7 +491,8 @@ describe("filter and group strips", () => {
       { name: "Red", attribute: "Red", level: null, passes: 0 },
     ]);
     expect(groupChannelText(60)).toBe("60%");
-    expect(groupChannelText(null)).toBe("not set");
+    // @req US-893, FR-1593
+    expect(groupChannelText(null)).toBe("not sending");
     expect(groupStrips(s, 1, parseFilter("spo")).map((g) => g.group)).toEqual(["Spots"]);
     expect(groupStrips(s, 1, parseFilter("1-4"))).toEqual([]);
   });
