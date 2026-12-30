@@ -4527,3 +4527,53 @@ Status:: open
 Traces to:: <<Q-700>>
 Asked:: 2026-12-29, agent (FR-1560 implementation status)
 Recommended:: Live faders and knobs and the Why-sheet source rows yes; fixture properties yes; masters no, because a master has no single DMX value.
+
+[#Q-843]
+== Q-843: Where should the group channel kind "own" become "manual"?
+Status:: answered
+Traces to:: <<FR-354>>
+Asked:: 2026-12-29, sdd-clarify
+Recommended:: Use "manual" in the UI and spec wording. Keep Own in the protocol and show files for compatibility.
+Answer:: Use manual in UI and spec wording only. Keep Own in the protocol and show files.
+Answered by:: drjost, 2026-12-29
+Applied in:: <<ADR-0184>>
+
+[#Q-844]
+== Q-844: What happens when the last fixture leaves a group?
+Status:: answered
+Traces to:: <<FR-318>>
+Asked:: 2026-12-29, sdd-clarify
+Recommended:: Keep the empty group so its configured channels and Live links survive.
+Answer:: Keep the group and its links when the last fixture leaves.
+Answered by:: drjost, 2026-12-29
+Applied in:: <<ADR-0184>>
+
+[#Q-845]
+== Q-845: Which drop target comes first in the Setup patch list?
+Status:: answered
+Traces to:: <<FR-317>>
+Asked:: 2026-12-29, sdd-clarify
+Recommended:: Show New group first during a drag, followed by No group and the named groups. Otherwise start with No group.
+Answer:: Show New group first while dragging, then No group, then named groups.
+Answered by:: drjost, 2026-12-29
+Applied in:: <<ADR-0184>>
+
+[#Q-846]
+== Q-846: What should Ctrl+D duplicate after row actions are added?
+Status:: answered
+Traces to:: <<FR-713>>
+Asked:: 2026-12-29, sdd-clarify
+Recommended:: Keep Ctrl+D and Duplicate selection on the selection. Only the row icon duplicates a single row.
+Answer:: Ctrl+D duplicates the selection. The row action duplicates that row alone.
+Answered by:: drjost, 2026-12-29
+Applied in:: <<ADR-0184>>
+
+[#Q-847]
+== Q-847: Should removing the wide Setup add button also remove Add fixtures on phones?
+Status:: answered
+Traces to:: <<FR-1093>>
+Asked:: 2026-12-29, sdd-clarify
+Recommended:: Keep the phone button because it opens the library sheet. Remove only the wide primary button.
+Answer:: Retain Add fixtures on phones and remove the wide primary button.
+Answered by:: drjost, 2026-12-29
+Applied in:: <<ADR-0184>>
