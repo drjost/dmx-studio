@@ -157,9 +157,11 @@ describe("set by hand", () => {
       level: 40,
     });
   });
+});
 
-  // @req US-119, FR-379
-  it("sets a group channel by hand from its fader in the channel view", () => {
+describe("group faders", () => {
+  // @req US-884, US-893, FR-1584, FR-1593
+  it("sends the level of a group fader from the channel view, or its release", () => {
     expect(groupChannelFaderMessage("Front", "Intensity", 60)).toEqual({
       type: "SetGroupChannelByHand",
       group: "Front",

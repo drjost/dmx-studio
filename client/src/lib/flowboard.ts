@@ -40,6 +40,9 @@ export function kindColour(kind: SourceKind): string {
     case "ByHand":
     case "Programmer":
       return SOURCE_COLOURS.hand;
+    // @req FR-1584
+    case "GroupFader":
+      return "var(--kind-group-channel)";
     default:
       return SOURCE_COLOURS.control;
   }
@@ -135,11 +138,20 @@ export function flowSourceChips(
       { name: "nothing sends", via: "", colour: "var(--line-strong)", level: 0, winner: false },
     ];
   }
+  const winnerName =
+    winner?.kind === "GroupFader"
+      ? `${winner.group} › ${winner.channel}`
+      : winner?.name || "set by hand";
   return list.map((s) => {
     const base =
-      s.kind === "ByHand" ? "Set by hand" : s.kind === "Scene" ? `${s.kind} ${s.name}` : nameOf(s);
-    const overruled =
-      only && !s.counts && winner ? ` · overruled by ${winner.name || "set by hand"}` : "";
+      s.kind === "GroupFader"
+        ? `${s.group} › ${s.channel}`
+        : s.kind === "ByHand"
+          ? "Set by hand"
+          : s.kind === "Scene"
+            ? `${s.kind} ${s.name}`
+            : nameOf(s);
+    const overruled = only && !s.counts && winner ? ` · overruled by ${winnerName}` : "";
     return {
       name: base + overruled,
       via: s.group && s.channel ? `→ ${s.group} · ${s.channel}` : "",

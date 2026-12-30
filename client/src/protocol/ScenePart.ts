@@ -4,4 +4,4 @@ import type { FixtureId } from "./FixtureId";
 /**
  * One part of a scene (FR-1120).
  */
-export type ScenePart = { "type": "Control", name: string, } | { "type": "Effect", name: string, } | { "type": "Palette" } | { "type": "Look", fixture: FixtureId, };
+export type ScenePart = { "type": "Control", name: string, } | { "type": "Effect", name: string, } | { "type": "Palette" } | { "type": "Look", fixture: FixtureId, } | { "type": "GroupFader", group: string, channel: string, };

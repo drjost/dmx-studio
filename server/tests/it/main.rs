@@ -59,6 +59,7 @@ mod golden;
 mod grand_master;
 mod group_channels;
 mod group_colour;
+mod group_faders;
 mod groups;
 mod headless;
 mod hotspot;

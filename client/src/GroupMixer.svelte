@@ -239,9 +239,9 @@
 
       {#if current}
         <h3>{groupChannelLabel(current)}</h3>
-        <!-- @req FR-379 -->
+        <!-- @req FR-1584 -->
         <label class="fader byhand">
-          <span>Set by hand</span>
+          <span>Group fader</span>
           <span class="track">
             <!-- @req FR-1406 -->
             {const ghost = $derived(
@@ -261,7 +261,7 @@
           {const level = $derived(handLevel(open, current.name))}
           <output>
             {#if level === null}
-              –
+              not sending
             {:else}
               <span class="pctvalue">{Math.round(level)}%</span>
               <small class="mono">{Math.round(level * 2.55)}</small>

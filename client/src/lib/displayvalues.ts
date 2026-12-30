@@ -42,6 +42,8 @@ function colourSource(show: State, fixture: FixtureState, sources: ChannelSource
     const found = sources.find((s) => offset >= 0 && s.address === fixture.address + offset);
     if (!found) continue;
     if (found.kind === "ByHand") return found.group ?? "By hand";
+    // @req FR-1584
+    if (found.kind === "GroupFader") return `${found.group} › ${found.channel}`;
     if (found.kind === "Control") return shownNameOf(show, found.name);
     return found.kind === "Effect" ? `effect ${found.name}` : found.name;
   }

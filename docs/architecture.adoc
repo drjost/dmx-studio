@@ -269,6 +269,63 @@ are not muted. Buttons, scene lists and colour rows ignore presses instead
 (<<FR-1466>>). The client repeats the source rule in `lib/mute` (`isSource`)
 to show an active or a greyed "M"; the two change together.
 
+Proposed inspection after mixing (<<US-882>>, <<FR-1582>>).
+Use the watched report to combine routed after-mix targets with current
+activity by instance and target, independently of priority rows. Count
+those connections for visibility. Display them without reorder actions.
+
+Group faders implemented; connected masters proposed (<<ADR-0185>>,
+<<US-884>>, <<US-893>> to <<US-896>>). Sources are mixed. The existing group
+master (<<FR-541>>) still multiplies the output; connected masters and the
+change of show format remain future work. The diagram shows that proposed
+later step:
+
+[source,mermaid]
+----
+flowchart LR
+  S[Scenes, Live faders, effects] --> O
+  G[Group fader] --> C[Group channel: processing, routes] --> O
+  O[Order and mix rule per fixture channel] --> A[Effects after the mix, flash]
+  A --> M[Masters: connected inputs] --> GM[Grand master, mute, solo] --> D[DMX output]
+----
+
+* Implemented: a group fader is a send without a control. The engine keeps it
+with the other sends under its own source and row kinds, mixed by each routed
+fixture channel rather than set by hand (<<FR-1584>>). Its source key is the
+group and channel pair; renaming either updates the key, and deleting either
+removes the send and scene parts. Releasing removes the send while the stored
+priority order keeps its position for the next move (<<FR-1593>>). Scenes hold
+its level as a separate part with a defaulted file field, and Release all
+clears sending faders (<<FR-1594>>, <<FR-1595>>).
+* A recall or crossfade places a group fader just below the look values of the
+same scene in time: where the last change wins, a stored value of a single
+fixture keeps counting over the group fader, also while it fades, until either
+is moved again. Where the highest value wins, the higher of the two counts.
+* A master is a connection, not an object: input, channel attribute, and a
+group or fixture (<<FR-1596>>, <<FR-1599>>, <<FR-1603>>). It is kept beside the
+link rows with the mode "multiply". Its input always
+counts with its current value, 100% where it has none, so also while it is muted; "not sending"
+exists only for sources (<<FR-1602>>, <<FR-1590>>, <<FR-1591>>).
+* The masters step multiplies the mixed value by the inputs connected to that
+channel, in place of the group multiplier, then by the grand master
+(<<FR-1597>>, <<FR-1586>>). Which inputs act on which channel is worked out when
+connections, groups or the patch change, not per frame. Only light channels
+take masters (<<FR-1598>>).
+* Signal flow reports group faders as rows and masters by input, and is the
+place to add and remove them (<<FR-1585>>, <<FR-1600>>). The Link panel lists
+them (<<FR-1601>>) and loses the choice Group master (<<FR-1587>>, <<FR-1589>>,
+<<FR-1592>>).
+* The show format goes up by one and older files are refused (<<FR-1604>>).
+
+Proposed virtual Intensity, second step (<<ADR-0186>>, <<US-897>>). A fixture
+with additive colours and no Intensity gets a fixture channel Intensity
+without an offset in the patch (<<FR-1605>>). It passes the same order, mix,
+hand and master steps as a real one; the frame writer then multiplies the
+colour channels by it instead of writing it (<<FR-1606>>). Group channels,
+link rows, effect outputs and scenes ask one function which attributes a
+fixture has, so they see it without special cases (<<FR-1607>>). The reports
+mark it virtual (<<FR-1608>>).
+
 Live values on a Live page (<<US-600>>, <<US-601>>, <<ADR-0120>>): the
 state goes out only after a command, so it does not follow running effects.
 The displays and the knob stripes of the shown page say what they need, and
@@ -451,6 +508,12 @@ thread) and <<ADR-0017>> (trusted network).
 |R-47 |After the operator switches on Sparse send, a node or fixture that needs a steady stream drops to its own hold or blackout when unchanged universes are sent only as keep-alives |low |high |<<FR-1182>>: Sparse send is off at the start (<<Q-601>>), keep-alive every 800 ms to 1 s; <<TC-131>> with nodes of other makers |drjost
 |R-48 |Reordered arithmetic in the faster mix or effects changes a value by one step, so shows look slightly different |medium |medium |<<NFR-100>>; ADR-0129 keeps the order of operations where the golden test shows a difference |drjost
 |R-49 |A differential report is applied to a different base, so a view shows wrong values until the next change |low |medium |<<FR-1186>>: full report on a new watch and after reconnecting; websocket keeps the order |drjost
+|R-50 |A stopped modifier disappears or is counted twice as a source |medium |medium |<<FR-1582>>, <<US-882>> check start, fade, stop and disconnect with unchanged priority order |Engine and client
+|R-51 |A released group fader leaves a row or keeps sending, so a light stays on without a visible reason |medium |medium |<<FR-1584>>, <<FR-1593>>, <<FR-1594>>, <<FR-1595>>, <<US-893>> check release, order and the filter |Engine and client
+|R-52 |Shows look brighter because the group multiplier is gone, or an input connected for group and fixture counts twice |medium |high |<<FR-1586>>, <<FR-1588>>, <<FR-1597>>, <<FR-1599>>, <<FR-1604>>, <<US-894>> check group plus fixture connections, all six rules and the golden output |Engine
+|R-53 |A fader at 0% or forgotten as a master keeps a light dark |medium |high |<<FR-1585>>, <<FR-1596>>, <<FR-1598>>, <<FR-1600>>, <<FR-1601>>, <<FR-1602>>, <<FR-1603>>, <<US-895>>: value shown in the list before connecting, in MASTERS and in Link |Client
+|R-54 |Virtual Intensity changes the output of existing RGB looks or slows the frame |medium |high |<<FR-1605>>, <<FR-1606>>, <<FR-1607>>, <<FR-1608>>: 100% without a source; golden output and the frame time of <<NFR-001>> and <<NFR-100>> before the second step merges |Engine
+|R-55 |The old choice Group master stays selectable or mute acts on the wrong rows |low |medium |<<FR-1587>>, <<FR-1589>>, <<FR-1590>>, <<FR-1591>>, <<FR-1592>>, <<US-887>>, <<US-889>>, <<US-890>> check the Link panel and mute |Client and engine
 |R-28 |On a universe sent as sACN, receivers keep the silent stream of the hung engine for 2.5 s; with the watchdog's stream at the same priority they merge both or switch between them, so the fallback look flickers or comes late |medium |high |<<FR-093>>: the watchdog sends one priority level higher; a test reads the priority of its packets |drjost
 |===
 

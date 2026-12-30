@@ -1,0 +1,16 @@
+[#US-897]
+= US-897: Dim fixtures without Intensity like all others
+Status:: draft
+Traces to:: <<FR-1605>>, <<FR-1606>>, <<FR-1607>>, <<FR-1608>>
+
+As a lighting operator, I want RGB fixtures without a dimmer to have an
+Intensity too, so that groups, scenes and effects dim them like the rest.
+
+== Acceptance criteria
+
+* Given an RGB fixture at red 100% and blue 50% with nothing on its virtual Intensity, then it outputs 100% and 50% as before.
+* Given a group fader Intensity at 40% on a group of RGB fixtures, then red outputs 40% and blue 20%; with a master at 50% red outputs 20%.
+* Given an RGBAUV fixture, when I lower the grand master to 0%, then amber and UV are off too.
+* Given a pulse effect with an output Intensity, when I start it on RGB fixtures, then their light pulses and their colour stays.
+* Given such a fixture in Channels and Signal flow, then Intensity stands first with "virtual" and no address, and Red names Intensity 40% as a factor.
+* Given a fixture with an Intensity channel or without any colour channel, then it has no virtual Intensity.

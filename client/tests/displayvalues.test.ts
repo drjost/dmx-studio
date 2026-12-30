@@ -109,3 +109,22 @@ describe("the source a tapped tile names", () => {
     expect(tileSource("Stage wash", "Effect")).toBe("effect Fader 1");
   });
 });
+
+describe("the source a tapped tile names for a group fader", () => {
+  // @req US-884, FR-910, FR-1584
+  it("is the group and group channel", () => {
+    const found = report.fixtures?.[0];
+    if (!found) throw new Error("no fixture in the report");
+    // What the server sends; the generated type has no `channel` yet.
+    const source = {
+      address: 2,
+      kind: "GroupFader",
+      name: "",
+      group: "Front",
+      channel: "Red",
+    } as ChannelSource;
+    const from = { ...report, fixtures: [{ ...found, sources: [source] }] };
+
+    expect(readingOf(wash(), from, 1, "Output")?.source).toBe("Front › Red");
+  });
+});

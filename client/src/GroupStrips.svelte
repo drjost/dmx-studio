@@ -46,7 +46,7 @@
             <output>{groupChannelText(c.level)}</output>
             <span class="meta">→ {c.passes}</span>
             {#if c.level !== null}
-              <!-- @req FR-379, NFR-043 -->
+              <!-- @req FR-1593, NFR-043 -->
               <button
                 type="button"
                 class="release"

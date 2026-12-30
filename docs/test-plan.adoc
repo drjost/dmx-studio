@@ -560,7 +560,7 @@ change on stage in at least 95 % of the measured changes.
 
 [#TC-104]
 === TC-104: Channels view and "Why this value?" on a phone
-Traces to:: <<FR-330>>, <<FR-335>>, <<FR-336>>, <<FR-343>>, <<FR-347>>, <<FR-348>>, <<NFR-043>>, <<US-145>>, <<US-147>>, <<US-149>>
+Traces to:: <<FR-330>>, <<FR-335>>, <<FR-336>>, <<FR-347>>, <<FR-348>>, <<FR-1595>>, <<NFR-043>>, <<US-145>>, <<US-147>>, <<US-149>>
 
 Steps:: Patch an RGB par in the group "Front" and a moving head with 16-bit
 pan. Recall a scene at 80 %, set the grand master to 50 % and on a phone open
@@ -881,3 +881,19 @@ still there after the container was replaced; `docker stop` ends within 2 s;
 `docker image inspect` shows the labels of FR-1575 and
 `/usr/share/doc/dmx-studio/THIRD_PARTY_LICENSES.txt` exists in the image.
 Result:: not run yet (no image built yet).
+
+[#TC-361]
+=== TC-361: Group faders and masters on a real or simulated rig
+Traces to:: <<US-884>>, <<US-893>>, <<US-894>>, <<US-895>>, <<US-885>>, <<US-886>>, <<US-888>>, <<US-889>>, <<US-890>>, <<US-891>>
+
+Steps:: Group Front with two dimmers, a scene at 80% and a Live fader Fill on
+Front Intensity, Highest wins. Move the group fader to 50%, then 90%, then
+release it. Choose Add up without the scene, set the group fader to 20% and
+Fill to 30%. Mute Fill and unmute it. Back with the scene on Highest wins,
+add a Live fader at 50% under MASTERS for the whole group, and lower the grand
+master to 50%. Mute that fader, then unmute it. Look at Link at 340 CSS pixels.
+Expected:: 80%, 90%, 80% and no row after the release. Add up gives 50%, 20%
+while Fill is muted, then 50%. The master gives 40%, with the grand master
+20%. Muted, the fader does not dim: 40%. Signal flow lists the masters under MASTERS
+and never as a source. No row in Link wraps or is cut.
+Result:: Not run. Draft requirements await approval.

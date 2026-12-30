@@ -3231,9 +3231,10 @@ Source:: prototype board Channels
 
 [#FR-343]
 === FR-343: Release all channels
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-001>>
+Replaced by:: <<FR-1595>>
 Refined by:: FR-1095 (Release all is an action of the Channels view bar; ADR-0126)
 
 When the operator chooses "Release all" in the Channels view, the system shall release every
@@ -3837,9 +3838,10 @@ Source:: Q-226, prototype board Flow ("By control")
 
 [#FR-379]
 === FR-379: Set a group channel in the Channels view
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-018>>
+Replaced by:: <<FR-1584>>, <<FR-1593>>
 
 When the operator moves the fader of a group channel in the Channels view, the
 system shall set the group channel to the fader's value, pass it to the routed
@@ -9984,7 +9986,7 @@ effect instance (FR-818, FR-846), flash fixtures and groups (FR-207), flash a
 channel at full (FR-421), switch the master palette to a named palette
 (FR-950), blackout and freeze on, off and toggle (FR-026, FR-027), launch a
 clip or a scene row and stop a column of a Session page (FR-458), next scene,
-release all channels (FR-343) and stop all effects (FR-991).
+release all channels (FR-1595) and stop all effects (FR-991).
 
 These exist today as links with a behaviour (Link, Behaviour and Function in
 the protocol); this requirement keeps them and makes each one action. Stop
@@ -13015,6 +13017,8 @@ Example: a Live fader at 100 % drives pars 2 to 4 directly (link row to the
 group, Intensity); the group channel Intensity has no value set by hand, so
 its fader reads "not set" and shows the ghost mark at 100 %.
 
+Refined by:: FR-1584, FR-1593 (a group fader is a source, not set by hand; released it reads "not sending"; ADR-0185)
+
 Source:: drjost, 2026-12-28 (review remark 2, decision "ghost mark"); Q-701, Q-702, Q-704; refines FR-345
 
 [#FR-1406]
@@ -13027,6 +13031,8 @@ Priority:: should
 While the group channels of a group are shown on the Groups page, the
 system shall show on the "Set by hand" fader of the chosen group channel
 the ghost mark of FR-1405, at the same level and with the same rules.
+
+Refined by:: FR-1584, FR-1593 (a group fader is a source, not set by hand; released it reads "not sending"; ADR-0185)
 
 Source:: drjost, 2026-12-28 (review remark 2, decision "ghost mark"; GroupMixer.svelte); refines FR-379
 
@@ -15084,3 +15090,529 @@ name the file and the reason on the console and start with the built-in fixture
 library only.
 
 Source:: drjost, 2026-12-29 (in chat with the coordinator)
+
+== Signal flow by fixture after the mix
+
+[#FR-1582]
+=== FR-1582: Show connected effects after the mix even when stopped
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-044>>
+Priority:: should
+
+While an effect instance acts after the mix and its output is connected to
+a fixture channel, the system shall keep that channel visible under Hide
+channels without a source and list the instance once in the expanded
+channel's After mix section, outside the priority order, with its name
+and current sending state, dimmed and marked "not sending" when silent.
+
+Source:: drjost, 2026-12-30, Signal flow review and demo observations. Extends FR-1016 and FR-1046 while preserving FR-1042.
+
+[#FR-1583]
+=== FR-1583: Identify the Live controls linked to a group master
+Status:: obsolete
+Process:: extended
+Traces to:: <<NEED-044>>
+Priority:: should
+
+While an expanded fixture channel shows a group master in Masters, the
+system shall show its group and percentage with each connected Live
+control's label (or control name if blank) and page locations, identifying
+the control that last set the current value only when known, without
+adding those links to the channel's source order.
+
+Source:: drjost, 2026-12-30, Signal flow review. Extends FR-376 and preserves FR-541 and FR-1042.
+
+Retired before implementation on 2026-12-30. FR-1585 shows the controls as independent sources instead.
+
+== Group faders as sources
+
+[#FR-1584]
+=== FR-1584: A group channel fader is a source like a Live fader
+Status:: implemented
+Approved by:: drjost, 2026-12-30
+Process:: extended
+Traces to:: <<NEED-018>>, <<NEED-020>>, <<NEED-078>>
+Priority:: should
+
+When the operator moves the fader of a group channel, whatever its attribute
+or kind, the system shall send the value through that group channel to its
+routed fixture channels as one ordinary source, with a row of its own in the
+priority order of each of them and mixed by their mix rules.
+
+The fader is not a value set by hand: a fixture channel set by hand itself
+(FR-371) still wins. A Live fader linked to the same group channel is another
+source with its own value. The row joins the order when the fader is first
+moved (FR-1034). Picking a colour on the group channel Colour (FR-725) moves
+the faders of its colour channels. A group rename and a change of its
+fixtures keep the fader and its value. There is no group multiplier any more;
+a master (FR-1596) does that.
+
+Replaces:: FR-379 and, together with FR-1596 and FR-1597, FR-541 (when implemented)
+
+Source:: drjost, 2026-12-30 (chat: group faders are sources like Live faders, only masters multiply; ADR-0185).
+
+[#FR-1585]
+=== FR-1585: Signal flow: group faders, processing and masters
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-044>>, <<NEED-045>>, <<NEED-006>>
+Priority:: should
+
+While the Signal flow view shows a fixture channel, the system shall show
+each group fader that sends to it as a source row with the group and group
+channel as its name, the processing that applies to each source (limit,
+curve, smoothing, range of the link) and, in the order they act, the masters
+that change it (muted, not soloed, solo, each master input with its name and
+percentage, grand master with its percentage, blackout).
+
+Replaces:: FR-376 (when implemented)
+
+Source:: drjost, 2026-12-30 (chat: group faders are sources like Live faders, only masters multiply; ADR-0185).
+
+[#FR-1586]
+=== FR-1586: Effects that read the mixed value and masters act after the mix
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-078>>, <<NEED-070>>, <<NEED-006>>
+Priority:: should
+
+The system shall apply effect instances that read the value before the
+effect (FR-816), relative modifiers, flash and the masters (mute and solo,
+connected masters, grand master, blackout, freeze) to the output of the mix of
+each fixture channel, never list them as rows of its order and never let a
+rule or an order change them.
+
+Source:: Group fader decision, 2026-12-30. Proposed successor to FR-1042 (ADR-0185).
+
+[#FR-1587]
+=== FR-1587: Choose the attribute on the row
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-082>>, <<NEED-018>>
+Priority:: must
+
+When the operator opens the attribute choice of a row of a group or
+fixture, the system shall offer every attribute that at least one fixture of
+the target has, in the order of the attribute list, and mark each attribute
+that not all of its fixtures have with the count in the form "3 of 4".
+
+A new group row starts with Intensity (FR-1221). There is no choice "Group
+master"; masters are connected in Signal flow (FR-1596).
+
+Source:: Group fader decision, 2026-12-30. Proposed successor to FR-1222 (ADR-0185).
+
+[#FR-1588]
+=== FR-1588: Each row is a source of the channels it drives
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-082>>, <<NEED-001>>, <<NEED-078>>
+Priority:: must
+
+While a fader or knob has a row for an attribute of a group or fixture, the
+system shall connect the control as a source to the channel or channels
+that each fixture of the target uses for this attribute (fine channels
+included, FR-412), in the priority order of each channel (FR-1033), and
+output there the value of the row by the mix rule of the channel.
+
+Source:: Group fader decision, 2026-12-30. Proposed successor to FR-1228 (ADR-0185).
+
+[#FR-1589]
+=== FR-1589: No behaviour switch on faders and knobs
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-082>>, <<NEED-015>>
+Priority:: must
+
+The system shall show no choice "How it behaves" in the Link panel of a
+fader or knob, and take what each row does from the row alone.
+
+Level, Attribute, Speed and Size become choices of rows (FR-1221, FR-1587,
+FR-1231), Channel value a choice of a channel row (FR-1230).
+Buttons keep their own settings (FR-1050).
+
+Source:: Group fader decision, 2026-12-30. Proposed successor to FR-1237 (ADR-0185).
+
+[#FR-1590]
+=== FR-1590: A muted source contributes nothing
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-045>>, <<NEED-044>>
+Priority:: should
+
+While a Live control or an effect instance is muted, the system shall leave
+it out of the priority order and the mix of every output channel and of
+every input of an effect instance it feeds, as if it were not linked to them.
+
+A source is a Live control that sends values to output channels or effect
+inputs (fader, knob, crossfader, XY pad, colour mixer, colour picker,
+positions, gobo wheel, colour grid; Q-648 for buttons) or an effect instance.
+Because the source drops out, the next source in the order counts, which a
+level of zero would not do under Last changed wins.
+
+Refined by:: FR-1591 (which controls are sources for now: positions, the
+gobo wheel, a crossfader without an effect input, what the colour wheel of a
+picker sends to fixtures and rows that drive Speed or Size
+are not), FR-1541 (a channel value shared by two or more faders) and FR-1542
+(muted values stay out of a saved look) (decided by drjost, 2026-12-28)
+
+Source:: Group fader decision, 2026-12-30. Proposed successor to FR-1278 (ADR-0185).
+
+[#FR-1591]
+=== FR-1591: The Live controls that are sources for now
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-045>>, <<NEED-044>>
+Priority:: should
+
+The system shall treat as a source that a mute takes out (FR-1590) and that
+shows the "M" (FR-1282) a fader or knob with at least one row that drives an
+attribute, a group channel, a DMX channel, a channel value or an effect
+input, an XY pad or colour mixer with output rows, a colour picker with
+output rows or a Colour group channel among its targets, a colour grid with
+targets, and every Live control that feeds an effect input, and treat no
+other Live control as a source.
+
+A fader or knob connected as a master shows an active "M" too; while it is
+muted it does not dim (FR-1602).
+
+Not sources for now, so with a greyed "M" and the hint "Mute is not available
+for this control yet": positions, the gobo wheel, a crossfader that feeds
+no effect input, the picker wheel's output, and controls without rows;
+their values are plain changes of the look or of the scenes on the
+crossfader, not a source in the channel stacks. A row that
+drives Speed or Size scales or times other sources and is no source: a fader or knob whose rows only drive these shows that greyed "M"
+with the same hint, and muting a fader that also has such rows leaves
+them working. A muted control keeps its "M" lit until it is unmuted, even
+when it stops being a source. Buttons, scene lists and colour rows are no
+sources (Q-648); the Live cards spec (PR #176) gives them a mute that
+ignores their presses. Building the controls above as sources is later
+work. Refines FR-1590 and FR-1282.
+
+Source:: Group fader decision, 2026-12-30. Proposed successor to FR-1540 (ADR-0185).
+
+[#FR-1592]
+=== FR-1592: Link rows fit the right panel on one line
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-082>>, <<NEED-015>>, <<NEED-002>>
+Priority:: should
+
+While the Link panel is shown in the width of the right panel (340 CSS
+pixels), the system shall show each link row on one line with its output
+choice, its choice of what it drives showing the whole text of every choice
+the system names (such as "Channel value", "Intensity"), its
+send amount, Duplicate and Remove, without wrapping any part to a second line
+and without cutting a text.
+
+Compact rows: Duplicate and Remove are icon buttons (⧉ and ×) with their
+names as tooltip and accessible name, the word "send" goes and the field
+shows the amount with "%" and the tooltip "Send amount", and the choice
+takes the room the row has left. A name the operator gave, such as an
+effect input, that does not fit is shortened with "…" and shown whole in
+the tooltip. The head of a target (name, type, Remove) stays on one line
+the same way. Refines FR-1220, FR-1227 and FR-1267.
+
+Source:: Group fader decision, 2026-12-30. Proposed successor to FR-1530 (ADR-0185).
+
+[#FR-1593]
+=== FR-1593: Release a group fader
+Status:: implemented
+Approved by:: drjost, 2026-12-30
+Process:: extended
+Traces to:: <<NEED-020>>, <<NEED-018>>
+Priority:: should
+
+When the operator releases the fader of a group channel, the system shall
+stop its contribution, take its row out of Signal flow, show the fader as
+"not sending" and use its former place in the priority order again when it is
+next moved.
+
+Until it is moved the first time a group fader is released too, so it does
+not count as a source for Hide channels without a source (FR-1046). A fader
+at 0% sends zero; that is not a release.
+
+Source:: drjost, 2026-12-30 (chat: group faders are sources like Live faders, only masters multiply; ADR-0185).
+
+[#FR-1594]
+=== FR-1594: Group faders are parts of a scene
+Status:: implemented
+Approved by:: drjost, 2026-12-30
+Process:: extended
+Traces to:: <<NEED-081>>, <<NEED-018>>
+Priority:: should
+
+When the operator saves a scene, the system shall store the level of each
+group fader that sends as a part of the scene, as it does for a Live fader
+(FR-1120), and set that fader to it on a recall.
+
+Today these levels go into the look of the fixtures as values set by hand
+(FR-1141).
+
+Source:: drjost, 2026-12-30 (chat: group faders are sources like Live faders, only masters multiply; ADR-0185).
+
+[#FR-1595]
+=== FR-1595: Release all releases group faders too
+Status:: implemented
+Approved by:: drjost, 2026-12-30
+Process:: extended
+Traces to:: <<NEED-020>>, <<NEED-001>>
+Priority:: should
+
+When the operator chooses "Release all" in the Channels view, the system
+shall release every fixture and DMX channel set by hand and every group
+fader, in every universe.
+
+Beside the count of faders shown, the view bar names both numbers, such as
+"2 set by hand · 3 group faders".
+
+Replaces:: FR-343 (when implemented)
+
+Source:: drjost, 2026-12-30 (chat: group faders are sources like Live faders, only masters multiply; ADR-0185).
+
+== Masters as inputs of an output channel
+
+[#FR-1596]
+=== FR-1596: Connect an input as a master of an output channel
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-044>>, <<NEED-035>>, <<NEED-018>>
+Priority:: should
+
+When the operator presses "+ Add" under MASTERS of an output channel in the
+By fixture view and chooses an input, being a fader or knob of a Live page, a
+group fader or an output of an effect instance, the system shall connect it
+to that channel as a master.
+
+The same input can be a source of some channels and a master of others, but
+not both on one channel. The grand master stays the built-in last master
+(FR-200 to FR-205) and cannot be removed.
+
+Source:: drjost, 2026-12-30 (chat: masters are inputs of the output channel, added in Signal flow; prototype group-faders; ADR-0185).
+
+[#FR-1597]
+=== FR-1597: Masters multiply in series
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-035>>, <<NEED-001>>
+Priority:: should
+
+While one or more masters are connected to a fixture channel, the system
+shall multiply the result of the mix, values set by hand and flash included,
+by the value of each master (FR-1602) and then, where it applies, by the
+grand master.
+
+For example 80% from a scene, 50% from the fader Front dim and 50% from the
+grand master give 20%. The order does not change the result. Mute, solo and
+blackout of a fixture still make it dark whatever the masters say.
+
+Source:: drjost, 2026-12-30 (chat: masters are inputs of the output channel, added in Signal flow; prototype group-faders; ADR-0185).
+
+[#FR-1598]
+=== FR-1598: Channels that take masters
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-035>>, <<NEED-018>>
+Priority:: should
+
+The system shall offer "+ Add" under MASTERS on channels for Intensity, red,
+green, blue, white, amber, lime and UV, and on no other channel.
+
+A scaled pan would move the light, a scaled gobo change the picture, and less
+cyan, magenta or yellow makes it brighter. On a fixture without an Intensity
+channel a master chosen for Intensity needs virtual Intensity (FR-1605).
+
+Source:: drjost, 2026-12-30 (chat: masters are inputs of the output channel, added in Signal flow; prototype group-faders; ADR-0185).
+
+[#FR-1599]
+=== FR-1599: Connect a master for the whole group
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-018>>, <<NEED-044>>
+Priority:: should
+
+When the operator adds a master to a channel of a fixture in a group, the
+system shall offer to connect it to this channel only or, chosen at first, to
+this channel of every fixture of the group.
+
+A connection for the group follows it: a fixture that joins is scaled too,
+one that leaves is not. An input connected both ways counts once.
+
+Source:: drjost, 2026-12-30 (chat: masters are inputs of the output channel, added in Signal flow; prototype group-faders; ADR-0185).
+
+[#FR-1600]
+=== FR-1600: Remove a master
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-044>>, <<NEED-035>>
+Priority:: should
+
+When the operator removes a master with its × under MASTERS, the system shall
+end that connection, for the whole group where it was made for the group, and
+leave the input and its other connections as they are.
+
+Source:: drjost, 2026-12-30 (chat: masters are inputs of the output channel, added in Signal flow; prototype group-faders; ADR-0185).
+
+[#FR-1601]
+=== FR-1601: Show master connections in the Link panel
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-082>>, <<NEED-044>>
+Priority:: should
+
+While the Link panel shows a fader or knob that is connected as a master, the
+system shall list each such connection as a row marked "× master" with its
+group or fixture and channel, and let the operator remove it there.
+
+By control and Connections show it as a master too, not as a source.
+
+Source:: drjost, 2026-12-30 (chat: masters are inputs of the output channel, added in Signal flow; prototype group-faders; ADR-0185).
+
+[#FR-1602]
+=== FR-1602: A master input always counts
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-035>>, <<NEED-044>>
+Priority:: should
+
+While an input is connected as a master, the system shall use its current
+value in the product, whether or not the input was moved, and 100% where it
+has no value.
+
+A fader or knob always has a value, the position it shows, so one that stands
+at 0% makes the channel dark even if it was never moved. A released group
+fader, an output of an effect that is not running and a muted input have no
+value and so do not dim.
+Mute switches an input off where it comes from, so it counts neither as a
+source (FR-1590) nor as a master. There is no
+mix rule and no "not sending" for masters; the operator sees the value of each
+input before and after connecting it.
+
+Source:: drjost, 2026-12-30 (chat: "inputs are treated as always sending. the user has to take care that the result is desired"; later the same day: the current value counts, 100% where there is none, also for effects not running and muted inputs; anything else needs a mix rule here too)
+
+[#FR-1603]
+=== FR-1603: Master connections follow their ends
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-035>>, <<NEED-018>>
+Priority:: should
+
+When an input, group or fixture of a master connection is renamed, the system
+shall keep the connection, and when one of them is deleted, remove it.
+
+Source:: drjost, 2026-12-30 (chat: masters are inputs of the output channel, added in Signal flow; prototype group-faders; ADR-0185).
+
+[#FR-1604]
+=== FR-1604: Refuse show files with group masters
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-031>>
+Priority:: should
+
+If the operator opens a show file of the format before group faders became
+sources, then the system shall refuse it with a message that names its format
+and the needed one, and leave the open show unchanged.
+
+No conversion (decision on old show files, 2026-12-27). The example show is
+updated by hand.
+
+Source:: drjost, 2026-12-30 (chat: group faders are sources like Live faders, only masters multiply; ADR-0185).
+
+== Virtual Intensity (second step)
+
+[#FR-1605]
+=== FR-1605: Virtual Intensity for fixtures without Intensity
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-018>>, <<NEED-035>>
+Priority:: should
+
+The system shall give each fixture that has no Intensity channel but at least
+one additive colour channel a virtual Intensity that takes sources, an order,
+a mix rule and a value set by hand as an Intensity channel does, has no DMX
+address, and is 100% while nothing sends to it.
+
+Source:: drjost, 2026-12-30 (chat: Intensity for fixtures without it, as a second step; ADR-0186).
+
+[#FR-1606]
+=== FR-1606: Virtual Intensity scales the colours
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-035>>, <<NEED-001>>
+Priority:: should
+
+While a fixture has a virtual Intensity, the system shall output each of its
+additive colour channels (red, green, blue, white, amber, lime, UV)
+multiplied by the virtual Intensity after its masters, the grand master, mute
+and solo.
+
+Each master counts once. Today amber, lime and UV of such a fixture are not
+dimmed by the grand master.
+
+Replaces:: FR-201 (when implemented)
+
+Source:: drjost, 2026-12-30 (chat: Intensity for fixtures without it, as a second step; ADR-0186).
+
+[#FR-1607]
+=== FR-1607: Use virtual Intensity like Intensity
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-018>>, <<NEED-082>>, <<NEED-070>>, <<NEED-003>>
+Priority:: should
+
+Where a fixture has a virtual Intensity, the system shall count it as
+Intensity for the automatic group channels, the rows of Live controls, the
+outputs of effects and the look of scenes.
+
+A group of RGB fixtures so gets a group fader Intensity, and a row
+"Intensity" no longer leaves them alone (FR-1223).
+
+Source:: drjost, 2026-12-30 (chat: Intensity for fixtures without it, as a second step; ADR-0186).
+
+[#FR-1608]
+=== FR-1608: Show virtual Intensity
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-020>>, <<NEED-044>>
+Priority:: should
+
+While the Channels view, Signal flow or the "Why this value?" sheet shows a
+fixture with a virtual Intensity, the system shall show it first, marked
+"virtual" in place of an address, and show it as a factor on each colour
+channel it scales.
+
+Source:: drjost, 2026-12-30 (chat: Intensity for fixtures without it, as a second step; ADR-0186).
+
+== Small changes of Setup and solo (review 2026-12-30)
+
+[#FR-1609]
+=== FR-1609: A soloed group without fixtures has no effect
+Status:: draft
+Process:: minimal
+Traces to:: <<NEED-045>>, <<NEED-018>>
+Priority:: should
+
+While at least one fixture is soloed, itself or by a soloed group, the system
+shall output zero intensity, or zero on the colour channels of a fixture
+without an intensity channel, on every fixture that is not soloed.
+
+A soloed group without fixtures has no effect on the output. Today it leaves
+every light dark.
+
+Replaces:: FR-367 (when implemented)
+
+Source:: drjost, 2026-12-30 (found in the review of the empty group fix)
+
+[#FR-1610]
+=== FR-1610: Fixtures dropped on New group stay selected
+Status:: draft
+Process:: minimal
+Traces to:: <<NEED-018>>
+Priority:: should
+
+When the operator drops fixture rows on "New group", the system shall leave
+the moved fixtures selected.
+
+As FR-317 does for the other groups and "No group".
+
+Source:: drjost, 2026-12-30

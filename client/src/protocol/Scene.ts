@@ -4,6 +4,7 @@ import type { FixtureId } from "./FixtureId";
 import type { RowOutput } from "./RowOutput";
 import type { SceneColour } from "./SceneColour";
 import type { SceneEffect } from "./SceneEffect";
+import type { SceneGroupFader } from "./SceneGroupFader";
 import type { SceneTiming } from "./SceneTiming";
 import type { SceneValue } from "./SceneValue";
 
@@ -51,4 +52,8 @@ palette?: string,
 /**
  * The fixtures whose look the scene holds, also those without a value.
  */
-looks?: Array<FixtureId>, };
+looks?: Array<FixtureId>, 
+/**
+ * The levels of the group faders the scene holds (FR-1594).
+ */
+group_faders?: Array<SceneGroupFader>, };

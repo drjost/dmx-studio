@@ -429,7 +429,7 @@ impl Engine {
         }
         self.sends.retain(|s| {
             let key = (s.group.clone(), s.channel.clone());
-            s.by_hand || s.source != name || !old.groups.contains(&key) || new.groups.contains(&key)
+            s.fader || s.source != name || !old.groups.contains(&key) || new.groups.contains(&key)
         });
         for &(universe, channel) in old.dmx.difference(&new.dmx) {
             self.channel_controls

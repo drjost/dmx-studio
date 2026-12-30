@@ -132,6 +132,8 @@ pub enum RowKind {
     Scenes,
     /// A control, or the channel value.
     Control,
+    /// The fader of a group channel (FR-1584).
+    GroupFader,
     /// An effect instance.
     Effect,
 }
@@ -184,6 +186,7 @@ pub(super) fn default_order(
         RowKind::Scenes => 1,
         RowKind::Control if name != CHANNEL_VALUE => 2,
         RowKind::Control => 3,
+        RowKind::GroupFader => 4,
         RowKind::Effect => 5,
     };
     let folded = |name: &str| {
@@ -302,13 +305,19 @@ impl Engine {
                 add(key, RowKey::new(RowKind::Control, source, None));
             }
         }
-        for send in self.sends.iter().filter(|s| !s.by_hand) {
+        for send in &self.sends {
+            // @req FR-1584
+            let kind = if send.fader {
+                RowKind::GroupFader
+            } else {
+                RowKind::Control
+            };
             let via = Some((send.group.as_str(), send.channel.as_str()));
             for route in self.send_routes(&send.group, &send.channel) {
                 if let Some(attribute) = route.attribute {
                     add(
                         (route.fixture, attribute),
-                        RowKey::new(RowKind::Control, &send.source, via),
+                        RowKey::new(kind, &send.source, via),
                     );
                 }
             }

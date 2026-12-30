@@ -106,7 +106,7 @@ export function propertyMessage(
 }
 
 /** The message of a group channel fader in the channel view; `null` releases it. */
-// @req FR-379
+// @req FR-1584, FR-1593
 export function groupChannelFaderMessage(
   group: string,
   channel: string,
@@ -196,11 +196,13 @@ export function ruleLabel(rule: MixRule): string {
 // @req FR-374
 export function sourceLabel(source: FlowSource): string {
   const name =
-    source.kind === "ByHand"
-      ? "Set by hand"
-      : source.kind === "Scene"
-        ? `${source.kind} ${source.name}`
-        : source.name;
+    source.kind === "GroupFader"
+      ? `${source.group} › ${source.channel}`
+      : source.kind === "ByHand"
+        ? "Set by hand"
+        : source.kind === "Scene"
+          ? `${source.kind} ${source.name}`
+          : source.name;
   const via = source.group && source.channel ? ` via ${source.group} › ${source.channel}` : "";
   return `${name}${via} · ${percentText(source.level)}`;
 }

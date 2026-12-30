@@ -47,6 +47,16 @@ pub struct SceneEffect {
     pub size: f32,
 }
 
+/// The level of a group fader in a scene (FR-1594).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+#[ts(export)]
+pub struct SceneGroupFader {
+    pub group: String,
+    pub channel: String,
+    pub level: f32,
+}
+
 /// One part of a scene (FR-1120).
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
 #[serde(tag = "type")]
@@ -61,6 +71,15 @@ pub enum ScenePart {
     Palette,
     /// The channel values of a fixture that no control owns.
     Look { fixture: FixtureId },
+    /// The level of the fader of a group channel (FR-1594).
+    GroupFader { group: String, channel: String },
+}
+
+/// A group fader by group and group channel.
+pub(super) type FaderKey = (String, String);
+
+fn fader_key(group: &str, channel: &str) -> FaderKey {
+    (group.to_string(), channel.to_string())
 }
 
 /// The look of one fixture as it is now.
@@ -78,16 +97,26 @@ struct Snapshot {
     effects: BTreeMap<String, SceneEffect>,
     palette: Option<String>,
     looks: BTreeMap<FixtureId, Look>,
+    /// The group faders that send.
+    group_faders: BTreeMap<FaderKey, f32>,
 }
 
 /// A fader or knob on its way to a recalled level (FR-1122).
-#[derive(Clone, Copy, Debug)]
-struct Glide {
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct Glide {
     from: f32,
     to: f32,
     start: Instant,
     duration: Duration,
     curve: Curve,
+}
+
+/// A group fader on its way to a recalled level (FR-1594).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct GroupFade {
+    glide: Glide,
+    /// That of its group channel, kept here so that no frame looks it up.
+    processing: Processing,
 }
 
 /// The outputs of a control on their way to recalled values (FR-1521).
@@ -402,12 +431,185 @@ impl Engine {
                 self.scene_state.glides.remove(name);
             }
         }
-        !glides.is_empty() || !outputs.is_empty()
+        // @req FR-1594
+        let mut moving_groups = false;
+        for send in &mut self.sends {
+            let Some(GroupFade { glide, processing }) = send.fade else {
+                continue;
+            };
+            moving_groups = true;
+            let elapsed = now.saturating_duration_since(glide.start);
+            let level = fade_point(
+                glide.from,
+                glide.to,
+                Duration::ZERO,
+                glide.duration,
+                glide.curve,
+                elapsed,
+            );
+            self.order += 1;
+            send.order = self.order;
+            send.from = super::mixing::glide(send, processing, now);
+            send.level = level;
+            send.start = now;
+            if elapsed >= glide.duration {
+                send.fade = None;
+            }
+        }
+        !glides.is_empty() || !outputs.is_empty() || moving_groups
+    }
+
+    // ---- group faders ----------------------------------------------------
+
+    /// The level of a group fader that sends: where it goes, or where it is.
+    fn group_fader_level(&self, group: &str, channel: &str) -> Option<f32> {
+        let sent = self
+            .sends
+            .iter()
+            .find(|s| s.fader && s.group == group && s.channel == channel)?;
+        Some(sent.fade.map_or(sent.level, |f| f.glide.to))
+    }
+
+    /// The send of a group fader that sends.
+    fn fader_send(&mut self, group: &str, channel: &str) -> Option<&mut super::mixing::GroupSend> {
+        self.sends
+            .iter_mut()
+            .find(|s| s.fader && s.group == group && s.channel == channel)
+    }
+
+    /// Where a group fader stands now: a released one where it would give the
+    /// value of the first fixture channel it reaches, or the nearest to it.
+    // @req FR-1594
+    fn group_fader_position(&self, group: &str, channel: &str, now: Instant) -> f32 {
+        if let Some(sent) = self
+            .sends
+            .iter()
+            .find(|s| s.fader && s.group == group && s.channel == channel)
+        {
+            return sent.level;
+        }
+        let processing = self.processing_of(group, channel);
+        self.send_routes(group, channel)
+            .iter()
+            .find_map(|route| {
+                let attribute = route.attribute?;
+                let mixed = self.mixed(route.fixture, now);
+                let level = mixed.iter().find(|m| m.attribute == attribute)?.value();
+                Some(processing.unshape(route.unpass(level)?))
+            })
+            .unwrap_or(0.0)
+    }
+
+    /// The present positions of the group faders `scene` holds.
+    pub(super) fn group_positions(&self, scene: &Scene, now: Instant) -> BTreeMap<FaderKey, f32> {
+        scene
+            .group_faders
+            .iter()
+            .map(|f| {
+                let position = self.group_fader_position(&f.group, &f.channel, now);
+                (fader_key(&f.group, &f.channel), position)
+            })
+            .collect()
+    }
+
+    /// Ends the fade of a group fader the operator moved or released.
+    pub(super) fn end_group_fade(&mut self, group: &str, channel: &str) {
+        if let Some(send) = self.fader_send(group, channel) {
+            send.fade = None;
+        }
+    }
+
+    /// Takes over the changed processing of a group channel in the running
+    /// fade of its fader.
+    // @req FR-1594
+    pub(super) fn process_group_fade(
+        &mut self,
+        group: &str,
+        channel: &str,
+        processing: Processing,
+    ) {
+        if let Some(fade) = self
+            .fader_send(group, channel)
+            .and_then(|s| s.fade.as_mut())
+        {
+            fade.processing = processing;
+        }
+    }
+
+    /// Lets a released group fader send from `level` on, where it stands, so
+    /// that smoothing starts there and not at zero.
+    // @req FR-1594, FR-364
+    fn start_group_fader(&mut self, group: &str, channel: &str, level: f32, now: Instant) {
+        if self.group_fader_level(group, channel).is_some() {
+            return;
+        }
+        self.place_group_fader(group, channel, level, now);
+        let from = self.processing_of(group, channel).shape(level);
+        if let Some(send) = self.fader_send(group, channel) {
+            send.from = from;
+        }
+    }
+
+    /// The look values of `order` were recalled with this group fader and
+    /// count as changed after it.
+    // @req FR-1594
+    fn look_after_group_fader(&mut self, group: &str, channel: &str, order: u64) {
+        if let Some(send) = self.fader_send(group, channel) {
+            send.look = Some(order);
+        }
+    }
+
+    /// Puts a group fader at `level`; one whose group channel is gone stays.
+    fn place_group_fader(&mut self, group: &str, channel: &str, level: f32, now: Instant) {
+        let _ = self.send("", true, group, channel, Percent(level), now);
+    }
+
+    /// Gives the Default scene a group fader it does not hold yet.
+    // @req FR-1594, FR-1126
+    pub(super) fn default_takes_group_fader(&mut self, group: &str, channel: &str, level: f32) {
+        if let Some(scene) = self.scenes.iter_mut().find(|s| s.name == DEFAULT_SCENE)
+            && scene.group_fader(group, channel).is_none()
+        {
+            scene.set_group_fader(group, channel, level);
+        }
+    }
+
+    /// Renames group faders in scenes, the state slot and running fades.
+    pub(super) fn rename_fader_parts(&mut self, change: impl Fn(&mut String, &mut String)) {
+        for scene in self.scenes.iter_mut().chain(&mut self.scene_state.slot) {
+            for fader in &mut scene.group_faders {
+                change(&mut fader.group, &mut fader.channel);
+            }
+        }
+        let renamed = |(mut group, mut channel): FaderKey| {
+            change(&mut group, &mut channel);
+            (group, channel)
+        };
+        if let Some(baseline) = &mut self.scene_state.baseline {
+            let faders = std::mem::take(&mut baseline.group_faders);
+            baseline.group_faders = faders.into_iter().map(|(k, l)| (renamed(k), l)).collect();
+        }
+        for crossfader in self.crossfaders.values_mut() {
+            let faders = std::mem::take(&mut crossfader.group_faders);
+            crossfader.group_faders = faders.into_iter().map(|(k, l)| (renamed(k), l)).collect();
+        }
+    }
+
+    /// Takes deleted group faders out of scenes, the state slot and running
+    /// fades.
+    pub(super) fn forget_fader_parts(&mut self, gone: impl Fn(&str, &str) -> bool) {
+        for scene in self.scenes.iter_mut().chain(&mut self.scene_state.slot) {
+            scene.group_faders.retain(|f| !gone(&f.group, &f.channel));
+        }
+        if let Some(baseline) = &mut self.scene_state.baseline {
+            baseline.group_faders.retain(|(g, c), _| !gone(g, c));
+        }
     }
 
     // ---- snapshots -------------------------------------------------------
 
-    /// The fixture channels that a control sends to.
+    /// The fixture channels that a control sends to; a group fader owns none.
+    // @req FR-1141, FR-1594
     fn owned_channels(&self) -> HashSet<(FixtureId, Attribute)> {
         let mut owned: HashSet<(FixtureId, Attribute)> = self
             .controls
@@ -417,7 +619,7 @@ impl Engine {
         for send in self
             .sends
             .iter()
-            .filter(|s| !s.by_hand && s.source != super::PROGRAMMER)
+            .filter(|s| !s.fader && s.source != super::PROGRAMMER)
         {
             for route in self.send_routes(&send.group, &send.channel) {
                 if let Some(attribute) = route.attribute {
@@ -434,10 +636,11 @@ impl Engine {
     }
 
     /// The look of every fixture: the values set, by a scene, for selected
-    /// fixtures or by hand, a channel set by hand as raw value included.
-    // @req FR-1120, FR-1141, FR-1542
+    /// fixtures or by hand, a channel set by hand as raw value included, the
+    /// levels of the group faders not.
+    // @req FR-1120, FR-1141, FR-1542, FR-1594
     fn looks_now(&self) -> BTreeMap<FixtureId, Look> {
-        let mut levels = self.programmed_levels();
+        let mut levels = self.levels_set(super::mixing::Mode::Look);
         self.fixtures
             .iter()
             .map(|fixture| {
@@ -508,6 +711,15 @@ impl Engine {
                 .collect(),
             palette: self.master_palette().map(str::to_string),
             looks: self.looks_now(),
+            group_faders: self
+                .sends
+                .iter()
+                .filter(|s| s.fader)
+                .filter_map(|s| {
+                    let level = self.group_fader_level(&s.group, &s.channel)?;
+                    Some((fader_key(&s.group, &s.channel), level))
+                })
+                .collect(),
         }
     }
 
@@ -536,7 +748,30 @@ impl Engine {
                     .iter()
                     .map(|f| ScenePart::Look { fixture: f.id }),
             )
+            .chain(self.group_fader_parts())
             .collect()
+    }
+
+    /// A part for every group fader that sends or that the current scene
+    /// holds.
+    // @req FR-1594
+    fn group_fader_parts(&self) -> impl Iterator<Item = ScenePart> + use<> {
+        let held = self
+            .current_scene
+            .as_deref()
+            .and_then(|name| self.scenes.iter().find(|s| s.name == name))
+            .into_iter()
+            .flat_map(|s| &s.group_faders)
+            .map(|f| fader_key(&f.group, &f.channel));
+        let keys: BTreeSet<FaderKey> = self
+            .sends
+            .iter()
+            .filter(|s| s.fader)
+            .map(|s| fader_key(&s.group, &s.channel))
+            .chain(held)
+            .collect();
+        keys.into_iter()
+            .map(|(group, channel)| ScenePart::GroupFader { group, channel })
     }
 
     /// The level a channel without a set value has.
@@ -612,6 +847,15 @@ impl Engine {
                     _ => false,
                 }
             }
+            // A release is a change too.
+            // @req FR-1594, FR-1125
+            ScenePart::GroupFader { group, channel } => {
+                let key = fader_key(group, channel);
+                match (before.group_faders.get(&key), now.group_faders.get(&key)) {
+                    (Some(&a), Some(&b)) => !close(a, b),
+                    (a, b) => a.is_some() != b.is_some(),
+                }
+            }
         }
     }
 
@@ -657,6 +901,10 @@ impl Engine {
                         .map(|c| c.colour.clone()),
                 };
                 stored.looks.insert(*fixture, look);
+            }
+            ScenePart::GroupFader { group, channel } => {
+                let level = scene.group_fader(group, channel)?;
+                stored.group_faders.insert(fader_key(group, channel), level);
             }
         }
         Some(stored)
@@ -758,7 +1006,28 @@ impl Engine {
                     });
                 }
             }
+            // A released fader has no level to store.
+            // @req FR-1594
+            ScenePart::GroupFader { group, channel } => {
+                if let Some(level) = self.group_fader_level(group, channel) {
+                    scene.set_group_fader(group, channel, level);
+                }
+            }
         }
+    }
+
+    /// Whether `part` is a group fader released since the current scene was
+    /// recalled or saved: saving then takes it out of the scene.
+    fn released_since_recall(&self, part: &ScenePart) -> bool {
+        let ScenePart::GroupFader { group, channel } = part else {
+            return false;
+        };
+        self.group_fader_level(group, channel).is_none()
+            && self
+                .scene_state
+                .baseline
+                .as_ref()
+                .is_some_and(|b| b.group_faders.contains_key(&fader_key(group, channel)))
     }
 
     /// The baseline takes over the present setting of `parts`.
@@ -786,6 +1055,13 @@ impl Engine {
                     if let Some(look) = now.looks.get(fixture) {
                         baseline.looks.insert(*fixture, look.clone());
                     }
+                }
+                ScenePart::GroupFader { group, channel } => {
+                    let key = fader_key(group, channel);
+                    match now.group_faders.get(&key) {
+                        Some(&level) => baseline.group_faders.insert(key, level),
+                        None => baseline.group_faders.remove(&key),
+                    };
                 }
             }
         }
@@ -817,7 +1093,11 @@ impl Engine {
             })
             .collect();
         for part in &parts {
-            self.store_part(&mut scene, part, &present, &owned);
+            if self.released_since_recall(part) {
+                scene.drop_part(part);
+            } else {
+                self.store_part(&mut scene, part, &present, &owned);
+            }
         }
         self.scenes[index] = scene;
         self.rebase(&parts, &present);
@@ -902,7 +1182,12 @@ impl Engine {
         if scene == DEFAULT_SCENE && !on {
             return Err(EngineError("the Default scene holds every part".into()));
         }
-        if on && !self.all_parts().contains(part) {
+        let released = matches!(
+            part,
+            ScenePart::GroupFader { group, channel }
+                if self.group_fader_level(group, channel).is_none()
+        );
+        if on && (released || !self.all_parts().contains(part)) {
             return Err(EngineError("the show has no such part".into()));
         }
         let mut changed = self.scenes[index].clone();
@@ -949,6 +1234,7 @@ impl Engine {
         scene.outputs.clear();
         scene.effects.clear();
         scene.palette = None;
+        scene.group_faders.clear();
         scene.looks.retain(|f| fixtures.contains(f));
         scene.values.retain(|v| fixtures.contains(&v.fixture));
         scene.colours.retain(|c| fixtures.contains(&c.fixture));
@@ -1093,35 +1379,6 @@ impl Engine {
             .map(|v| (v.fixture, v.attribute))
             .collect();
         let mut from: BTreeMap<(FixtureId, Attribute), f32> = BTreeMap::new();
-        // Group channels set by hand that reach a held channel: the other
-        // channels stay held by hand one by one.
-        let sends = std::mem::take(&mut self.sends);
-        for send in sends {
-            let routes = if send.by_hand {
-                self.send_routes(&send.group, &send.channel)
-            } else {
-                Vec::new()
-            };
-            let touched = routes
-                .iter()
-                .any(|r| r.attribute.is_some_and(|a| held.contains(&(r.fixture, a))));
-            if !touched {
-                self.sends.push(send);
-                continue;
-            }
-            for route in routes {
-                let Some(attribute) = route.attribute else {
-                    continue;
-                };
-                let key = (route.fixture, attribute);
-                let level = route.pass(send.level);
-                if held.contains(&key) {
-                    from.insert(key, level);
-                } else {
-                    self.hand.insert(key, (level, send.order));
-                }
-            }
-        }
         for &key in &held {
             if let Some((level, _)) = self.hand.remove(&key) {
                 from.insert(key, level);
@@ -1183,6 +1440,8 @@ impl Engine {
     /// faders take.
     // @req FR-1121, FR-1122, FR-1148
     fn apply_parts(&mut self, scene: &Scene, now: Instant, at_once: bool) -> Duration {
+        // Where the group faders stand before anything of the scene applies.
+        let group_from = self.group_positions(scene, now);
         for (effect, setting) in scene.effects.clone() {
             if self.instance_index(&effect).is_ok() {
                 self.apply_scene_effect(&effect, setting, now, at_once);
@@ -1197,7 +1456,7 @@ impl Engine {
             let _ = self.switch_master(&palette, at_once.then_some(cut), now);
         }
         self.release_holds(scene);
-        self.apply_values(scene, |_| true, now, at_once);
+        let look = self.apply_values(scene, |_| true, now, at_once);
         self.recall_clips(scene, now);
         let fade = self
             .recall_override()
@@ -1259,6 +1518,40 @@ impl Engine {
                 );
                 moving = fade;
             }
+        }
+        // @req FR-1594, FR-1122
+        for fader in &scene.group_faders {
+            let (group, channel, to) = (&fader.group, &fader.channel, fader.level);
+            let from = group_from
+                .get(&fader_key(group, channel))
+                .copied()
+                .unwrap_or(to);
+            self.end_group_fade(group, channel);
+            let sending = self.group_fader_level(group, channel).is_some();
+            if sending && close(from, to) {
+                continue;
+            }
+            self.start_group_fader(group, channel, from, now);
+            if fade.is_zero() || close(from, to) {
+                self.place_group_fader(group, channel, to, now);
+            } else {
+                self.place_group_fader(group, channel, from, now);
+                let processing = self.processing_of(group, channel);
+                if let Some(send) = self.fader_send(group, channel) {
+                    send.fade = Some(GroupFade {
+                        glide: Glide {
+                            from,
+                            to,
+                            start: now,
+                            duration: fade,
+                            curve: scene.timing.curve,
+                        },
+                        processing,
+                    });
+                }
+                moving = fade;
+            }
+            self.look_after_group_fader(group, channel, look);
         }
         moving
     }
@@ -1373,6 +1666,40 @@ impl Engine {
         }
     }
 
+    /// Moves the group faders of the next scene of a crossfader from `from`
+    /// towards it, as far as `share` of the travel (FR-1145); `look` is the
+    /// order of its look values.
+    // @req FR-1594, FR-1145
+    pub(super) fn crossfade_group_faders(
+        &mut self,
+        scene: &Scene,
+        from: &BTreeMap<FaderKey, f32>,
+        share: f32,
+        look: u64,
+        now: Instant,
+    ) {
+        for fader in &scene.group_faders {
+            let Some(&start) = from.get(&fader_key(&fader.group, &fader.channel)) else {
+                continue;
+            };
+            let level = fade_point(
+                start,
+                fader.level,
+                Duration::ZERO,
+                Duration::from_secs(1),
+                scene.timing.curve,
+                Duration::from_secs_f32(share),
+            );
+            let present = self.group_fader_level(&fader.group, &fader.channel);
+            if present.is_none_or(|p| !close(p, level)) {
+                self.start_group_fader(&fader.group, &fader.channel, start, now);
+                self.end_group_fade(&fader.group, &fader.channel);
+                self.place_group_fader(&fader.group, &fader.channel, level, now);
+            }
+            self.look_after_group_fader(&fader.group, &fader.channel, look);
+        }
+    }
+
     /// Moves the outputs of the next scene of a crossfader from `from`
     /// towards it, as far as `share` of the travel (FR-1145).
     // @req FR-1521, FR-1145
@@ -1470,6 +1797,28 @@ impl Scene {
             || self.colours.iter().any(|c| c.fixture == fixture)
     }
 
+    /// The level the scene holds for a group fader.
+    pub(super) fn group_fader(&self, group: &str, channel: &str) -> Option<f32> {
+        self.group_faders
+            .iter()
+            .find(|f| f.group == group && f.channel == channel)
+            .map(|f| f.level)
+    }
+
+    /// Stores the level of a group fader, the faders in the order of their
+    /// names.
+    fn set_group_fader(&mut self, group: &str, channel: &str, level: f32) {
+        self.group_faders
+            .retain(|f| !(f.group == group && f.channel == channel));
+        self.group_faders.push(SceneGroupFader {
+            group: group.to_string(),
+            channel: channel.to_string(),
+            level,
+        });
+        self.group_faders
+            .sort_by(|a, b| (&a.group, &a.channel).cmp(&(&b.group, &b.channel)));
+    }
+
     fn drop_look(&mut self, fixture: FixtureId) {
         self.looks.retain(|&f| f != fixture);
         self.values.retain(|v| v.fixture != fixture);
@@ -1487,6 +1836,9 @@ impl Scene {
             }
             ScenePart::Palette => self.palette = None,
             ScenePart::Look { fixture } => self.drop_look(*fixture),
+            ScenePart::GroupFader { group, channel } => self
+                .group_faders
+                .retain(|f| !(&f.group == group && &f.channel == channel)),
         }
     }
 }

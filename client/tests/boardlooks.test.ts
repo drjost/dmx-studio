@@ -238,20 +238,22 @@ describe("Channels toolbar count (prototype board Channels)", () => {
 });
 
 describe("Channels toolbar text and legend (US-345)", () => {
-  // @req FR-640
-  it("words the count beside the hand-set count, also with none", () => {
-    expect(channelsCountText(115, 2)).toBe("115 faders shown · 2 set by hand");
-    expect(channelsCountText(115, 1)).toContain("1 set by hand");
-    expect(channelsCountText(40, 0)).toBe("40 faders shown · 0 set by hand");
+  // @req FR-640, US-893, FR-1595
+  it("words the count beside the hand-set and group fader counts, also with none", () => {
+    const words = channelsCountText as (shown: number, hand: number, groups: number) => string;
+    expect(words(115, 2, 3)).toBe("115 faders shown · 2 set by hand · 3 group faders");
+    expect(words(115, 1, 1)).toBe("115 faders shown · 1 set by hand · 1 group fader");
+    expect(words(40, 0, 0)).toBe("40 faders shown · 0 set by hand · 0 group faders");
   });
 
-  // @req FR-640
+  // @req FR-640, US-893, FR-1595
   it("counts only channels set by hand and drops one on release", () => {
     const show = (set: number[]) =>
       ({
         universes: [{ universe: 1, set_channels: set }],
         by_hand: [],
-        group_hand: [],
+        // A group fader that sends is not set by hand.
+        group_hand: [{ group: "Front", channel: "Red", level: 40 }],
       }) as unknown as State;
     expect(handCount(show([3, 9]))).toBe(2);
     expect(handCount(show([3]))).toBe(1);

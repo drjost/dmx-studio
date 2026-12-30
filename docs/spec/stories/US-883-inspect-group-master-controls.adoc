@@ -1,0 +1,25 @@
+[#US-883]
+= US-883: Trace the group master to Live
+Status:: obsolete
+Traces to:: <<FR-1583>>
+
+As a lighting operator, I want to see which controls drive a group master,
+so that I can explain a dimmed output without changing it.
+
+== Acceptance criteria
+
+* Given an 80% mixed intensity, a 50% Front group master set by Front wash
+and a 100% grand master, when I inspect that fixture, then Masters shows
+Front at 50%, Front wash and its page, and the final intensity remains 40%.
+* Given two linked controls, one on two pages, when I change one of them,
+then both controls remain listed once with all their page locations and
+only the one that set the current value is identified as such.
+* Given a blank label, when I inspect the link, then I see the control
+name. Given a removed link, when the display updates, then it disappears.
+* Given a direct master adjustment or an unknown origin after loading a
+show, when I inspect Masters, then I see the actual percentage with no
+control falsely credited, even if a linked fader has the same value.
+* Given no linked control, when I expand the channel, then the group
+master remains in Masters and no extra source competes in the mix.
+
+Retired before implementation. Replaced by US-885.

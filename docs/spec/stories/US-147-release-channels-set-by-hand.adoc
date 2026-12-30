@@ -1,7 +1,7 @@
 [#US-147]
 = US-147: Release channels set by hand in the Channels view
 Status:: draft
-Traces to:: <<FR-341>>, <<FR-342>>, <<FR-343>>
+Traces to:: <<FR-341>>, <<FR-342>>, <<FR-1595>>
 
 As a lighting operator, I want to give channels back to the show one by one,
 per fixture or all at once, so that a quick fix never stays on by accident.
@@ -15,6 +15,7 @@ coarse and the fine channel are released.
 * Given three channels of a par set by hand in the Channels view and its
 intensity set in the property panel, when I choose "Release this fixture" in
 its property panel, then none of its channels is set by hand.
-* Given channels set by hand in universes 1 and 2 and a group channel set by
-hand, when I choose "Release all" in the Channels view of universe 1, then no
-channel is set by hand in any universe and the view shows 0 set by hand.
+* Given channels set by hand in universes 1 and 2 and a group fader that
+sends, when I choose "Release all" in the Channels view of universe 1, then no
+channel is set by hand in any universe, the group fader reads "not sending" and
+the view shows neither channels set by hand nor group faders.

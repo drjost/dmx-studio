@@ -78,9 +78,9 @@ fn each_used_channel_names_the_source_that_gives_its_value() {
     assert_eq!(report.before[99], 7);
 }
 
-// @req US-146, FR-338
+// @req US-146, US-884, FR-338, FR-1584
 #[test]
-fn a_group_channel_set_by_hand_names_its_group() {
+fn a_value_from_a_group_fader_names_its_group_and_is_not_set_by_hand() {
     let (mut engine, _) = rig();
     engine
         .set_group_channel_by_hand("Front", "Red", Percent(60.0), Instant::now())
@@ -90,6 +90,7 @@ fn a_group_channel_set_by_hand_names_its_group() {
 
     let red = report.sources.iter().find(|s| s.address == 2).unwrap();
     assert_eq!(red.group.as_deref(), Some("Front"));
+    assert_ne!(red.kind, SourceKind::ByHand);
 }
 
 // @req US-146, FR-337

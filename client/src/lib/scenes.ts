@@ -58,7 +58,8 @@ export function partCount(scene: Scene): number {
     new Set([...Object.keys(scene.controls ?? {}), ...Object.keys(scene.outputs ?? {})]).size +
     Object.keys(scene.effects ?? {}).length +
     (scene.palette ? 1 : 0) +
-    lookFixtures(scene).length
+    lookFixtures(scene).length +
+    (scene.group_faders ?? []).length
   );
 }
 
@@ -98,6 +99,9 @@ export function partKey(part: ScenePart): string {
       return "palette";
     case "Look":
       return `look:${part.fixture}`;
+    // @req FR-1594
+    case "GroupFader":
+      return `group-fader:${part.group}:${part.channel}`;
   }
 }
 
@@ -112,6 +116,10 @@ export function holds(scene: Scene, part: ScenePart): boolean {
       return scene.palette !== undefined;
     case "Look":
       return lookFixtures(scene).includes(part.fixture);
+    case "GroupFader":
+      return (scene.group_faders ?? []).some(
+        (f) => f.group === part.group && f.channel === part.channel,
+      );
   }
 }
 
@@ -150,6 +158,8 @@ export function partName(show: State, part: ScenePart): string {
       return "Master palette";
     case "Look":
       return show.fixtures.find((f) => f.id === part.fixture)?.name ?? `Fixture ${part.fixture}`;
+    case "GroupFader":
+      return `${part.group} › ${part.channel}`;
   }
 }
 
@@ -184,6 +194,11 @@ export function storedText(scene: Scene, part: ScenePart): string {
       const text = `${values} value${values === 1 ? "" : "s"}`;
       return colour ? `${colour} · ${text}` : text;
     }
+    case "GroupFader":
+      return percentText(
+        scene.group_faders?.find((f) => f.group === part.group && f.channel === part.channel)
+          ?.level ?? 0,
+      );
   }
 }
 
@@ -194,10 +209,29 @@ export function showParts(show: State): ScenePart[] {
     ...(show.effects?.instances ?? []).map((i): ScenePart => ({ type: "Effect", name: i.name })),
     ...(show.master_palette !== undefined ? [{ type: "Palette" } as ScenePart] : []),
     ...show.fixtures.map((f): ScenePart => ({ type: "Look", fixture: f.id })),
+    // @req FR-1594: include stored faders even while released.
+    ...[
+      ...new Map(
+        [...show.scenes.flatMap((s) => s.group_faders ?? []), ...(show.group_hand ?? [])].map(
+          (f) => [`${f.group}\u0000${f.channel}`, f] as const,
+        ),
+      ).values(),
+    ].map((f): ScenePart => ({ type: "GroupFader", group: f.group, channel: f.channel })),
   ];
 }
 
+/** Why the part cannot be added to the scene; empty if it can, or if the scene holds it. */
+// @req FR-1594, FR-1134
+export function cannotAdd(show: State, scene: Scene, part: ScenePart): string {
+  if (part.type !== "GroupFader" || holds(scene, part)) return "";
+  const sending = (show.group_hand ?? []).some(
+    (f) => f.group === part.group && f.channel === part.channel,
+  );
+  return sending ? "" : "not sending";
+}
+
 export function partKind(part: ScenePart): string {
+  if (part.type === "GroupFader") return "group fader";
   return part.type === "Control" ? "control" : part.type.toLowerCase();
 }
 
