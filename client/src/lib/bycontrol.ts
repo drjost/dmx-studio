@@ -120,6 +120,7 @@ const sending = (s: FlowSource) => stateOf(s) !== "NotSending";
 /** How a source is named. */
 // @req FR-723, FR-726
 function sourceName(show: State, channel: FlowChannel, source: FlowSource): string {
+  if (source.kind === "GroupFader") return `${source.group} › ${source.channel}`;
   if (source.kind === "ByHand") return "Set by hand";
   if (source.name === CHANNEL_VALUE) return channelSourceName(show, channel, source);
   if (source.key?.kind === "Scenes" && source.kind === "Programmer") return "Scenes";

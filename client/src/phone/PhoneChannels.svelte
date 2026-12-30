@@ -149,8 +149,8 @@
     aria-label="Filter fixtures"
     bind:value={filterText}
   />
-  {#if handSet > 0}
-    <!-- @req FR-343 -->
+  {#if handSet + (ctx.show.group_hand?.length ?? 0) > 0}
+    <!-- @req FR-1595 -->
     <button type="button" class="release" onclick={() => sendAll(releaseAllMessages(ctx.show))}>
       Release all
     </button>

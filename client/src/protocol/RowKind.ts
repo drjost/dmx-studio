@@ -3,4 +3,4 @@
 /**
  * What kind of source a row of a channel stands for.
  */
-export type RowKind = "Scenes" | "Control" | "Effect";
+export type RowKind = "Scenes" | "Control" | "GroupFader" | "Effect";

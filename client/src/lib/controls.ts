@@ -2,6 +2,7 @@
 // kind and behaviour sends for all of its targets. Free of the DOM.
 import { attributeOf, drivenByRows, hasOutputRows, rowBehaviour } from "./rows";
 import { DEFAULT_SCENE } from "./scenes";
+import { releaseAllMessages } from "./channelsview";
 import type { Attribute } from "../protocol/Attribute";
 import type { Behaviour } from "../protocol/Behaviour";
 import type { ClientMessage } from "../protocol/ClientMessage";
@@ -115,13 +116,8 @@ export function functionMessages(fn: ControlFunction, show: State): ClientMessag
       return next ? [{ type: "RecallScene", name: next.name }] : [];
     }
     case "ReleaseAllChannels":
-      return show.universes.flatMap((u) =>
-        u.set_channels.map((channel): ClientMessage => ({
-          type: "ReleaseChannel",
-          universe: u.universe,
-          channel,
-        })),
-      );
+      // @req FR-1595
+      return releaseAllMessages(show);
     case "StopAllEffects":
       return [{ type: "StopAllEffects" }];
     // @req FR-1412, FR-1421

@@ -151,6 +151,7 @@
     }),
   );
   const handSet = $derived(handCount(ctx.show));
+  const groupFaders = $derived(ctx.show.group_hand?.length ?? 0);
   const fadersShown = $derived(
     fadersShownCount(
       view,
@@ -194,6 +195,18 @@
         0) * 2.55,
     );
 
+  // @req FR-1584
+  function leftAlone(group: string, channel: string): string {
+    const routes =
+      ctx.show.group_channels
+        ?.find((g) => g.group === group)
+        ?.channels.find((c) => c.name === channel)?.routes ?? [];
+    const names = routes
+      .filter((r) => r.attribute === null)
+      .flatMap((r) => ctx.show.fixtures.filter((f) => f.id === r.fixture).map((f) => f.name));
+    return names.length ? `Left alone: ${names.join(", ")}` : "";
+  }
+
   // @req FR-339
   function move(fader: Fader, event: Event) {
     const value = Number((event.target as HTMLInputElement).value);
@@ -201,7 +214,7 @@
     sendAll(faderMessages(universe, fader, value));
   }
 
-  // @req FR-345, FR-379
+  // @req FR-345, FR-1584
   function moveGroup(group: string, channel: string, event: Event) {
     const value = Number((event.target as HTMLInputElement).value);
     hold.move(groupKey(group, channel), value, () => groupByte(group, channel));
@@ -238,8 +251,8 @@
 {/snippet}
 
 {#snippet count()}
-  <!-- @req FR-343, FR-640 -->
-  <span aria-live="polite">{channelsCountText(fadersShown, handSet)}</span>
+  <!-- @req FR-1595, FR-640 -->
+  <span aria-live="polite">{channelsCountText(fadersShown, handSet, groupFaders)}</span>
 {/snippet}
 
 {#snippet legend()}
@@ -278,7 +291,7 @@
         { label: "Group mixer", run: () => (mixer = true) },
         {
           label: "Release all",
-          disabled: handSet === 0,
+          disabled: handSet + groupFaders === 0,
           run: () => sendAll(releaseAllMessages(ctx.show)),
         },
       ]}
@@ -338,7 +351,11 @@
                     {const set = $derived(held !== undefined || c.level !== null)}
                     {const fraction = $derived(byte / 255)}
                     {const paint = $derived(channelPaint(look, fraction))}
-                    <div class="chan" style={`width: 58px; background: ${paint.tint}`}>
+                    <div
+                      class="chan"
+                      style={`width: 58px; background: ${paint.tint}`}
+                      title={leftAlone(strip.group, c.name) || undefined}
+                    >
                       <div
                         class="disc"
                         style={`background: ${paint.disc}; box-shadow: ${paint.glow}`}
@@ -388,12 +405,12 @@
                           ? `${Math.round(held === undefined ? (c.level ?? 0) : held / 2.55)}%`
                           : "–"}
                       </span>
-                      <span class="mono dmxsub">{set ? byte : "not set"}</span>
+                      <span class="mono dmxsub">{set ? byte : "not sending"}</span>
                       <span class="src" style="color: var(--kind-group-channel); font-weight: 600">
                         {set ? `To ${strip.fixtures} fixtures` : ""}
                       </span>
                       {#if set}
-                        <!-- @req FR-379, NFR-043 -->
+                        <!-- @req FR-1593, NFR-043 -->
                         <button
                           type="button"
                           class="release"

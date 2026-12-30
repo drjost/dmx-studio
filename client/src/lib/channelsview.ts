@@ -297,6 +297,7 @@ export function sourceText(report: ChannelsReport | undefined, fader: Fader): st
   const source = report?.sources.find((s) => s.address === fader.addresses[0]);
   if (!source) return "";
   if (source.kind === "ByHand") return source.group ?? "By hand";
+  if (source.name === "" && source.group) return source.group;
   return source.name;
 }
 
@@ -338,15 +339,15 @@ export function releaseFixtureMessages(show: State, id: number): ClientMessage[]
   return messages;
 }
 
-/** How many channels are set by hand: DMX, fixture and group channels (Q-298). */
-// @req FR-343
+/** How many DMX and fixture channels are set by hand. */
+// @req FR-1595
 export function handCount(show: State): number {
   const dmx = show.universes.reduce((n, u) => n + u.set_channels.length, 0);
-  return dmx + (show.by_hand ?? []).length + (show.group_hand ?? []).length;
+  return dmx + (show.by_hand ?? []).length;
 }
 
-/** Releases everything set by hand in every universe (FR-343, Q-298). */
-// @req FR-343
+/** Releases everything set by hand and every sending group fader. */
+// @req FR-1595
 export function releaseAllMessages(show: State): ClientMessage[] {
   const messages: ClientMessage[] = [];
   for (const u of [...show.universes].sort((a, b) => a.universe - b.universe)) {
@@ -443,10 +444,10 @@ export function groupStrips(show: State, universe: number, filter: Filter): Stri
     }));
 }
 
-/** The value of a group channel, or "not set". */
-// @req FR-345
+/** The value of a group fader, or "not sending". */
+// @req FR-1593
 export function groupChannelText(level: number | null): string {
-  return level === null ? "not set" : `${percentText(level)}`;
+  return level === null ? "not sending" : `${percentText(level)}`;
 }
 
 /** The output of a fader's channel as the sheet shows it, from a combined value. */
@@ -503,7 +504,12 @@ export function explain(channel: FlowChannel): Why {
     sources: channel.sources
       .filter((s) => s.state !== "NotSending")
       .map((s) => ({
-        text: s.kind === "ByHand" && s.name === "" ? "By hand" : s.name,
+        text:
+          s.kind === "GroupFader"
+            ? `${s.group} › ${s.channel}`
+            : s.kind === "ByHand" && s.name === ""
+              ? "By hand"
+              : s.name,
         value: `${percentText(s.level)}`,
         route: s.group && s.channel ? `via ${s.group} › ${s.channel}` : "direct",
         wins: s.counts,
@@ -563,8 +569,8 @@ export function fadersShownCount(
 
 /** The count in the toolbar of the Channels view (FR-640). */
 // @req FR-640
-export function channelsCountText(fadersShown: number, handSet: number): string {
-  return `${fadersShown} faders shown · ${handSet} set by hand`;
+export function channelsCountText(fadersShown: number, handSet: number, groupFaders = 0): string {
+  return `${fadersShown} faders shown · ${handSet} set by hand · ${groupFaders} group fader${groupFaders === 1 ? "" : "s"}`;
 }
 
 /** The legend of the Channels view: the mark of a hand-set channel and the "16" mark (FR-640). */

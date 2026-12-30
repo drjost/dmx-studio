@@ -129,6 +129,11 @@ const CONTROL_KINDS: Partial<Record<ControlKind, string>> = {
 /** The kind and the name of a source, in full and as a summary names it. */
 // @req FR-720, FR-723
 function named(show: State, channel: FlowChannel, source: FlowSource) {
+  // @req FR-1584: a group fader has an empty control name.
+  if (source.kind === "GroupFader") {
+    const name = `${source.group} › ${source.channel}`;
+    return { name, short: name, kind: "group fader" };
+  }
   if (source.kind === "ByHand") {
     return { name: "Set by hand", short: "by hand", kind: "pinned on top" };
   }

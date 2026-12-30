@@ -10,6 +10,6 @@ export type ChannelSource = {
  */
 address: number, kind: SourceKind, name: string, 
 /**
- * The group whose channel set by hand gives the value (FR-379).
+ * The group whose group fader gives the value (FR-1584).
  */
 group: string | null, };
