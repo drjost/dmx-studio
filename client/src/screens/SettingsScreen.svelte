@@ -32,7 +32,11 @@
     if (ctx.section === "Universes") return universes;
     return undefined;
   });
+  // Derived, as `ctx` is a new object with every live update.
+  const navigation = $derived(ctx.navigation);
   $effect(() => {
+    // Scrolls again when the same section is chosen again.
+    void navigation;
     scrollTarget?.scrollIntoView?.({ block: "start" });
   });
 </script>

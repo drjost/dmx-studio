@@ -238,6 +238,8 @@
   /** The height of the masters bar on the phone, for the sheets above it (FR-503). */
   let mastersHeight = $state(0);
   let section: string | undefined = $state();
+  /** Counts the calls of `open`, so that the same section can be chosen again (FR-526). */
+  let navigation = $state(0);
 
   // @req FR-500, FR-501
   const layout = $derived(layoutFor(width));
@@ -274,6 +276,7 @@
           projects,
           library: { found, manufacturers, opened },
           section,
+          navigation,
           open,
           master: { status: master, previous: previousMaster },
           flow: flowReport,
@@ -301,6 +304,7 @@
   /** Opens a view in the current layout; on the phone views without a tab open as from More. */
   function open(next: View, at?: string) {
     section = at;
+    navigation += 1;
     showMenu = false;
     if (layout === "wide") {
       wideView = next;
