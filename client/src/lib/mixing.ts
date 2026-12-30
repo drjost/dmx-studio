@@ -106,7 +106,7 @@ export function propertyMessage(
 }
 
 /** The message of a group channel fader in the channel view; `null` releases it. */
-// @req FR-379
+// @req FR-1584, FR-1593
 export function groupChannelFaderMessage(
   group: string,
   channel: string,

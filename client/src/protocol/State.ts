@@ -193,7 +193,7 @@ group_channels?: Array<GroupChannels>,
  */
 by_hand?: Array<HandSet>, 
 /**
- * The group channels set by hand (FR-379).
+ * The sending group faders (FR-1584).
  */
 group_hand?: Array<GroupHandSet>, 
 /**

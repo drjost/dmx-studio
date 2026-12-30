@@ -9,6 +9,8 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
+* Group channel faders are ordered mix sources with their own rows. Release keeps their order, scenes save and recall their levels, and Release all clears them alongside values set by hand (US-884, US-893: FR-1584, FR-1593, FR-1594, FR-1595; replaces FR-379 and FR-343).
+
 * A fixture library file `fixture-library.json.gz` next to the program or in the data folder adds its fixture types to the library at start; the console says which file was loaded or why none (FR-1580, FR-1581).
 
 == [0.1.0] - 2026-12-29

@@ -736,13 +736,13 @@ pub enum ClientMessage {
     ReleaseByHand {
         fixtures: Vec<FixtureId>,
     },
-    /// Sets a group channel by hand in the channel view (FR-379).
+    /// Moves a group channel fader in the channel view (FR-1584).
     SetGroupChannelByHand {
         group: String,
         channel: String,
         level: f32,
     },
-    /// Releases a group channel set by hand (FR-379).
+    /// Releases a group channel fader (FR-1593).
     ReleaseGroupChannel {
         group: String,
         channel: String,

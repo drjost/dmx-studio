@@ -4470,13 +4470,13 @@ pub enum Command {
     ReleaseByHand {
         fixtures: Vec<FixtureId>,
     },
-    /// Sets a group channel by hand (FR-379).
+    /// Moves a group channel fader (FR-1584).
     SetGroupChannelByHand {
         group: String,
         channel: String,
         level: Percent,
     },
-    /// Releases a group channel set by hand (FR-379).
+    /// Releases a group channel fader (FR-1593).
     ReleaseGroupChannel {
         group: String,
         channel: String,
@@ -4859,7 +4859,7 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<HandSet>>")]
     pub by_hand: Vec<HandSet>,
-    /// The group channels set by hand (FR-379).
+    /// The sending group faders (FR-1584).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<GroupHandSet>>")]
     pub group_hand: Vec<GroupHandSet>,

@@ -3231,9 +3231,10 @@ Source:: prototype board Channels
 
 [#FR-343]
 === FR-343: Release all channels
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-001>>
+Replaced by:: <<FR-1595>>
 Refined by:: FR-1095 (Release all is an action of the Channels view bar; ADR-0126)
 
 When the operator chooses "Release all" in the Channels view, the system shall release every
@@ -3837,9 +3838,10 @@ Source:: Q-226, prototype board Flow ("By control")
 
 [#FR-379]
 === FR-379: Set a group channel in the Channels view
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-018>>
+Replaced by:: <<FR-1584>>, <<FR-1593>>
 
 When the operator moves the fader of a group channel in the Channels view, the
 system shall set the group channel to the fader's value, pass it to the routed
@@ -15113,7 +15115,7 @@ Retired before implementation on 2026-12-30. FR-1585 shows the controls as indep
 
 [#FR-1584]
 === FR-1584: A group channel fader is a source like a Live fader
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-018>>, <<NEED-020>>, <<NEED-078>>
@@ -15301,7 +15303,7 @@ Source:: Group fader decision, 2026-12-30. Proposed successor to FR-1530 (ADR-01
 
 [#FR-1593]
 === FR-1593: Release a group fader
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-020>>, <<NEED-018>>
@@ -15320,7 +15322,7 @@ Source:: drjost, 2026-12-30 (chat: group faders are sources like Live faders, on
 
 [#FR-1594]
 === FR-1594: Group faders are parts of a scene
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-081>>, <<NEED-018>>
@@ -15337,7 +15339,7 @@ Source:: drjost, 2026-12-30 (chat: group faders are sources like Live faders, on
 
 [#FR-1595]
 === FR-1595: Release all releases group faders too
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-020>>, <<NEED-001>>

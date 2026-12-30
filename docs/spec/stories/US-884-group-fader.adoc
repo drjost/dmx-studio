@@ -1,6 +1,6 @@
 [#US-884]
 = US-884: Move a group fader like a Live fader
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1584>>
 
 As a lighting operator, I want the fader of a group channel to mix with my
