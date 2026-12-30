@@ -1113,6 +1113,7 @@
 `+client/tests/flowbyfixture.test.ts+` +
 `+client/tests/pages.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/flowfixture.ts+` +
 `+client/src/lib/pages.ts+`
 |<<FR-397,FR-397>> |Duplicate a control |implemented |<<NEED-015,NEED-015>> |<<US-159,US-159>> |– |<<TC-105,TC-105>> +
 `+client/tests/pages.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
