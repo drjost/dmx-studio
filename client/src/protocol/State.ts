@@ -15,6 +15,7 @@ import type { GroupHandSet } from "./GroupHandSet";
 import type { HandSet } from "./HandSet";
 import type { HangOutput } from "./HangOutput";
 import type { Layout } from "./Layout";
+import type { Master } from "./Master";
 import type { MidiLink } from "./MidiLink";
 import type { MixDefaults } from "./MixDefaults";
 import type { MuteSolo } from "./MuteSolo";
@@ -105,6 +106,10 @@ located: Array<FixtureId>,
  * The layouts of control pages (FR-039).
  */
 layouts: Array<Layout>, 
+/**
+ * The saved input connections that act as masters.
+ */
+masters?: Array<Master>, 
 /**
  * The grand master in percent.
  */

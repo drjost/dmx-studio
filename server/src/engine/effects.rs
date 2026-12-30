@@ -295,6 +295,35 @@ pub enum EffectRate {
 }
 
 impl Engine {
+    /// Resolve effect output names to the plan slots once per graph change.
+    // @req FR-1597, FR-1602
+    pub(super) fn resolve_master_effect_slots(&self) -> Vec<Vec<(usize, usize)>> {
+        let mut slots = vec![Vec::new(); self.effects.show.instances.len()];
+        for &master_index in &self.master_unique {
+            let super::MasterInput::Output { instance, output } = &self.masters[master_index].input
+            else {
+                continue;
+            };
+            let Some((instance_index, found)) = self
+                .effects
+                .show
+                .instances
+                .iter()
+                .enumerate()
+                .find(|(_, i)| i.name == *instance)
+            else {
+                continue;
+            };
+            let Some(plan) = self.effects.plans.get(&found.definition) else {
+                continue;
+            };
+            if let Some(slot) = plan.output(output) {
+                slots[instance_index].push((master_index, slot));
+            }
+        }
+        slots
+    }
+
     /// The running instances that switch an intensity or a colour more than
     /// 3 times per second between low and high.
     // @req FR-838
@@ -433,6 +462,7 @@ impl Engine {
             None => self.effects.show.definitions.push(definition),
         }
         self.relink();
+        self.reconcile_masters();
         Ok(())
     }
 
@@ -588,6 +618,14 @@ impl Engine {
             }
         });
         self.relink();
+        for master in &mut self.masters {
+            if let super::MasterInput::Output { instance, .. } = &mut master.input
+                && instance == from
+            {
+                instance.clone_from(&to);
+            }
+        }
+        self.resolve_masters();
         Ok(())
     }
 
@@ -629,6 +667,22 @@ impl Engine {
             {
                 let after = definition.reads_before();
                 *output = self.check_feed(&instance.name, from, output, after)?;
+            }
+        }
+        if !self.masters.is_empty() {
+            let before = self.effects.show.clone();
+            let mut candidate = instance.clone();
+            settle(&mut candidate, &self.groups, &self.fixtures);
+            match self.instance_index(&candidate.name) {
+                Ok(index) => self.effects.show.instances[index] = candidate,
+                Err(_) => self.effects.show.instances.push(candidate),
+            }
+            let conflict = self.master_source_conflict();
+            self.effects.show = before;
+            if conflict {
+                return Err(EngineError(
+                    "an input cannot source a channel it masters".into(),
+                ));
             }
         }
         self.replace_instance(instance)?;
@@ -1080,6 +1134,7 @@ impl Engine {
         self.runtime_mut().running.retain(|r| r.name != name);
         self.relink();
         self.sync_default();
+        self.reconcile_masters();
         Ok(())
     }
 
@@ -1116,7 +1171,7 @@ impl Engine {
     }
 
     /// Whether the instance `name` runs and does not fade out.
-    fn runs(&self, name: &str) -> bool {
+    pub(super) fn runs(&self, name: &str) -> bool {
         self.runtime()
             .running
             .iter()
@@ -1824,6 +1879,20 @@ impl Engine {
                 }
                 *runs += 1;
             }
+            // The input value is read from the just-evaluated memory while
+            // this method already owns the runtime. No frame lookup or lock
+            // is added to the master pass.
+            if !instance.muted && !running.stopping {
+                for &(_, slot) in &self.master_effect_slots[bound.instance] {
+                    let level = (0..memory.n)
+                        .map(|entry| {
+                            let value = memory.values[entry * memory.plan.slots() + slot];
+                            memory.plan.kind(slot).normalise(value)
+                        })
+                        .fold(0.0, f32::max);
+                    self.record_master_effect_output(bound.instance, slot, level);
+                }
+            }
             // @req FR-916
             let (fade, size) = (running.level.at(now), running.size);
             if running.stopping && fade * size <= 0.0 {
@@ -1901,6 +1970,50 @@ impl Engine {
                 }
             }
         }
+    }
+
+    /// Whether this particular output, rather than merely its instance,
+    /// sources the fixture channel through its current targets and routes.
+    // @req FR-1596
+    pub(super) fn effect_output_sources(
+        &self,
+        name: &str,
+        output: &str,
+        fixture: FixtureId,
+        attribute: Attribute,
+    ) -> bool {
+        let Some(instance) = self.effects.show.instances.iter().find(|i| i.name == name) else {
+            return false;
+        };
+        let Some(definition) = self
+            .effects
+            .show
+            .definitions
+            .iter()
+            .find(|d| d.name == instance.definition && !d.reads_before())
+        else {
+            return false;
+        };
+        let Some(output_index) = definition.outputs.iter().position(|o| o.name == output) else {
+            return false;
+        };
+        let Some(plan) = self.effects.plans.get(&instance.definition) else {
+            return false;
+        };
+        let (entries, _) = self.entries(instance, !plan.per_fixture_outputs().is_empty());
+        let places: HashMap<FixtureId, usize> = entries
+            .iter()
+            .enumerate()
+            .map(|(index, entry)| (entry.fixture, index))
+            .collect();
+        let routing = self.routing();
+        self.drives(instance, definition, plan, &entries, &places)
+            .into_iter()
+            .filter(|drive| drive.output == output_index && entries[drive.entry].fixture == fixture)
+            .any(|drive| {
+                self.passed(instance, fixture, drive.to, 0.0, &routing)
+                    .is_some_and(|(passed, _, _)| passed == attribute)
+            })
     }
 
     /// Where a drive puts `sent` on `fixture`: the attribute of the fixture,
@@ -2099,6 +2212,14 @@ impl Engine {
                             &at,
                         );
                         memory.done[k] = true;
+                    }
+                    if !instance.muted && !running.stopping {
+                        let value = memory.values[k * slots + slot];
+                        self.record_master_effect_output(
+                            bound.instance,
+                            slot,
+                            plan.kind(slot).normalise(value),
+                        );
                     }
                     if let Some(mix) = &mut mix {
                         let value = memory.values[k * slots + slot];

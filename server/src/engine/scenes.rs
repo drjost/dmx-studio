@@ -347,7 +347,7 @@ impl Engine {
 
     /// The setting of the control `name`: where it goes, where it is, or
     /// where what it drives puts it.
-    fn control_setting(&self, name: &str) -> f32 {
+    pub(super) fn control_setting(&self, name: &str) -> f32 {
         if let Some(glide) = self.scene_state.glides.get(name) {
             return glide.to;
         }
@@ -357,6 +357,30 @@ impl Engine {
                 .and_then(|c| c.first())
                 .map_or(0.0, |c| self.derived_level(c))
         })
+    }
+
+    /// The position currently shown by a control used as a master. A hand
+    /// value can set the initial position, but scene snapshots keep their
+    /// existing programmed-value rule.
+    // @req FR-1602
+    pub(super) fn master_control_position(&self, name: &str) -> f32 {
+        if let Some(level) = self.control_level(name) {
+            return level;
+        }
+        let Some(control) = self.all_controls().find(|c| c.name == name) else {
+            return 0.0;
+        };
+        let Some(row) = control.rows.first() else {
+            return self.derived_level(control);
+        };
+        if let RowDrive::Attribute { attribute } = row.drive {
+            for fixture in self.row_fixtures(&row.target) {
+                if let Some(&(level, _)) = self.hand.get(&(fixture, attribute)) {
+                    return level;
+                }
+            }
+        }
+        self.derived_level(control)
     }
 
     /// Sends what the fader or knob `name` at `level` sends to its targets,
@@ -377,6 +401,7 @@ impl Engine {
     fn place_control(&mut self, name: &str, level: f32) {
         self.control_levels.insert(name.to_string(), level);
         self.drive_effects(name, level);
+        self.refresh_master_controls();
     }
 
     /// Remembers the position `level` of the fader or knob `control`, which

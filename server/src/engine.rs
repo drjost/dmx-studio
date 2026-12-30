@@ -3,6 +3,7 @@
 //! One thread owns the engine (ADR-0012). Other blocks send commands through
 //! an [`EngineHandle`] and watch the published [`State`].
 
+use std::cell::Cell as ValueCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::net::Ipv4Addr;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -37,6 +38,7 @@ mod channel_value;
 mod effect_targets;
 mod effects;
 mod link_rows;
+mod masters;
 mod source_mute;
 pub use effects::{EffectCellError, EffectRate, QueuedEffect};
 mod mixing;
@@ -57,6 +59,8 @@ pub use channel_value::ChannelValue;
 use channel_value::ValueChannel;
 use mixing::{ChannelMix, GroupSend, Mode as MixMode, RoutingCache};
 mod rows;
+pub use masters::{Master, MasterInput, MasterTarget};
+use masters::{MasterBinding, MasterChannel};
 pub use mixing::RowState;
 pub use mixing::{
     ChannelRoute, ChannelSource, ChannelsReport, FixtureFlow, FlowChannel, FlowMaster,
@@ -1110,6 +1114,15 @@ pub struct Engine {
     channel_orders: BTreeMap<String, Vec<Attribute>>,
     /// The group channels of every group, built on change (ADR-0129).
     routing_cache: RoutingCache,
+    /// Connections and their resolved fixture channels (FR-1596, FR-1599).
+    masters: Vec<Master>,
+    master_routes: BTreeMap<(FixtureId, Attribute), Vec<usize>>,
+    master_unique: Vec<usize>,
+    master_levels: Vec<ValueCell<f32>>,
+    master_effect_seen: Vec<ValueCell<bool>>,
+    master_bindings: Vec<MasterBinding>,
+    master_channels: Vec<Vec<MasterChannel>>,
+    master_effect_slots: Vec<Vec<(usize, usize)>>,
 }
 
 /// The lowest and highest show tempo in beats per minute (FR-381).
@@ -1205,6 +1218,9 @@ impl Engine {
             invert_tilt: false,
             swap: false,
         });
+        if !self.masters.is_empty() {
+            self.resolve_masters();
+        }
         // @req FR-1126
         self.sync_default();
         Ok(id)
@@ -1508,6 +1524,9 @@ impl Engine {
             }
         }
         self.forget_effect_fixtures(fixtures);
+        self.masters
+            .retain(|m| !matches!(m.target, MasterTarget::Fixture { fixture } if gone(&fixture)));
+        self.resolve_masters();
         Ok(())
     }
 
@@ -2046,6 +2065,7 @@ impl Engine {
         self.settle_effects();
         // @req FR-1228
         self.rebind_rows();
+        self.resolve_masters();
         Ok(())
     }
 
@@ -2131,7 +2151,20 @@ impl Engine {
                 row.group = Some(to.clone());
             }
         });
+        for master in &mut self.masters {
+            if let MasterTarget::Group { group } = &mut master.target
+                && group == from
+            {
+                group.clone_from(&to);
+            }
+            if let MasterInput::GroupChannel { group, .. } = &mut master.input
+                && group == from
+            {
+                group.clone_from(&to);
+            }
+        }
         self.groups[index].name = to;
+        self.resolve_masters();
         self.settle_effects();
         Ok(())
     }
@@ -2206,6 +2239,7 @@ impl Engine {
             )));
         }
         self.groups.remove(index);
+        self.reconcile_masters();
         // @req FR-998
         self.forget_effect_group(name, None);
         self.settle_effects();
@@ -2791,10 +2825,27 @@ impl Engine {
         layouts::convert(&mut layout);
         layouts::check(&layout)?;
         self.keep_control_mutes(&mut layout);
+        // Check the proposed layout before changing the show. Only the
+        // layouts collection is copied for this validation.
+        if !self.masters.is_empty() {
+            let before = self.layouts.clone();
+            match self.layouts.iter_mut().find(|l| l.name == layout.name) {
+                Some(existing) => *existing = layout.clone(),
+                None => self.layouts.push(layout.clone()),
+            }
+            let conflict = self.master_source_conflict();
+            self.layouts = before;
+            if conflict {
+                return Err(EngineError(
+                    "an input cannot source a channel it masters".into(),
+                ));
+            }
+        }
         let old = self.rows_by_control();
         self.add_new_parts(&mut layout);
         // @req FR-1522
         self.add_effect_feeds(&mut layout);
+        self.rename_layout_masters(&layout);
         match self.layouts.iter_mut().find(|l| l.name == layout.name) {
             Some(existing) => *existing = layout,
             None => self.layouts.push(layout),
@@ -2805,6 +2856,7 @@ impl Engine {
         self.sync_default();
         // @req FR-1034
         self.settle_rows();
+        self.reconcile_masters();
         Ok(())
     }
 
@@ -2819,6 +2871,7 @@ impl Engine {
         }
         self.apply_rows(&old);
         self.sync_default();
+        self.reconcile_masters();
         Ok(())
     }
 
@@ -3234,6 +3287,8 @@ impl Engine {
             project.mix_defaults,
             &project.channel_orders,
         );
+        self.masters = project.masters.clone();
+        self.resolve_masters();
         // @req FR-078, FR-082
         self.master_timeout = project.master_timeout_s.map(|s| {
             Duration::from_secs(u64::from(s)).clamp(MASTER_TIMEOUT_MIN, MASTER_TIMEOUT_MAX)
@@ -3361,6 +3416,7 @@ impl Engine {
             changed: true,
             ..fixture_type
         };
+        self.resolve_masters();
         Ok(Correction::Applied)
     }
 
@@ -3420,9 +3476,12 @@ impl Engine {
 
     /// The masters, the transition and locate on the values `frame` of the mix.
     fn mastered_frame(&self, mut frame: Frame, now: Instant) -> Frame {
-        // Mute, solo, group masters and the grand master act after the
-        // flashes (FR-537).
-        self.dim(&mut frame, |fixture| self.master_factor(fixture));
+        // @req FR-1597, FR-1602
+        if self.masters.is_empty() {
+            self.dim(&mut frame, |fixture| self.master_factor(fixture));
+        } else {
+            self.apply_connected_masters(&mut frame);
+        }
         if let Some(transition) = &self.transition {
             self.blend(&mut frame, transition, now);
         }
@@ -3434,6 +3493,7 @@ impl Engine {
     /// The values at `now` before the masters: the mix, the animations, the
     /// channels set by hand and the flashes (FR-330, ADR-0072).
     fn mixed_frame(&self, now: Instant) -> Frame {
+        self.reset_master_effect_levels();
         let mut frame = Frame::default();
         let mut tables = self.prepare(MixMode::Frame, now);
         for fixture in &self.fixtures {
@@ -4529,6 +4589,13 @@ pub enum Command {
         control: String,
         on: bool,
     },
+    /// Connects or disconnects an input after the mix (FR-1596, FR-1600).
+    AddMaster {
+        master: Master,
+    },
+    RemoveMaster {
+        master: Master,
+    },
     /// Mutes or unmutes an effect instance as a source of the mix (FR-1283).
     SetEffectMute {
         instance: String,
@@ -4776,6 +4843,11 @@ pub struct State {
     pub located: Vec<FixtureId>,
     /// The layouts of control pages (FR-039).
     pub layouts: Vec<Layout>,
+    /// The saved input connections that act as masters.
+    // @req FR-1596, FR-1603
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<Master>>")]
+    pub masters: Vec<Master>,
     /// The grand master in percent.
     pub grand_master: f32,
     /// The fixtures on the stage plan (FR-034); omitted while there are none.
@@ -5502,6 +5574,8 @@ impl Worker {
                 Ok(())
             }
             Command::SetControlMute { control, on } => self.engine.set_control_mute(&control, on),
+            Command::AddMaster { master } => self.engine.add_master(master),
+            Command::RemoveMaster { master } => self.engine.remove_master(&master),
             Command::SetEffectMute { instance, on } => self.engine.set_effect_mute(&instance, on),
             Command::SetSolo { target, on } => {
                 self.engine.set_solo(target, on);
@@ -6007,6 +6081,7 @@ impl Worker {
             sparse_send: self.settings.sparse_send,
             blackout: self.engine.blackout(),
             layouts: self.engine.layouts().to_vec(),
+            masters: self.engine.masters().to_vec(),
             placements: self.engine.placements().to_vec(),
             midi_links: self.engine.midi_links().to_vec(),
             frozen: self.engine.frozen(),

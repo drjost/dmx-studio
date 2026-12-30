@@ -528,6 +528,7 @@ impl Engine {
                 }
             }
         }
+        self.reconcile_masters();
     }
 
     /// Puts one source at the bottom of the order of a channel, unless the

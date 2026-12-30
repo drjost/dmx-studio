@@ -211,6 +211,8 @@ export function sourceLabel(source: FlowSource): string {
 // @req FR-376
 export function masterLabel(master: FlowMaster): string {
   switch (master.kind) {
+    case "Input":
+      return `${master.name} ${percentText(master.percent)}`;
     case "Muted":
       return "muted";
     case "NotSoloed":

@@ -355,11 +355,24 @@ pub struct FlowProcessing {
 #[serde(tag = "kind")]
 #[ts(export)]
 pub enum FlowMaster {
+    /// An input connected to this fixture channel (FR-1601, FR-1602).
+    Input {
+        input: super::MasterInput,
+        name: String,
+        percent: f32,
+        target: super::MasterTarget,
+        off: Option<super::masters::MasterOff>,
+    },
     Muted,
     NotSoloed,
     Solo,
-    GroupMaster { group: String, percent: f32 },
-    GrandMaster { percent: f32 },
+    GroupMaster {
+        group: String,
+        percent: f32,
+    },
+    GrandMaster {
+        percent: f32,
+    },
     Blackout,
     Flash,
     Locate,
@@ -1082,7 +1095,11 @@ impl Engine {
             .collect()
     }
 
-    fn channel_state(&self, group: &str, channel: &str) -> Result<GroupChannelState, EngineError> {
+    pub(super) fn channel_state(
+        &self,
+        group: &str,
+        channel: &str,
+    ) -> Result<GroupChannelState, EngineError> {
         self.group_channels(group)?
             .into_iter()
             .find(|c| c.name == channel)
@@ -1223,6 +1240,15 @@ impl Engine {
         self.rename_channel_in_layouts(group, from, &to);
         self.stored_channel(group, &state).name = to.clone();
         self.rename_effect_channel(group, from, &to);
+        for master in &mut self.masters {
+            if let super::MasterInput::GroupChannel { group: g, channel } = &mut master.input
+                && g == group
+                && channel == from
+            {
+                channel.clone_from(&to);
+            }
+        }
+        self.resolve_masters();
         Ok(())
     }
 
@@ -1246,6 +1272,7 @@ impl Engine {
         self.forget_effect_group(group, Some(channel));
         self.settle_effects();
         self.forget_rows(|row| row.via() == Some((group, channel)));
+        self.reconcile_masters();
         Ok(())
     }
 
@@ -1367,6 +1394,7 @@ impl Engine {
         self.end_group_fade(group, channel);
         self.sends
             .retain(|s| !(s.fader && s.group == group && s.channel == channel));
+        self.resolve_masters();
         Ok(())
     }
 
@@ -1452,6 +1480,9 @@ impl Engine {
                 look: None,
             }),
         }
+        if position.is_none() && fader {
+            self.resolve_masters();
+        }
         Ok(())
     }
 
@@ -1519,12 +1550,14 @@ impl Engine {
                 );
             }
         }
+        self.refresh_master_controls();
     }
 
     /// Releases every channel of the given fixtures that is set by hand.
     // @req FR-339
     pub fn release_by_hand(&mut self, fixtures: &[FixtureId]) {
         self.hand.retain(|(f, _), _| !fixtures.contains(f));
+        self.refresh_master_controls();
     }
 
     /// The fixture channels set by hand, by fixture and attribute.
@@ -2224,7 +2257,11 @@ impl Engine {
                 };
                 FlowSource {
                     kind: c.kind,
-                    name: c.name.to_string(),
+                    name: if c.kind == SourceKind::GroupFader {
+                        c.via.map_or(c.name, |via| via.channel).to_string()
+                    } else {
+                        c.name.to_string()
+                    },
                     group: c.via.map(|v| v.group.to_string()),
                     channel: c.via.map(|v| v.channel.to_string()),
                     sent: c.sent,
@@ -2276,6 +2313,8 @@ impl Engine {
                 },
                 name: if row.kind == RowKind::Scenes {
                     "Scenes".to_string()
+                } else if row.kind == RowKind::GroupFader {
+                    row.channel.clone().unwrap_or_default()
                 } else {
                     row.name.clone()
                 },
@@ -2352,6 +2391,29 @@ impl Engine {
     /// The masters that change `attribute` of `fixture` (FR-376).
     fn masters_of(&self, fixture: &Fixture, attribute: Attribute) -> Vec<FlowMaster> {
         let mut masters = Vec::new();
+        // @req FR-1601, FR-1602
+        if let Some(indices) = self.master_routes.get(&(fixture.id, attribute)) {
+            for &index in indices {
+                let master = &self.masters[index];
+                let (percent, off) = self.master_value(&master.input);
+                let name = match &master.input {
+                    super::MasterInput::Control { control } => control.clone(),
+                    super::MasterInput::GroupChannel { group, channel } => {
+                        format!("{group} / {channel}")
+                    }
+                    super::MasterInput::Output { instance, output } => {
+                        format!("{instance} / {output}")
+                    }
+                };
+                masters.push(FlowMaster::Input {
+                    input: master.input.clone(),
+                    name,
+                    percent,
+                    target: master.target.clone(),
+                    off,
+                });
+            }
+        }
         if lights(fixture, attribute) {
             let (muted, not_soloed, soloed) = self.darkness(fixture.id);
             if muted {

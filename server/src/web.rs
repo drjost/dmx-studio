@@ -795,6 +795,12 @@ pub enum ClientMessage {
         control: String,
         on: bool,
     },
+    AddMaster {
+        master: crate::engine::Master,
+    },
+    RemoveMaster {
+        master: crate::engine::Master,
+    },
     /// Mutes or unmutes an effect instance as a source of the mix (FR-1283).
     SetEffectMute {
         instance: String,
@@ -1243,6 +1249,8 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::SetControlMute { control, on } => {
                 Command::SetControlMute { control, on }
             }
+            ClientMessage::AddMaster { master } => Command::AddMaster { master },
+            ClientMessage::RemoveMaster { master } => Command::RemoveMaster { master },
             ClientMessage::SetEffectMute { instance, on } => {
                 Command::SetEffectMute { instance, on }
             }
