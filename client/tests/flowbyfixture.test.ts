@@ -7,6 +7,7 @@ import MixDefaults from "../src/screens/settings/MixDefaults.svelte";
 import SignalFlow from "../src/SignalFlow.svelte";
 import WhySheet from "../src/WhySheet.svelte";
 import ChannelsScreen from "../src/screens/ChannelsScreen.svelte";
+import PhoneChannels from "../src/phone/PhoneChannels.svelte";
 import type { ScreenContext } from "../src/screens/context";
 import { explain } from "../src/lib/channelsview";
 import { drawnWide } from "../src/lib/phone";
@@ -726,5 +727,59 @@ describe("Channels view: the source under a fader", () => {
     ]);
     expect(under(21)).toBe("Scene Fader 1");
     expect(under(42)).toBe("Fader 1");
+  });
+});
+
+/** Opens the phone's "Why this value?" sheet of a channel, with all its rows. */
+function phoneWhy(channelName: string, report = flowReport()) {
+  const show = flowShow();
+  liveControls(show).fader.label = "Stage wash";
+  const values = new Array<number>(512).fill(0);
+  mounted.push(
+    mount(PhoneChannels, {
+      target: document.body,
+      props: {
+        ctx: {
+          show,
+          send: () => {},
+          selection: [],
+          connected: true,
+          channels: { universe: 1, before: values, output: values, sources: [] },
+          flow: report,
+          open: () => {},
+        } as unknown as ScreenContext,
+      },
+    }),
+  );
+  flushSync();
+  press(button(`Why does ${channelName} have this value?`));
+  press(button("+1 more"));
+  return all("li.source").map(text);
+}
+
+describe("the phone Why sheet: the names of sources", () => {
+  // @req FR-347, FR-396
+  it("names a control by its Live label", () => {
+    const [counting] = phoneWhy("Intensity 41");
+    expect(counting).toContain("Stage wash");
+    expect(counting).not.toContain("Fader 1");
+  });
+
+  // @req FR-347, FR-396
+  it("keeps the own name of a scene or effect that shares a control's internal name", () => {
+    const report = flowReport();
+    Object.assign(report.fixtures[1]?.channels[1] ?? {}, {
+      sources: [
+        source("Fader 1", "Counts", 100, { kind: "Scene", key: { kind: "Scenes" } }),
+        source("Fader 1", "Lower", 50, {
+          kind: "Effect",
+          key: { kind: "Effect", name: "Fader 1" },
+        }),
+      ],
+    });
+    const [scene, effect] = phoneWhy("Red 42", report);
+    expect(scene).toContain("Scenes · Fader 1");
+    expect(effect).toContain("Fader 1");
+    expect(effect).not.toContain("Stage wash");
   });
 });
