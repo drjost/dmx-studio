@@ -71,6 +71,8 @@
   function choose(next: string) {
     view = VIEWS.find((v) => v === next) ?? "Fixtures";
     storeTab("Setup", view);
+    // @req FR-911: a later remount must not replay the link after this choice.
+    ctx.consumeSection?.();
   }
   // @req FR-911: a plan display links to the Stage plan view.
   // Derived: ctx is new on every update, the link must apply only once (FR-1082).
@@ -635,7 +637,7 @@
     <!-- @req FR-322, FR-527 -->
     <div class="views" role="tablist" aria-label="Views of the patch">
       {#each VIEWS as v (v)}
-        <button type="button" role="tab" aria-selected={view === v} onclick={() => (view = v)}>
+        <button type="button" role="tab" aria-selected={view === v} onclick={() => choose(v)}>
           {v}
         </button>
       {/each}
