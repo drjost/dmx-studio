@@ -213,6 +213,12 @@
     if (!open) groupOpen = null;
   }
 
+  // @req FR-1087, FR-1093
+  function showProperties() {
+    groupOpen = null;
+    showRight(true);
+  }
+
   /** Opens or closes the group channels of `group`; a closed panel opens for them. */
   // @req FR-356, FR-1093
   function channels(group: string) {
@@ -274,7 +280,7 @@
       fixing = { id: f.id, name: f.name, universe: f.universe, address: f.address, group };
     } else {
       if (!ctx.selection.includes(f.id)) ctx.select([f.id]);
-      sheetOpen = true;
+      showProperties();
     }
   }
 
@@ -465,8 +471,8 @@
       right={[
         {
           label: `Properties${selected.length > 0 ? ` (${selected.length})` : ""}`,
-          pressed: rightShown,
-          onToggle: () => showRight(!rightShown),
+          pressed: rightShown && !groupExists,
+          onToggle: () => (groupExists ? showProperties() : showRight(!rightShown)),
         },
       ]}
     />
@@ -527,7 +533,7 @@
               ondrop={drop}
               onproperties={(id) => {
                 if (!ctx.selection.includes(id)) ctx.select([id]);
-                showRight(true);
+                showProperties();
               }}
               onduplicate={duplicate}
             />

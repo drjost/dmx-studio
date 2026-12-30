@@ -2028,6 +2028,11 @@ impl Engine {
     // @req FR-051, FR-226
     pub fn save_group(&mut self, name: &str, fixtures: &[FixtureId]) -> Result<(), EngineError> {
         let name = self.free_group_name(name, None)?;
+        if fixtures.is_empty() {
+            return Err(EngineError(
+                "select at least one fixture for the group".into(),
+            ));
+        }
         let fixtures = self.known_fixtures(fixtures)?;
         self.leave_groups(&fixtures);
         self.groups.push(Group::new(&name, fixtures));
@@ -2125,7 +2130,7 @@ impl Engine {
     }
 
     /// Replaces the fixtures of the group `name`, in this order.
-    // @req FR-055
+    // @req FR-055, FR-317, FR-318
     pub fn set_group_fixtures(
         &mut self,
         name: &str,
@@ -2405,11 +2410,6 @@ impl Engine {
 
     /// The fixtures, in this order, after checking that each exists.
     fn known_fixtures(&self, fixtures: &[FixtureId]) -> Result<Vec<FixtureId>, EngineError> {
-        if fixtures.is_empty() {
-            return Err(EngineError(
-                "select at least one fixture for the group".into(),
-            ));
-        }
         for id in fixtures {
             if !self.fixtures.iter().any(|f| f.id == *id) {
                 return Err(EngineError(format!("there is no fixture {}", id.0)));

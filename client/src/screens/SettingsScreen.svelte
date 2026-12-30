@@ -20,17 +20,24 @@
   let mix: HTMLElement | undefined = $state();
   let masterBox: HTMLElement | undefined = $state();
   let universes: HTMLElement | undefined = $state();
-
   // @req FR-526
-  $effect(() => {
-    if (ctx.section === "Output") output?.scrollIntoView?.({ block: "start" });
-    if (ctx.section === "Network") network?.scrollIntoView?.({ block: "start" });
+  const scrollTarget = $derived.by(() => {
+    if (ctx.section === "Output") return output;
+    if (ctx.section === "Network") return network;
     // @req FR-1017
-    if (ctx.section === "Mix") mix?.scrollIntoView?.({ block: "start" });
+    if (ctx.section === "Mix") return mix;
     // @req FR-1416
-    if (ctx.section === "Master") masterBox?.scrollIntoView?.({ block: "start" });
+    if (ctx.section === "Master") return masterBox;
     // @req FR-1481
-    if (ctx.section === "Universes") universes?.scrollIntoView?.({ block: "start" });
+    if (ctx.section === "Universes") return universes;
+    return undefined;
+  });
+  // Derived, as `ctx` is a new object with every live update.
+  const navigation = $derived(ctx.navigation);
+  $effect(() => {
+    // Scrolls again when the same section is chosen again.
+    void navigation;
+    scrollTarget?.scrollIntoView?.({ block: "start" });
   });
 </script>
 
