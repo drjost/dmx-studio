@@ -47,7 +47,7 @@ mod scenes;
 use scenes::shaped_level;
 mod session;
 mod values;
-pub use scenes::{DEFAULT_SCENE, SceneEffect, ScenePart};
+pub use scenes::{DEFAULT_SCENE, SceneEffect, SceneGroupFader, ScenePart};
 pub use values::{
     ChannelLevel, FixtureValues, GroupChannelLevel, OutputLevel, ValuesQuery, ValuesReport,
     WatchedChannel, WatchedGroupChannel, WatchedOutput,
@@ -468,6 +468,11 @@ pub struct Scene {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<Vec<FixtureId>>", optional)]
     pub looks: Vec<FixtureId>,
+    /// The levels of the group faders the scene holds (FR-1594).
+    // @req FR-1594
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<SceneGroupFader>>", optional)]
+    pub group_faders: Vec<SceneGroupFader>,
 }
 
 /// Whether `value` equals the default of its type; such fields are left out.
@@ -870,6 +875,8 @@ struct Crossfader {
     controls: BTreeMap<String, f32>,
     /// Their outputs then (FR-1521).
     outputs: BTreeMap<String, BTreeMap<RowOutput, f32>>,
+    /// The positions of its group faders then, in its order (FR-1594).
+    group_faders: Vec<f32>,
 }
 
 /// The attribute types that a scene can time on their own (FR-110).
@@ -2139,6 +2146,8 @@ impl Engine {
         self.settle_effects();
         // @req FR-1228
         self.rebind_rows();
+        // @req FR-1584: the rows of group faders follow the fixtures.
+        self.settle_rows();
         Ok(())
     }
 
@@ -3733,6 +3742,7 @@ impl Engine {
             })
             .collect();
         let controls = self.control_positions(&scene);
+        let group_faders = self.group_positions(&scene, now);
         let outputs = self.output_positions(&scene);
         self.crossfaders.insert(
             crossfader,
@@ -3741,6 +3751,7 @@ impl Engine {
                 from,
                 controls,
                 outputs,
+                group_faders,
             },
         );
         Ok(())
@@ -3808,6 +3819,8 @@ impl Engine {
         }
         // @req FR-1145
         self.crossfade_controls(&scene, &fader.controls, share, now);
+        // @req FR-1594
+        self.crossfade_group_faders(&scene, &fader.group_faders, share, now);
         // @req FR-1521
         self.crossfade_outputs(&scene, &fader.outputs, share);
         Ok(())

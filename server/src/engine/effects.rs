@@ -1674,7 +1674,7 @@ impl Engine {
                 .sends
                 .iter()
                 .filter(|s| &s.group == group && &s.channel == channel)
-                .filter(|s| s.by_hand || !self.source_mute().send(&s.source, group, channel))
+                .filter(|s| s.fader || !self.source_mute().send(&s.source, group, channel))
                 .max_by_key(|s| s.order)
                 .map(|s| kind.denormalise(s.level / 100.0)),
             EffectConnection::Output { .. } => None,

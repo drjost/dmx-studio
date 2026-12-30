@@ -142,7 +142,7 @@ impl Engine {
         })
     }
 
-    fn mixed(&self, fixture: FixtureId, now: Instant) -> Vec<super::ChannelMix<'_>> {
+    pub(super) fn mixed(&self, fixture: FixtureId, now: Instant) -> Vec<super::ChannelMix<'_>> {
         let Some(fixture) = self.fixtures.iter().find(|f| f.id == fixture) else {
             return Vec::new();
         };

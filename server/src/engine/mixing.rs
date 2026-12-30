@@ -214,7 +214,7 @@ pub struct HandSet {
     pub attribute: Attribute,
 }
 
-/// A group channel set by hand in the channel view (FR-379).
+/// A group fader that sends, with its level (FR-1584).
 #[derive(Clone, Debug, PartialEq, Serialize, TS)]
 #[ts(export)]
 pub struct GroupHandSet {
@@ -271,6 +271,8 @@ pub enum SourceKind {
     ByHand,
     Scene,
     Control,
+    /// The fader of a group channel (FR-1584).
+    GroupFader,
     /// An output of a running effect instance (FR-815).
     Effect,
     /// Changes that no control names (Q-280).
@@ -429,16 +431,18 @@ pub struct ChannelSource {
     pub address: u16,
     pub kind: SourceKind,
     pub name: String,
-    /// The group whose channel set by hand gives the value (FR-379).
+    /// The group whose group fader gives the value (FR-1584).
     pub group: Option<String>,
 }
 
-/// A value sent to a group channel, by hand or by a control, with its glide
-/// (FR-364, FR-379).
+/// A value sent to a group channel, by its group fader or by a control, with
+/// its glide (FR-364, FR-1584).
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct GroupSend {
+    /// The control that sends it; empty for the group fader.
     pub(super) source: String,
-    pub(super) by_hand: bool,
+    /// Sent by the fader of the group channel itself (FR-1584).
+    pub(super) fader: bool,
     pub(super) group: String,
     pub(super) channel: String,
     pub(super) level: f32,
@@ -473,8 +477,6 @@ pub(super) struct Contribution<'a> {
     sent: f32,
     level: f32,
     order: u64,
-    /// Set by hand through a group channel (FR-379).
-    hand: bool,
     /// Below 1 while an effect instance fades in or out (FR-818).
     weight: f32,
     /// Put there by an effect instance after the mix (FR-816).
@@ -493,6 +495,7 @@ impl<'a> Contribution<'a> {
             SourceKind::ByHand => return None,
             SourceKind::Scene | SourceKind::Programmer => RowKind::Scenes,
             SourceKind::Control => RowKind::Control,
+            SourceKind::GroupFader => RowKind::GroupFader,
             SourceKind::Effect => RowKind::Effect,
         };
         let name = if kind == RowKind::Scenes {
@@ -635,7 +638,7 @@ impl<'a> ChannelMix<'a> {
 
     /// Applies the mix of the channel: set by hand wins, else the rule of the
     /// channel.
-    // @req FR-339, FR-371, FR-379, FR-1035, FR-1036, FR-1041
+    // @req FR-339, FR-371, FR-1035, FR-1036, FR-1041, FR-1584
     fn decide(&mut self) {
         // @req FR-1278
         if self.sources.iter().any(|c| c.muted) {
@@ -648,18 +651,11 @@ impl<'a> ChannelMix<'a> {
         if self.sources.len() > 1 {
             self.one_per_row();
         }
-        let direct = self
+        let by_hand = self
             .sources
             .iter()
-            .position(|c| c.kind == SourceKind::ByHand && !c.hand);
-        let through_group = self
-            .sources
-            .iter()
-            .enumerate()
-            .filter(|(_, c)| c.hand)
-            .max_by_key(|(_, c)| c.order)
-            .map(|(i, _)| i);
-        if let Some(hand) = direct.or(through_group) {
+            .position(|c| c.kind == SourceKind::ByHand);
+        if let Some(hand) = by_hand {
             self.by_hand = true;
             self.winner = Some(hand);
             self.level = Some((self.sources[hand].level, self.sources[hand].order));
@@ -736,7 +732,6 @@ impl<'a> ChannelMix<'a> {
             sent: result,
             level: result,
             order,
-            hand: false,
             weight: 1.0,
             after: true,
             muted: true,
@@ -807,7 +802,6 @@ impl<'a> ChannelMix<'a> {
             sent: result,
             level,
             order,
-            hand: false,
             weight: 1.0,
             after: true,
             muted: false,
@@ -1176,6 +1170,11 @@ impl Engine {
             send.channel = to.clone();
         }
         self.rename_value_channel(group, from, &to);
+        self.rename_fader_parts(|g, channel| {
+            if g == group && channel == from {
+                *channel = to.clone();
+            }
+        });
         self.rename_rows(|row| {
             if row.via() == Some((group, from)) {
                 row.channel = Some(to.clone());
@@ -1202,6 +1201,7 @@ impl Engine {
         self.sends
             .retain(|s| !(s.group == group && s.channel == channel));
         self.forget_value_group(group, Some(channel));
+        self.forget_fader_parts(|g, c| g == group && c == channel);
         // @req FR-998
         self.forget_effect_group(group, Some(channel));
         self.settle_effects();
@@ -1301,8 +1301,10 @@ impl Engine {
         self.send(source, false, group, channel, level, now)
     }
 
-    /// Sets a group channel by hand from the channel view (FR-379).
-    // @req FR-379
+    /// Moves the fader of a group channel: an ordinary source with a row of
+    /// its own, mixed by the rule of each channel (FR-1584). The Default
+    /// scene gets the fader at its first move (FR-1594).
+    // @req FR-1584, FR-1594
     pub fn set_group_channel_by_hand(
         &mut self,
         group: &str,
@@ -1310,23 +1312,28 @@ impl Engine {
         level: Percent,
         now: Instant,
     ) -> Result<(), EngineError> {
-        self.send("", true, group, channel, level, now)
-    }
-
-    /// Releases a group channel set by hand.
-    // @req FR-379
-    pub fn release_group_channel(&mut self, group: &str, channel: &str) -> Result<(), EngineError> {
-        self.group_index(group)?;
-        self.sends
-            .retain(|s| !(s.by_hand && s.group == group && s.channel == channel));
+        self.send("", true, group, channel, level, now)?;
+        self.end_group_fade(group, channel);
+        self.default_takes_group_fader(group, channel, level.0.clamp(0.0, 100.0));
         Ok(())
     }
 
-    /// The group channels set by hand.
+    /// Releases a group fader: it stops sending and keeps its place in the
+    /// order (FR-1593).
+    // @req FR-1593
+    pub fn release_group_channel(&mut self, group: &str, channel: &str) -> Result<(), EngineError> {
+        self.group_index(group)?;
+        self.end_group_fade(group, channel);
+        self.sends
+            .retain(|s| !(s.fader && s.group == group && s.channel == channel));
+        Ok(())
+    }
+
+    /// The group faders that send.
     pub fn group_channels_by_hand(&self) -> Vec<GroupHandSet> {
         self.sends
             .iter()
-            .filter(|s| s.by_hand)
+            .filter(|s| s.fader)
             .map(|s| GroupHandSet {
                 group: s.group.clone(),
                 channel: s.channel.clone(),
@@ -1335,10 +1342,10 @@ impl Engine {
             .collect()
     }
 
-    fn send(
+    pub(super) fn send(
         &mut self,
         source: &str,
-        by_hand: bool,
+        fader: bool,
         group: &str,
         channel: &str,
         level: Percent,
@@ -1360,15 +1367,20 @@ impl Engine {
         let order = self.order;
         let level = level.0.clamp(0.0, 100.0);
         let position = self.sends.iter().position(|s| {
-            s.by_hand == by_hand && s.source == source && s.group == group && s.channel == channel
+            s.fader == fader && s.source == source && s.group == group && s.channel == channel
         });
-        // @req FR-1034
-        if position.is_none() && !by_hand {
+        // @req FR-1034, FR-1584
+        if position.is_none() {
+            let kind = if fader {
+                RowKind::GroupFader
+            } else {
+                RowKind::Control
+            };
             for route in self.send_routes(group, channel) {
                 if let Some(attribute) = route.attribute {
                     self.join_row(
                         (route.fixture, attribute),
-                        RowKind::Control,
+                        kind,
                         source,
                         Some((group, channel)),
                     );
@@ -1386,7 +1398,7 @@ impl Engine {
             }
             None => self.sends.push(GroupSend {
                 source: source.to_string(),
-                by_hand,
+                fader,
                 group: group.to_string(),
                 channel: channel.to_string(),
                 level,
@@ -1543,6 +1555,11 @@ impl Engine {
         for send in self.sends.iter_mut().filter(|s| s.group == from) {
             send.group = to.to_string();
         }
+        self.rename_fader_parts(|group, _| {
+            if group == from {
+                *group = to.to_string();
+            }
+        });
         for target in self
             .mute_solo
             .muted
@@ -1560,6 +1577,7 @@ impl Engine {
     /// Forgets the sends and the mute and solo of a deleted group.
     pub(super) fn forget_group_uses(&mut self, name: &str) {
         self.sends.retain(|s| s.group != name);
+        self.forget_fader_parts(|group, _| group == name);
         let other = |t: &MuteTarget| !matches!(t, MuteTarget::Group { name: n } if n == name);
         self.mute_solo.muted.retain(other);
         self.mute_solo.soloed.retain(other);
@@ -1669,7 +1687,6 @@ impl Engine {
                     sent: level,
                     level,
                     order,
-                    hand: false,
                     weight: 1.0,
                     after: false,
                     muted: false,
@@ -1690,7 +1707,6 @@ impl Engine {
                         sent: value.level.0,
                         level: value.level.0,
                         order: value.order,
-                        hand: false,
                         weight: 1.0,
                         after: false,
                         muted: mute,
@@ -1714,7 +1730,6 @@ impl Engine {
                     sent: level,
                     level,
                     order: o.order,
-                    hand: false,
                     weight: 1.0,
                     after: false,
                     muted: muted.dmx(source, *universe, *channel),
@@ -1739,7 +1754,7 @@ impl Engine {
                 channel: &send.channel,
                 processing,
             };
-            let mute = !send.by_hand && muted.send(&send.source, &send.group, &send.channel);
+            let mute = muted.send(&send.source, &send.group, &send.channel);
             for route in routes.iter() {
                 let Some(attribute) = route.attribute else {
                     continue;
@@ -1747,8 +1762,8 @@ impl Engine {
                 add(
                     (route.fixture, attribute),
                     Contribution {
-                        kind: if send.by_hand {
-                            SourceKind::ByHand
+                        kind: if send.fader {
+                            SourceKind::GroupFader
                         } else {
                             SourceKind::Control
                         },
@@ -1757,7 +1772,6 @@ impl Engine {
                         sent: send.level,
                         level: route.pass(level),
                         order: send.order,
-                        hand: send.by_hand,
                         weight: 1.0,
                         after: false,
                         muted: mute,
@@ -1814,7 +1828,6 @@ impl Engine {
                     sent: level,
                     level,
                     order: value.order,
-                    hand: false,
                     weight: 1.0,
                     after: false,
                     muted: false,
@@ -1875,7 +1888,6 @@ impl Engine {
                             source.level
                         },
                         order: source.order,
-                        hand: false,
                         weight: if source.attribute == Attribute::Intensity {
                             source.fade
                         } else {
@@ -1981,7 +1993,7 @@ impl Engine {
                         address,
                         kind: winner.kind,
                         name: winner.name.to_string(),
-                        group: if winner.hand {
+                        group: if winner.kind == SourceKind::GroupFader {
                             winner.via.map(|v| v.group.to_string())
                         } else {
                             None
@@ -2198,6 +2210,7 @@ impl Engine {
                 kind: match row.kind {
                     RowKind::Scenes => SourceKind::Scene,
                     RowKind::Control => SourceKind::Control,
+                    RowKind::GroupFader => SourceKind::GroupFader,
                     RowKind::Effect => SourceKind::Effect,
                 },
                 name: if row.kind == RowKind::Scenes {

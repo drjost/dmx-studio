@@ -18,7 +18,8 @@ use crate::effects::Effects;
 use crate::engine::{
     Attribute, Cell, ChannelDetail, ChannelMixSetting, DEFAULT_COLOUR_NAMES, Fixture, FixtureId,
     FixtureType, Group, MixDefaults, Mode, Palette, PaletteChange, PaletteColour, Rgb, Scene,
-    SceneColour, SceneEffect, SceneTiming, SceneValue, Session, Source, State, ValueRange,
+    SceneColour, SceneEffect, SceneGroupFader, SceneTiming, SceneValue, Session, Source, State,
+    ValueRange,
 };
 use crate::layouts::{Control, Layout, Page};
 use crate::midi::MidiLink;
@@ -766,6 +767,9 @@ mod v1 {
         pub palette: Option<String>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub looks: Vec<u32>,
+        /// The levels of group faders (FR-1594).
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub group_faders: Vec<SceneGroupFader>,
     }
 
     fn is_default_timing(timing: &SceneTiming) -> bool {
@@ -1032,6 +1036,7 @@ fn to_v1(project: &Project) -> v1::File {
                 effects: s.effects.clone(),
                 palette: s.palette.clone(),
                 looks: s.looks.iter().map(|f| f.0).collect(),
+                group_faders: s.group_faders.clone(),
             })
             .collect(),
         outputs: project
@@ -1259,6 +1264,7 @@ fn from_v1(mut file: v1::File) -> Result<Project, ProjectError> {
                 effects: s.effects,
                 palette: s.palette,
                 looks: s.looks.into_iter().map(FixtureId).collect(),
+                group_faders: s.group_faders,
             })
             .collect(),
         groups: file
