@@ -3,6 +3,7 @@
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { Control } from "../protocol/Control";
 import type { State } from "../protocol/State";
+import { shownName } from "./controlname";
 import { isDisplay } from "./displays";
 
 /**
@@ -42,8 +43,9 @@ export const effectMute = (instance: string, on: boolean): ClientMessage => ({
   on,
 });
 
-/** The source of a name, as a Mute toggle shows and changes it. */
+/** The mute of a source, as a Mute toggle shows and changes it. */
 export interface SourceMute {
+  /** The name shown, for a control its Live label; `toggle` has the internal name. */
   name: string;
   muted: boolean;
   toggle: ClientMessage;
@@ -53,7 +55,7 @@ export interface SourceMute {
  * The mute of the control `name`; none for a missing name or a non-source
  * without a press mute. A mute that is on can always be switched off.
  */
-// @req FR-1281, FR-1278, FR-1466, FR-1540
+// @req FR-396, FR-1281, FR-1278, FR-1466, FR-1540
 export function muteOfControl(show: State, name: string): SourceMute | undefined {
   const found = show.layouts
     .flatMap((l) => l.pages)
@@ -63,7 +65,7 @@ export function muteOfControl(show: State, name: string): SourceMute | undefined
   const presses = ["Button", "SceneList", "ColourRow"].includes(found.kind);
   if (!presses && !isSource(show, found) && !found.muted) return undefined;
   const muted = found.muted ?? false;
-  return { name, muted, toggle: controlMute(name, !muted) };
+  return { name: shownName(found), muted, toggle: controlMute(name, !muted) };
 }
 
 /** The mute of the effect instance `name`. */

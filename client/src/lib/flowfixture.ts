@@ -20,6 +20,7 @@ import type { State } from "../protocol/State";
 import { channelName } from "./channelnames";
 import { channelKind } from "./channelsview";
 import { CHANNEL_VALUE, channelSourceName } from "./channelvalue";
+import { shownNameOf } from "./controlname";
 import { kindColour } from "./flowboard";
 import { muteOfControl, muteOfEffect, type SourceMute } from "./mute";
 import { groupChannelLabel } from "./mixing";
@@ -151,7 +152,7 @@ function named(show: State, channel: FlowChannel, source: FlowSource) {
     .flatMap((l) => l.pages)
     .flatMap((p) => p.controls)
     .find((c) => c.name === source.name);
-  const label = control?.label?.trim() || source.name;
+  const label = shownNameOf(show, source.name);
   return {
     name: [label, ...pageNames(show.layouts, source.name)].join(" · "),
     short: label,

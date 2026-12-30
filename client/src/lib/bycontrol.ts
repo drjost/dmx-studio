@@ -14,6 +14,7 @@ import type { State } from "../protocol/State";
 import { channelName } from "./channelnames";
 import { channelKind } from "./channelsview";
 import { CHANNEL_VALUE, channelSourceName, feedsChannel, isChannelRemote } from "./channelvalue";
+import { shownName, shownNameOf } from "./controlname";
 import { flowOutput, kindColour, SOURCE_COLOURS } from "./flowboard";
 import { fedInstances, groupChannelLabel } from "./mixing";
 import { rowLine, rowLines, sourceLines } from "./linkpanel";
@@ -118,12 +119,12 @@ const stateOf = (s: FlowSource): RowState => s.state ?? (s.counts ? "Counts" : "
 const sending = (s: FlowSource) => stateOf(s) !== "NotSending";
 
 /** How a source is named. */
-// @req FR-723, FR-726
+// @req FR-396, FR-723, FR-726
 function sourceName(show: State, channel: FlowChannel, source: FlowSource): string {
   if (source.kind === "ByHand") return "Set by hand";
   if (source.name === CHANNEL_VALUE) return channelSourceName(show, channel, source);
   if (source.key?.kind === "Scenes" && source.kind === "Programmer") return "Scenes";
-  return source.name;
+  return source.kind === "Control" ? shownNameOf(show, source.name) : source.name;
 }
 
 function viaName(show: State, source: FlowSource): string {
@@ -226,7 +227,7 @@ function controlMember(show: State, control: Control): Member {
     id: `control:${control.name}`,
     kind: "control",
     source: control.name,
-    name: control.label?.trim() || control.name,
+    name: shownName(control),
     where: `${kindInfo(control.kind).name.toLowerCase()} · ${pagesOf(show, control.name)}`,
     colour: SOURCE_COLOURS.control,
     control,
