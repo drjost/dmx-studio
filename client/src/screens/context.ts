@@ -20,6 +20,11 @@ export type OpenView = (view: View, section?: string) => void;
 /** The context key under which Live offers its {@link OpenView}. */
 export const OPEN_VIEW = "dmx-studio.open-view";
 
+/** The layout of the window itself, also where a screen is drawn wide on a phone (FR-500). */
+export type WindowLayout = () => "phone" | "wide";
+/** The context key under which the shell offers its {@link WindowLayout}. */
+export const WINDOW_LAYOUT = "dmx-studio.window-layout";
+
 export interface ScreenContext {
   show: State;
   send: (message: ClientMessage) => void;
@@ -39,6 +44,8 @@ export interface ScreenContext {
   section: string | undefined;
   /** Rises with each navigation, also to the section chosen last (FR-526). */
   navigation?: number;
+  /** Marks a linked section as used when the operator chooses another sub-view. */
+  consumeSection?: () => void;
   /** Opens another view, e.g. Settings from a button on a screen. */
   open: (view: View, section?: string) => void;
   /** The master role of this device and the one before it (US-031). */

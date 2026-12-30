@@ -141,6 +141,8 @@
   const groupOf = (id: number) =>
     show.groups.find((g) => g.fixtures.includes(id))?.name ?? "no group";
   const target = (id: number): MuteTarget => ({ kind: "Fixture", id });
+  // @req FR-910, FR-1032: attachments rerun as State replaces fixture objects.
+  let scrolledInitial: number | null = null;
 </script>
 
 {#snippet filters()}
@@ -200,7 +202,10 @@
       <article
         aria-label={f.name}
         {@attach (element) => {
-          if (f.id === initial) element.scrollIntoView?.({ block: "start" });
+          if (f.id === initial && scrolledInitial !== initial) {
+            scrolledInitial = initial;
+            element.scrollIntoView?.({ block: "start" });
+          }
         }}
       >
         <header>

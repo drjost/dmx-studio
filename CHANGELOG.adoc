@@ -13,6 +13,10 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Fixed
 
+* The question before deleting a group names every control that uses it, also through a group channel, a link row, a "Set channel" action, a display or a level meter (FR-056, FR-532, FR-396).
+* Deletion questions for palettes, groups and fixtures name Live controls by their labels, falling back to internal names for blank labels; scene, effect and Session cell names and command keys stay as entered (US-636: FR-396, FR-948, FR-056, FR-534).
+* Signal flow scrolls to the fixture opened from Live once per opening, without jumping on live updates (US-636: FR-1032, FR-910).
+* The Stage plan link of a Fixture plan display is hidden in the phone layout, which includes upright tablets; Setup keeps a sub-view chosen after following the link across a narrow-window remount (FR-911, FR-1082).
 * Signal flow (By fixture, By control and Connections, with their Mute buttons), "Why this value?", the source under a Channels fader, the tapped tile of a Live display, the inputs of effects with their source chooser, the replaced source of a link row and the contents of scenes now name a control by its Live label, or by its internal name where the label is blank; as the source of an effect input, controls with equal names also show their internal name (US-636, US-638: FR-338, FR-347, FR-396, FR-720, FR-910, FR-961, FR-982, FR-990, FR-1016, FR-1018, FR-1027, FR-1130, FR-1134, FR-1232, FR-1281).
 * Setup: after the "Stage plan" link of a plan display on Live, the sub-view you pick stays; a live update or a fixture selection no longer jumps back to Stage plan (FR-1082, FR-911).
 * Settings now scrolls to the requested section once each time you open it and keeps your scroll position during live updates (FR-526, FR-1017, FR-1416, FR-1481).

@@ -4143,9 +4143,16 @@ first target.
 
 A control of the kind label shows its text only and operates nothing.
 
+Where the client names a control to the operator, as a source or as a user of
+a palette, group or fixture that is to be deleted (FR-948, FR-056, FR-534), it
+shows the label, or the internal name where the label is blank. Where the
+source of an effect input is named and several faders or buttons show the same
+name, the internal name follows in parentheses, such as
+"Speed (Rainbow Speed)".
+
 Refined by:: FR-1430, FR-1436, FR-1437 and FR-1452 (one card layout for every kind; a label shows only its title; a description of its own; any colour for a button; ADR-0151, ADR-0152) (review 2026-12-28)
 
-Source:: Q-220, prototype board Live
+Source:: Q-220, prototype board Live; names of controls: drjost, 2026-12-30 (chat, review remark R30)
 
 [#FR-397]
 === FR-397: Duplicate a control
@@ -8004,9 +8011,12 @@ The places are those set in the Stage plan view of Setup (FR-527); no
 further position of a fixture is needed. The same places give the order
 "stage left to right, front to back" of the Spread step (FR-830).
 
+The display links to the Stage plan view of Setup, except on the phone, whose
+Setup has no stage plan.
+
 Refined by:: FR-1435 (the readout is the value; the bottom row shows only the description) (review 2026-12-28)
 
-Source:: drjost, 2026-12-26 (request: Fixture plan, "the same tiles placed by stage position"); prototype docs/prototypes/live-displays/Main.dc.html; Q-523
+Source:: drjost, 2026-12-26 (request: Fixture plan, "the same tiles placed by stage position"); prototype docs/prototypes/live-displays/Main.dc.html; Q-523; no link on the phone: drjost, 2026-12-30
 
 [#FR-912]
 === FR-912: Level meter display

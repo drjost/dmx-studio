@@ -6,6 +6,7 @@ import type { PaletteChange } from "../protocol/PaletteChange";
 import type { Rgb } from "../protocol/Rgb";
 import type { State } from "../protocol/State";
 import { usedLinks } from "./actions";
+import { shownName } from "./controlname";
 
 /** The CSS colour `#rrggbb` of red, green and blue in percent. */
 export function cssColour(colour: Rgb): string {
@@ -233,13 +234,13 @@ export interface Deletion {
 }
 
 /** The controls and Session cells that switch to the palette, and the master. */
-// @req FR-948
+// @req FR-396, FR-948
 export function paletteDeletion(show: State, name: string): Deletion {
   const users = show.master_palette === name ? ["the project as its master palette"] : [];
   for (const control of show.layouts.flatMap((l) => l.pages).flatMap((p) => p.controls)) {
     const links = usedLinks(control);
     if (links.some((l) => l.type === "MasterPalette" && l.palette === name)) {
-      users.push(`the control “${control.name}”`);
+      users.push(`the control “${shownName(control)}”`);
     }
   }
   for (const scene of show.scenes) {

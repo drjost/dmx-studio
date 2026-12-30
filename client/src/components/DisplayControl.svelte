@@ -19,7 +19,7 @@
     type Tile,
   } from "../lib/displays";
   import { useDisplayValues } from "../lib/displayvalues.svelte";
-  import { OPEN_VIEW, type OpenView } from "../screens/context";
+  import { OPEN_VIEW, WINDOW_LAYOUT, type OpenView, type WindowLayout } from "../screens/context";
   import PhoneSheet from "../phone/PhoneSheet.svelte";
   import StatusDisplay from "./StatusDisplay.svelte";
 
@@ -40,6 +40,10 @@
   } = $props();
 
   const open = getContext<OpenView | undefined>(OPEN_VIEW);
+  const windowLayout = getContext<WindowLayout | undefined>(WINDOW_LAYOUT);
+  // @req FR-911, FR-500: Setup has a stage plan only in the wide layout of the
+  // window. Without the shell, `phone` tells the layout.
+  const stagePlan = $derived((windowLayout?.() ?? (phone ? "phone" : "wide")) === "wide");
   const settings = $derived(displayOf(control));
   const label = $derived(control.label?.trim() ? control.label : displayLabel(control));
   const tiles = $derived(tilesOf(show, settings.group));
@@ -147,9 +151,11 @@
     {#if plan.nonePlaced}
       <small>
         Place these fixtures on the stage plan in Setup
-        <button type="button" class="flow" onclick={() => open?.("Setup", "Stage plan")}>
-          Stage plan
-        </button>
+        {#if stagePlan}
+          <button type="button" class="flow" onclick={() => open?.("Setup", "Stage plan")}>
+            Stage plan
+          </button>
+        {/if}
       </small>
     {:else}
       <div class={["plan", { phone }]}>
