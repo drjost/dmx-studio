@@ -215,15 +215,69 @@ describe("Setup across a narrow-window remount", () => {
   });
 });
 
+/** The text of the plan display, to see that it is there when its link is not. */
+const HINT = "Place these fixtures on the stage plan in Setup";
+/** The link of a plan display anywhere in the page area. */
+const link = (within = "main") => named(`${within} button.flow`, "Stage plan");
+const shown = (within = "main") => document.querySelector(within)?.textContent ?? "";
+
+/** On the phone: opens Live, drawn wide, from More › Page editor. */
+async function pageEditor() {
+  await click(
+    [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "More"),
+  );
+  await click(
+    [...document.querySelectorAll('section[aria-label="More"] button')].find((b) =>
+      b.textContent.includes("Page editor"),
+    ),
+  );
+  expect(document.querySelector("main.forced")).not.toBeNull();
+}
+
 describe("Fixture plan link at each screen width", () => {
-  // @req FR-911
-  it("hides Stage plan on a phone and offers it on a tablet and computer", async () => {
-    expect(named("main button", "Stage plan")).toBeTruthy();
+  // @req FR-911, FR-500
+  it.each([390, 600, 800, 1023])("shows no Stage plan link at %i px, a phone layout", async (w) => {
+    await resize(w);
+    expect(shown()).toContain(HINT);
+    expect(link()).toBeUndefined();
+  });
+
+  // @req FR-911, FR-500
+  it.each([1024, 1440])("links to the Stage plan at %i px, the wide layout", async (w) => {
+    await resize(w);
+    expect(shown()).toContain(HINT);
+    await click(link());
+    expect(chosen()).toBe("Stage plan");
+  });
+
+  // @req FR-911, FR-500
+  it("removes the link when the window narrows and shows it again when it widens", async () => {
+    expect(link()).toBeTruthy();
     await resize(800);
-    expect(named("main button", "Stage plan")).toBeTruthy();
-    await resize(390);
-    expect(named("main button", "Stage plan")).toBeUndefined();
+    expect(shown()).toContain(HINT);
+    expect(link()).toBeUndefined();
     await resize(1440);
-    expect(named("main button", "Stage plan")).toBeTruthy();
+    expect(link()).toBeTruthy();
+  });
+
+  // @req FR-911, FR-500
+  it("shows no Stage plan link in the Page editor on a phone, though drawn wide", async () => {
+    await resize(390);
+    await pageEditor();
+    expect(shown()).toContain(HINT);
+    expect(link()).toBeUndefined();
+  });
+
+  // @req FR-911, FR-500
+  it("shows no Stage plan link in the preview of the display's properties on a phone", async () => {
+    await resize(390);
+    await pageEditor();
+    // Edit mode starts by holding the button (FR-545); then select the display.
+    named("main button", "Edit page")?.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    await vi.advanceTimersByTimeAsync(700);
+    await settle();
+    await click(document.querySelector("main .control button.pick"));
+    expect(shown(".field .preview")).toContain(HINT);
+    expect(link(".field .preview")).toBeUndefined();
   });
 });
