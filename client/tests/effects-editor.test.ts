@@ -349,3 +349,41 @@ describe("the lanes area without inputs", () => {
     expect(gridRaw).toMatch(/\.folded span \{[^}]*text-overflow: ellipsis;/);
   });
 });
+
+describe("the connections of the instances of a definition", () => {
+  /** The inputs line of the one instance, its input fed by a fader with this label. */
+  function inputsLine(label: string) {
+    const show = {
+      layouts: [
+        {
+          name: "Live",
+          pages: [{ name: "A", controls: [{ name: "Speed", label, kind: "Fader" }] }],
+        },
+      ],
+      effects: {
+        definitions: [
+          { name: "Move", inputs: [{ name: "Rate", default: 0 }], steps: [], outputs: [] },
+        ],
+        instances: [
+          {
+            name: "Circle",
+            definition: "Move",
+            targets: [],
+            inputs: { Rate: { from: "Control", control: "Speed" } },
+          },
+        ],
+      },
+    } as unknown as State;
+    return instancesOf(show, "Move")[0]?.inputs;
+  }
+
+  // @req FR-990, FR-396
+  it("names the control of an input by its Live label", () => {
+    expect(inputsLine("Chase speed")).toBe("Rate ← control Chase speed");
+  });
+
+  // @req FR-990, FR-396
+  it("names it by its internal name where the label is blank", () => {
+    expect(inputsLine("   ")).toBe("Rate ← control Speed");
+  });
+});

@@ -551,3 +551,37 @@ describe("the Session page", () => {
     expect(sessionSource).toMatch(/instances as instance/);
   });
 });
+
+describe("the source chooser of an input", () => {
+  /** What the input "On" offers from the Live page, with these labels. */
+  function offered(speed: string, flash: string) {
+    const i = make({ inputs: {} });
+    const controls = [
+      { name: "Speed", label: speed, kind: "Fader", x: 1, y: 1, w: 1, h: 1 },
+      { name: "Flash", label: flash, kind: "Button", x: 2, y: 1, w: 1, h: 1 },
+    ];
+    const layouts = [{ name: "Live", columns: 8, rows: 6, pages: [{ name: "A", controls }] }];
+    const s = state([i], { layouts } as unknown as Partial<State>);
+    return sourceChoices(s, i, "On").filter((c) => c.note === "fader" || c.note === "button");
+  }
+  const connected = (messages: ClientMessage[]) =>
+    messages.flatMap((m) => (m.type === "SetEffectInstance" ? [m.instance.inputs?.["On"]] : []));
+
+  // @req FR-961, FR-396
+  it("offers faders and buttons by their Live labels and connects the internal names", () => {
+    const choices = offered("Chase speed", "Go now");
+    expect(choices.map((c) => [c.label, c.note])).toEqual([
+      ["Chase speed", "fader"],
+      ["Go now", "button"],
+    ]);
+    expect(choices.map((c) => connected(c.messages))).toEqual([
+      [{ from: "Control", control: "Speed" }],
+      [{ from: "Control", control: "Flash" }],
+    ]);
+  });
+
+  // @req FR-961, FR-396
+  it("offers them by their internal names where the label is blank", () => {
+    expect(offered("   ", "").map((c) => c.label)).toEqual(["Speed", "Flash"]);
+  });
+});
