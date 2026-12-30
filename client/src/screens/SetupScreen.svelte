@@ -72,7 +72,7 @@
     view = VIEWS.find((v) => v === next) ?? "Fixtures";
     storeTab("Setup", view);
     // @req FR-911: a later remount must not replay the link after this choice.
-    ctx.consumeSection();
+    ctx.consumeSection?.();
   }
   // @req FR-911: a plan display links to the Stage plan view.
   // Derived: ctx is new on every update, the link must apply only once (FR-1082).
