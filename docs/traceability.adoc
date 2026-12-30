@@ -1110,6 +1110,7 @@
 `+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/pages.ts+`
 |<<FR-396,FR-396>> |Label and colour of a control |implemented |<<NEED-015,NEED-015>> |<<US-159,US-159>> |– |<<TC-105,TC-105>> +
+`+client/tests/flowbyfixture.test.ts+` +
 `+client/tests/pages.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/pages.ts+`
@@ -1616,7 +1617,8 @@
 |<<FR-718,FR-718>> |Placements of a linked control share it |implemented |<<NEED-015,NEED-015>> |<<US-412,US-412>> |– |`+client/tests/linked.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/placements.ts+`
 |<<FR-719,FR-719>> |Delete a placement of a linked control |implemented |<<NEED-015,NEED-015>> |<<US-412,US-412>> |– |`+client/tests/linked.test.ts+` |`+client/src/lib/pages.ts+`
-|<<FR-720,FR-720>> |A linked control counts once |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-412,US-412>> |– |`+client/tests/linked.test.ts+` |`+client/src/lib/bycontrol.ts+` +
+|<<FR-720,FR-720>> |A linked control counts once |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-412,US-412>> |– |`+client/tests/flowbyfixture.test.ts+` +
+`+client/tests/linked.test.ts+` |`+client/src/lib/bycontrol.ts+` +
 `+client/src/lib/flowfixture.ts+` +
 `+client/src/lib/placements.ts+`
 |<<FR-721,FR-721>> |Fader behaviour Channel value |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-413,US-413>> |– |`+client/tests/channelvalue.test.ts+` +

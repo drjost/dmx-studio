@@ -166,6 +166,38 @@ describe("Signal flow By fixture: source rows", () => {
     expect(text(under as Element)).toContain("by hand wins");
   });
 
+  // @req US-636, US-637, FR-396, FR-720, FR-1016, FR-1018, FR-1043
+  it("shows a linked control's Live label and moves it by its original source key", () => {
+    const show = flowShow();
+    const pages = show.layouts[0]?.pages;
+    const fader = pages?.[0]?.controls[0];
+    if (!pages || !fader) throw new Error("Missing Live fader");
+    fader.label = "Stage wash";
+    fader.linked = true;
+    pages.push({ name: "Encore", controls: [{ ...fader }] });
+    const send = view({ show });
+    const name = "Wash 2 · Intensity";
+    const sources = rows(name);
+    expect(sources).toHaveLength(2);
+    const [first, second] = sources as [HTMLElement, HTMLElement];
+    expect(text(second)).toContain("Fader 9");
+    for (const part of ["Page 1", "Encore", "Stage wash"]) {
+      expect.soft(text(first)).toContain(part);
+    }
+    drag(second, first);
+    expect(commands(send)).toEqual([
+      {
+        type: "MoveSource",
+        fixture: 2,
+        attribute: "Intensity",
+        source: { kind: "Control", name: "Fader 9" },
+        before: { kind: "Control", name: "Fader 1", group: "Front wash", channel: "Dimmer" },
+      },
+    ]);
+    press(button("Collapse Wash 2 · Intensity"));
+    expect(text(card(name))).toContain("Stage wash");
+  });
+
   // @req US-636, US-639, FR-1043
   it("moves a row with its move up and move down buttons", () => {
     const send = view();
