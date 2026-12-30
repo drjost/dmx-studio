@@ -782,12 +782,14 @@
 |<<FR-316,FR-316>> |Select a whole group from its header |implemented |<<NEED-018,NEED-018>>, <<NEED-038,NEED-038>> |<<US-135,US-135>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PatchTree.svelte+`
 |<<FR-317,FR-317>> |Move fixtures between groups by drag and drop |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |– |<<TC-102,TC-102>> +
+`+client/tests/group-move.test.ts+` +
 `+client/tests/setup.test.ts+` +
 `+server/tests/it/groups.rs+` +
 `+server/tests/it/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PatchTree.svelte+` +
 `+server/src/engine.rs+`
-|<<FR-318,FR-318>> |Move the selection with a button in a group header |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |– |`+client/tests/setup.test.ts+` +
+|<<FR-318,FR-318>> |Move the selection with a button in a group header |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |– |`+client/tests/group-move.test.ts+` +
+`+client/tests/setup.test.ts+` +
 `+server/tests/it/groups.rs+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PatchTree.svelte+` +
 `+server/src/engine.rs+`
