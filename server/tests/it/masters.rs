@@ -17,12 +17,12 @@ use dmx_studio::engine::{
     FlowQuery, Master, MasterInput, MasterTarget, Mode, Percent, Quantise, Running, State,
 };
 use dmx_studio::layouts::{
-    Control, ControlKind, Layout, Link, LinkRow, Page, RowDrive, COLUMNS, ROWS,
+    COLUMNS, Control, ControlKind, Layout, Link, LinkRow, Page, ROWS, RowDrive,
 };
 use dmx_studio::output::Output;
 use dmx_studio::projects::{self, Project};
 use dmx_studio::web::ClientMessage;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 const INTENSITY: Attribute = Attribute::Intensity;
 const RED: Attribute = Attribute::Red;
@@ -1148,13 +1148,19 @@ fn joining_a_group_excludes_its_source_input_from_masters_on_that_channel() {
     desk.ok(json!({"type": "SetGroupFixtures", "name": "Back",
         "fixtures": [ids[8], ids[0]]}));
 
-    desk.assert_out(ids[0], INTENSITY, 80.0, "scene wins; source excludes its own master");
+    desk.assert_out(
+        ids[0],
+        INTENSITY,
+        80.0,
+        "scene wins; source excludes its own master",
+    );
     assert!(desk.inputs(ids[0], INTENSITY).is_empty());
-    assert!(desk
-        .channel(ids[0], INTENSITY)
-        .sources
-        .iter()
-        .any(|s| s.name == "Back dim"));
+    assert!(
+        desk.channel(ids[0], INTENSITY)
+            .sources
+            .iter()
+            .any(|s| s.name == "Back dim")
+    );
     desk.assert_out(ids[1], INTENSITY, 40.0, "still a master elsewhere");
     desk.ok(json!({"type": "SetGroupFixtures", "name": "Back", "fixtures": [ids[8]]}));
     desk.assert_out(ids[0], INTENSITY, 40.0, "master returns when source goes");
@@ -1184,11 +1190,12 @@ fn rerouting_a_group_channel_makes_its_source_replace_its_master_until_the_route
         "the rerouted source sends 50%, without scaling itself"
     );
     assert!(desk.inputs(wash, INTENSITY).is_empty());
-    assert!(desk
-        .channel(wash, INTENSITY)
-        .sources
-        .iter()
-        .any(|s| s.name.contains("Red")));
+    assert!(
+        desk.channel(wash, INTENSITY)
+            .sources
+            .iter()
+            .any(|s| s.name.contains("Red"))
+    );
     desk.ok(json!({"type": "ResetGroupChannel", "group": "Back", "channel": "Red"}));
     desk.ok(json!({"type": "SetByHand", "fixtures": [wash],
         "attribute": INTENSITY, "level": 80.0}));
