@@ -9,7 +9,9 @@ use crate::common;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use common::effects::{add, definition, drives, group as effect_group, input, read, steady, step};
+use common::effects::{
+    add, attribute, definition, drives, group as effect_group, input, read, steady, step,
+};
 use common::fixture_type;
 use dmx_studio::effects::{BuiltIn, EffectInput, EffectInstance, LaneType, StepKind};
 use dmx_studio::engine::{
@@ -1194,7 +1196,7 @@ fn rerouting_a_group_channel_makes_its_source_replace_its_master_until_the_route
         desk.channel(wash, INTENSITY)
             .sources
             .iter()
-            .any(|s| s.name.contains("Red"))
+            .any(|s| s.channel.as_deref() == Some("Red"))
     );
     desk.ok(json!({"type": "ResetGroupChannel", "group": "Back", "channel": "Red"}));
     desk.ok(json!({"type": "SetByHand", "fixtures": [wash],
@@ -1237,4 +1239,689 @@ fn another_output_of_the_same_effect_can_master_a_channel_it_sources() {
 
     desk.assert_out(ids[0], INTENSITY, 40.0, "80% mix at 50% Dim");
     assert_eq!(desk.inputs(ids[0], INTENSITY).len(), 1);
+}
+
+// Changes of the show while masters are connected.
+
+/// Where PAR 1 has its intensity in universe 1.
+const PAR_1: u16 = 1;
+
+fn row(target: Link, drive: RowDrive) -> LinkRow {
+    LinkRow {
+        target,
+        drive,
+        send: 100.0,
+    }
+}
+
+fn group_link(name: &str) -> Link {
+    Link::Group { name: name.into() }
+}
+
+fn fader(name: &str, x: u8) -> Control {
+    Control::new(name, ControlKind::Fader, x, 1, 1, 3)
+}
+
+/// A layout "Desk" with the pages "P1", "P2" and so on.
+fn paged(pages: Vec<Vec<Control>>) -> Layout {
+    let mut paged = layout(Vec::new());
+    paged.pages = pages
+        .into_iter()
+        .enumerate()
+        .map(|(i, controls)| Page {
+            name: format!("P{}", i + 1),
+            controls,
+            left_out: Vec::new(),
+        })
+        .collect();
+    paged
+}
+
+/// Adds a par in a group of its own of the same name.
+fn single_group(engine: &mut Engine, name: &str, address: u16) {
+    let par = fixture_type("Par", &[INTENSITY, RED]);
+    let id = engine
+        .add_fixture(name, &par, "Standard", 1, address)
+        .unwrap();
+    engine.save_group(name, &[id]).unwrap();
+}
+
+impl Desk {
+    fn now(&self) -> Arc<State> {
+        self.handle.state().borrow().clone()
+    }
+
+    /// The value of a DMX address of universe 1 in the published output.
+    fn frame(&self, address: u16) -> u8 {
+        let state = self.now();
+        let universe = state
+            .universes
+            .iter()
+            .find(|u| u.universe == 1)
+            .expect("universe 1");
+        universe.values[usize::from(address) - 1]
+    }
+
+    /// The published output frame, not the flow report.
+    #[track_caller]
+    fn assert_frame(&self, address: u16, expected: u8, what: &str) {
+        // A report is answered after the commands before it.
+        self.channel(FixtureId(1), INTENSITY);
+        std::thread::sleep(Duration::from_millis(100));
+        let deadline = Instant::now() + Duration::from_secs(1);
+        while self.frame(address).abs_diff(expected) > 1 {
+            assert!(
+                Instant::now() < deadline,
+                "{what}: the output frame has {} at {address}, expected {expected}",
+                self.frame(address)
+            );
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    }
+
+    fn shown_level(&self, control: &str) -> Option<f32> {
+        self.channel(FixtureId(1), INTENSITY);
+        std::thread::sleep(Duration::from_millis(100));
+        self.now()
+            .control_levels
+            .iter()
+            .find(|l| l.control == control)
+            .map(|l| l.level)
+    }
+
+    fn layout_now(&self) -> Layout {
+        self.channel(FixtureId(1), INTENSITY);
+        std::thread::sleep(Duration::from_millis(100));
+        self.now().layouts[0].clone()
+    }
+
+    #[track_caller]
+    fn set_layout(&self, layout: Layout) {
+        self.ok(json!({"type": "SetLayout", "layout": layout}));
+    }
+
+    #[track_caller]
+    fn group_level(&self, group: &str, channel: &str, level: f32) {
+        self.ok(json!({"type": "SetGroupChannelByHand", "group": group,
+            "channel": channel, "level": level}));
+    }
+}
+
+// @req US-895, FR-1603
+#[test]
+fn deleting_a_group_keeps_the_output_running_while_another_group_fader_is_a_master() {
+    let (mut engine, _) = rig();
+    single_group(&mut engine, "Third", 201);
+    let desk = start(engine);
+    desk.group_level("Back", "Intensity", 100.0);
+    desk.group_level("Third", "Red", 25.0);
+    desk.add(group_fader("Third", "Red"), front(), INTENSITY);
+    desk.assert_frame(PAR_1, 51, "80 % at 25 %");
+
+    desk.ok(json!({"type": "DeleteGroup", "name": "Back", "confirmed": true}));
+    std::thread::sleep(Duration::from_millis(100));
+
+    desk.group_level("Third", "Red", 50.0);
+    desk.assert_masters(&[master(group_fader("Third", "Red"), front(), INTENSITY)]);
+    desk.assert_frame(PAR_1, 102, "80 % at 50 %");
+}
+
+// @req US-895, FR-1603
+#[test]
+fn deleting_a_group_does_not_let_a_master_read_another_group_fader() {
+    let (mut engine, _) = rig();
+    single_group(&mut engine, "Third", 201);
+    single_group(&mut engine, "Fourth", 211);
+    let desk = start(engine);
+    desk.group_level("Back", "Intensity", 100.0);
+    desk.group_level("Third", "Red", 25.0);
+    desk.group_level("Fourth", "Red", 100.0);
+    desk.add(group_fader("Third", "Red"), front(), INTENSITY);
+    desk.assert_frame(PAR_1, 51, "80 % at 25 %");
+
+    desk.ok(json!({"type": "DeleteGroup", "name": "Back", "confirmed": true}));
+
+    desk.assert_frame(PAR_1, 51, "still the fader of Third");
+}
+
+/// The desk with these pages, "Front dim" on them.
+fn paged_desk(pages: Vec<Vec<Control>>) -> Desk {
+    let (mut engine, _) = rig();
+    engine.set_layout(paged(pages)).unwrap();
+    start(engine)
+}
+
+// @req US-895, FR-1603
+#[test]
+fn deleting_a_page_removes_its_masters_and_gives_nothing_to_the_next_one() {
+    let desk = paged_desk(vec![vec![fader("Front dim", 1)], vec![fader("Haze", 1)]]);
+    desk.level("Haze", 90.0);
+    desk.front_dim_at_half();
+    let mut changed = desk.layout_now();
+    changed.pages.remove(0);
+
+    desk.set_layout(changed);
+
+    assert_eq!(desk.shown_level("Haze"), Some(90.0), "the level of Haze");
+    desk.assert_masters(&[]);
+    desk.assert_frame(PAR_1, 204, "no master left");
+}
+
+// @req US-895, FR-1603
+#[test]
+fn swapping_two_pages_keeps_every_level_without_masters() {
+    let desk = paged_desk(vec![vec![fader("Front dim", 1)], vec![fader("Haze", 1)]]);
+    desk.level("Front dim", 50.0);
+    desk.level("Haze", 90.0);
+    let mut changed = desk.layout_now();
+    changed.pages.swap(0, 1);
+
+    desk.set_layout(changed);
+
+    assert_eq!(desk.shown_level("Haze"), Some(90.0), "Haze");
+    assert_eq!(desk.shown_level("Front dim"), Some(50.0), "Front dim");
+}
+
+/// Inserts a page with the fader "Front dim 2" between "Front dim" and "Haze".
+fn insert_between(desk: &Desk) {
+    let mut changed = desk.layout_now();
+    let mut page = changed.pages[0].clone();
+    page.name = "Between".into();
+    page.controls = vec![fader("Front dim 2", 1)];
+    changed.pages.insert(1, page);
+    desk.set_layout(changed);
+}
+
+// @req US-895, FR-1603
+#[test]
+fn inserting_a_page_keeps_the_levels_without_masters() {
+    let desk = paged_desk(vec![vec![fader("Front dim", 1)], vec![fader("Haze", 1)]]);
+    desk.level("Haze", 90.0);
+
+    insert_between(&desk);
+
+    assert_eq!(desk.shown_level("Haze"), Some(90.0), "Haze");
+    assert_eq!(desk.shown_level("Front dim 2"), None, "the new fader");
+}
+
+// @req US-895, FR-1603
+#[test]
+fn inserting_a_page_keeps_the_master_of_the_fader_after_it() {
+    let desk = paged_desk(vec![vec![fader("Front dim", 1)], vec![fader("Haze", 1)]]);
+    desk.level("Haze", 90.0);
+    desk.add(control("Haze"), front(), INTENSITY);
+
+    insert_between(&desk);
+
+    desk.assert_masters(&[master(control("Haze"), front(), INTENSITY)]);
+    assert_eq!(desk.shown_level("Haze"), Some(90.0), "Haze");
+    desk.assert_frame(PAR_1, 184, "80 % at 90 %");
+}
+
+// @req US-895, FR-1603
+#[test]
+fn renaming_one_of_two_controls_of_a_name_leaves_the_other_its_level_and_master() {
+    let desk = paged_desk(vec![vec![fader("Dimmer", 1)], vec![fader("Dimmer", 1)]]);
+    desk.level("Dimmer", 50.0);
+    desk.add(control("Dimmer"), front(), INTENSITY);
+    let mut changed = desk.layout_now();
+    changed.pages[1].controls[0].name = "Other".into();
+
+    desk.set_layout(changed);
+
+    desk.assert_masters(&[master(control("Dimmer"), front(), INTENSITY)]);
+    assert_eq!(desk.shown_level("Dimmer"), Some(50.0), "Dimmer");
+    assert_eq!(desk.shown_level("Other"), None, "Other");
+    desk.assert_frame(PAR_1, 102, "80 % at 50 %");
+}
+
+// @req US-895, FR-1603
+#[test]
+fn renaming_a_control_to_a_name_of_another_page_leaves_that_level_and_master() {
+    let desk = paged_desk(vec![vec![fader("Haze", 1)], vec![fader("Dimmer", 1)]]);
+    desk.level("Haze", 20.0);
+    desk.level("Dimmer", 80.0);
+    desk.add(control("Dimmer"), front(), INTENSITY);
+    let mut changed = desk.layout_now();
+    changed.pages[0].controls[0].name = "Dimmer".into();
+
+    desk.set_layout(changed);
+
+    assert_eq!(desk.shown_level("Dimmer"), Some(80.0), "Dimmer");
+    desk.assert_frame(PAR_1, 163, "80 % at 80 %");
+}
+
+/// Puts `new` in the place of the master "Front dim" at 50 % in the list of
+/// controls: nothing of it may pass to the new control.
+#[track_caller]
+fn assert_replacement_inherits_nothing(new: Control) {
+    let desk = paged_desk(vec![vec![fader("Front dim", 1)]]);
+    desk.front_dim_at_half();
+    let name = new.name.clone();
+    let mut changed = desk.layout_now();
+    changed.pages[0].controls[0] = new;
+
+    desk.set_layout(changed);
+
+    desk.assert_masters(&[]);
+    assert_eq!(desk.shown_level(&name), None, "the new control");
+    desk.assert_frame(PAR_1, 204, "no master left");
+}
+
+// @req US-895, FR-1603
+#[test]
+fn a_control_of_another_kind_in_the_place_of_a_master_inherits_nothing() {
+    assert_replacement_inherits_nothing(Control::new("Spin", ControlKind::Knob, 1, 1, 1, 3));
+}
+
+// @req US-895, FR-1603
+#[test]
+fn a_fader_elsewhere_instead_of_a_master_inherits_nothing() {
+    assert_replacement_inherits_nothing(fader("Haze", 5));
+}
+
+// @req US-895, FR-1603
+#[test]
+fn a_renamed_control_keeps_its_level_and_master() {
+    let desk = paged_desk(vec![vec![fader("Front dim", 1)], vec![fader("Haze", 1)]]);
+    desk.level("Haze", 90.0);
+    desk.front_dim_at_half();
+    let mut changed = desk.layout_now();
+    changed.pages[0].controls[0].name = "Dimmer".into();
+
+    desk.set_layout(changed);
+
+    desk.assert_masters(&[master(control("Dimmer"), front(), INTENSITY)]);
+    assert_eq!(desk.shown_level("Dimmer"), Some(50.0), "Dimmer");
+    assert_eq!(desk.shown_level("Haze"), Some(90.0), "Haze");
+    desk.assert_frame(PAR_1, 102, "80 % at 50 %");
+}
+
+/// `message` would make a master a source of its own channel: it is refused,
+/// and layouts, instances, masters and output stay the same.
+#[track_caller]
+fn assert_conflict_refused(desk: &Desk, message: Value) {
+    let layouts = vec![desk.layout_now()];
+    let instances = desk.now().effects.instances.clone();
+    let masters = masters_of(&desk.now());
+    let red = desk.frame(PAR_1 + 1);
+    let intensity = desk.frame(PAR_1);
+
+    let text = message.to_string();
+    match desk.send(message) {
+        Ok(()) => panic!("accepted: {text}"),
+        Err(reason) => assert!(!reason.is_empty()),
+    }
+
+    assert_eq!(vec![desk.layout_now()], layouts);
+    assert_eq!(desk.now().effects.instances, instances);
+    assert_eq!(masters_of(&desk.now()), masters);
+    desk.assert_frame(PAR_1, intensity, "unchanged intensity");
+    desk.assert_frame(PAR_1 + 1, red, "unchanged red");
+}
+
+// @req US-894, FR-1596
+#[test]
+fn adding_a_row_that_makes_a_master_a_source_is_refused() {
+    let (desk, _) = desk();
+    desk.front_dim_at_half();
+
+    assert_conflict_refused(
+        &desk,
+        json!({"type": "AddRow", "layout": "Desk", "control": "Front dim",
+            "target": group_link("Front PARs")}),
+    );
+}
+
+// @req US-894, FR-1596
+#[test]
+fn changing_a_row_so_that_a_master_becomes_a_source_is_refused() {
+    let (desk, _) = desk();
+    desk.level("Back dim", 50.0);
+    desk.add(control("Back dim"), front(), INTENSITY);
+
+    assert_conflict_refused(
+        &desk,
+        json!({"type": "SetRow", "layout": "Desk", "control": "Back dim",
+            "index": 0, "row": intensity_row("Front PARs")}),
+    );
+}
+
+// @req US-894, FR-1596
+#[test]
+fn duplicating_a_row_so_that_a_master_becomes_a_source_is_refused() {
+    let (mut engine, _) = rig();
+    let mut front_dim = fader("Front dim", 1);
+    front_dim.rows = vec![row(group_link("Front PARs"), RowDrive::GroupMaster)];
+    engine.set_layout(layout(vec![front_dim])).unwrap();
+    let desk = start(engine);
+    desk.add(control("Front dim"), front(), INTENSITY);
+
+    assert_conflict_refused(
+        &desk,
+        json!({"type": "DuplicateRow", "layout": "Desk", "control": "Front dim",
+            "index": 0}),
+    );
+}
+
+// @req US-894, FR-1596
+#[test]
+fn an_effect_target_that_makes_a_master_a_source_is_refused() {
+    let (desk, ids) = with_beat();
+    desk.ok(json!({"type": "StartEffect", "name": "Beat"}));
+    desk.add(effect_output("Beat"), front(), INTENSITY);
+    desk.assert_out(ids[0], INTENSITY, 56.0, "80 % at 70 %");
+
+    assert_conflict_refused(
+        &desk,
+        json!({"type": "SetEffectTarget", "name": "Beat",
+            "target": effect_group("Front PARs"), "on": true}),
+    );
+}
+
+// @req US-894, FR-1596
+#[test]
+fn effect_channels_that_make_a_master_a_source_are_refused() {
+    let (mut engine, _) = rig();
+    engine.set_effect_definition(steady("Flat", 178.5)).unwrap();
+    engine
+        .set_effect_instance(EffectInstance {
+            name: "Beat".into(),
+            definition: "Flat".into(),
+            targets: vec![effect_group("Front PARs")],
+            channels: drives(&[("Level", RED)]),
+            ..EffectInstance::default()
+        })
+        .unwrap();
+    engine.start_effect("Beat", Instant::now()).unwrap();
+    let desk = start(engine);
+    desk.add(effect_output("Beat"), front(), INTENSITY);
+
+    assert_conflict_refused(
+        &desk,
+        json!({"type": "SetEffectChannels", "name": "Beat", "output": "Level",
+            "target": null,
+            "channels": [attribute(INTENSITY)]}),
+    );
+}
+
+// @req US-894, FR-1596
+#[test]
+fn renaming_a_master_and_linking_it_to_its_target_in_one_layout_is_refused() {
+    let (desk, _) = desk();
+    desk.front_dim_at_half();
+    let mut changed = desk.layout_now();
+    changed.pages[0].controls[0].name = "Dimmer".into();
+    changed.pages[0].controls[0].rows = vec![intensity_row("Front PARs")];
+
+    assert_conflict_refused(&desk, json!({"type": "SetLayout", "layout": changed}));
+}
+
+// The output frame has the position a master fader shows, also when a fader
+// that was never moved gets another one.
+
+impl Desk {
+    /// The value of the one master of PAR 1 as Signal flow shows it.
+    #[track_caller]
+    fn assert_shown(&self, percent: f64) {
+        let rows = self.inputs(FixtureId(1), INTENSITY);
+        let shown = rows[0]["percent"].as_f64().unwrap();
+        assert!(
+            (shown - percent).abs() < 0.5,
+            "the report shows {shown}, expected {percent}"
+        );
+    }
+}
+
+/// "Back dim", never moved, masters the pars while it shows `shown` %.
+#[track_caller]
+fn back_dim_as_master(engine: Engine, shown: f32) -> Desk {
+    let par = FixtureId(1);
+    let desk = start(engine);
+    desk.add(control("Back dim"), front(), INTENSITY);
+    desk.assert_out(par, INTENSITY, 0.8 * shown, "before, report");
+    desk.assert_frame(PAR_1, Percent(0.8 * shown).to_dmx(), "before");
+    desk
+}
+
+// @req US-895, FR-1602
+#[test]
+fn the_frame_follows_a_never_moved_master_when_its_value_is_set() {
+    let (engine, ids) = rig();
+    let desk = back_dim_as_master(engine, 0.0);
+
+    desk.ok(json!({"type": "Set", "fixtures": [ids[8]],
+        "attribute": INTENSITY, "level": 60.0}));
+
+    desk.assert_shown(60.0);
+    desk.assert_frame(PAR_1, 122, "80 % at 60 %");
+}
+
+/// The rig with a scene "Back look" of the wash at 60 %; the wash is at 0 %.
+fn rig_with_back_look() -> (Engine, Vec<FixtureId>) {
+    let (mut engine, ids) = rig();
+    engine.set(&ids[8..], INTENSITY, Percent(60.0));
+    engine
+        .save_scene("Back look", &ids[8..], Duration::ZERO)
+        .unwrap();
+    engine.set(&ids[8..], INTENSITY, Percent(0.0));
+    (engine, ids)
+}
+
+// @req US-895, FR-1602
+#[test]
+fn the_frame_follows_a_never_moved_master_when_a_scene_changes_its_value() {
+    let (engine, _) = rig_with_back_look();
+    let desk = back_dim_as_master(engine, 0.0);
+
+    desk.ok(json!({"type": "RecallScene", "name": "Back look"}));
+
+    desk.assert_shown(60.0);
+    desk.assert_frame(PAR_1, 122, "80 % at 60 %");
+}
+
+// @req US-895, FR-1602
+#[test]
+fn the_frame_follows_a_never_moved_master_when_a_recall_ends_a_value_set_by_hand() {
+    let (mut engine, ids) = rig_with_back_look();
+    engine.set_by_hand(&ids[8..], INTENSITY, Percent(30.0));
+    let desk = back_dim_as_master(engine, 30.0);
+
+    desk.ok(json!({"type": "RecallScene", "name": "Back look"}));
+
+    desk.assert_shown(60.0);
+    desk.assert_frame(PAR_1, 122, "80 % at 60 %");
+}
+
+// @req US-895, FR-1602
+#[test]
+fn the_frame_follows_a_never_moved_master_when_the_group_master_changes() {
+    let (mut engine, _) = rig();
+    let mut back = fader("Back dim", 3);
+    back.rows = vec![row(group_link("Back"), RowDrive::GroupMaster)];
+    engine.set_layout(layout(vec![back])).unwrap();
+    let desk = back_dim_as_master(engine, 100.0);
+
+    desk.ok(json!({"type": "SetGroupMaster", "group": "Back", "level": 50.0}));
+
+    desk.assert_shown(50.0);
+    desk.assert_frame(PAR_1, 102, "80 % at 50 %");
+}
+
+// @req US-895, FR-1602
+#[test]
+fn the_frame_follows_a_master_fader_that_an_effect_rate_moves() {
+    let (desk, _) = with_beat();
+    let mut changed = desk.layout_now();
+    let mut size = fader("Size", 4);
+    size.rows = vec![row(
+        Link::Effect {
+            name: "Beat".into(),
+        },
+        RowDrive::Size,
+    )];
+    changed.pages[0].controls.push(size);
+    desk.set_layout(changed);
+    desk.add(control("Size"), front(), INTENSITY);
+    desk.assert_frame(PAR_1, 204, "the fader shows full size");
+
+    desk.ok(json!({"type": "SetEffectRate", "name": "Beat", "rate": "Size", "level": 50.0}));
+
+    desk.assert_shown(50.0);
+    desk.assert_frame(PAR_1, 102, "80 % at 50 %");
+}
+
+// @req US-895, FR-1602
+#[test]
+fn the_frame_follows_a_never_moved_master_when_a_shared_channel_value_changes() {
+    let (mut engine, _) = rig();
+    let shared = |name: &str, x: u8| {
+        let mut control = fader(name, x);
+        control.rows = vec![row(
+            Link::Channel {
+                universe: 1,
+                channel: 300,
+            },
+            RowDrive::ChannelValue,
+        )];
+        control
+    };
+    engine
+        .set_layout(layout(vec![shared("Haze A", 1), shared("Haze B", 2)]))
+        .unwrap();
+    let desk = start(engine);
+    desk.add(control("Haze B"), front(), INTENSITY);
+    desk.assert_frame(PAR_1, 0, "no value yet");
+
+    desk.level("Haze A", 50.0);
+
+    desk.assert_shown(50.0);
+    desk.assert_frame(PAR_1, 102, "80 % at 50 %");
+}
+
+/// An instance "Name" of a steady value `level` (DMX) without any target.
+fn untargeted(engine: &mut Engine, name: &str, level: f32) {
+    let definition = format!("Flat {name}");
+    engine
+        .set_effect_definition(steady(&definition, level))
+        .unwrap();
+    engine
+        .set_effect_instance(EffectInstance {
+            name: name.into(),
+            definition,
+            ..EffectInstance::default()
+        })
+        .unwrap();
+}
+
+// @req US-895, FR-1602
+#[test]
+fn a_running_effect_without_targets_has_a_value_as_a_master() {
+    let (mut engine, ids) = rig();
+    untargeted(&mut engine, "Beat", 178.5);
+    let desk = start(engine);
+    desk.add(effect_output("Beat"), front(), INTENSITY);
+    desk.assert_frame(PAR_1, 204, "not running");
+
+    desk.ok(json!({"type": "StartEffect", "name": "Beat"}));
+
+    desk.assert_out(ids[0], INTENSITY, 56.0, "80 % at 70 %");
+    desk.assert_frame(PAR_1, 143, "80 % at 70 %");
+    let rows = desk.inputs(ids[0], INTENSITY);
+    assert!(rows[0]["off"].is_null(), "{rows:?}");
+    assert!(
+        (rows[0]["percent"].as_f64().unwrap() - 70.0).abs() < 0.5,
+        "{rows:?}"
+    );
+}
+
+// @req US-895, FR-1597, FR-1603
+#[test]
+fn two_effects_are_masters_and_removing_one_leaves_the_other() {
+    let (mut engine, _) = with_two_steady_effects();
+    engine.start_effect("Beat", Instant::now()).unwrap();
+    engine.start_effect("Pulse", Instant::now()).unwrap();
+    let desk = start(engine);
+    desk.add(effect_output("Beat"), front(), INTENSITY);
+    desk.add(effect_output("Pulse"), front(), INTENSITY);
+    desk.assert_frame(PAR_1, 71, "80 % at 70 % and 50 %");
+
+    desk.ok(json!({"type": "RemoveEffectInstance", "name": "Beat"}));
+
+    desk.assert_masters(&[master(effect_output("Pulse"), front(), INTENSITY)]);
+    desk.assert_frame(PAR_1, 102, "80 % at 50 %");
+}
+
+/// The rig with "Beat" at 70 % and "Pulse" at 50 %, both on "Back".
+fn with_two_steady_effects() -> (Engine, Vec<FixtureId>) {
+    let (mut engine, ids) = rig();
+    for (name, level) in [("Beat", 178.5), ("Pulse", 127.5)] {
+        engine.set_effect_definition(steady(name, level)).unwrap();
+        engine
+            .set_effect_instance(EffectInstance {
+                name: name.into(),
+                definition: name.into(),
+                targets: vec![effect_group("Back")],
+                channels: drives(&[("Level", INTENSITY)]),
+                ..EffectInstance::default()
+            })
+            .unwrap();
+    }
+    (engine, ids)
+}
+
+/// The show of `desk` as a file with `masters`, opened in a new engine.
+fn reopen_with(desk: &Desk, masters: Vec<Value>) -> Desk {
+    desk.layout_now();
+    let file = projects::to_file(&Project::from_state("Show", &desk.now())).unwrap();
+    let mut written: Value = serde_json::from_slice(&file).unwrap();
+    written["masters"] = Value::Array(masters);
+    let project = projects::from_file(&serde_json::to_vec(&written).unwrap()).unwrap();
+    let mut engine = Engine::new();
+    engine
+        .load_project(&project, Instant::now(), Duration::ZERO)
+        .unwrap();
+    start(engine)
+}
+
+// @req US-894, FR-1597, FR-1603
+#[test]
+fn a_loaded_master_dims_the_output() {
+    let (desk, _) = desk();
+    let kept = master(control("Front dim"), front(), INTENSITY);
+    let reopened = reopen_with(&desk, vec![kept.clone()]);
+    reopened.assert_masters(&[kept]);
+
+    reopened.level("Front dim", 50.0);
+    reopened.ok(json!({"type": "SetByHand", "fixtures": [FixtureId(1)],
+        "attribute": INTENSITY, "level": 80.0}));
+
+    reopened.assert_frame(PAR_1, 102, "80 % at 50 %");
+}
+
+// @req US-894, FR-1598, FR-1603
+#[test]
+fn loading_keeps_only_masters_of_allowed_channels_with_existing_ends() {
+    let (desk, ids) = desk();
+    let wash = ids[8];
+    let kept = master(control("Front dim"), front(), INTENSITY);
+    let group = |name: &str| json!({"type": "Group", "group": name});
+
+    let reopened = reopen_with(
+        &desk,
+        vec![
+            kept.clone(),
+            master(control("Front dim"), only(wash), Attribute::Pan),
+            master(control("Nobody"), front(), INTENSITY),
+            master(group_fader("Back", "Nothing"), front(), INTENSITY),
+            master(effect_output("Nothing"), front(), INTENSITY),
+            master(control("Front dim"), group("Nowhere"), INTENSITY),
+            master(control("Front dim"), only(FixtureId(999)), INTENSITY),
+        ],
+    );
+    reopened.ok(json!({"type": "SetByHand", "fixtures": [wash],
+        "attribute": Attribute::Pan, "level": 80.0}));
+
+    reopened.assert_masters(&[kept]);
+    reopened.assert_frame(103, 204, "pan of the wash is not scaled");
 }
