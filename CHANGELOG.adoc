@@ -13,7 +13,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Fixed
 
-* Settings now scrolls to the requested section once and keeps your scroll position during live updates (FR-526, FR-1017, FR-1416, FR-1481).
+* Settings now scrolls to the requested section once each time you open it and keeps your scroll position during live updates (FR-526, FR-1017, FR-1416, FR-1481).
 
 == [0.1.0] - 2026-12-29
 

@@ -1435,6 +1435,7 @@
 |<<FR-526,FR-526>> |Projects and Settings from the show name |implemented |<<NEED-016,NEED-016>>, <<NEED-031,NEED-031>> |<<US-104,US-104>>, <<US-108,US-108>> |<<ADR-0063,ADR-0063>> |<<TC-092,TC-092>> +
 `+client/tests/phone-settings.test.ts+` +
 `+client/tests/phone.test.ts+` +
+`+client/tests/settings-navigation.test.ts+` +
 `+client/tests/shell.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/lib/shell.ts+` +
 `+client/src/screens/SettingsScreen.svelte+`
@@ -3001,6 +3002,7 @@
 `+server/src/store.rs+`
 |<<FR-1415,FR-1415>> |Add the Standard palette to a show |obsolete |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |– |– |– |–
 |<<FR-1416,FR-1416>> |Master icon in the top bar of the master device |implemented |<<NEED-023,NEED-023>> |<<US-804,US-804>> |– |`+client/tests/phone-settings.test.ts+` +
+`+client/tests/settings-navigation.test.ts+` +
 `+client/tests/state-slot.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/components/MasterMark.svelte+` +
 `+client/src/screens/SettingsScreen.svelte+`
