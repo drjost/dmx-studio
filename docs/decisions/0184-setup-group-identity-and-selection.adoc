@@ -1,0 +1,40 @@
+[#ADR-0184]
+= ADR-0184: Preserve group identity and selection shortcuts during Setup changes
+:status: accepted
+:date: 2026-12-29
+:decision-makers: drjost
+
+Status:: {status}
+Traces to:: <<FR-354>>, <<FR-317>>, <<FR-318>>, <<FR-713>>, <<FR-1093>>, <<ADR-0126>>
+
+== Context and problem statement
+
+Moving the last fixture out of a group can affect links used in Live.
+Changes to the Setup actions also affect keyboard access and the only phone entry to the library.
+
+== Considered options
+
+* Keep the current Setup behaviour, including the failed move.
+* Change Setup labels and actions while preserving group identity, stored values and existing shortcuts.
+* Remove empty groups and rename stored channel kinds, requiring link cleanup and format changes.
+
+== Decision outcome
+
+The second option reflects the answers to Q-843 through Q-847.
+
+* Call hand-created group channels manual in the UI and specification. Retain Own on the wire and in show files.
+* Retain a group and its Live links when the last fixture leaves. Keep the existing creation checks.
+* During a drag, put New group above No group, followed by named groups. Otherwise start with No group.
+* Ctrl+D and Duplicate selection act on the selection. A row duplicate icon acts on that row alone.
+* Keep Add fixtures as the phone library entry. Remove the wide primary button and retain the Library toggle.
+
+=== Consequences
+
+* Existing show files, links and keyboard workflows remain usable.
+* Operators may need to remove unused empty groups explicitly. Wide and phone controls differ.
+* Changes to approved behaviour still require successor requirements and review of ADR-0126.
+
+=== Confirmation
+
+Test last-member moves by button and drag, link retention, saved channel kinds, both list orders,
+duplicate targets with a multi-selection and access to the library on both layouts.
