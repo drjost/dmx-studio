@@ -8,6 +8,7 @@ import type { State } from "../protocol/State";
 import type { ValueShown } from "../protocol/ValueShown";
 import type { ValuesQuery } from "../protocol/ValuesQuery";
 import type { ValuesReport } from "../protocol/ValuesReport";
+import { shownNameOf } from "./controlname";
 import { displayOf, tilesOf, type LightReading } from "./displays";
 import { fixtureLight } from "./stageplan";
 
@@ -34,13 +35,14 @@ export function displayNeeds(control: Control, show: State, sources: boolean): V
 }
 
 /** The source that gives the colour, as the Channels view names it (FR-338). */
-// @req FR-910
-function colourSource(fixture: FixtureState, sources: ChannelSource[]): string | null {
+// @req FR-396, FR-910
+function colourSource(show: State, fixture: FixtureState, sources: ChannelSource[]): string | null {
   for (const attribute of ["Red", "Green", "Blue", "ColorWheel", "Intensity"] as const) {
     const offset = fixture.channels.indexOf(attribute);
     const found = sources.find((s) => offset >= 0 && s.address === fixture.address + offset);
     if (!found) continue;
     if (found.kind === "ByHand") return found.group ?? "By hand";
+    if (found.kind === "Control") return shownNameOf(show, found.name);
     return found.kind === "Effect" ? `effect ${found.name}` : found.name;
   }
   return null;
@@ -68,7 +70,7 @@ export function readingOf(
     green: value("Green"),
     blue: value("Blue"),
     dimmer: value("Intensity"),
-    source: colourSource(fixture, found.sources),
+    source: colourSource(show, fixture, found.sources),
   };
 }
 

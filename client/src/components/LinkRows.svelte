@@ -63,7 +63,7 @@
     const unset = show.effects?.definitions
       ?.find((d) => d.name === instance?.definition)
       ?.inputs.find((i) => i.name === drive.name)?.default;
-    replaced[inputKey(name, drive.name)] = connectionText(connection, unset ?? 0);
+    replaced[inputKey(name, drive.name)] = connectionText(connection, unset ?? 0, show);
   }
   const before = (row: LinkRow) =>
     row.target.type === "Effect" && (row.drive.to === "Input" || row.drive.to === "Feed")

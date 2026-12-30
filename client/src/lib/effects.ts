@@ -7,6 +7,7 @@
 // @req FR-999, FR-960, FR-961, FR-816, FR-992, FR-825, FR-827, FR-978, FR-986, FR-990
 // @req FR-977, FR-831, FR-834, FR-979, FR-991
 import { percentText } from "./format";
+import { shownNameOf } from "./controlname";
 import { instanceChannels, instanceLanes } from "./mixing";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { Control } from "../protocol/Control";
@@ -1416,13 +1417,27 @@ export function curvePath(at: (x: number) => number, w: number, h: number, sampl
 
 // ---- instances ----------------------------------------------------------
 
-/** What an input of an instance is connected to, in words. */
-export function connectionText(connection: EffectConnection | undefined, unset: number): string {
+/** What an input of an instance is connected to, in words; a control needs the show for its label. */
+// @req FR-396, FR-990, FR-1232
+export function connectionText(
+  connection: Exclude<EffectConnection, { from: "Control" }> | undefined,
+  unset: number,
+): string;
+export function connectionText(
+  connection: EffectConnection | undefined,
+  unset: number,
+  show: State,
+): string;
+export function connectionText(
+  connection: EffectConnection | undefined,
+  unset: number,
+  show?: State,
+): string {
   switch (connection?.from) {
     case "Fixed":
       return String(connection.value);
     case "Control":
-      return `control ${connection.control}`;
+      return `control ${shownNameOf(show, connection.control)}`;
     case "GroupChannel":
       return `${connection.group} › ${connection.channel}`;
     case "Output":
@@ -1483,7 +1498,7 @@ export function instancesOf(show: State, definition: string): Used[] {
     .map((instance) => {
       const inputs = (found?.inputs ?? [])
         .filter((i) => !i.builtin)
-        .map((i) => `${i.name} ← ${connectionText(instance.inputs?.[i.name], i.default)}`);
+        .map((i) => `${i.name} ← ${connectionText(instance.inputs?.[i.name], i.default, show)}`);
       const outputs = instanceLanes(show, instance).filter((l) => connected(show, instance, l));
       const targets = targetsText(show, instance);
       return {

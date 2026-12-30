@@ -11,7 +11,7 @@ export function shownName(control: Pick<Control, "name" | "label">): string {
 /** The shown name of the control `name`; `name` itself where no page holds it. */
 // @req FR-396
 export function shownNameOf(show: State | undefined, name: string): string {
-  const control = show?.layouts
+  const control = (show?.layouts ?? [])
     .flatMap((l) => l.pages)
     .flatMap((p) => p.controls)
     .find((c) => c.name === name);
