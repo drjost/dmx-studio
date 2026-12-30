@@ -1638,7 +1638,8 @@
 |<<FR-718,FR-718>> |Placements of a linked control share it |implemented |<<NEED-015,NEED-015>> |<<US-412,US-412>> |– |`+client/tests/linked.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/placements.ts+`
 |<<FR-719,FR-719>> |Delete a placement of a linked control |implemented |<<NEED-015,NEED-015>> |<<US-412,US-412>> |– |`+client/tests/linked.test.ts+` |`+client/src/lib/pages.ts+`
-|<<FR-720,FR-720>> |A linked control counts once |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-412,US-412>> |– |`+client/tests/flowbyfixture.test.ts+` +
+|<<FR-720,FR-720>> |A linked control counts once |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-412,US-412>> |– |`+client/tests/effects-screen.test.ts+` +
+`+client/tests/flowbyfixture.test.ts+` +
 `+client/tests/linked.test.ts+` +
 `+client/tests/signalflow-connections.test.ts+` |`+client/src/lib/bycontrol.ts+` +
 `+client/src/lib/flowfixture.ts+` +
@@ -2057,6 +2058,7 @@
 |<<FR-961,FR-961>> |Connect the inputs of an instance |implemented |<<NEED-015,NEED-015>>, <<NEED-070,NEED-070>> |<<US-625,US-625>> |– |`+client/tests/effects-editor.test.ts+` +
 `+client/tests/effects-screen.test.ts+` +
 `+server/tests/it/effects_targets.rs+` |`+client/src/effects/DefinitionEditor.svelte+` +
+`+client/src/lib/controlname.ts+` +
 `+client/src/lib/effects.ts+` +
 `+client/src/lib/effectscreen.ts+` +
 `+server/src/engine/effects.rs+`
@@ -2136,6 +2138,7 @@
 `+client/src/screens/EffectsScreen.svelte+`
 |<<FR-982,FR-982>> |Input table reads source, level, input |implemented |<<NEED-070,NEED-070>> |<<US-629,US-629>> |– |`+client/tests/effects-screen-render.test.ts+` +
 `+client/tests/effects-screen.test.ts+` |`+client/src/effects/InstanceRow.svelte+` +
+`+client/src/lib/controlname.ts+` +
 `+client/src/lib/effectscreen.ts+`
 |<<FR-983,FR-983>> |Live values only beside the inputs |implemented |<<NEED-070,NEED-070>> |<<US-629,US-629>> |– |`+client/tests/effects-screen-render.test.ts+` +
 `+client/tests/effects-screen.test.ts+` |`+client/src/effects/InstanceRow.svelte+`
@@ -2163,6 +2166,7 @@
 `+client/src/lib/effectscreen.ts+` +
 `+client/src/lib/livecard.ts+`
 |<<FR-990,FR-990>> |Show where a definition is used |implemented |<<NEED-070,NEED-070>> |<<US-503,US-503>>, <<US-631,US-631>> |– |`+client/tests/effects-editor.test.ts+` |`+client/src/effects/DefinitionEditor.svelte+` +
+`+client/src/lib/controlname.ts+` +
 `+client/src/lib/effects.ts+`
 |<<FR-991,FR-991>> |Show and stop the running instances |implemented |<<NEED-006,NEED-006>>, <<NEED-070,NEED-070>> |<<US-510,US-510>>, <<US-631,US-631>> |– |`+client/tests/effects-screen-render.test.ts+` +
 `+client/tests/effects-steps.test.ts+` +
@@ -2764,6 +2768,7 @@
 `+client/tests/linkrows-compact.test.ts+` +
 `+server/tests/it/link_feed.rs+` +
 `+server/tests/it/link_rows.rs+` |`+client/src/components/LinkRows.svelte+` +
+`+client/src/lib/controlname.ts+` +
 `+client/src/lib/effects.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/effects.rs+` +
