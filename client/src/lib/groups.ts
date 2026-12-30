@@ -4,6 +4,7 @@ import type { Group } from "../protocol/Group";
 import type { Layout } from "../protocol/Layout";
 import type { EffectInstance } from "../protocol/EffectInstance";
 import { usedLinks } from "./actions";
+import { shownName } from "./controlname";
 
 /** The fixtures that selecting the group `name` selects, in their order. */
 // @req FR-052
@@ -12,7 +13,7 @@ export function selectGroup(groups: Group[], name: string): number[] {
 }
 
 /** The names of the controls and effect instances that use the group `group`. */
-// @req FR-056, FR-998
+// @req FR-056, FR-396, FR-998
 export function groupUsers(
   group: string,
   layouts: Layout[],
@@ -28,7 +29,7 @@ export function groupUsers(
           (link.type === "Group" && link.name === group),
       ),
     )
-    .map((c) => c.name);
+    .map(shownName);
   const effects = instances
     .filter(
       (i) =>

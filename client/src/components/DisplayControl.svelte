@@ -39,6 +39,8 @@
     framed?: boolean;
   } = $props();
 
+  // @req FR-911: a tablet in the compact layout still offers the Stage plan link.
+  let width = $state(window.innerWidth);
   const open = getContext<OpenView | undefined>(OPEN_VIEW);
   const settings = $derived(displayOf(control));
   const label = $derived(control.label?.trim() ? control.label : displayLabel(control));
@@ -74,6 +76,8 @@
     tapped = toggleTile(selected, fixture, settings.tap_values);
   }
 </script>
+
+<svelte:window bind:innerWidth={width} />
 
 {#snippet tile(t: Tile)}
   {const light = $derived(lightOf(t.fixture))}
@@ -147,9 +151,11 @@
     {#if plan.nonePlaced}
       <small>
         Place these fixtures on the stage plan in Setup
-        <button type="button" class="flow" onclick={() => open?.("Setup", "Stage plan")}>
-          Stage plan
-        </button>
+        {#if !phone || width >= 600}
+          <button type="button" class="flow" onclick={() => open?.("Setup", "Stage plan")}>
+            Stage plan
+          </button>
+        {/if}
       </small>
     {:else}
       <div class={["plan", { phone }]}>

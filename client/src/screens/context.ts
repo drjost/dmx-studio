@@ -39,6 +39,8 @@ export interface ScreenContext {
   section: string | undefined;
   /** Rises with each navigation, also to the section chosen last (FR-526). */
   navigation?: number;
+  /** Marks a linked section as used when the operator chooses another sub-view. */
+  consumeSection: () => void;
   /** Opens another view, e.g. Settings from a button on a screen. */
   open: (view: View, section?: string) => void;
   /** The master role of this device and the one before it (US-031). */

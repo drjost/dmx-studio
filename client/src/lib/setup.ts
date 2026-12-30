@@ -13,6 +13,7 @@ import type { ModeSummary } from "../protocol/ModeSummary";
 import type { State } from "../protocol/State";
 import { CHANNELS } from "./addresses";
 import { groupUsers } from "./groups";
+import { shownName } from "./controlname";
 import { GROUP_COLOURS, groupColour } from "./groupcolours";
 
 export { GROUP_COLOURS, groupColour };
@@ -678,7 +679,7 @@ export function toggleGroup(show: State, selection: number[], group: string | nu
 // ---------------------------------------------------------------- removing
 
 /** The scenes and controls that use the fixtures `ids`. */
-// @req FR-534
+// @req FR-396, FR-534
 export function fixtureUsers(show: State, ids: number[]): string[] {
   const uses = (list: number[]) => list.some((id) => ids.includes(id));
   const users: string[] = [];
@@ -693,7 +694,7 @@ export function fixtureUsers(show: State, ids: number[]): string[] {
   for (const c of show.layouts.flatMap((l) => l.pages).flatMap((p) => p.controls)) {
     const link = c.link;
     if (link?.type === "Flash" && "fixtures" in link.target && uses(link.target.fixtures)) {
-      users.push(`control ${c.name}`);
+      users.push(`control ${shownName(c)}`);
     }
   }
   return users;

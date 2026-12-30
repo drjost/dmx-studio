@@ -277,6 +277,7 @@
           library: { found, manufacturers, opened },
           section,
           navigation,
+          consumeSection: () => (section = undefined),
           open,
           master: { status: master, previous: previousMaster },
           flow: flowReport,
