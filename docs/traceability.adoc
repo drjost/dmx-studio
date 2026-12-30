@@ -1389,7 +1389,9 @@
 |<<FR-499,FR-499>> |Keep the output running when a formula fails |obsolete |<<NEED-001,NEED-001>>, <<NEED-054,NEED-054>> |<<US-197,US-197>> (obsolete), <<US-200,US-200>> (obsolete) |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |`+client/tests/expression.test.ts+` |–
 |<<FR-500,FR-500>> |Phone layout below 1024 pixels |implemented |<<NEED-002,NEED-002>> |<<US-103,US-103>> |<<ADR-0063,ADR-0063>> |<<TC-092,TC-092>> +
 `+client/tests/phone.test.ts+` +
+`+client/tests/setup-navigation.test.ts+` +
 `+client/tests/shell.test.ts+` |`+client/src/App.svelte+` +
+`+client/src/components/DisplayControl.svelte+` +
 `+client/src/lib/phone.ts+` +
 `+client/src/lib/shell.ts+`
 |<<FR-501,FR-501>> |Wide layout from 1024 pixels |implemented |<<NEED-002,NEED-002>> |<<US-104,US-104>> |<<ADR-0063,ADR-0063>> |<<TC-092,TC-092>> +
