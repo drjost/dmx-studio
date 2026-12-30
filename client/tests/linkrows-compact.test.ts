@@ -86,7 +86,7 @@ describe("link rows in the 340 px panel", () => {
 
 describe("the source a row takes the place of", () => {
   /** Puts a row on the input "Rate", which a fader with this label fed, and reads the note. */
-  function note(label: string) {
+  function note(label: string, ...others: Control[]) {
     const rows: LinkRow[] = [
       { target: { type: "Effect", name: "Circle" }, drive: { to: "Speed" } },
     ];
@@ -96,7 +96,7 @@ describe("the source a row takes the place of", () => {
       name: "Desk",
       columns: 8,
       rows: 6,
-      pages: [{ name: "A", controls: [control, fed] }],
+      pages: [{ name: "A", controls: [control, fed, ...others] }],
     };
     const effects = {
       definitions: [
@@ -144,5 +144,11 @@ describe("the source a row takes the place of", () => {
   // @req FR-1232, FR-396
   it("names it by its internal name where the label is blank", () => {
     expect(note("")).toBe("Takes the place of: control Chase");
+  });
+
+  // @req FR-1232, FR-396
+  it("adds the internal name where another control shows the same label", () => {
+    const other: Control = { name: "Wash", label: "Speed", kind: "Fader", x: 3, y: 1, w: 1, h: 2 };
+    expect(note("Speed", other)).toBe("Takes the place of: control Speed (Chase)");
   });
 });

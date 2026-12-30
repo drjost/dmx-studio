@@ -1,6 +1,8 @@
 // The effects screen: the list of instances with their inputs, the output
 // matrix, the targets, the order and the menu (US-629, US-630, US-631).
+import { flushSync, mount, unmount } from "svelte";
 import { describe, expect, it } from "vitest";
+import InstancePopup from "../src/effects/InstancePopup.svelte";
 import { newInstance } from "../src/lib/effects";
 import {
   channelItems,
@@ -27,6 +29,7 @@ import type { Control } from "../src/protocol/Control";
 import type { EffectDefinition } from "../src/protocol/EffectDefinition";
 import type { EffectInstance } from "../src/protocol/EffectInstance";
 import type { State } from "../src/protocol/State";
+import type { ScreenContext } from "../src/screens/context";
 import { chase, flat, front, level, make, single, state, wash } from "./fixtures/effectscreen";
 import { at } from "./fixtures/show";
 import sessionSource from "../src/Session.svelte?raw";
@@ -583,5 +586,119 @@ describe("the source chooser of an input", () => {
   // @req FR-961, FR-396
   it("offers them by their internal names where the label is blank", () => {
     expect(offered("   ", "").map((c) => c.label)).toEqual(["Speed", "Flash"]);
+  });
+});
+
+describe("controls that show the same name as the source of an input", () => {
+  const fader = (name: string, label: string, kind = "Fader") => ({
+    name,
+    label,
+    kind,
+    x: 1,
+    y: 1,
+    w: 1,
+    h: 1,
+  });
+  /** As "Make controls" leaves them: both effects have a fader labelled "Speed". */
+  const twins = [fader("Wash chase Speed", "Speed"), fader("Rainbow Speed", "Speed")];
+  function desk(i: EffectInstance, ...pages: ReturnType<typeof fader>[][]): State {
+    const layouts = [
+      {
+        name: "Live",
+        columns: 8,
+        rows: 6,
+        pages: pages.map((controls, k) => ({ name: `Page ${k + 1}`, controls })),
+      },
+    ];
+    return state([i], { layouts } as unknown as Partial<State>);
+  }
+  const fedBy = (control: string) => make({ inputs: { Speed: { from: "Control", control } } });
+  const offered = (s: State, i: EffectInstance, input = "Speed") =>
+    sourceChoices(s, i, input)
+      .filter((c) => c.note === "fader" || c.note === "button")
+      .map((c) => [
+        c.label,
+        ...c.messages.flatMap((m) => {
+          const from = m.type === "SetEffectInstance" ? m.instance.inputs?.[input] : undefined;
+          return from?.from === "Control" ? [from.control] : [];
+        }),
+      ]);
+
+  // @req FR-961, FR-396
+  it("tells them apart in the chooser by their internal names, and only them", () => {
+    const i = make({ inputs: {} });
+    const s = desk(i, [...twins, fader("Fader 3", "Master")]);
+    expect(offered(s, i)).toEqual([
+      ["Speed (Wash chase Speed)", "Wash chase Speed"],
+      ["Speed (Rainbow Speed)", "Rainbow Speed"],
+      ["Master", "Fader 3"],
+    ]);
+  });
+
+  // @req FR-961, FR-396
+  it("counts a button with the label of a fader as the same name", () => {
+    const i = make({ inputs: {} });
+    const s = desk(i, [fader("Fader 1", "Go"), fader("Button 1", "Go", "Button")]);
+    expect(offered(s, i, "On")).toEqual([
+      ["Go (Fader 1)", "Fader 1"],
+      ["Go (Button 1)", "Button 1"],
+    ]);
+  });
+
+  // @req FR-961, FR-396
+  it("counts a label that is the internal name of another control", () => {
+    const i = make({ inputs: {} });
+    const s = desk(i, [fader("Fader 1", "Rate"), fader("Rate", "")]);
+    expect(offered(s, i)).toEqual([
+      ["Rate (Fader 1)", "Fader 1"],
+      ["Rate", "Rate"],
+    ]);
+  });
+
+  // @req FR-961, FR-396, FR-720
+  it("takes a linked control on several pages for one control", () => {
+    const linked = { ...fader("Fader 1", "Tempo"), linked: true };
+    const s = desk(fedBy("Fader 1"), [linked], [linked]);
+    expect(offered(s, fedBy("Fader 1"))).toEqual([["Tempo", "Fader 1"]]);
+    expect(first(inputRows(s, fedBy("Fader 1"))).source).toBe("Fader Tempo");
+  });
+
+  // @req FR-982, FR-396
+  it("tells them apart on the input line", () => {
+    const i = fedBy("Rainbow Speed");
+    expect(first(inputRows(desk(i, twins), i)).source).toBe("Fader Speed (Rainbow Speed)");
+  });
+
+  // @req FR-961
+  it("opens the chooser with both and connects the one chosen", async () => {
+    const i = make({ inputs: {} });
+    const sent: ClientMessage[] = [];
+    const popup = mount(InstancePopup, {
+      target: document.body,
+      props: {
+        ctx: { show: desk(i, twins), send: (m: ClientMessage) => sent.push(m) } as ScreenContext,
+        instance: i,
+        popup: { kind: "input", input: "Speed" },
+        setPopup: () => {},
+        live: {},
+        grid: { columns: [], lanes: [] } as unknown as ReturnType<typeof matrix>,
+      },
+    });
+    flushSync();
+    const faders = [...document.querySelectorAll<HTMLButtonElement>("button.item")].filter(
+      (b) => b.querySelector(".note")?.textContent === "fader",
+    );
+    expect(faders).toHaveLength(2);
+    faders[1]?.click();
+    expect(sent).toContainEqual(
+      expect.objectContaining({
+        type: "SetEffectInstance",
+        instance: expect.objectContaining({
+          inputs: { Speed: { from: "Control", control: "Rainbow Speed" } },
+        }),
+      }),
+    );
+    await unmount(popup);
+    document.body.innerHTML = "";
   });
 });
