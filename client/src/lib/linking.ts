@@ -15,6 +15,7 @@ import type { Link } from "../protocol/Link";
 import type { ResponseCurve } from "../protocol/ResponseCurve";
 import type { State } from "../protocol/State";
 import { channelName } from "./channelnames";
+import { shownName } from "./controlname";
 import { isDisplay } from "./displays";
 import {
   behaviourOf,
@@ -658,7 +659,8 @@ export function matrixRows(layout: Layout, show: State, page: number | "all"): M
         page: (control.linked && pageNames(layouts, control.name).join(", ")) || p.name,
         pageIndex,
         index,
-        name: control.label ?? control.name,
+        // @req FR-396
+        name: shownName(control),
         kind: control.kind,
         control,
         reaches: reaches(control, show, []),

@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { displayNeeds, levelsOf, readingOf } from "../src/lib/displayvalues";
 import type { Control } from "../src/protocol/Control";
+import type { ChannelSource } from "../src/protocol/ChannelSource";
 import type { ControlKind } from "../src/protocol/ControlKind";
 import type { ValuesReport } from "../src/protocol/ValuesReport";
 import { show } from "./fixtures/show";
@@ -76,5 +77,35 @@ describe("what a display reads", () => {
     ];
     expect(levelsOf(report, meters, "Output")).toEqual([20, 40, 40, undefined]);
     expect(levelsOf(report, meters, "BeforeMasters")).toEqual([100, 100, 40, undefined]);
+  });
+});
+
+/** Who the tile of Par 1 says its colour is from, with this Live label on "Fader 1". */
+function tileSource(label: string, kind: ChannelSource["kind"]) {
+  const fader: Control = { name: "Fader 1", label, kind: "Fader", x: 1, y: 1, w: 1, h: 3 };
+  const layouts = [{ name: "Live", pages: [{ name: "Page 1", controls: [fader] }] }];
+  const withFader = show({ layouts } as unknown as Parameters<typeof show>[0]);
+  const found = report.fixtures?.[0];
+  if (!found) throw new Error("no fixture in the report");
+  const sources = [{ address: 2, kind, name: "Fader 1", group: null }];
+  return readingOf(withFader, { ...report, fixtures: [{ ...found, sources }] }, 1, "Output")
+    ?.source;
+}
+
+describe("the source a tapped tile names", () => {
+  // @req FR-910, FR-396
+  it("is the Live label of a control", () => {
+    expect(tileSource("Stage wash", "Control")).toBe("Stage wash");
+  });
+
+  // @req FR-910, FR-396
+  it("is the internal name of a control whose label is blank", () => {
+    expect(tileSource("   ", "Control")).toBe("Fader 1");
+  });
+
+  // @req FR-910, FR-396
+  it("is the own name of a scene or effect that shares a control's internal name", () => {
+    expect(tileSource("Stage wash", "Scene")).toBe("Fader 1");
+    expect(tileSource("Stage wash", "Effect")).toBe("effect Fader 1");
   });
 });

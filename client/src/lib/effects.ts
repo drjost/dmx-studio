@@ -7,6 +7,7 @@
 // @req FR-999, FR-960, FR-961, FR-816, FR-992, FR-825, FR-827, FR-978, FR-986, FR-990
 // @req FR-977, FR-831, FR-834, FR-979, FR-991
 import { percentText } from "./format";
+import { inputControlNames } from "./controlname";
 import { instanceChannels, instanceLanes } from "./mixing";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { Control } from "../protocol/Control";
@@ -1416,13 +1417,27 @@ export function curvePath(at: (x: number) => number, w: number, h: number, sampl
 
 // ---- instances ----------------------------------------------------------
 
-/** What an input of an instance is connected to, in words. */
-export function connectionText(connection: EffectConnection | undefined, unset: number): string {
+/** What an input of an instance is connected to, in words; `named` names a control (`inputControlNames`). */
+// @req FR-396, FR-990, FR-1232
+export function connectionText(
+  connection: Exclude<EffectConnection, { from: "Control" }> | undefined,
+  unset: number,
+): string;
+export function connectionText(
+  connection: EffectConnection | undefined,
+  unset: number,
+  named: (control: string) => string,
+): string;
+export function connectionText(
+  connection: EffectConnection | undefined,
+  unset: number,
+  named: (control: string) => string = (control) => control,
+): string {
   switch (connection?.from) {
     case "Fixed":
       return String(connection.value);
     case "Control":
-      return `control ${connection.control}`;
+      return `control ${named(connection.control)}`;
     case "GroupChannel":
       return `${connection.group} › ${connection.channel}`;
     case "Output":
@@ -1478,12 +1493,13 @@ function connected(show: State, instance: EffectInstance, lane: string): boolean
 /** The instances of a definition and what each is connected to (FR-990). */
 export function instancesOf(show: State, definition: string): Used[] {
   const found = show.effects?.definitions?.find((d) => d.name === definition);
+  const named = inputControlNames(show);
   return (show.effects?.instances ?? [])
     .filter((i) => i.definition === definition)
     .map((instance) => {
       const inputs = (found?.inputs ?? [])
         .filter((i) => !i.builtin)
-        .map((i) => `${i.name} ← ${connectionText(instance.inputs?.[i.name], i.default)}`);
+        .map((i) => `${i.name} ← ${connectionText(instance.inputs?.[i.name], i.default, named)}`);
       const outputs = instanceLanes(show, instance).filter((l) => connected(show, instance, l));
       const targets = targetsText(show, instance);
       return {

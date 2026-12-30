@@ -6,6 +6,7 @@ import type { Control } from "../protocol/Control";
 import type { Scene } from "../protocol/Scene";
 import type { ScenePart } from "../protocol/ScenePart";
 import type { State } from "../protocol/State";
+import { shownName } from "./controlname";
 import { outputName, outputsOf } from "./rows";
 
 /** The scene every show has; it cannot be renamed, deleted or unticked. */
@@ -136,11 +137,12 @@ export function partControls(show: State): Control[] {
 }
 
 /** The name a part shows. */
+// @req FR-396, FR-1130, FR-1134
 export function partName(show: State, part: ScenePart): string {
   switch (part.type) {
     case "Control": {
       const control = partControls(show).find((c) => c.name === part.name);
-      return control?.label ?? part.name;
+      return control ? shownName(control) : part.name;
     }
     case "Effect":
       return part.name;

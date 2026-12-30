@@ -11,6 +11,7 @@
   import type { LinkRow } from "../protocol/LinkRow";
   import type { RowDrive } from "../protocol/RowDrive";
   import type { State } from "../protocol/State";
+  import { inputControlNames } from "../lib/controlname";
   import { connectionText } from "../lib/effects";
   import { targetColour, typeName } from "../lib/livecard";
   import { isOutputControl, outputName, outputsOf } from "../lib/rows";
@@ -63,7 +64,11 @@
     const unset = show.effects?.definitions
       ?.find((d) => d.name === instance?.definition)
       ?.inputs.find((i) => i.name === drive.name)?.default;
-    replaced[inputKey(name, drive.name)] = connectionText(connection, unset ?? 0);
+    replaced[inputKey(name, drive.name)] = connectionText(
+      connection,
+      unset ?? 0,
+      inputControlNames(show),
+    );
   }
   const before = (row: LinkRow) =>
     row.target.type === "Effect" && (row.drive.to === "Input" || row.drive.to === "Feed")

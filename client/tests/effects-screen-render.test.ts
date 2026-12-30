@@ -65,3 +65,46 @@ describe("the effects screen", () => {
     expect(list).toContain("Wash, PAR 1");
   });
 });
+
+describe("the effect inputs fed by a labelled control", () => {
+  const running = make({
+    inputs: {
+      Speed: { from: "Control", control: "Speed" },
+      On: { from: "Control", control: "Flash" },
+    },
+  });
+  /** The names of the input lines, with these Live labels on a fader and a button. */
+  function inputs(speed: string, flash: string) {
+    const controls = [
+      { name: "Speed", label: speed, kind: "Fader", x: 1, y: 1, w: 1, h: 1 },
+      { name: "Flash", label: flash, kind: "Button", x: 2, y: 1, w: 1, h: 1 },
+    ];
+    const layouts = [{ name: "Live", columns: 8, rows: 6, pages: [{ name: "A", controls }] }];
+    const html = render(EffectsScreen, {
+      props: {
+        ctx: {
+          show: state([running], { layouts } as unknown as Partial<State>),
+          send: () => {},
+          connected: false,
+          panels: "side",
+          section: undefined,
+        } as unknown as ScreenContext,
+      },
+    }).body;
+    return [...html.matchAll(/aria-label="Input ([^"]*)"/g)].map((m) => m[1]);
+  }
+
+  // @req FR-982, FR-396
+  it("names the fader and the button by their Live labels after the kind word", () => {
+    expect(inputs("Chase speed", "Go now")).toEqual(
+      expect.arrayContaining(["Speed: Fader Chase speed", "On: Button Go now"]),
+    );
+  });
+
+  // @req FR-982, FR-396
+  it("names them by their internal names where the label is blank", () => {
+    expect(inputs("   ", "")).toEqual(
+      expect.arrayContaining(["Speed: Fader Speed", "On: Button Flash"]),
+    );
+  });
+});

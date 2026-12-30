@@ -4,7 +4,9 @@ import LinkRows from "../src/components/LinkRows.svelte";
 import source from "../src/components/LinkRows.svelte?raw";
 import type { Control } from "../src/protocol/Control";
 import type { LinkRow } from "../src/protocol/LinkRow";
-import { must } from "./fixtures/dom";
+import type { State } from "../src/protocol/State";
+import { must, text } from "./fixtures/dom";
+import { liveProps } from "./fixtures/props.svelte";
 import { show } from "./fixtures/show";
 
 let mounted: ReturnType<typeof mount> | undefined;
@@ -79,5 +81,74 @@ describe("link rows in the 340 px panel", () => {
     const head = must(group.querySelector<HTMLElement>(".head strong"));
     expect(head.title).toBe(target.name);
     expect(source).toMatch(/\.drive \{[^}]*min-width: 0;/);
+  });
+});
+
+describe("the source a row takes the place of", () => {
+  /** Puts a row on the input "Rate", which a fader with this label fed, and reads the note. */
+  function note(label: string, ...others: Control[]) {
+    const rows: LinkRow[] = [
+      { target: { type: "Effect", name: "Circle" }, drive: { to: "Speed" } },
+    ];
+    const control: Control = { name: "Level", kind: "Fader", x: 1, y: 1, w: 1, h: 2, rows };
+    const fed: Control = { name: "Chase", label, kind: "Fader", x: 2, y: 1, w: 1, h: 2 };
+    const layout = {
+      name: "Desk",
+      columns: 8,
+      rows: 6,
+      pages: [{ name: "A", controls: [control, fed, ...others] }],
+    };
+    const effects = {
+      definitions: [
+        {
+          name: "Move",
+          outputs: [],
+          inputs: [{ name: "Rate", kind: { type: "Dmx8" }, default: 0 }],
+          steps: [],
+        },
+      ],
+      instances: [
+        {
+          name: "Circle",
+          definition: "Move",
+          targets: [],
+          inputs: { Rate: { from: "Control", control: "Chase" } },
+        },
+      ],
+    } as unknown as NonNullable<State["effects"]>;
+    const sent: unknown[] = [];
+    const props = liveProps({
+      layout,
+      control,
+      show: show({ layouts: [layout], effects } as unknown as Partial<State>),
+      list: "effects" as const,
+      send: (m: unknown) => void sent.push(m),
+    });
+    mounted = mount(LinkRows, { target: document.body, props });
+    flushSync();
+    const select = must(document.querySelector<HTMLSelectElement>("select.drive"));
+    select.value = must([...select.options].find((o) => o.text.includes("Rate"))).value;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    // The server answers with the changed row.
+    const { row } = must(sent[0] as { row: LinkRow } | undefined);
+    props.control = { ...control, rows: [row] };
+    flushSync();
+    return text(document.querySelector(".note"));
+  }
+
+  // @req FR-1232, FR-396
+  it("names the fader that fed the input by its Live label", () => {
+    expect(note("Chase speed")).toBe("Takes the place of: control Chase speed");
+  });
+
+  // @req FR-1232, FR-396
+  it("names it by its internal name where the label is blank", () => {
+    expect(note("")).toBe("Takes the place of: control Chase");
+  });
+
+  // @req FR-1232, FR-396
+  it("adds the internal name where another control shows the same label", () => {
+    const other: Control = { name: "Wash", label: "Speed", kind: "Fader", x: 3, y: 1, w: 1, h: 2 };
+    expect(note("Speed", other)).toBe("Takes the place of: control Speed (Chase)");
   });
 });
