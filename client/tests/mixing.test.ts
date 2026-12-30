@@ -160,7 +160,8 @@ describe("set by hand", () => {
 });
 
 describe("group faders", () => {
-  // @req US-884, US-893, FR-1584, FR-1593
+  // FR-379 stays listed until the implementation marks it obsolete.
+  // @req US-884, US-893, FR-1584, FR-1593, FR-379
   it("sends the level of a group fader from the channel view, or its release", () => {
     expect(groupChannelFaderMessage("Front", "Intensity", 60)).toEqual({
       type: "SetGroupChannelByHand",

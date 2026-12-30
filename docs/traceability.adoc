@@ -1049,7 +1049,7 @@
 `+client/tests/controlpages.test.ts+` +
 `+client/tests/groups.test.ts+` +
 `+server/tests/it/signal_flow.rs+` |–
-|<<FR-379,FR-379>> |Set a group channel in the Channels view |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>>, <<ADR-0185,ADR-0185>> |– |`+client/src/GroupMixer.svelte+` +
+|<<FR-379,FR-379>> |Set a group channel in the Channels view |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>>, <<ADR-0185,ADR-0185>> |`+client/tests/mixing.test.ts+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/GroupStrips.svelte+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
