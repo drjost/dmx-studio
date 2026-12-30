@@ -297,6 +297,10 @@ removes the send and scene parts. Releasing removes the send while the stored
 priority order keeps its position for the next move (<<FR-1593>>). Scenes hold
 its level as a separate part with a defaulted file field, and Release all
 clears sending faders (<<FR-1594>>, <<FR-1595>>).
+* A recall or crossfade places a group fader just below the look values of the
+same scene in time: where the last change wins, a stored value of a single
+fixture keeps counting over the group fader, also while it fades, until either
+is moved again. Where the highest value wins, the higher of the two counts.
 * A master is a connection, not an object: input, channel attribute, and a
 group or fixture (<<FR-1596>>, <<FR-1599>>, <<FR-1603>>). It is kept beside the
 link rows with the mode "multiply". Its input always
