@@ -1113,18 +1113,28 @@
 |<<FR-396,FR-396>> |Label and colour of a control |implemented |<<NEED-015,NEED-015>> |<<US-159,US-159>> |– |<<TC-105,TC-105>> +
 `+client/tests/bycontrol-view.test.ts+` +
 `+client/tests/bycontrol.test.ts+` +
+`+client/tests/displayvalues.test.ts+` +
+`+client/tests/effects-editor.test.ts+` +
+`+client/tests/effects-screen-render.test.ts+` +
+`+client/tests/effects-screen.test.ts+` +
 `+client/tests/flowbyfixture.test.ts+` +
+`+client/tests/linkrows-compact.test.ts+` +
 `+client/tests/pages.test.ts+` +
+`+client/tests/scenes-live.test.ts+` +
 `+client/tests/signalflow-connections.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/bycontrol.ts+` +
 `+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/channelsview.ts+` +
 `+client/src/lib/controlname.ts+` +
+`+client/src/lib/displayvalues.ts+` +
+`+client/src/lib/effects.ts+` +
+`+client/src/lib/effectscreen.ts+` +
 `+client/src/lib/flowfixture.ts+` +
 `+client/src/lib/linking.ts+` +
 `+client/src/lib/mute.ts+` +
-`+client/src/lib/pages.ts+`
+`+client/src/lib/pages.ts+` +
+`+client/src/lib/scenes.ts+`
 |<<FR-397,FR-397>> |Duplicate a control |implemented |<<NEED-015,NEED-015>> |<<US-159,US-159>> |– |<<TC-105,TC-105>> +
 `+client/tests/pages.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/pages.ts+`
@@ -2751,8 +2761,10 @@
 `+server/src/engine/link_rows.rs+` +
 `+server/src/layouts.rs+`
 |<<FR-1232,FR-1232>> |A row that feeds an input of an effect |implemented |<<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-693,US-693>> |<<ADR-0136,ADR-0136>> |`+client/tests/linkpanel.test.ts+` +
+`+client/tests/linkrows-compact.test.ts+` +
 `+server/tests/it/link_feed.rs+` +
 `+server/tests/it/link_rows.rs+` |`+client/src/components/LinkRows.svelte+` +
+`+client/src/lib/effects.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/link_rows.rs+`
