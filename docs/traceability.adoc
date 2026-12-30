@@ -3406,14 +3406,20 @@
 `+client/src/lib/controls.ts+` +
 `+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+`
-|<<FR-1596,FR-1596>> |Connect an input as a master of an output channel |draft |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>>, <<NEED-044,NEED-044>> |<<US-894,US-894>> |<<ADR-0185,ADR-0185>> |– |–
-|<<FR-1597,FR-1597>> |Masters multiply in series |draft |<<NEED-001,NEED-001>>, <<NEED-035,NEED-035>> |<<US-894,US-894>> |<<ADR-0185,ADR-0185>> |– |–
-|<<FR-1598,FR-1598>> |Channels that take masters |draft |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-894,US-894>> |– |– |–
-|<<FR-1599,FR-1599>> |Connect a master for the whole group |draft |<<NEED-018,NEED-018>>, <<NEED-044,NEED-044>> |<<US-894,US-894>> |– |– |–
-|<<FR-1600,FR-1600>> |Remove a master |draft |<<NEED-035,NEED-035>>, <<NEED-044,NEED-044>> |<<US-894,US-894>> |– |– |–
-|<<FR-1601,FR-1601>> |Show master connections in the Link panel |draft |<<NEED-044,NEED-044>>, <<NEED-082,NEED-082>> |<<US-895,US-895>> |– |– |–
-|<<FR-1602,FR-1602>> |A master input always counts |draft |<<NEED-035,NEED-035>>, <<NEED-044,NEED-044>> |<<US-895,US-895>> |– |– |–
-|<<FR-1603,FR-1603>> |Master connections follow their ends |draft |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-895,US-895>> |– |– |–
+|<<FR-1596,FR-1596>> |Connect an input as a master of an output channel |approved |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>>, <<NEED-044,NEED-044>> |<<US-894,US-894>> |<<ADR-0185,ADR-0185>> |`+client/tests/masters.test.ts+` +
+`+server/tests/it/masters.rs+` |–
+|<<FR-1597,FR-1597>> |Masters multiply in series |approved |<<NEED-001,NEED-001>>, <<NEED-035,NEED-035>> |<<US-894,US-894>> |<<ADR-0185,ADR-0185>> |`+server/tests/it/masters.rs+` |–
+|<<FR-1598,FR-1598>> |Channels that take masters |approved |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-894,US-894>> |– |`+client/tests/masters.test.ts+` +
+`+server/tests/it/masters.rs+` |–
+|<<FR-1599,FR-1599>> |Connect a master for the whole group |approved |<<NEED-018,NEED-018>>, <<NEED-044,NEED-044>> |<<US-894,US-894>> |– |`+client/tests/masters.test.ts+` +
+`+server/tests/it/masters.rs+` |–
+|<<FR-1600,FR-1600>> |Remove a master |approved |<<NEED-035,NEED-035>>, <<NEED-044,NEED-044>> |<<US-894,US-894>> |– |`+client/tests/masters.test.ts+` +
+`+server/tests/it/masters.rs+` |–
+|<<FR-1601,FR-1601>> |Show master connections in the Link panel |approved |<<NEED-044,NEED-044>>, <<NEED-082,NEED-082>> |<<US-895,US-895>> |– |`+client/tests/masters.test.ts+` +
+`+server/tests/it/masters.rs+` |–
+|<<FR-1602,FR-1602>> |A master input always counts |approved |<<NEED-035,NEED-035>>, <<NEED-044,NEED-044>> |<<US-895,US-895>> |– |`+client/tests/masters.test.ts+` +
+`+server/tests/it/masters.rs+` |–
+|<<FR-1603,FR-1603>> |Master connections follow their ends |approved |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-895,US-895>> |– |`+server/tests/it/masters.rs+` |–
 |<<FR-1604,FR-1604>> |Refuse show files with group masters |draft |<<NEED-031,NEED-031>> |<<US-896,US-896>> |<<ADR-0185,ADR-0185>> |– |–
 |<<FR-1605,FR-1605>> |Virtual Intensity for fixtures without Intensity |draft |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |– |–
 |<<FR-1606,FR-1606>> |Virtual Intensity scales the colours |draft |<<NEED-001,NEED-001>>, <<NEED-035,NEED-035>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |– |–
