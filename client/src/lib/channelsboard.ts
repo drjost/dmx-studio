@@ -5,6 +5,8 @@
 import { addressText as rangeAt } from "./format";
 import type { Attribute } from "../protocol/Attribute";
 import type { ChannelsReport } from "../protocol/ChannelsReport";
+import type { State } from "../protocol/State";
+import { shownNameOf } from "./controlname";
 import { faderValue, type Fader } from "./channelsview";
 
 const SUN =
@@ -189,12 +191,13 @@ export interface ChannelSourceText {
   kind: "hand" | "effect" | "group" | "scene" | "control" | "none";
 }
 
-/** The source of a fader's value (FR-338): by hand, a group channel, an effect, a scene. */
-// @req FR-338
+/** The source of a fader's value (FR-338): by hand, a group channel, an effect, a scene, a control. */
+// @req FR-338, FR-396
 export function channelSource(
   report: ChannelsReport | undefined,
   fader: Fader,
   byHand: boolean,
+  show?: State,
 ): ChannelSourceText {
   if (byHand) return { text: "By hand", kind: "hand" };
   const source = report?.sources.find((s) => s.address === fader.addresses[0]);
@@ -209,7 +212,7 @@ export function channelSource(
     return { text: `${source.kind} ${source.name}`, kind: "scene" };
   }
   if (source.kind === "Programmer") return { text: source.name, kind: "hand" };
-  return { text: source.name, kind: "control" };
+  return { text: shownNameOf(show, source.name), kind: "control" };
 }
 
 /** The colour of the source text under a fader. */

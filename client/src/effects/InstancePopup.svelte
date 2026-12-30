@@ -238,7 +238,7 @@
         />
       {/if}
     </div>
-    {#each sources as s (`${s.note}:${s.label}`)}
+    {#each sources as s, i (i)}
       <button
         type="button"
         class={["item", { on: s.on }]}

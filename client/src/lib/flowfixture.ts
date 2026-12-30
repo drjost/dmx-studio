@@ -20,6 +20,7 @@ import type { State } from "../protocol/State";
 import { channelName } from "./channelnames";
 import { channelKind } from "./channelsview";
 import { CHANNEL_VALUE, channelSourceName } from "./channelvalue";
+import { shownNameOf } from "./controlname";
 import { kindColour } from "./flowboard";
 import { muteOfControl, muteOfEffect, type SourceMute } from "./mute";
 import { groupChannelLabel } from "./mixing";
@@ -127,7 +128,7 @@ const CONTROL_KINDS: Partial<Record<ControlKind, string>> = {
 };
 
 /** The kind and the name of a source, in full and as a summary names it. */
-// @req FR-720, FR-723
+// @req FR-396, FR-720, FR-723, FR-1016, FR-1018
 function named(show: State, channel: FlowChannel, source: FlowSource) {
   // @req FR-1584: a group fader has an empty control name.
   if (source.kind === "GroupFader") {
@@ -156,9 +157,10 @@ function named(show: State, channel: FlowChannel, source: FlowSource) {
     .flatMap((l) => l.pages)
     .flatMap((p) => p.controls)
     .find((c) => c.name === source.name);
+  const label = shownNameOf(show, source.name);
   return {
-    name: [source.name, ...pageNames(show.layouts, source.name)].join(" · "),
-    short: source.name,
+    name: [label, ...pageNames(show.layouts, source.name)].join(" · "),
+    short: label,
     kind: (control && CONTROL_KINDS[control.kind]) ?? "control",
   };
 }

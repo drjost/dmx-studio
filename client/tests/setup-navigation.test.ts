@@ -1,0 +1,182 @@
+// The link from a Fixture plan display on Live to the Stage plan sub-view of
+// Setup, through the whole app: the navigation opens the sub-view once; after
+// that only the operator changes it, never an update from the server.
+import { flushSync, mount, unmount } from "svelte";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import App from "../src/App.svelte";
+import { show } from "./fixtures/show";
+
+/** A show whose Live page holds a plan display of a group not yet on the stage plan. */
+const planShow = (grand_master = 100) =>
+  show({
+    grand_master,
+    layouts: [
+      {
+        name: "Desk",
+        columns: 8,
+        rows: 6,
+        pages: [
+          {
+            name: "Show",
+            controls: [
+              {
+                name: "Plan",
+                kind: "FixturePlan",
+                x: 1,
+                y: 1,
+                w: 3,
+                h: 2,
+                display: { group: "Spots" },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  });
+
+class FakeSocket {
+  static last: FakeSocket;
+  onopen: (() => void) | null = null;
+  onmessage: ((event: { data: string }) => void) | null = null;
+  onclose: (() => void) | null = null;
+  constructor(public url: string) {
+    FakeSocket.last = this;
+  }
+  send() {}
+  close() {}
+  get(message: unknown) {
+    this.onmessage?.({ data: JSON.stringify(message) });
+  }
+}
+
+let view: object | undefined;
+let seq = 0;
+let widthDescriptor: PropertyDescriptor | undefined;
+
+/** Lets effects and anything deferred by a tick, frame or timer run. */
+async function settle() {
+  flushSync();
+  await vi.advanceTimersByTimeAsync(100);
+  flushSync();
+}
+
+/** What the server sends while somebody works on the show. */
+async function liveUpdates() {
+  for (const grand_master of [60, 40]) {
+    seq += 1;
+    FakeSocket.last.get({ type: "State", run: 1, seq, state: planShow(grand_master) });
+    await settle();
+  }
+  FakeSocket.last.get({ type: "Master", master: true, fallback_in_ms: null });
+  await settle();
+}
+
+async function click(element: Element | null | undefined) {
+  if (!(element instanceof HTMLElement)) throw new Error("Missing control");
+  element.click();
+  await settle();
+}
+
+const named = (selector: string, name: string) =>
+  [...document.querySelectorAll(selector)].find((e) => e.textContent.trim() === name);
+
+/** Opens a screen from the top bar. */
+const screen = (name: "Live" | "Setup") => click(named('nav[aria-label="Screens"] button', name));
+/** The link of the plan display on Live. */
+const planLink = () => click(named("main button", "Stage plan"));
+/** Picks a sub-view in the segmented control of Setup's view bar. */
+const choose = (name: string) => click(named('[role="tab"]', name));
+/** The sub-view of Setup that is marked as chosen. */
+function chosen(): string | undefined {
+  return [...document.querySelectorAll('[role="tab"][aria-selected="true"]')]
+    .map((e) => e.textContent.trim())
+    .find((t) => ["Fixtures", "Addresses", "Stage plan"].includes(t));
+}
+
+beforeEach(async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("WebSocket", FakeSocket);
+  localStorage.clear();
+  widthDescriptor = Object.getOwnPropertyDescriptor(window, "innerWidth");
+  Object.defineProperty(window, "innerWidth", { configurable: true, value: 1440 });
+  view = mount(App, { target: document.body });
+  flushSync();
+  FakeSocket.last.onopen?.();
+  seq = 0;
+  await liveUpdates();
+});
+
+afterEach(() => {
+  if (view) void unmount(view);
+  view = undefined;
+  document.body.innerHTML = "";
+  localStorage.clear();
+  if (widthDescriptor) Object.defineProperty(window, "innerWidth", widthDescriptor);
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe("Setup opened from a plan display on Live", () => {
+  // @req FR-911, FR-527
+  it("opens the Stage plan and keeps it through live updates", async () => {
+    await planLink();
+    expect(chosen()).toBe("Stage plan");
+    await liveUpdates();
+    expect(chosen()).toBe("Stage plan");
+  });
+
+  // @req FR-1082, FR-911
+  it.each(["Addresses", "Fixtures"])(
+    "keeps the sub-view %s chosen afterwards when a live update arrives",
+    async (name) => {
+      await planLink();
+      await choose(name);
+      expect(chosen()).toBe(name);
+      await liveUpdates();
+      expect(chosen()).toBe(name);
+    },
+  );
+
+  // @req FR-1082, FR-911
+  it("keeps the chosen sub-view when the operator selects a fixture in it", async () => {
+    await planLink();
+    await choose("Addresses");
+    await click(document.querySelector("main button.pick"));
+    expect(chosen()).toBe("Addresses");
+  });
+
+  // @req FR-911, FR-1082
+  it("opens the Stage plan again from the display after another sub-view was chosen", async () => {
+    await planLink();
+    await choose("Addresses");
+    await screen("Live");
+    await planLink();
+    expect(chosen()).toBe("Stage plan");
+    await liveUpdates();
+    expect(chosen()).toBe("Stage plan");
+  });
+
+  // @req FR-1082
+  it("shows the sub-view picked last when Setup is opened from the top bar", async () => {
+    await planLink();
+    await choose("Addresses");
+    await screen("Live");
+    await screen("Setup");
+    expect(chosen()).toBe("Addresses");
+    await liveUpdates();
+    expect(chosen()).toBe("Addresses");
+  });
+});
+
+describe("Setup opened from the top bar", () => {
+  // @req FR-1082
+  it("never changes the chosen sub-view on live updates", async () => {
+    await screen("Setup");
+    for (const name of ["Addresses", "Stage plan", "Fixtures"]) {
+      await choose(name);
+      await liveUpdates();
+      expect(chosen()).toBe(name);
+    }
+  });
+});

@@ -254,3 +254,15 @@ describe("the ways to Connections", () => {
     expect(document.querySelector('[role="dialog"]')).not.toBeNull();
   });
 });
+
+describe("the names of controls in Connections", () => {
+  // @req FR-396, FR-720
+  it.each(["", "   "])("shows the internal name for the blank label %j", (label) => {
+    const fader = { name: "Fader 1", label, kind: "Fader", x: 1, y: 1, w: 1, h: 3 } as const;
+    const layouts = [{ name: "Live", pages: [{ name: "Page 1", controls: [fader] }] }];
+    connections({ show: show({ layouts } as unknown as Parameters<typeof show>[0]) });
+    const named = must(document.querySelector("tbody th button"));
+    expect(text(named.querySelector("strong"))).toBe("Fader 1");
+    expect(named.getAttribute("title")).toBe("Fader 1");
+  });
+});

@@ -13,6 +13,7 @@ import {
   changedOutside,
   controlTag,
   moveListed,
+  partName,
   sceneSummary,
   statusText,
   toggleListed,
@@ -321,5 +322,25 @@ describe("scene actions of buttons", () => {
     expect(text(document.querySelector(".press"))).toContain(
       "Scene saving is off (Settings › Scenes)",
     );
+  });
+});
+
+describe("the name of a control part of a scene", () => {
+  /** How the Scenes panel names the part of "Fader 1" with this label. */
+  function named(label: string) {
+    const fader = { name: "Fader 1", label, kind: "Fader", x: 1, y: 1, w: 1, h: 3 };
+    const layouts = [{ name: "Live", pages: [{ name: "Page 1", controls: [fader] }] }];
+    const s = show({ layouts } as unknown as Partial<State>);
+    return partName(s, { type: "Control", name: "Fader 1" });
+  }
+
+  // @req FR-1130, FR-1134, FR-396
+  it("is its Live label", () => {
+    expect(named("Stage wash")).toBe("Stage wash");
+  });
+
+  // @req FR-1130, FR-1134, FR-396
+  it.each(["", "   "])("is its internal name where the label is %j", (label) => {
+    expect(named(label)).toBe("Fader 1");
   });
 });

@@ -125,7 +125,7 @@
           ?.channels.find((c) => c.attribute === why!.fader.attribute)
       : undefined,
   );
-  const explained = $derived(channel ? explain(channel) : undefined);
+  const explained = $derived(channel ? explain(channel, ctx.show) : undefined);
   // @req FR-1403
   const output = $derived(
     why && report ? faderOutput(faderValue(report.output, why.fader), why.fader) : undefined,

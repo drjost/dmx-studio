@@ -13,6 +13,7 @@ import {
   setSource,
   type BuiltInChoice,
 } from "./effects";
+import { inputControlNames } from "./controlname";
 import { channelChoice, drivesGroupChannel, groupMembers, instanceLanes } from "./mixing";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { Control } from "../protocol/Control";
@@ -147,10 +148,16 @@ export interface InputRow {
 
 const round = (value: number) => Math.round(value * 100) / 100;
 
-function sourceText(show: State, input: EffectInput, c: EffectConnection | undefined): string {
+// @req FR-396, FR-982
+function sourceText(
+  show: State,
+  input: EffectInput,
+  c: EffectConnection | undefined,
+  named: (control: string) => string,
+): string {
   switch (c?.from) {
     case "Control":
-      return `${buttonNames(show).includes(c.control) ? "Button" : "Fader"} ${c.control}`;
+      return `${buttonNames(show).includes(c.control) ? "Button" : "Fader"} ${named(c.control)}`;
     case "GroupChannel":
       return `Channel ${c.group} › ${c.channel}`;
     case "Output":
@@ -202,12 +209,13 @@ export const connectable = (d: EffectDefinition | undefined) =>
 
 /** Each input of an instance as source, level and name (FR-982). */
 export function inputRows(show: State, i: EffectInstance, live: LiveLevels = {}): InputRow[] {
+  const named = inputControlNames(show);
   return connectable(definitionOf(show, i)).map((input) => {
     const c = i.inputs?.[input.name];
     return {
       name: input.name,
       input,
-      source: sourceText(show, input, c),
+      source: sourceText(show, input, c, named),
       share: shareOf(show, input, c, live),
     };
   });
@@ -263,10 +271,12 @@ export function connectMessages(
 }
 
 /** What an input can be connected to besides a fixed value (FR-961). */
+// @req FR-396, FR-961
 export function sourceChoices(show: State, i: EffectInstance, input: string): Choice[] {
   const found = connectable(definitionOf(show, i)).find((x) => x.name === input);
   if (!found) return [];
   const now = i.inputs?.[input];
+  const named = inputControlNames(show);
   const choice = (label: string, note: string, value: EffectConnection): Choice => ({
     label,
     note,
@@ -274,9 +284,11 @@ export function sourceChoices(show: State, i: EffectInstance, input: string): Ch
     messages: connectMessages(show, i, input, value),
   });
   return [
-    ...faderNames(show).map((control) => choice(control, "fader", { from: "Control", control })),
+    ...faderNames(show).map((control) =>
+      choice(named(control), "fader", { from: "Control", control }),
+    ),
     ...(found.kind.type === "Switch" ? buttonNames(show) : []).map((control) =>
-      choice(control, "button", { from: "Control", control }),
+      choice(named(control), "button", { from: "Control", control }),
     ),
     ...show.groups.flatMap((g) =>
       channelsOfGroup(show, g.name).map((c) =>

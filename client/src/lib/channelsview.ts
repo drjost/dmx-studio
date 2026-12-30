@@ -11,6 +11,7 @@ import type { FlowChannel } from "../protocol/FlowChannel";
 import type { GroupLevel } from "../protocol/GroupLevel";
 import type { Rgb } from "../protocol/Rgb";
 import type { State } from "../protocol/State";
+import { shownNameOf } from "./controlname";
 import { outputText } from "./flowboard";
 import { fixtureColour } from "./groupcolours";
 import { addressLabel, masterLabel, ruleLabel } from "./mixing";
@@ -495,8 +496,8 @@ export interface Why {
 }
 
 /** Words the Signal flow report of one channel for the sheet (FR-347). */
-// @req FR-347, FR-1403
-export function explain(channel: FlowChannel): Why {
+// @req FR-347, FR-396, FR-1403
+export function explain(channel: FlowChannel, show?: State): Why {
   return {
     function: channelKind(channel.attribute).name,
     address: addressLabel(channel),
@@ -509,7 +510,9 @@ export function explain(channel: FlowChannel): Why {
             ? `${s.group} › ${s.channel}`
             : s.kind === "ByHand" && s.name === ""
               ? "By hand"
-              : s.name,
+              : s.kind === "Control"
+                ? shownNameOf(show, s.name)
+                : s.name,
         value: `${percentText(s.level)}`,
         route: s.group && s.channel ? `via ${s.group} › ${s.channel}` : "direct",
         wins: s.counts,

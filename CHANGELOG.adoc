@@ -13,6 +13,15 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 * A fixture library file `fixture-library.json.gz` next to the program or in the data folder adds its fixture types to the library at start; the console says which file was loaded or why none (FR-1580, FR-1581).
 
+=== Fixed
+
+* Signal flow (By fixture, By control and Connections, with their Mute buttons), "Why this value?", the source under a Channels fader, the tapped tile of a Live display, the inputs of effects with their source chooser, the replaced source of a link row and the contents of scenes now name a control by its Live label, or by its internal name where the label is blank; as the source of an effect input, controls with equal names also show their internal name (US-636, US-638: FR-338, FR-347, FR-396, FR-720, FR-910, FR-961, FR-982, FR-990, FR-1016, FR-1018, FR-1027, FR-1130, FR-1134, FR-1232, FR-1281).
+* Setup: after the "Stage plan" link of a plan display on Live, the sub-view you pick stays; a live update or a fixture selection no longer jumps back to Stage plan (FR-1082, FR-911).
+* Settings now scrolls to the requested section once each time you open it and keeps your scroll position during live updates (FR-526, FR-1017, FR-1416, FR-1481).
+* In Setup, Properties now switches directly from group channels to the selected fixtures and shows its pressed state only while Properties is visible (US-643, FR-1087, FR-1093).
+* Dragging an unselected fixture onto a group or No group now leaves that fixture selected (FR-317).
+* Removing the last fixture with the No group button or by dragging now keeps the empty group and its Live links (FR-313, FR-317, FR-318).
+
 == [0.1.0] - 2026-12-29
 
 === Added

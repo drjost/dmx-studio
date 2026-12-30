@@ -511,7 +511,7 @@
                   {#each block.faders as { fader, value: live, fraction, look, hand } (fader.addresses.join("/"))}
                     {const value = $derived(hold.show(faderKey(fader), live))}
                     {const paint = $derived(channelPaint(look, fraction))}
-                    {const source = $derived(channelSource(report, fader, hand))}
+                    {const source = $derived(channelSource(report, fader, hand, ctx.show))}
                     <div
                       class="chan"
                       style={`width: ${stripWidth(fader)}px; background: ${paint.tint}`}

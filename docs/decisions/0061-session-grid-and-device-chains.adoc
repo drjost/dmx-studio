@@ -29,7 +29,7 @@ modelled on Ableton's Session view and Device view (Q-229):
   (Q-231, Q-229 "control as macro", "stack on one target", "modulate an
   animation");
 * an Animations screen plus Map in place on Live controls (Q-228);
-* a fixture is in exactly one group, so group columns never overlap (Q-219);
+* a fixture is in one group or none, so group columns never overlap (Q-219);
 * scripted functions start as an expression device (Q-232).
 
 Where does this model live (client, control pages, or server show data),

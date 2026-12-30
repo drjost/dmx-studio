@@ -52,7 +52,7 @@
       .find((f) => f.fixture === fader.fixtures[0])
       ?.channels.find((c) => c.attribute === fader.attribute),
   );
-  const why = $derived(channel ? explain(channel) : undefined);
+  const why = $derived(channel ? explain(channel, show) : undefined);
   const output = $derived(
     report ? faderOutput(faderValue(report.output, fader), fader) : undefined,
   );

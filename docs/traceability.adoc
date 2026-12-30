@@ -774,6 +774,7 @@
 `+client/src/screens/setup/PatchTree.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-313,FR-313>> |Keep a fixture in one group at most |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |– |`+client/tests/setup.test.ts+` +
+`+server/tests/it/groups.rs+` +
 `+server/tests/it/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
 `+server/src/engine.rs+`
 |<<FR-314,FR-314>> |Show the patch as a tree grouped by group |implemented |<<NEED-018,NEED-018>>, <<NEED-040,NEED-040>> |<<US-134,US-134>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+`
@@ -781,12 +782,18 @@
 `+client/src/screens/setup/PatchTree.svelte+`
 |<<FR-316,FR-316>> |Select a whole group from its header |implemented |<<NEED-018,NEED-018>>, <<NEED-038,NEED-038>> |<<US-135,US-135>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PatchTree.svelte+`
-|<<FR-317,FR-317>> |Move fixtures between groups by drag and drop |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |– |<<TC-102,TC-102>> +
+|<<FR-317,FR-317>> |Move fixtures between groups by drag and drop |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |<<ADR-0184,ADR-0184>> |<<TC-102,TC-102>> +
+`+client/tests/group-move.test.ts+` +
 `+client/tests/setup.test.ts+` +
+`+server/tests/it/groups.rs+` +
 `+server/tests/it/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
-`+client/src/screens/setup/PatchTree.svelte+`
-|<<FR-318,FR-318>> |Move the selection with a button in a group header |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
-`+client/src/screens/setup/PatchTree.svelte+`
+`+client/src/screens/setup/PatchTree.svelte+` +
+`+server/src/engine.rs+`
+|<<FR-318,FR-318>> |Move the selection with a button in a group header |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |<<ADR-0184,ADR-0184>> |`+client/tests/group-move.test.ts+` +
+`+client/tests/setup.test.ts+` +
+`+server/tests/it/groups.rs+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/setup/PatchTree.svelte+` +
+`+server/src/engine.rs+`
 |<<FR-319,FR-319>> |Make a new group from the selection |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |– |`+client/tests/setup.test.ts+` +
 `+server/tests/it/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/SetupScreen.svelte+` +
@@ -857,6 +864,7 @@
 `+server/src/web.rs+`
 |<<FR-338,FR-338>> |Name the source of a channel value |implemented |<<NEED-020,NEED-020>> |<<US-146,US-146>> |<<ADR-0072,ADR-0072>> |`+client/tests/boardlooks.test.ts+` +
 `+client/tests/channelsview.test.ts+` +
+`+client/tests/flowbyfixture.test.ts+` +
 `+server/tests/it/channels_view.rs+` |`+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/channelsview.ts+` +
 `+client/src/phone/PhoneChannels.svelte+` +
@@ -919,7 +927,7 @@
 `+server/tests/it/raw_group_channel_names.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-354,FR-354>> |Create an own group channel |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/it/effects_instances.rs+` +
+|<<FR-354,FR-354>> |Create an own group channel |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |<<ADR-0184,ADR-0184>> |`+server/tests/it/effects_instances.rs+` +
 `+server/tests/it/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine.rs+` +
@@ -1102,9 +1110,30 @@
 `+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/pages.ts+`
 |<<FR-396,FR-396>> |Label and colour of a control |implemented |<<NEED-015,NEED-015>> |<<US-159,US-159>> |– |<<TC-105,TC-105>> +
-`+client/tests/pages.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/tests/bycontrol-view.test.ts+` +
+`+client/tests/bycontrol.test.ts+` +
+`+client/tests/displayvalues.test.ts+` +
+`+client/tests/effects-editor.test.ts+` +
+`+client/tests/effects-screen-render.test.ts+` +
+`+client/tests/effects-screen.test.ts+` +
+`+client/tests/flowbyfixture.test.ts+` +
+`+client/tests/linkrows-compact.test.ts+` +
+`+client/tests/pages.test.ts+` +
+`+client/tests/scenes-live.test.ts+` +
+`+client/tests/signalflow-connections.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
-`+client/src/lib/pages.ts+`
+`+client/src/lib/bycontrol.ts+` +
+`+client/src/lib/channelsboard.ts+` +
+`+client/src/lib/channelsview.ts+` +
+`+client/src/lib/controlname.ts+` +
+`+client/src/lib/displayvalues.ts+` +
+`+client/src/lib/effects.ts+` +
+`+client/src/lib/effectscreen.ts+` +
+`+client/src/lib/flowfixture.ts+` +
+`+client/src/lib/linking.ts+` +
+`+client/src/lib/mute.ts+` +
+`+client/src/lib/pages.ts+` +
+`+client/src/lib/scenes.ts+`
 |<<FR-397,FR-397>> |Duplicate a control |implemented |<<NEED-015,NEED-015>> |<<US-159,US-159>> |– |<<TC-105,TC-105>> +
 `+client/tests/pages.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/pages.ts+`
@@ -1425,11 +1454,14 @@
 |<<FR-525,FR-525>> |Edit scenes in a Scenes panel opened from Live |implemented |<<NEED-003,NEED-003>> |<<US-178,US-178>> |<<ADR-0063,ADR-0063>> |`+client/tests/session.test.ts+` |`+client/src/lib/session.ts+` +
 `+client/src/screens/LiveScreen.svelte+`
 |<<FR-526,FR-526>> |Projects and Settings from the show name |implemented |<<NEED-016,NEED-016>>, <<NEED-031,NEED-031>> |<<US-104,US-104>>, <<US-108,US-108>> |<<ADR-0063,ADR-0063>> |<<TC-092,TC-092>> +
+`+client/tests/phone-settings.test.ts+` +
 `+client/tests/phone.test.ts+` +
+`+client/tests/settings-navigation.test.ts+` +
 `+client/tests/shell.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/lib/shell.ts+` +
 `+client/src/screens/SettingsScreen.svelte+`
-|<<FR-527,FR-527>> |Stage plan as the third view of Setup |implemented |<<NEED-040,NEED-040>> |<<US-143,US-143>> |<<ADR-0063,ADR-0063>> |<<TC-102,TC-102>> |`+client/src/screens/SetupScreen.svelte+`
+|<<FR-527,FR-527>> |Stage plan as the third view of Setup |implemented |<<NEED-040,NEED-040>> |<<US-143,US-143>> |<<ADR-0063,ADR-0063>> |<<TC-102,TC-102>> +
+`+client/tests/setup-navigation.test.ts+` |`+client/src/screens/SetupScreen.svelte+`
 |<<FR-528,FR-528>> |Warn when added fixtures go to a universe without a node |implemented |<<NEED-024,NEED-024>>, <<NEED-040,NEED-040>> |<<US-132,US-132>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/SetupScreen.svelte+` +
 `+client/src/screens/setup/AddressView.svelte+`
@@ -1584,7 +1616,7 @@
 `+client/src/screens/SetupScreen.svelte+` +
 `+client/src/screens/setup/PatchTree.svelte+` +
 `+server/src/engine.rs+`
-|<<FR-713,FR-713>> |Duplicate fixtures with Ctrl+D |implemented |<<NEED-040,NEED-040>> |– |– |`+client/tests/duplicate.test.ts+` |`+client/src/lib/setup.ts+` +
+|<<FR-713,FR-713>> |Duplicate fixtures with Ctrl+D |implemented |<<NEED-040,NEED-040>> |– |<<ADR-0184,ADR-0184>> |`+client/tests/duplicate.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-714,FR-714>> |Name group channels of raw channels after the fixture definition |implemented |<<NEED-018,NEED-018>> |– |– |`+client/tests/rawgroupnames.test.ts+` +
 `+client/tests/rawroutenames.test.ts+` +
@@ -1608,7 +1640,10 @@
 |<<FR-718,FR-718>> |Placements of a linked control share it |implemented |<<NEED-015,NEED-015>> |<<US-412,US-412>> |– |`+client/tests/linked.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/placements.ts+`
 |<<FR-719,FR-719>> |Delete a placement of a linked control |implemented |<<NEED-015,NEED-015>> |<<US-412,US-412>> |– |`+client/tests/linked.test.ts+` |`+client/src/lib/pages.ts+`
-|<<FR-720,FR-720>> |A linked control counts once |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-412,US-412>> |– |`+client/tests/linked.test.ts+` |`+client/src/lib/bycontrol.ts+` +
+|<<FR-720,FR-720>> |A linked control counts once |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-412,US-412>> |– |`+client/tests/effects-screen.test.ts+` +
+`+client/tests/flowbyfixture.test.ts+` +
+`+client/tests/linked.test.ts+` +
+`+client/tests/signalflow-connections.test.ts+` |`+client/src/lib/bycontrol.ts+` +
 `+client/src/lib/flowfixture.ts+` +
 `+client/src/lib/placements.ts+`
 |<<FR-721,FR-721>> |Fader behaviour Channel value |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-413,US-413>> |– |`+client/tests/channelvalue.test.ts+` +
@@ -1865,7 +1900,8 @@
 `+client/src/lib/displayvalues.ts+` +
 `+client/src/phone/PhoneLive.svelte+` +
 `+client/src/screens/LiveScreen.svelte+`
-|<<FR-911,FR-911>> |Fixture plan display |implemented |<<NEED-013,NEED-013>>, <<NEED-075,NEED-075>> |<<US-603,US-603>> |– |`+client/tests/displays.test.ts+` |`+client/src/components/DisplayControl.svelte+` +
+|<<FR-911,FR-911>> |Fixture plan display |implemented |<<NEED-013,NEED-013>>, <<NEED-075,NEED-075>> |<<US-603,US-603>> |– |`+client/tests/displays.test.ts+` +
+`+client/tests/setup-navigation.test.ts+` |`+client/src/components/DisplayControl.svelte+` +
 `+client/src/lib/displays.ts+` +
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-912,FR-912>> |Level meter display |implemented |<<NEED-075,NEED-075>> |<<US-604,US-604>> |<<ADR-0120,ADR-0120>> |`+client/tests/displays.test.ts+` +
@@ -2026,6 +2062,7 @@
 |<<FR-961,FR-961>> |Connect the inputs of an instance |implemented |<<NEED-015,NEED-015>>, <<NEED-070,NEED-070>> |<<US-625,US-625>> |– |`+client/tests/effects-editor.test.ts+` +
 `+client/tests/effects-screen.test.ts+` +
 `+server/tests/it/effects_targets.rs+` |`+client/src/effects/DefinitionEditor.svelte+` +
+`+client/src/lib/controlname.ts+` +
 `+client/src/lib/effects.ts+` +
 `+client/src/lib/effectscreen.ts+` +
 `+server/src/engine/effects.rs+`
@@ -2105,6 +2142,7 @@
 `+client/src/screens/EffectsScreen.svelte+`
 |<<FR-982,FR-982>> |Input table reads source, level, input |implemented |<<NEED-070,NEED-070>> |<<US-629,US-629>> |– |`+client/tests/effects-screen-render.test.ts+` +
 `+client/tests/effects-screen.test.ts+` |`+client/src/effects/InstanceRow.svelte+` +
+`+client/src/lib/controlname.ts+` +
 `+client/src/lib/effectscreen.ts+`
 |<<FR-983,FR-983>> |Live values only beside the inputs |implemented |<<NEED-070,NEED-070>> |<<US-629,US-629>> |– |`+client/tests/effects-screen-render.test.ts+` +
 `+client/tests/effects-screen.test.ts+` |`+client/src/effects/InstanceRow.svelte+`
@@ -2132,6 +2170,7 @@
 `+client/src/lib/effectscreen.ts+` +
 `+client/src/lib/livecard.ts+`
 |<<FR-990,FR-990>> |Show where a definition is used |implemented |<<NEED-070,NEED-070>> |<<US-503,US-503>>, <<US-631,US-631>> |– |`+client/tests/effects-editor.test.ts+` |`+client/src/effects/DefinitionEditor.svelte+` +
+`+client/src/lib/controlname.ts+` +
 `+client/src/lib/effects.ts+`
 |<<FR-991,FR-991>> |Show and stop the running instances |implemented |<<NEED-006,NEED-006>>, <<NEED-070,NEED-070>> |<<US-510,US-510>>, <<US-631,US-631>> |– |`+client/tests/effects-screen-render.test.ts+` +
 `+client/tests/effects-steps.test.ts+` +
@@ -2200,7 +2239,8 @@
 `+client/src/components/FlowSourceRows.svelte+` +
 `+client/src/lib/channelsview.ts+` +
 `+client/src/lib/flowfixture.ts+`
-|<<FR-1017,FR-1017>> |Signal flow of a fixture: choose the mix rule of a channel |implemented |<<NEED-044,NEED-044>>, <<NEED-078,NEED-078>> |<<US-635,US-635>> (obsolete), <<US-636,US-636>>, <<US-640,US-640>> |– |`+client/tests/flowbyfixture.test.ts+` |`+client/src/components/FlowChannelCard.svelte+` +
+|<<FR-1017,FR-1017>> |Signal flow of a fixture: choose the mix rule of a channel |implemented |<<NEED-044,NEED-044>>, <<NEED-078,NEED-078>> |<<US-635,US-635>> (obsolete), <<US-636,US-636>>, <<US-640,US-640>> |– |`+client/tests/flowbyfixture.test.ts+` +
+`+client/tests/phone-settings.test.ts+` |`+client/src/components/FlowChannelCard.svelte+` +
 `+client/src/lib/flowfixture.ts+` +
 `+client/src/screens/SettingsScreen.svelte+`
 |<<FR-1018,FR-1018>> |Fold a channel to the source that counts |implemented |<<NEED-044,NEED-044>> |<<US-637,US-637>> |– |`+client/tests/flowbyfixture.test.ts+` |`+client/src/components/FlowChannelCard.svelte+` +
@@ -2229,7 +2269,8 @@
 `+client/tests/rawroutenames.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
 `+client/src/lib/bycontrol.ts+` +
 `+client/src/lib/mixing.ts+`
-|<<FR-1027,FR-1027>> |Signal flow of controls: drives now or could drive, with the reason |implemented |<<NEED-044,NEED-044>> |<<US-638,US-638>> |<<ADR-0123,ADR-0123>> |`+client/tests/bycontrol.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
+|<<FR-1027,FR-1027>> |Signal flow of controls: drives now or could drive, with the reason |implemented |<<NEED-044,NEED-044>> |<<US-638,US-638>> |<<ADR-0123,ADR-0123>> |`+client/tests/bycontrol-view.test.ts+` +
+`+client/tests/bycontrol.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
 `+client/src/lib/bycontrol.ts+`
 |<<FR-1028,FR-1028>> |Signal flow of controls: open the sources of an output |implemented |<<NEED-044,NEED-044>> |<<US-638,US-638>> |– |`+client/tests/bycontrol-view.test.ts+` +
 `+client/tests/bycontrol.test.ts+` |`+client/src/SignalFlow.svelte+` +
@@ -2413,6 +2454,7 @@
 `+client/tests/viewbar-screens.test.ts+` +
 `+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+`
 |<<FR-1082,FR-1082>> |Sub-views as one segmented control |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/phone-touch.test.ts+` +
+`+client/tests/setup-navigation.test.ts+` +
 `+client/tests/viewbar-live.test.ts+` +
 `+client/tests/viewbar-screens.test.ts+` +
 `+client/tests/viewbar.test.ts+` |`+client/src/ControlPages.svelte+` +
@@ -2474,7 +2516,7 @@
 `+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/SetupScreen.svelte+`
 |<<FR-1092,FR-1092>> |Search the patch list in Setup |implemented |<<NEED-018,NEED-018>>, <<NEED-040,NEED-040>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PatchTree.svelte+`
-|<<FR-1093,FR-1093>> |Panels of Setup |implemented |<<NEED-002,NEED-002>>, <<NEED-040,NEED-040>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/SetupScreen.svelte+`
+|<<FR-1093,FR-1093>> |Panels of Setup |implemented |<<NEED-002,NEED-002>>, <<NEED-040,NEED-040>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>>, <<ADR-0184,ADR-0184>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/SetupScreen.svelte+`
 |<<FR-1094,FR-1094>> |View bar of Live |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/viewbar.ts+` +
 `+client/src/screens/LiveScreen.svelte+`
@@ -2737,8 +2779,11 @@
 `+server/src/engine/link_rows.rs+` +
 `+server/src/layouts.rs+`
 |<<FR-1232,FR-1232>> |A row that feeds an input of an effect |implemented |<<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-693,US-693>> |<<ADR-0136,ADR-0136>> |`+client/tests/linkpanel.test.ts+` +
+`+client/tests/linkrows-compact.test.ts+` +
 `+server/tests/it/link_feed.rs+` +
 `+server/tests/it/link_rows.rs+` |`+client/src/components/LinkRows.svelte+` +
+`+client/src/lib/controlname.ts+` +
+`+client/src/lib/effects.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/link_rows.rs+`
@@ -2856,7 +2901,9 @@
 |<<FR-1279,FR-1279>> |A muted source keeps its state |implemented |<<NEED-045,NEED-045>> |<<US-705,US-705>>, <<US-889,US-889>> |– |`+server/tests/it/source_mute.rs+` |`+server/src/engine/effects.rs+` +
 `+server/src/engine/source_mute.rs+`
 |<<FR-1280,FR-1280>> |Unmute a source |implemented |<<NEED-045,NEED-045>> |<<US-705,US-705>>, <<US-889,US-889>> |– |`+server/tests/it/source_mute.rs+` |`+server/src/engine/source_mute.rs+`
-|<<FR-1281,FR-1281>> |Mute in the Signal flow |implemented |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-705,US-705>>, <<US-889,US-889>> |– |`+client/tests/source-mute.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
+|<<FR-1281,FR-1281>> |Mute in the Signal flow |implemented |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-705,US-705>>, <<US-889,US-889>> |– |`+client/tests/bycontrol-view.test.ts+` +
+`+client/tests/flowbyfixture.test.ts+` +
+`+client/tests/source-mute.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
 `+client/src/components/FlowSourceRows.svelte+` +
 `+client/src/components/MuteButton.svelte+` +
 `+client/src/lib/flowfixture.ts+` +
@@ -2999,7 +3046,9 @@
 |<<FR-1414,FR-1414>> |A new show starts with the Standard palette |implemented |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-803,US-803>> |– |`+server/tests/it/standard_palette.rs+` |`+server/src/projects.rs+` +
 `+server/src/store.rs+`
 |<<FR-1415,FR-1415>> |Add the Standard palette to a show |obsolete |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |– |– |– |–
-|<<FR-1416,FR-1416>> |Master icon in the top bar of the master device |implemented |<<NEED-023,NEED-023>> |<<US-804,US-804>> |– |`+client/tests/state-slot.test.ts+` |`+client/src/App.svelte+` +
+|<<FR-1416,FR-1416>> |Master icon in the top bar of the master device |implemented |<<NEED-023,NEED-023>> |<<US-804,US-804>> |– |`+client/tests/phone-settings.test.ts+` +
+`+client/tests/settings-navigation.test.ts+` +
+`+client/tests/state-slot.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/components/MasterMark.svelte+` +
 `+client/src/screens/SettingsScreen.svelte+`
 |<<FR-1417,FR-1417>> |Master icon in the phone header |implemented |<<NEED-002,NEED-002>>, <<NEED-023,NEED-023>> |<<US-804,US-804>> |– |`+client/tests/state-slot.test.ts+` |`+client/src/App.svelte+` +
@@ -3151,7 +3200,8 @@
 |<<FR-1479,FR-1479>> |Help texts of Signal flow |implemented |<<NEED-002,NEED-002>>, <<NEED-044,NEED-044>> |<<US-830,US-830>> |– |`+client/tests/ui-terms.test.ts+` |`+client/src/lib/flowboard.ts+`
 |<<FR-1480,FR-1480>> |The Connections warning names the mix rule of the channel |implemented |<<NEED-048,NEED-048>>, <<NEED-078,NEED-078>> |<<US-830,US-830>> |– |`+client/tests/signalflow-connections.test.ts+` +
 `+client/tests/ui-terms.test.ts+` |`+client/src/lib/linking.ts+`
-|<<FR-1481,FR-1481>> |A universe without a node points to Universe settings |implemented |<<NEED-002,NEED-002>>, <<NEED-024,NEED-024>> |<<US-830,US-830>> |– |`+client/tests/ui-terms.test.ts+` |`+client/src/screens/SettingsScreen.svelte+` +
+|<<FR-1481,FR-1481>> |A universe without a node points to Universe settings |implemented |<<NEED-002,NEED-002>>, <<NEED-024,NEED-024>> |<<US-830,US-830>> |– |`+client/tests/phone-settings.test.ts+` +
+`+client/tests/ui-terms.test.ts+` |`+client/src/screens/SettingsScreen.svelte+` +
 `+client/src/screens/setup/AddressView.svelte+`
 |<<FR-1482,FR-1482>> |One colour per meaning |implemented |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |`+client/tests/colours.test.ts+` +
 `+client/tests/phone.test.ts+` |`+client/src/Masters.svelte+` +
@@ -3967,6 +4017,11 @@
 |<<Q-840,Q-840>> |Which user runs the server in the container? |answered |<<FR-1572,FR-1572>>, <<ADR-0180,ADR-0180>> |<<FR-1572,FR-1572>> |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-841,Q-841>> |Does the GitHub release wait for the container image? |answered |<<FR-1570,FR-1570>>, <<FR-1579,FR-1579>>, <<ADR-0180,ADR-0180>> |<<FR-1570,FR-1570>> |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-842,Q-842>> |Which other views show the DMX value under the percent? |open |<<Q-700,Q-700>> |– |–
+|<<Q-843,Q-843>> |Where should the group channel kind "own" become "manual"? |answered |<<FR-354,FR-354>> |<<ADR-0184,ADR-0184>> |drjost, 2026-12-29
+|<<Q-844,Q-844>> |What happens when the last fixture leaves a group? |answered |<<FR-318,FR-318>> |<<ADR-0184,ADR-0184>> |drjost, 2026-12-29
+|<<Q-845,Q-845>> |Which drop target comes first in the Setup patch list? |answered |<<FR-317,FR-317>> |<<ADR-0184,ADR-0184>> |drjost, 2026-12-29
+|<<Q-846,Q-846>> |What should Ctrl+D duplicate after row actions are added? |answered |<<FR-713,FR-713>> |<<ADR-0184,ADR-0184>> |drjost, 2026-12-29
+|<<Q-847,Q-847>> |Should removing the wide Setup add button also remove Add fixtures on phones? |answered |<<FR-1093,FR-1093>> |<<ADR-0184,ADR-0184>> |drjost, 2026-12-29
 |<<Q-853,Q-853>> |What does the group fader drive in a group with mixed fixture capabilities? |answered |<<FR-1584,FR-1584>>, <<FR-1605,FR-1605>> |<<ADR-0185,ADR-0185>>, <<ADR-0186,ADR-0186>> |drjost, 2026-12-30
 |<<Q-854,Q-854>> |Does a scene store group faders as levels of the faders? |answered |<<FR-1594,FR-1594>> |<<FR-1594,FR-1594>> |drjost, 2026-12-30
 |<<Q-855,Q-855>> |Does Release all also release the group faders? |answered |<<FR-1595,FR-1595>> |<<FR-1595,FR-1595>> |drjost, 2026-12-30
