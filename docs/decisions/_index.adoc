@@ -187,3 +187,5 @@ include::0160-amber-marks-attention-and-every-colour-meaning-has-one-css-variabl
 include::0170-numbered-path-changes-of-the-state-with-full-states-on-connect-on-request-and-every-10-s.adoc[leveloffset=+1]
 
 include::0180-distribution-as-a-multi-platform-container-image-on-ghcr-built-from-the-release-programs.adoc[leveloffset=+1]
+
+include::0184-setup-group-identity-and-selection.adoc[leveloffset=+1]
