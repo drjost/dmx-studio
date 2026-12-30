@@ -18,6 +18,7 @@ import { shownName, shownNameOf } from "./controlname";
 import { flowOutput, kindColour, SOURCE_COLOURS } from "./flowboard";
 import { fedInstances, groupChannelLabel } from "./mixing";
 import { rowLine, rowLines, sourceLines } from "./linkpanel";
+import { masterRows } from "./masters";
 import { kindInfo } from "./pages";
 
 export type CardKind = "control" | "scene" | "effect";
@@ -76,6 +77,8 @@ export interface Card {
   control?: Control;
   /** The link rows of that control in words (FR-1229). */
   rows?: string[];
+  /** The channels it is a master of, in words (FR-1601). */
+  masters?: string[];
   outputs: Output[];
 }
 
@@ -181,6 +184,7 @@ interface Member {
   colour: string;
   control?: Control;
   rows?: string[];
+  masters?: string[];
   /** The source of the card among those of the channel, if it is connected. */
   pick: (fixture: number, channel: FlowChannel, sources: FlowSource[]) => Pick | undefined;
 }
@@ -211,6 +215,12 @@ function pagesOf(show: State, name: string): string {
   return [...new Set(found)].join(", ");
 }
 
+// @req FR-1601
+function masterLines(show: State, of: Parameters<typeof masterRows>[1]) {
+  const lines = masterRows(show, of).map((r) => r.text);
+  return lines.length > 0 ? { masters: lines } : {};
+}
+
 // @req FR-846, FR-1045, FR-1026
 function controlMember(show: State, control: Control): Member {
   const remote = isChannelRemote(control);
@@ -233,6 +243,7 @@ function controlMember(show: State, control: Control): Member {
     colour: SOURCE_COLOURS.control,
     control,
     ...(control.rows?.length ? { rows: rowLines(show, control) } : {}),
+    ...masterLines(show, { control: control.name }),
     pick: (_, channel, sources) =>
       best(sources.filter((s) => own(channel, s))) ??
       best(sources.filter((s) => s.kind === "Effect" && fed.has(s.name))),
@@ -290,6 +301,7 @@ function effectMember(show: State, name: string): Member {
     name,
     where: on ? `effect · on ${on}` : "effect",
     colour: SOURCE_COLOURS.effect,
+    ...masterLines(show, { instance: name }),
     pick: (_, __, sources) => best(sources.filter((s) => s.kind === "Effect" && s.name === name)),
   };
 }
@@ -404,8 +416,8 @@ export function controlCards(show: State, flows: FixtureFlow[]): Card[] {
       const picked = pick(flow.fixture, channel, sources);
       return picked ? [output(show, flow, channel, sources, picked, member.control)] : [];
     });
-    // A control with rows is listed with them, also where it reaches nothing.
-    return outputs.length > 0 || member.rows ? [{ ...member, outputs }] : [];
+    // A control with rows or a master is listed, also where it reaches nothing.
+    return outputs.length > 0 || member.rows || member.masters ? [{ ...member, outputs }] : [];
   });
 }
 

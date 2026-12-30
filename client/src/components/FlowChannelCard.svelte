@@ -3,6 +3,7 @@
   // sources, the mix rule, processing, masters and the DMX output (FR-1016
   // to FR-1018, FR-1020).
   import FlowMark from "./FlowMark.svelte";
+  import FlowMasters from "./FlowMasters.svelte";
   import FlowSourceRows from "./FlowSourceRows.svelte";
   import { flowChain, flowMasters, flowOutput } from "../lib/flowboard";
   import {
@@ -16,6 +17,7 @@
     sourceRows,
     type ChannelHit,
   } from "../lib/flowfixture";
+  import { takesMasters } from "../lib/masters";
   import { groupChannelLabel } from "../lib/mixing";
   import type { ChannelRule } from "../protocol/ChannelRule";
   import type { ClientMessage } from "../protocol/ClientMessage";
@@ -38,6 +40,7 @@
     needle = "",
     hit,
     ondefaults,
+    onaddmaster,
   }: {
     show: State;
     send: (message: ClientMessage) => void;
@@ -54,6 +57,8 @@
     needle?: string;
     hit: ChannelHit | undefined;
     ondefaults: () => void;
+    /** Opens the chooser of a master for this channel. */
+    onaddmaster: () => void;
   } = $props();
 
   const name = $derived(channelTitle(show, fixture.id, channel.attribute));
@@ -63,7 +68,11 @@
   const open = $derived(!folded || (hit?.source ?? false));
   const out = $derived(flowOutput(channel));
   const chain = $derived(flowChain(channel, false, (g, n) => groupChannelLabel(show, g, n)));
-  const masters = $derived(flowMasters(channel));
+  // Connected inputs have rows of their own; the rest are chips.
+  const masters = $derived(
+    flowMasters({ ...channel, masters: channel.masters.filter((m) => m.kind !== "Input") }),
+  );
+  const connected = $derived(channel.masters.some((m) => m.kind === "Input"));
 
   // @req FR-1043
   function moveSource(from: number, to: number) {
@@ -190,11 +199,25 @@
     {/each}
   </div>
   <div class="chain">
+    <FlowMasters {show} {channel} {send} attribute={channel.attribute} />
     {#each masters as m (m.name)}
       <span class="chip" style:background={m.bg} style:color={m.fg}>{m.name}</span>
     {:else}
-      <span class="meta">none</span>
+      {#if !connected && !takesMasters(channel.attribute)}
+        <span class="meta">none</span>
+      {/if}
     {/each}
+    <!-- @req FR-1598 -->
+    {#if takesMasters(channel.attribute)}
+      <button
+        type="button"
+        class="addmaster"
+        aria-label={`Add a master to ${label}`}
+        onclick={onaddmaster}
+      >
+        + Add
+      </button>
+    {/if}
   </div>
 
   <!-- @req FR-377, NFR-044 -->
@@ -258,7 +281,8 @@
   .step:disabled {
     opacity: var(--dim-disabled);
   }
-  .sources {
+  .sources,
+  .out {
     min-width: 0;
   }
   .summary {
@@ -319,6 +343,22 @@
     flex-wrap: wrap;
     gap: 4px;
     min-width: 0;
+  }
+  .addmaster {
+    width: 100%;
+    min-height: 30px;
+    border: 1px dashed var(--control-line);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--accent-text);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  /* @req NFR-057 */
+  @media (pointer: coarse) {
+    .addmaster {
+      min-height: var(--touch);
+    }
   }
   .dash {
     padding: 3px 7px;

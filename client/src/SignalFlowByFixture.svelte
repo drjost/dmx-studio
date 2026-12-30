@@ -6,6 +6,7 @@
   import FlowChannelCard from "./components/FlowChannelCard.svelte";
   import FlowMark from "./components/FlowMark.svelte";
   import FlowHelp from "./components/FlowHelp.svelte";
+  import MasterChooser from "./components/MasterChooser.svelte";
   import FlowPhoneChannel from "./components/FlowPhoneChannel.svelte";
   import ViewBar, { type PanelToggle, type ViewTabs } from "./components/ViewBar.svelte";
   import { keepSearch, searchText } from "./lib/viewbar";
@@ -130,6 +131,13 @@
     );
     if (message) send(message);
   }
+
+  // @req US-894, FR-1596: the channel a master is being chosen for.
+  let adding: { fixture: number; attribute: Attribute } | null = $state(null);
+  const addingTo = $derived(show.fixtures.find((f) => f.id === adding?.fixture));
+  const reported = $derived(
+    (flows ?? []).flatMap((f) => f.channels.map((channel) => ({ fixture: f.fixture, channel }))),
+  );
 
   let dragged: { fixture: number; attribute: Attribute } | null = null;
 
@@ -302,6 +310,7 @@
                   ondraghandle={() => (dragged = { fixture: f.id, attribute: c.attribute })}
                   ondropcard={() => dropOn(f, place)}
                   ondefaults={() => open("Settings", "Mix")}
+                  onaddmaster={() => (adding = { fixture: f.id, attribute: c.attribute })}
                 />
               {/if}
             {/if}
@@ -322,6 +331,18 @@
   </div>
   {@render aside?.()}
 </div>
+
+{#if adding && addingTo && !phone}
+  <MasterChooser
+    {show}
+    {send}
+    fixture={addingTo}
+    attribute={adding.attribute}
+    name={channelTitle(show, adding.fixture, adding.attribute)}
+    channels={reported}
+    onclose={() => (adding = null)}
+  />
+{/if}
 
 <style>
   .under {
@@ -344,7 +365,7 @@
     flex: 1;
   }
   .cards {
-    --flow-columns: 30px minmax(280px, 1fr) 170px 110px 80px 150px;
+    --flow-columns: 26px minmax(0, 1fr) 170px 100px 190px 152px;
     flex: 1;
     min-width: 0;
     min-height: 0;

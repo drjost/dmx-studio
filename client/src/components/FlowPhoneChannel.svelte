@@ -3,6 +3,7 @@
   // the number of further rows; a tap opens the rows, which mute their source (FR-1031,
   // FR-1281).
   import FlowMark from "./FlowMark.svelte";
+  import FlowMasters from "./FlowMasters.svelte";
   import FlowSourceRows from "./FlowSourceRows.svelte";
   import { channelSummary, mixRule, sourceRows } from "../lib/flowfixture";
   import type { ClientMessage } from "../protocol/ClientMessage";
@@ -52,6 +53,8 @@
       {sum.further > 0 ? `+${sum.further} more` : "show"}
     </button>
   </div>
+  <!-- @req US-895: the masters, read-only. -->
+  <FlowMasters {show} {channel} attribute={channel.attribute} />
   {#if open}
     <FlowSourceRows rows={sourceRows(show, channel)} {needle} {send} />
   {/if}

@@ -915,6 +915,7 @@
   }
   .dmxsub {
     font-size: 11px;
+    text-align: center;
     color: var(--b-muted);
   }
   .alone {

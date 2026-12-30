@@ -320,6 +320,15 @@
             </ul>
           {/if}
 
+          <!-- @req FR-1601 -->
+          {#if card.masters}
+            <ul class="linkrows" aria-label={`Masters of ${card.name}`}>
+              {#each card.masters as line, i (i)}
+                <li>{line}</li>
+              {/each}
+            </ul>
+          {/if}
+
           {#if !open}
             <div class="summary">{summary(card)}</div>
           {:else}

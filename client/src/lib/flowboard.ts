@@ -228,7 +228,7 @@ export function flowMasters(channel: FlowChannel): MasterChip[] {
         case "Input":
           return {
             name: `${m.name} ${percentText(m.percent)}`,
-            ...(m.off === null && m.percent < 100 ? AMBER_CHIP : GREY_CHIP),
+            ...(!m.off && m.percent < 100 ? AMBER_CHIP : GREY_CHIP),
           };
         case "Muted":
           return { name: "Muted", ...AMBER_CHIP };

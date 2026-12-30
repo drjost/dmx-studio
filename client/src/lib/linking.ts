@@ -33,6 +33,7 @@ import { targetsOf } from "./pages";
 import { pageNames } from "./placements";
 import { linkKey } from "./targetpicker";
 import { rowLines } from "./linkpanel";
+import { masterRows } from "./masters";
 import { drivenByRows, hasOutputRows, isOutputControl, rowTargets, sameTarget } from "./rows";
 
 /** Range, invert, curve and fan of a control, with their defaults (FR-416 to FR-419). */
@@ -666,7 +667,11 @@ export function matrixRows(layout: Layout, show: State, page: number | "all"): M
         reaches: reaches(control, show, []),
         instances: instances.filter((i) => own.has(i.name)),
         // @req FR-1229
-        lines: rowLines(show, control),
+        // @req FR-1601: and the channels it is a master of.
+        lines: [
+          ...rowLines(show, control),
+          ...masterRows(show, { control: control.name }).map((r) => r.text),
+        ],
       });
     });
   });
