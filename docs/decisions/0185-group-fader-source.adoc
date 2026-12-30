@@ -35,7 +35,7 @@ FR-1591; FR-1530 by FR-1592.
 
 A master input always counts with its current value, also when it was never
 moved, and with 100% where it has none (a released group fader, an effect that
-is not running). "Not sending" as for sources would need a rule here too.
+is not running, a muted input). "Not sending" as for sources would need a rule here too.
 
 === Consequences
 

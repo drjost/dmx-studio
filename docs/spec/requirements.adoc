@@ -15256,8 +15256,8 @@ output rows or a Colour group channel among its targets, a colour grid with
 targets, and every Live control that feeds an effect input, and treat no
 other Live control as a source.
 
-A connection as a master does not make a control a source, and mute does not
-change what it does as a master (FR-1602).
+A fader or knob connected as a master shows an active "M" too; while it is
+muted it does not dim (FR-1602).
 
 Not sources for now, so with a greyed "M" and the hint "Mute is not available
 for this control yet": positions, the gobo wheel, a crossfader that feeds
@@ -15461,13 +15461,14 @@ has no value.
 
 A fader or knob always has a value, the position it shows, so one that stands
 at 0% makes the channel dark even if it was never moved. A released group
-fader and an output of an effect that is not running have no value and so do
-not dim.
-Mute (FR-1590) takes an input out as a source, not as a master. There is no
+fader, an output of an effect that is not running and a muted input have no
+value and so do not dim.
+Mute switches an input off where it comes from, so it counts neither as a
+source (FR-1590) nor as a master. There is no
 mix rule and no "not sending" for masters; the operator sees the value of each
 input before and after connecting it.
 
-Source:: drjost, 2026-12-30 (chat: "inputs are treated as always sending. the user has to take care that the result is desired"; later the same day: the current value counts, 100% where there is none, also for effects not running; anything else needs a mix rule here too)
+Source:: drjost, 2026-12-30 (chat: "inputs are treated as always sending. the user has to take care that the result is desired"; later the same day: the current value counts, 100% where there is none, also for effects not running and muted inputs; anything else needs a mix rule here too)
 
 [#FR-1603]
 === FR-1603: Master connections follow their ends
@@ -15561,3 +15562,37 @@ fixture with a virtual Intensity, the system shall show it first, marked
 channel it scales.
 
 Source:: drjost, 2026-12-30 (chat: Intensity for fixtures without it, as a second step; ADR-0186).
+
+== Small changes of Setup and solo (review 2026-12-30)
+
+[#FR-1609]
+=== FR-1609: A soloed group without fixtures has no effect
+Status:: draft
+Process:: minimal
+Traces to:: <<NEED-045>>, <<NEED-018>>
+Priority:: should
+
+While at least one fixture is soloed, itself or by a soloed group, the system
+shall output zero intensity, or zero on the colour channels of a fixture
+without an intensity channel, on every fixture that is not soloed.
+
+A soloed group without fixtures has no effect on the output. Today it leaves
+every light dark.
+
+Replaces:: FR-367 (when implemented)
+
+Source:: drjost, 2026-12-30 (found in the review of the empty group fix)
+
+[#FR-1610]
+=== FR-1610: Fixtures dropped on New group stay selected
+Status:: draft
+Process:: minimal
+Traces to:: <<NEED-018>>
+Priority:: should
+
+When the operator drops fixture rows on "New group", the system shall leave
+the moved fixtures selected.
+
+As FR-317 does for the other groups and "No group".
+
+Source:: drjost, 2026-12-30

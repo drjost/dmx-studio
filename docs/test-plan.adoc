@@ -894,6 +894,6 @@ add a Live fader at 50% under MASTERS for the whole group, and lower the grand
 master to 50%. Mute that fader, then unmute it. Look at Link at 340 CSS pixels.
 Expected:: 80%, 90%, 80% and no row after the release. Add up gives 50%, 20%
 while Fill is muted, then 50%. The master gives 40%, with the grand master
-20%. Muted, the fader still dims: 20%. Signal flow lists the masters under MASTERS
+20%. Muted, the fader does not dim: 40%. Signal flow lists the masters under MASTERS
 and never as a source. No row in Link wraps or is cut.
 Result:: Not run. Draft requirements await approval.

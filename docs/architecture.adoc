@@ -294,8 +294,8 @@ group and group channel (<<FR-1594>>); Release all clears it (<<FR-1595>>).
 * A master is a connection, not an object: input, channel attribute, and a
 group or fixture (<<FR-1596>>, <<FR-1599>>, <<FR-1603>>). It is kept beside the
 link rows with the mode "multiply". Its input always
-counts with its current value, 100% where it has none; mute and "not sending"
-exist only for sources (<<FR-1602>>, <<FR-1590>>, <<FR-1591>>).
+counts with its current value, 100% where it has none, so also while it is muted; "not sending"
+exists only for sources (<<FR-1602>>, <<FR-1590>>, <<FR-1591>>).
 * The masters step multiplies the mixed value by the inputs connected to that
 channel, in place of the group multiplier, then by the grand master
 (<<FR-1597>>, <<FR-1586>>). Which inputs act on which channel is worked out when
