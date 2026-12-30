@@ -73,8 +73,10 @@
     storeTab("Setup", view);
   }
   // @req FR-911: a plan display links to the Stage plan view.
+  // Derived: ctx is new on every update, the link must apply only once (FR-1082).
+  const section = $derived(ctx.section);
   $effect(() => {
-    const wanted = VIEWS.find((v) => v === ctx.section);
+    const wanted = VIEWS.find((v) => v === section);
     if (wanted) view = wanted;
   });
 
