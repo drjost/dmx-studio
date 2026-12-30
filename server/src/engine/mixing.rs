@@ -77,6 +77,26 @@ impl Processing {
         ((1.0 - s) * x + s * f) * 100.0
     }
 
+    /// The level that `shape` turns into `output`, or into the nearest value
+    /// it can give.
+    // @req FR-1594, FR-362, FR-363
+    pub(super) fn unshape(&self, output: f32) -> f32 {
+        let (mut low, mut high) = (0.0, self.limit.clamp(0.0, 100.0));
+        if self.shape(high) <= output {
+            return high;
+        }
+        // Every curve rises, so halving finds the level.
+        for _ in 0..24 {
+            let middle = (low + high) / 2.0;
+            if self.shape(middle) < output {
+                low = middle;
+            } else {
+                high = middle;
+            }
+        }
+        high
+    }
+
     fn check(&self) -> Result<(), EngineError> {
         let percent = |v: f32| (0.0..=100.0).contains(&v);
         if !percent(self.limit) || !percent(self.strength) {
@@ -109,6 +129,15 @@ impl ChannelRoute {
     pub(super) fn pass(&self, level: f32) -> f32 {
         let scaled = level * self.scale.clamp(0.0, 100.0) / 100.0;
         if self.invert { 100.0 - scaled } else { scaled }
+    }
+
+    /// The level that `pass` turns into `level`, or the nearest one; `None`
+    /// where the route passes nothing on.
+    // @req FR-1594, FR-358, FR-359
+    pub(super) fn unpass(&self, level: f32) -> Option<f32> {
+        let scale = self.scale.clamp(0.0, 100.0);
+        let scaled = if self.invert { 100.0 - level } else { level };
+        (scale > 0.0).then(|| (scaled * 100.0 / scale).clamp(0.0, 100.0))
     }
 }
 
@@ -433,6 +462,10 @@ pub struct ChannelSource {
     pub name: String,
     /// The group whose group fader gives the value (FR-1584).
     pub group: Option<String>,
+    /// The group channel of that group fader.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub channel: Option<String>,
 }
 
 /// A value sent to a group channel, by its group fader or by a control, with
@@ -451,15 +484,20 @@ pub(super) struct GroupSend {
     pub(super) from: f32,
     pub(super) start: Instant,
     /// A recalled scene fades this send in place, without a frame lookup.
-    pub(super) fade: Option<super::scenes::Glide>,
+    pub(super) fade: Option<super::scenes::GroupFade>,
+    /// The order of the look values recalled with this group fader: they
+    /// count as changed after it (FR-1594).
+    pub(super) look: Option<u64>,
 }
 
-/// Which values the mix uses: those of the frame at a time, or the values
-/// set, without fades and glides.
+/// Which values the mix uses: those of the frame at a time, the values set,
+/// without fades and glides, or those without the group faders, which own no
+/// channel of a look (FR-1594).
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Mode {
     Frame,
     Programmed,
+    Look,
 }
 
 /// A group channel that a value passes.
@@ -1287,6 +1325,7 @@ impl Engine {
         processing.check()?;
         let state = self.channel_state(group, channel)?;
         self.stored_channel(group, &state).processing = processing;
+        self.process_group_fade(group, channel, processing);
         Ok(())
     }
 
@@ -1398,6 +1437,7 @@ impl Engine {
                 send.level = level;
                 send.order = order;
                 send.fade = None;
+                send.look = None;
             }
             None => self.sends.push(GroupSend {
                 source: source.to_string(),
@@ -1409,6 +1449,7 @@ impl Engine {
                 from: 0.0,
                 start: now,
                 fade: None,
+                look: None,
             }),
         }
         Ok(())
@@ -1456,7 +1497,7 @@ impl Engine {
             .find(|&a| attribute_name(a) == channel)
     }
 
-    fn processing_of(&self, group: &str, channel: &str) -> Processing {
+    pub(super) fn processing_of(&self, group: &str, channel: &str) -> Processing {
         self.groups
             .iter()
             .find(|g| g.name == group)
@@ -1742,12 +1783,15 @@ impl Engine {
         }
         // @req FR-360, FR-365
         for send in &self.sends {
+            if send.fader && mode == Mode::Look {
+                continue;
+            }
             let channels = routing.get(send.group.as_str());
             let channel = channels.and_then(|c| c.iter().find(|c| c.name == send.channel));
             let processing = channel.map(|c| c.processing).unwrap_or_default();
             let level = match mode {
                 Mode::Frame => glide(send, processing, now),
-                Mode::Programmed => processing.shape(send.level),
+                Mode::Programmed | Mode::Look => processing.shape(send.level),
             };
             let routes: Cow<'_, [ChannelRoute]> = match channel {
                 Some(channel) => Cow::Borrowed(&channel.routes),
@@ -1763,8 +1807,16 @@ impl Engine {
                 let Some(attribute) = route.attribute else {
                     continue;
                 };
+                let key = (route.fixture, attribute);
+                // @req FR-1594
+                let order = match send.look {
+                    Some(look) if self.values.get(&key).is_some_and(|v| v.order == look) => {
+                        send.order.min(look.saturating_sub(1))
+                    }
+                    _ => send.order,
+                };
                 add(
-                    (route.fixture, attribute),
+                    key,
                     Contribution {
                         kind: if send.fader {
                             SourceKind::GroupFader
@@ -1775,7 +1827,7 @@ impl Engine {
                         via: Some(via),
                         sent: send.level,
                         level: route.pass(level),
-                        order: send.order,
+                        order,
                         weight: 1.0,
                         after: false,
                         muted: mute,
@@ -1818,7 +1870,7 @@ impl Engine {
             if let Some(value) = self.values.get(&key) {
                 let level = match mode {
                     Mode::Frame => self.current(key, now),
-                    Mode::Programmed => value.level.0,
+                    Mode::Programmed | Mode::Look => value.level.0,
                 };
                 let origin = self.origins.get(&key);
                 mix.sources.push(Contribution {
@@ -1907,13 +1959,18 @@ impl Engine {
 
     /// The levels set on every fixture, without fades and effects.
     pub fn programmed_levels(&self) -> BTreeMap<FixtureId, BTreeMap<Attribute, f32>> {
+        self.levels_set(Mode::Programmed)
+    }
+
+    /// The values set for the channels of every fixture, as `mode` mixes them.
+    pub(super) fn levels_set(&self, mode: Mode) -> BTreeMap<FixtureId, BTreeMap<Attribute, f32>> {
         let now = Instant::now();
-        let mut tables = self.prepare(Mode::Programmed, now);
+        let mut tables = self.prepare(mode, now);
         self.fixtures
             .iter()
             .map(|f| {
                 let levels = self
-                    .mix_sources(f, &mut tables.table, Mode::Programmed, now)
+                    .mix_sources(f, &mut tables.table, mode, now)
                     .into_iter()
                     .filter_map(|c| c.level.map(|l| (c.attribute, l.0)))
                     .collect();
@@ -1986,6 +2043,7 @@ impl Engine {
                 let Some(winner) = mix.winner.map(|w| &mix.sources[w]) else {
                     continue;
                 };
+                let via = winner.via.filter(|_| winner.kind == SourceKind::GroupFader);
                 for (offset, _) in fixture
                     .channels
                     .iter()
@@ -1997,11 +2055,8 @@ impl Engine {
                         address,
                         kind: winner.kind,
                         name: winner.name.to_string(),
-                        group: if winner.kind == SourceKind::GroupFader {
-                            winner.via.map(|v| v.group.to_string())
-                        } else {
-                            None
-                        },
+                        group: via.map(|v| v.group.to_string()),
+                        channel: via.map(|v| v.channel.to_string()),
                     });
                 }
             }
@@ -2027,6 +2082,7 @@ impl Engine {
                         kind: SourceKind::Control,
                         name: name.to_string(),
                         group: None,
+                        channel: None,
                     },
                 );
             }
@@ -2041,6 +2097,7 @@ impl Engine {
                         kind: SourceKind::ByHand,
                         name: String::new(),
                         group: None,
+                        channel: None,
                     },
                 );
             }
@@ -2339,7 +2396,7 @@ impl Engine {
 /// The output of a send at `now`: its processed value, gliding from the
 /// output at its last change over the smoothing time (FR-364).
 // @req FR-364
-fn glide(send: &GroupSend, processing: Processing, now: Instant) -> f32 {
+pub(super) fn glide(send: &GroupSend, processing: Processing, now: Instant) -> f32 {
     let target = processing.shape(send.level);
     let time = Duration::from_millis(u64::from(processing.smooth_ms));
     let elapsed = now.saturating_duration_since(send.start);

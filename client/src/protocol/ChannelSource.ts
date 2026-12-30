@@ -12,4 +12,8 @@ address: number, kind: SourceKind, name: string,
 /**
  * The group whose group fader gives the value (FR-1584).
  */
-group: string | null, };
+group: string | null, 
+/**
+ * The group channel of that group fader.
+ */
+channel?: string, };

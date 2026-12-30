@@ -875,8 +875,8 @@ struct Crossfader {
     controls: BTreeMap<String, f32>,
     /// Their outputs then (FR-1521).
     outputs: BTreeMap<String, BTreeMap<RowOutput, f32>>,
-    /// The positions of its group faders then, in its order (FR-1594).
-    group_faders: Vec<f32>,
+    /// The positions of its group faders then (FR-1594).
+    group_faders: BTreeMap<scenes::FaderKey, f32>,
 }
 
 /// The attribute types that a scene can time on their own (FR-110).
@@ -3820,7 +3820,7 @@ impl Engine {
         // @req FR-1145
         self.crossfade_controls(&scene, &fader.controls, share, now);
         // @req FR-1594
-        self.crossfade_group_faders(&scene, &fader.group_faders, share, now);
+        self.crossfade_group_faders(&scene, &fader.group_faders, share, order, now);
         // @req FR-1521
         self.crossfade_outputs(&scene, &fader.outputs, share);
         Ok(())
@@ -6137,5 +6137,128 @@ mod tests {
         let start = Instant::now();
         let stalled = start + Duration::from_secs(1);
         assert_eq!(next_frame_at(start, stalled, FRAME_PERIOD), stalled);
+    }
+
+    /// Group "All" with one RGB fixture, at 1.
+    fn group_of_one() -> (Engine, FixtureId) {
+        let mut engine = Engine::new();
+        let (kind, mode) = engine
+            .fixture_types()
+            .iter()
+            .flat_map(|t| t.modes.iter().map(move |m| (t.clone(), m.name.clone())))
+            .find(|(t, name)| {
+                let mode = t.modes.iter().find(|m| &m.name == name).unwrap();
+                mode.channels.contains(&Attribute::Red)
+            })
+            .expect("a type with red");
+        let id = engine.add_fixture("Par", &kind, &mode, 1, 1).unwrap();
+        engine.save_group("All", &[id]).unwrap();
+        (engine, id)
+    }
+
+    fn red_at(engine: &Engine, id: FixtureId, now: Instant) -> f32 {
+        let mixed = engine.mixed(id, now);
+        let red = mixed.iter().find(|m| m.attribute == Attribute::Red);
+        red.expect("a red channel").value()
+    }
+
+    fn move_red(engine: &mut Engine, level: f32, now: Instant) {
+        engine
+            .set_group_channel_by_hand("All", "Red", Percent(level), now)
+            .unwrap();
+    }
+
+    // @req FR-1594, FR-1122
+    #[test]
+    fn a_look_value_wins_over_the_group_fader_of_its_scene_while_that_fades() {
+        let (mut engine, id) = group_of_one();
+        let start = Instant::now();
+        engine.set_by_hand(&[id], Attribute::Red, Percent(10.0));
+        move_red(&mut engine, 100.0, start);
+        engine.save_scene_as_new(start).unwrap();
+        engine
+            .set_scene_fade("Scene 1", Duration::from_secs(2))
+            .unwrap();
+        move_red(&mut engine, 0.0, start);
+
+        engine.recall_scene("Scene 1", start).unwrap();
+
+        for ms in (0..=3000).step_by(500) {
+            let now = start + Duration::from_millis(ms);
+            engine.tick(now);
+            let red = red_at(&engine, id, now);
+            assert!((red - 10.0).abs() < 0.5, "{red} after {ms} ms");
+        }
+        move_red(&mut engine, 60.0, start);
+        let red = red_at(&engine, id, start + Duration::from_secs(4));
+        assert!((red - 60.0).abs() < 0.5, "moved later: {red}");
+    }
+
+    // @req FR-1594, FR-362
+    #[test]
+    fn a_limit_set_while_a_group_fader_fades_holds_at_once() {
+        let (mut engine, id) = group_of_one();
+        let start = Instant::now();
+        move_red(&mut engine, 100.0, start);
+        engine.save_scene_as_new(start).unwrap();
+        engine
+            .set_scene_fade("Scene 1", Duration::from_secs(2))
+            .unwrap();
+        move_red(&mut engine, 0.0, start);
+        engine.recall_scene("Scene 1", start).unwrap();
+        let limit = Processing {
+            limit: 50.0,
+            smooth_ms: 500,
+            ..Processing::default()
+        };
+
+        engine.set_processing("All", "Red", limit).unwrap();
+
+        for ms in (0..=4000).step_by(25) {
+            let now = start + Duration::from_millis(ms);
+            engine.tick(now);
+            let red = red_at(&engine, id, now);
+            assert!(red <= 50.1, "{red} after {ms} ms");
+        }
+    }
+
+    // @req FR-1594, FR-364
+    #[test]
+    fn a_released_group_fader_on_a_smoothed_channel_does_not_start_at_zero() {
+        let (mut engine, id) = group_of_one();
+        let start = Instant::now();
+        let smooth = Processing {
+            smooth_ms: 500,
+            ..Processing::default()
+        };
+        engine.set_processing("All", "Red", smooth).unwrap();
+        move_red(&mut engine, 90.0, start);
+        engine.save_scene_as_new(start).unwrap();
+        engine.release_group_channel("All", "Red").unwrap();
+        engine.set(&[id], Attribute::Red, Percent(70.0));
+        let recall = start + Duration::from_secs(5);
+
+        engine.recall_scene("Scene 1", recall).unwrap();
+        engine.tick(recall);
+
+        let red = red_at(&engine, id, recall);
+        assert!((red - 70.0).abs() < 0.5, "{red}");
+    }
+
+    // @req FR-1594, FR-1145
+    #[test]
+    fn a_crossfader_keeps_the_start_of_a_group_fader_whose_group_is_renamed() {
+        let (mut engine, _) = group_of_one();
+        let now = Instant::now();
+        move_red(&mut engine, 100.0, now);
+        engine.save_scene_as_new(now).unwrap();
+        move_red(&mut engine, 80.0, now);
+        engine.set_next_scene(1, Some("Scene 1"), now).unwrap();
+
+        engine.rename_group("All", "Front").unwrap();
+        engine.move_crossfader(1, Percent(50.0), now).unwrap();
+
+        let level = engine.group_channels_by_hand()[0].level;
+        assert!((level - 90.0).abs() < 0.5, "{level}");
     }
 }
