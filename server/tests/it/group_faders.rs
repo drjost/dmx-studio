@@ -1,0 +1,508 @@
+// The fader of a group channel is a source like a Live fader (US-884), can be
+// released and is a part of a scene (US-893; ADR-0185).
+//
+// The row of a group fader is found by its group and group channel; its name
+// and kind are left to the implementation.
+
+use crate::common;
+
+use std::time::{Duration, Instant};
+
+use common::fixture_type;
+use dmx_studio::engine::{
+    Attribute, ChannelRule, Engine, FixtureId, FlowChannel, FlowQuery, FlowSource, Percent,
+    Quantise, RowKey, RowKind, RowState, SourceKind,
+};
+use dmx_studio::layouts::Layout;
+use dmx_studio::projects::{self, Project};
+use serde_json::json;
+
+const INTENSITY: Attribute = Attribute::Intensity;
+const RED: Attribute = Attribute::Red;
+const SEC: Duration = Duration::from_secs(1);
+
+/// The Live fader "Live" of the tests.
+const LIVE: &str = "Live";
+
+/// Three pars "PAR 1" to "PAR 3" with intensity and red at 1, 3 and 5; the
+/// first two are the group "Front". An RGB batten without intensity at 7 is in
+/// no group.
+fn rig() -> (Engine, Vec<FixtureId>) {
+    let mut engine = Engine::new();
+    engine
+        .open_project(
+            &Project {
+                name: "Show".into(),
+                ..Project::default()
+            },
+            Instant::now(),
+            Duration::ZERO,
+        )
+        .unwrap();
+    let par = fixture_type("Par", &[INTENSITY, RED]);
+    let batten = fixture_type("Batten", &[RED, Attribute::Green, Attribute::Blue]);
+    let mut ids: Vec<FixtureId> = (0..3u16)
+        .map(|i| {
+            engine
+                .add_fixture(&format!("PAR {}", i + 1), &par, "Standard", 1, 1 + i * 2)
+                .unwrap()
+        })
+        .collect();
+    ids.push(
+        engine
+            .add_fixture("Batten", &batten, "Standard", 1, 7)
+            .unwrap(),
+    );
+    engine.save_group("Front", &ids[..2]).unwrap();
+    engine.set_quantise(Quantise::None);
+    (engine, ids)
+}
+
+/// A scene "Look" with the pars of "Front" at `level` percent intensity.
+fn scene_at(engine: &mut Engine, ids: &[FixtureId], level: f32) {
+    engine.set(&ids[..2], INTENSITY, Percent(level));
+    engine
+        .save_scene("Look", &ids[..2], Duration::ZERO)
+        .unwrap();
+    engine.recall_scene("Look", Instant::now()).unwrap();
+}
+
+/// Links the Live fader to the group channel `channel` of "Front".
+fn live_fader_on(engine: &mut Engine, channel: &str) {
+    let layout: Layout = serde_json::from_value(json!({
+        "name": "Desk", "columns": 8, "rows": 6,
+        "pages": [{"name": "Main", "controls": [{
+            "name": LIVE, "kind": "Fader", "x": 1, "y": 1, "w": 1, "h": 1,
+            "targets": [{"type": "GroupChannel", "group": "Front", "channel": channel}],
+        }]}],
+    }))
+    .unwrap();
+    engine.set_layout(layout).unwrap();
+}
+
+fn live(engine: &mut Engine, channel: &str, level: f32) {
+    engine
+        .send_group_channel(LIVE, "Front", channel, Percent(level), Instant::now())
+        .unwrap();
+}
+
+/// Moves the fader of a group channel.
+fn group_fader(engine: &mut Engine, group: &str, channel: &str, level: f32) {
+    engine
+        .set_group_channel_by_hand(group, channel, Percent(level), Instant::now())
+        .unwrap();
+}
+
+/// The level of the fader of a group channel; none while it is not sending.
+fn level_of(engine: &Engine, group: &str, channel: &str) -> Option<f32> {
+    engine
+        .group_channels_by_hand()
+        .iter()
+        .find(|h| h.group == group && h.channel == channel)
+        .map(|h| h.level)
+}
+
+fn output(engine: &Engine, address: usize) -> u8 {
+    engine.frame_at(Instant::now()).universe(1)[address - 1]
+}
+
+fn dmx(level: f32) -> u8 {
+    Percent(level).to_dmx()
+}
+
+fn assert_near(actual: u8, level: f32, what: &str) {
+    assert!(
+        actual.abs_diff(dmx(level)) <= 1,
+        "{what}: {actual}, expected {}",
+        dmx(level)
+    );
+}
+
+fn channel(engine: &Engine, id: FixtureId, attribute: Attribute) -> FlowChannel {
+    let report = engine.flow(&FlowQuery::Fixtures { fixtures: vec![id] }, Instant::now());
+    report.fixtures[0]
+        .channels
+        .iter()
+        .find(|c| c.attribute == attribute)
+        .expect("the channel")
+        .clone()
+}
+
+/// The source that the fader of the group channel `via` of `group` is.
+fn fader_source<'a>(flow: &'a FlowChannel, group: &str, via: &str) -> Option<&'a FlowSource> {
+    flow.sources.iter().find(|s| {
+        s.group.as_deref() == Some(group) && s.channel.as_deref() == Some(via) && s.name != LIVE
+    })
+}
+
+/// The row of the order that the group fader of "Front" has: an ordinary
+/// source that can be moved, not a value set by hand.
+#[track_caller]
+fn fader_row(engine: &Engine, id: FixtureId, attribute: Attribute, via: &str) -> RowKey {
+    let flow = channel(engine, id, attribute);
+    let source = fader_source(&flow, "Front", via)
+        .unwrap_or_else(|| panic!("no row of the group fader: {:?}", flow.sources));
+    assert_ne!(source.kind, SourceKind::ByHand, "not a value set by hand");
+    source
+        .key
+        .clone()
+        .unwrap_or_else(|| panic!("the group fader has no row of its own: {source:?}"))
+}
+
+fn live_row(via: &str) -> RowKey {
+    RowKey {
+        kind: RowKind::Control,
+        name: LIVE.into(),
+        group: Some("Front".into()),
+        channel: Some(via.into()),
+    }
+}
+
+fn keys(engine: &Engine, id: FixtureId, attribute: Attribute) -> Vec<RowKey> {
+    channel(engine, id, attribute)
+        .sources
+        .iter()
+        .filter_map(|s| s.key.clone())
+        .collect()
+}
+
+// @req US-884, FR-1584
+#[test]
+fn a_group_fader_below_a_scene_on_highest_wins_leaves_the_output_and_reports_it() {
+    let (mut engine, ids) = rig();
+    scene_at(&mut engine, &ids, 80.0);
+
+    group_fader(&mut engine, "Front", "Intensity", 50.0);
+
+    assert_near(output(&engine, 1), 80.0, "the scene is higher");
+    assert_near(output(&engine, 3), 80.0, "the scene is higher");
+    fader_row(&engine, ids[0], INTENSITY, "Intensity");
+    let flow = channel(&engine, ids[0], INTENSITY);
+    let source = fader_source(&flow, "Front", "Intensity").unwrap();
+    assert_eq!(source.state, RowState::Lower);
+    // What the fader shows: its own value and the higher one of the fixtures.
+    assert_eq!(level_of(&engine, "Front", "Intensity"), Some(50.0));
+    let report = engine.channels(1, Instant::now());
+    let level = report
+        .group_levels
+        .iter()
+        .find(|l| l.group == "Front" && l.channel == "Intensity")
+        .expect("the level of the fixtures");
+    assert!((level.low - 80.0).abs() < 0.5, "{level:?}");
+    assert!((level.high - 80.0).abs() < 0.5, "{level:?}");
+
+    group_fader(&mut engine, "Front", "Intensity", 90.0);
+
+    assert_near(output(&engine, 1), 90.0, "the group fader is higher");
+    assert_near(output(&engine, 3), 90.0, "the group fader is higher");
+}
+
+// @req US-884, FR-1584
+#[test]
+fn on_last_changed_wins_a_live_fader_moved_after_the_group_fader_counts_again() {
+    let (mut engine, ids) = rig();
+    live_fader_on(&mut engine, "Red");
+    live(&mut engine, "Red", 60.0);
+
+    group_fader(&mut engine, "Front", "Red", 30.0);
+    assert_near(output(&engine, 2), 30.0, "the group fader changed last");
+
+    live(&mut engine, "Red", 65.0);
+
+    assert_near(output(&engine, 2), 65.0, "the Live fader changed last");
+    assert_near(output(&engine, 4), 65.0, "PAR 2 too");
+    fader_row(&engine, ids[0], RED, "Red");
+}
+
+// @req US-884, FR-1584
+#[test]
+fn on_add_up_a_group_fader_and_a_live_fader_on_its_group_channel_add_and_have_a_row_each() {
+    let (mut engine, ids) = rig();
+    live_fader_on(&mut engine, "Intensity");
+    for &id in &ids[..2] {
+        engine
+            .set_channel_rule(id, INTENSITY, Some(ChannelRule::Add))
+            .unwrap();
+    }
+    live(&mut engine, "Intensity", 30.0);
+
+    group_fader(&mut engine, "Front", "Intensity", 20.0);
+
+    assert_near(output(&engine, 1), 50.0, "the sum");
+    assert_near(output(&engine, 3), 50.0, "the sum");
+    let row = fader_row(&engine, ids[0], INTENSITY, "Intensity");
+    assert_eq!(
+        keys(&engine, ids[0], INTENSITY),
+        [live_row("Intensity"), row],
+        "a row each, the new one at the bottom"
+    );
+}
+
+// @req US-884, FR-1584
+#[test]
+fn a_fixture_set_by_hand_wins_over_the_group_fader_which_the_others_follow() {
+    let (mut engine, ids) = rig();
+    engine.set_by_hand(&ids[..1], RED, Percent(10.0));
+
+    group_fader(&mut engine, "Front", "Red", 100.0);
+
+    assert_eq!(output(&engine, 2), dmx(10.0), "PAR 1 set by hand");
+    assert_eq!(output(&engine, 4), 255, "PAR 2 follows the fader");
+    let flow = channel(&engine, ids[0], RED);
+    assert_eq!(flow.sources[0].kind, SourceKind::ByHand);
+    fader_row(&engine, ids[0], RED, "Red");
+    let source = fader_source(&flow, "Front", "Red").unwrap();
+    assert_eq!(source.state, RowState::ByHandWins);
+}
+
+// @req US-884, FR-1584
+#[test]
+fn a_renamed_group_keeps_its_fader_which_follows_its_fixtures() {
+    let (mut engine, ids) = rig();
+    group_fader(&mut engine, "Front", "Red", 40.0);
+
+    engine.rename_group("Front", "Stage").unwrap();
+    engine
+        .set_group_fixtures("Stage", &[ids[0], ids[2]])
+        .unwrap();
+
+    assert_eq!(level_of(&engine, "Stage", "Red"), Some(40.0));
+    assert_eq!(output(&engine, 2), dmx(40.0), "PAR 1 stays");
+    assert_eq!(output(&engine, 6), dmx(40.0), "PAR 3 joined");
+    assert_eq!(output(&engine, 4), 0, "PAR 2 left");
+    for id in [ids[0], ids[2]] {
+        let flow = channel(&engine, id, RED);
+        let source = fader_source(&flow, "Stage", "Red")
+            .unwrap_or_else(|| panic!("no row of the group fader: {:?}", flow.sources));
+        assert_ne!(source.kind, SourceKind::ByHand);
+        assert!(source.key.is_some(), "a row of its own: {source:?}");
+    }
+    let former = channel(&engine, ids[1], RED);
+    assert!(former.sources.is_empty(), "{:?}", former.sources);
+}
+
+// @req US-884, FR-1584
+#[test]
+fn a_group_fader_of_an_attribute_of_some_fixtures_leaves_the_others_alone() {
+    let (mut engine, ids) = rig();
+    engine
+        .set_group_fixtures("Front", &[ids[0], ids[3]])
+        .unwrap();
+    engine.add_group_channel("Front", INTENSITY).unwrap();
+    engine.set(&ids[3..], RED, Percent(70.0));
+
+    group_fader(&mut engine, "Front", "Intensity", 40.0);
+
+    assert_eq!(output(&engine, 1), dmx(40.0), "PAR 1");
+    assert_eq!(output(&engine, 7), dmx(70.0), "the batten keeps its colour");
+    fader_row(&engine, ids[0], INTENSITY, "Intensity");
+    let red = channel(&engine, ids[3], RED);
+    assert!(fader_source(&red, "Front", "Intensity").is_none());
+}
+
+// @req US-884, FR-1584
+#[test]
+fn the_fader_of_an_own_group_channel_is_a_source_in_each_routed_channel() {
+    let (mut engine, ids) = rig();
+    let name = engine.create_group_channel("Front", "Warm").unwrap();
+    let channels = engine.group_channels("Front").unwrap();
+    let warm = channels.into_iter().find(|c| c.name == name).unwrap();
+    for mut route in warm.routes {
+        route.attribute = Some(RED);
+        engine.set_channel_route("Front", &name, route).unwrap();
+    }
+    live_fader_on(&mut engine, &name);
+
+    assert!(
+        fader_source(&channel(&engine, ids[0], RED), "Front", &name).is_none(),
+        "no row before the fader is moved"
+    );
+    live(&mut engine, &name, 60.0);
+    group_fader(&mut engine, "Front", &name, 25.0);
+
+    for (&id, address) in ids[..2].iter().zip([2, 4]) {
+        assert_near(output(&engine, address), 25.0, "changed last");
+        let row = fader_row(&engine, id, RED, &name);
+        assert_eq!(keys(&engine, id, RED), [live_row(&name), row]);
+    }
+}
+
+// @req US-893, FR-1593
+#[test]
+fn releasing_a_group_fader_lets_the_next_source_count_and_removes_its_row() {
+    let (mut engine, ids) = rig();
+    live_fader_on(&mut engine, "Red");
+    live(&mut engine, "Red", 60.0);
+    group_fader(&mut engine, "Front", "Red", 40.0);
+    assert_near(output(&engine, 2), 40.0, "the group fader counts");
+    fader_row(&engine, ids[0], RED, "Red");
+
+    engine.release_group_channel("Front", "Red").unwrap();
+
+    assert_near(output(&engine, 2), 60.0, "the Live fader counts");
+    assert_eq!(keys(&engine, ids[0], RED), [live_row("Red")]);
+    assert_eq!(channel(&engine, ids[0], RED).sources.len(), 1);
+    assert_eq!(level_of(&engine, "Front", "Red"), None);
+}
+
+// @req US-893, FR-1593
+#[test]
+fn a_released_group_fader_takes_its_former_place_in_the_order_when_moved_again() {
+    let (mut engine, ids) = rig();
+    live_fader_on(&mut engine, "Red");
+    engine
+        .set_channel_rule(ids[0], RED, Some(ChannelRule::Top))
+        .unwrap();
+    live(&mut engine, "Red", 60.0);
+    group_fader(&mut engine, "Front", "Red", 40.0);
+    let row = fader_row(&engine, ids[0], RED, "Red");
+    engine
+        .move_source(ids[0], RED, &row, Some(&live_row("Red")))
+        .unwrap();
+    assert_near(output(&engine, 2), 40.0, "on top");
+
+    engine.release_group_channel("Front", "Red").unwrap();
+    assert_near(output(&engine, 2), 60.0, "released");
+    group_fader(&mut engine, "Front", "Red", 20.0);
+
+    assert_eq!(keys(&engine, ids[0], RED), [row, live_row("Red")]);
+    assert_near(output(&engine, 2), 20.0, "on top again");
+}
+
+// @req US-893, FR-1593
+#[test]
+fn a_group_fader_is_a_source_only_between_its_first_move_and_its_release() {
+    let (mut engine, ids) = rig();
+    let sources = |engine: &Engine| channel(engine, ids[0], RED).sources.len();
+    assert_eq!(sources(&engine), 0, "never moved");
+
+    group_fader(&mut engine, "Front", "Red", 40.0);
+    group_fader(&mut engine, "Front", "Red", 0.0);
+
+    fader_row(&engine, ids[0], RED, "Red");
+    assert_eq!(
+        level_of(&engine, "Front", "Red"),
+        Some(0.0),
+        "0% sends zero"
+    );
+    engine.release_group_channel("Front", "Red").unwrap();
+    assert_eq!(sources(&engine), 0, "released");
+}
+
+/// The default scene plus "Scene 1", saved while the fader Front Intensity
+/// is at 70 %.
+fn saved_at_70(engine: &mut Engine) {
+    group_fader(engine, "Front", "Intensity", 70.0);
+    engine.save_scene_as_new(Instant::now()).unwrap();
+}
+
+// @req US-893, FR-1594
+#[test]
+fn a_recall_sets_a_released_group_fader_to_the_level_the_scene_holds() {
+    let (mut engine, _) = rig();
+    saved_at_70(&mut engine);
+    engine.release_group_channel("Front", "Intensity").unwrap();
+    assert_eq!(output(&engine, 1), 0, "released");
+    let now = Instant::now();
+
+    engine.recall_scene("Scene 1", now).unwrap();
+    engine.tick(now + 3 * SEC);
+
+    assert_eq!(level_of(&engine, "Front", "Intensity"), Some(70.0));
+    let frame = engine.frame_at(now + 3 * SEC);
+    assert!(frame.universe(1)[0].abs_diff(dmx(70.0)) <= 1);
+    assert!(frame.universe(1)[2].abs_diff(dmx(70.0)) <= 1);
+}
+
+// @req US-893, FR-1594
+#[test]
+fn the_level_of_a_group_fader_is_not_a_part_of_the_look_of_its_fixtures() {
+    let (mut engine, ids) = rig();
+
+    saved_at_70(&mut engine);
+
+    let scene = engine
+        .scenes()
+        .iter()
+        .find(|s| s.name == "Scene 1")
+        .unwrap();
+    for value in &scene.values {
+        assert!(
+            !(ids[..2].contains(&value.fixture)
+                && value.attribute == INTENSITY
+                && (value.level - 70.0).abs() < 0.5),
+            "stored in the look: {value:?}"
+        );
+    }
+}
+
+// @req US-893, FR-1594
+#[test]
+fn a_recall_leaves_group_faders_that_were_not_sending_when_the_scene_was_saved() {
+    let (mut engine, ids) = rig();
+    engine.save_group("Back", &ids[2..3]).unwrap();
+    saved_at_70(&mut engine);
+    engine.release_group_channel("Front", "Intensity").unwrap();
+    group_fader(&mut engine, "Back", "Intensity", 40.0);
+    let now = Instant::now();
+
+    engine.recall_scene("Scene 1", now).unwrap();
+    engine.tick(now + 3 * SEC);
+
+    assert_eq!(level_of(&engine, "Front", "Intensity"), Some(70.0));
+    assert_eq!(level_of(&engine, "Back", "Intensity"), Some(40.0));
+}
+
+// @req US-893, FR-1594
+#[test]
+fn a_recall_with_a_fade_moves_the_group_fader_as_it_moves_a_live_fader() {
+    let (mut engine, _) = rig();
+    saved_at_70(&mut engine);
+    engine
+        .set_scene_fade("Scene 1", Duration::from_secs(2))
+        .unwrap();
+    group_fader(&mut engine, "Front", "Intensity", 20.0);
+    let now = Instant::now();
+
+    engine.recall_scene("Scene 1", now).unwrap();
+    engine.tick(now + SEC);
+
+    let half = level_of(&engine, "Front", "Intensity").expect("sending");
+    assert!((half - 45.0).abs() < 1.0, "half way: {half}");
+    engine.tick(now + 3 * SEC);
+    assert_eq!(level_of(&engine, "Front", "Intensity"), Some(70.0));
+}
+
+// @req US-893, FR-1594
+#[test]
+fn a_saved_show_keeps_the_group_fader_part_of_a_scene() {
+    let (mut engine, _) = rig();
+    saved_at_70(&mut engine);
+    let file = projects::to_file(&Project {
+        name: "Show".into(),
+        fixture_types: engine.fixture_types().to_vec(),
+        fixtures: engine.fixtures().to_vec(),
+        groups: engine.groups().to_vec(),
+        scenes: engine.scenes().to_vec(),
+        ..Project::default()
+    })
+    .unwrap();
+    let mut reopened = Engine::new();
+    reopened
+        .load_project(
+            &projects::from_file(&file).unwrap(),
+            Instant::now(),
+            Duration::ZERO,
+        )
+        .unwrap();
+    reopened.set_quantise(Quantise::None);
+    reopened
+        .release_group_channel("Front", "Intensity")
+        .unwrap();
+    let now = Instant::now();
+
+    reopened.recall_scene("Scene 1", now).unwrap();
+    reopened.tick(now + 3 * SEC);
+
+    assert_eq!(level_of(&reopened, "Front", "Intensity"), Some(70.0));
+}
