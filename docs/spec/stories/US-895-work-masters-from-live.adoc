@@ -9,7 +9,8 @@ faders, so that I see and understand what dims a light.
 == Acceptance criteria
 
 * Given Front dim is a master of Front PARs, when I open its Link panel, then a row "× master · Front PARs · Intensity" is there and can be removed.
-* Given a fader not moved since the show was opened, when I connect it as a master, then it counts as 0% and the channel is dark; when I move it to 60%, then the channel gives 60% of its mix.
+* Given a fader not moved since the show was opened, when I connect it as a master, then its shown position counts: at 0% the channel is dark, at 60% it gives 60% of its mix.
+* Given an effect output at 70% as a master, when I stop the effect, then the channel gives 100% of its mix; the same holds for a group fader when I release it.
 * Given a master at 50%, when I mute its fader, then it still dims to 50%, while its connections as a source drop out.
 * Given a fixture that joins the group, then it is dimmed too; given a deleted fader or group, then its master connections are gone.
 * Given an expanded Intensity channel, when a master is below 100%, then its value is marked in the colour of a lowered master.

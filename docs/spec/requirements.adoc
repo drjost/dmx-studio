@@ -15455,16 +15455,19 @@ Process:: extended
 Traces to:: <<NEED-035>>, <<NEED-044>>
 Priority:: should
 
-While an input is connected as a master, the system shall always use its
-present value in the product, whether or not the input was moved or started.
+While an input is connected as a master, the system shall use its current
+value in the product, whether or not the input was moved, and 100% where it
+has no value.
 
-An input without a value counts as 0%: a fader not moved since the show was
-opened, a released group fader and a stopped effect make the channel dark.
+A fader or knob always has a value, the position it shows, so one that stands
+at 0% makes the channel dark even if it was never moved. A released group
+fader and an output of an effect that is not running have no value and so do
+not dim.
 Mute (FR-1590) takes an input out as a source, not as a master. There is no
 mix rule and no "not sending" for masters; the operator sees the value of each
 input before and after connecting it.
 
-Source:: drjost, 2026-12-30 (chat: "inputs are treated as always sending. the user has to take care that the result is desired"; anything else needs a mix rule here too)
+Source:: drjost, 2026-12-30 (chat: "inputs are treated as always sending. the user has to take care that the result is desired"; later the same day: the current value counts, 100% where there is none, also for effects not running; anything else needs a mix rule here too)
 
 [#FR-1603]
 === FR-1603: Master connections follow their ends

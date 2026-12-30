@@ -33,8 +33,9 @@ FR-1593; FR-343 by FR-1595; FR-376 by FR-1585; FR-1042 by FR-1586; FR-1222 by
 FR-1587; FR-1228 by FR-1588; FR-1237 by FR-1589; FR-1278 by FR-1590; FR-1540 by
 FR-1591; FR-1530 by FR-1592.
 
-A master input always counts with its present value, also when it was never
-moved. "Not sending" as for sources would need a rule here too.
+A master input always counts with its current value, also when it was never
+moved, and with 100% where it has none (a released group fader, an effect that
+is not running). "Not sending" as for sources would need a rule here too.
 
 === Consequences
 
