@@ -13,3 +13,8 @@ scene, so that nothing keeps sending unnoticed and a recall sets the fader.
 * Given a show in which no group fader was moved, when Hide channels without a source is on, then channels without another source stay hidden.
 * Given two channels set by hand and three group faders that send, when I choose Release all, then the bar changes from "2 set by hand · 3 group faders" to 0 for both.
 * Given a scene saved with Front Intensity at 70%, when I release the fader and recall the scene, then the fader moves to 70% and sends.
+* Given one group fader that sends, when I look at the view bar of Channels, then it says "1 group fader".
+* Given a button with the action "Release all channels" (<<FR-1054>>), when I press it, then the channels set by hand and the group faders are released, as with Release all.
+* Given a released group fader whose channel stands at 20%, when I recall a scene that holds it at 70% with a fade time, then the fader starts at 20% and moves to 70% without a jump, as a Live fader does (<<FR-1122>>).
+* Given a current scene that holds a group fader, when I move that fader, then the scene is marked modified (<<FR-1125>>); a moved group fader that the scene does not hold is offered on Save (<<FR-1130>>).
+* Given the contents of a scene, when I look at the parts, then each group fader that sends or is stored is listed as "Front › Intensity" with its level and can be ticked and unticked (<<FR-1134>>).
