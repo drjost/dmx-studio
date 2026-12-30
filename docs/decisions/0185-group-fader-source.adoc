@@ -1,0 +1,51 @@
+[#ADR-0185]
+= ADR-0185: Group faders are sources and only masters multiply
+:status: accepted
+:date: 2026-12-30
+:decision-makers: drjost
+
+Status:: {status}
+Traces to:: <<FR-541>>, <<FR-379>>, <<FR-376>>, <<FR-343>>, <<FR-1042>>, <<FR-1222>>, <<FR-1228>>, <<FR-1237>>, <<FR-1278>>, <<FR-1540>>, <<FR-1530>>, <<FR-1584>>, <<FR-1593>>, <<FR-1596>>, <<FR-1597>>, <<FR-1604>>, <<ADR-0060>>, <<ADR-0067>>, <<ADR-0124>>, <<ADR-0136>>
+
+== Context and problem statement
+
+A group has two kinds of fader and neither acts like a Live fader: the group
+master multiplies the mixed value, and the fader of a group channel counts as
+set by hand and beats everything. The operator wants one behaviour for all
+faders, and a separate way to dim a part of the rig.
+
+== Considered options
+
+. Keep both as they are.
+. Only the group Intensity fader becomes a source (first draft).
+. Every group channel fader becomes a source; masters are objects with a
+level, targets and a panel of their own.
+. Every group channel fader becomes a source; any input can be connected to
+an output channel as a master, in the MASTERS column of Signal flow.
+
+== Decision outcome
+
+Option 4, chosen by drjost on 2026-12-30 after seeing option 3. Sources are
+mixed, masters multiply. A master is a connection like that of a source, so
+there is no new object, panel or level to learn. Replacements when
+implemented: FR-541 by FR-1584, FR-1596 and FR-1597; FR-379 by FR-1584 and
+FR-1593; FR-343 by FR-1595; FR-376 by FR-1585; FR-1042 by FR-1586; FR-1222 by
+FR-1587; FR-1228 by FR-1588; FR-1237 by FR-1589; FR-1278 by FR-1590; FR-1540 by
+FR-1591; FR-1530 by FR-1592.
+
+A master input always counts with its present value, also when it was never
+moved. "Not sending" as for sources would need a rule here too.
+
+=== Consequences
+
+* Good: one rule to explain, and several masters per channel are possible.
+* Bad: with Highest wins a group fader no longer pulls a scene down; the
+operator uses a master or another mix rule.
+* Bad: older show files are refused, and shows need their masters connected anew.
+* Bad: connecting a fader that stands at 0% makes the channel dark at once; its
+value is shown before it is connected.
+* Mute and solo of a group, the grand master and values set by hand stay.
+
+=== Confirmation
+
+US-884 to US-896, TC-361, and the golden output test with all masters at 100%.

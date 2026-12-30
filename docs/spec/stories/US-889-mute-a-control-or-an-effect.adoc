@@ -1,0 +1,16 @@
+[#US-889]
+= US-889: Mute a control or an effect instance
+Status:: draft
+Traces to:: <<FR-1590>>, <<FR-1279>>, <<FR-1280>>, <<FR-1281>>, <<FR-1282>>, <<FR-1283>>, <<FR-1284>>
+
+As a lighting operator, I want to mute a single fader, control or effect
+instance, so that I can take its contribution out for a moment without
+losing its position.
+
+== Acceptance criteria
+
+* Given the fader "Front" at 80 % and a scene giving the front fixtures 30 %, both on their intensity, when the operator presses "M" on the fader card, then the front fixtures output what they get without the fader and the fader keeps 80 %.
+* Given the muted fader, when the operator moves it to 50 %, then the card follows, is dimmed with an "M" badge and the output does not change; when the operator unmutes it, the fader counts again with 50 % at once.
+* Given a running effect instance, when the operator presses Mute on its row in Effects, then it adds nothing to its channels but keeps stepping, and its row, its tree entry and its Signal flow rows are dimmed with an "M" badge.
+* Given By fixture of Signal flow, when the operator presses Mute on the row of a control, then the row stays in its place marked "muted" and the next source in the order counts.
+* Given the properties of a control in edit mode, then they offer no mute.

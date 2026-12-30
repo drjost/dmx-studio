@@ -1,0 +1,16 @@
+[#US-884]
+= US-884: Move a group fader like a Live fader
+Status:: draft
+Traces to:: <<FR-1584>>
+
+As a lighting operator, I want the fader of a group channel to mix with my
+other faders and scenes, so that it behaves like every other fader.
+
+== Acceptance criteria
+
+* Given the group Front with a scene at 80% on Highest wins, when I move its fader Intensity to 50%, then the output stays 80% and the fader shows that a higher value counts; at 90% the output is 90%.
+* Given Red on Last changed wins with a Live fader at 60%, when I move the group fader Red to 30%, then the output is 30%; when I move the Live fader again, then it counts again.
+* Given Add up with a Live fader on Front Intensity at 30%, when I set the group fader to 20%, then the output is 50% and both have a row of their own.
+* Given PAR 1 Red set by hand to 10%, when I move the group fader Red to 100%, then PAR 1 stays at 10% and the other fixtures follow.
+* Given a renamed group that a fixture joins and another leaves, when I look at the output, then the fader keeps its value, the new fixture follows it and the former one does not.
+* Given a group in which one fixture has no Intensity, when I move the fader Intensity, then that fixture keeps its colours and the fader names it as left alone.

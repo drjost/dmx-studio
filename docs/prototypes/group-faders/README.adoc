@@ -1,0 +1,9 @@
+= Masters in Signal flow prototype
+
+Study for ADR-0185 (FR-1596 to FR-1603, drafts), made 2026-12-30 with drjost.
+`index.html` is the By fixture view captured from the running app with two
+fixtures. Only the MASTERS column (wider, one row per connected input, "+ Add",
+×) and the strip with test faders at the bottom are new. Nothing is sent.
+
+An earlier study with a Masters panel was replaced the same day: drjost chose to
+connect masters as inputs of an output channel in this view.

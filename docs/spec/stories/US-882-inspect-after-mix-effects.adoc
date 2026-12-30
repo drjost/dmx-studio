@@ -1,0 +1,21 @@
+[#US-882]
+= US-882: Inspect effect connections before playback
+Status:: draft
+Traces to:: <<FR-1582>>
+
+As a lighting operator, I want to inspect a stopped effect on its target
+channel, so that I can check the routing without starting the effect.
+
+== Acceptance criteria
+
+* Given PAR chase or Wash pulse is connected but stopped, when I expand a
+target channel, then its After mix section shows the instance once, dimmed
+and marked "not sending", even if this is the only connection and Hide
+channels without a source is on.
+* Given that connection, when playback starts and later stops, then the
+same entry reflects sending and returns to "not sending" after the fade,
+without a priority handle, a duplicate source or a change to the mix rule.
+* Given the output is disconnected, when I inspect the old target, then
+the entry is gone and the filter hides the channel if it has no other source.
+* Given Colour wave is connected as an ordinary source, when I stop it,
+then its silent row stays in the source order and never appears in After mix.

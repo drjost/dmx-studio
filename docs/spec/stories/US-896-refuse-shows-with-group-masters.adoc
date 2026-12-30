@@ -1,0 +1,12 @@
+[#US-896]
+= US-896: Refuse show files with group masters
+Status:: draft
+Traces to:: <<FR-1604>>
+
+As a lighting operator, I want a clear refusal of an old show file, so that
+no look comes out brighter than I saved it.
+
+== Acceptance criteria
+
+* Given a show file of the former format, when I open it, then it is refused with both formats named and the open show stays.
+* Given the updated example show, when I open it, then it opens, and its faders that drove group masters are masters of the Intensity of the same groups.

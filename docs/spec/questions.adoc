@@ -4527,3 +4527,33 @@ Status:: open
 Traces to:: <<Q-700>>
 Asked:: 2026-12-29, agent (FR-1560 implementation status)
 Recommended:: Live faders and knobs and the Why-sheet source rows yes; fixture properties yes; masters no, because a master has no single DMX value.
+
+[#Q-853]
+== Q-853: What does the group fader drive in a group with mixed fixture capabilities?
+Status:: answered
+Traces to:: <<FR-1584>>, <<FR-1605>>
+Asked:: 2026-12-30, sdd-clarify
+Recommended:: Route Intensity to members that have it, identify skipped fixtures and show no destination for RGB-only groups. Leave their colours untouched unless explicitly routed. This removes the former automatic RGB dimming fallback of FR-541.
+Answer:: Route Intensity only to members that have it and name the others. In a second step fixtures without Intensity get a virtual Intensity. Dimming of a whole group is the task of a master.
+Answered by:: drjost, 2026-12-30
+Applied in:: <<ADR-0185>>, <<ADR-0186>>
+
+[#Q-854]
+== Q-854: Does a scene store group faders as levels of the faders?
+Status:: answered
+Traces to:: <<FR-1594>>
+Asked:: 2026-12-30, sdd-clarify
+Recommended:: Yes, as Live faders. A recall then moves the group fader, and it can be moved on from there. Today the values land in the look of each fixture and the group fader does not move.
+Answer:: Yes. A scene stores the level of a group fader and a recall moves the fader.
+Answered by:: drjost, 2026-12-30
+Applied in:: <<FR-1594>>
+
+[#Q-855]
+== Q-855: Does Release all also release the group faders?
+Status:: answered
+Traces to:: <<FR-1595>>
+Asked:: 2026-12-30, sdd-clarify
+Recommended:: Yes, as today, where group faders count as set by hand. The view bar names both numbers, so the operator sees what will be released.
+Answer:: Yes. Release all releases group faders too, and the view bar shows both numbers.
+Answered by:: drjost, 2026-12-30
+Applied in:: <<FR-1595>>

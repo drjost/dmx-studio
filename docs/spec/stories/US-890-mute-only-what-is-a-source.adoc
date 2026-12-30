@@ -1,0 +1,14 @@
+[#US-890]
+= US-890: Mute only what is a source
+Status:: draft
+Traces to:: <<FR-1591>>, <<FR-1541>>, <<FR-1542>>
+
+As a lighting operator, I want an active "M" on controls that can mute and a
+greyed "M" on other controls, so that I know which mutes work now.
+
+== Acceptance criteria
+
+* Given a fader with a row "Front PARs → Intensity", a positions control, a gobo wheel, a crossfader that feeds no effect input and a fader whose only row drives Speed, when the Live page is not in edit mode, then the first fader shows an active "M" and the others show a greyed "M" with the hint "Mute is not available for this control yet".
+* Given a fader with a Speed row and a Red row on Front PARs, when the operator mutes it, then the red of the PARs drops out and the Speed row still works.
+* Given two faders setting the channel value of DMX 1.10, when the operator mutes one of them, then the channel keeps the value of the other; when the operator mutes the other too, the channel value drops out of the mix.
+* Given a muted fader on Front PARs Intensity at 80 %, when the operator saves the scene as new, then the scene holds the fader at 80 % and the look of PAR 1 holds no value the fader sends.

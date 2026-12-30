@@ -1,0 +1,41 @@
+[#ADR-0186]
+= ADR-0186: Fixtures without Intensity get a virtual Intensity channel
+:status: accepted
+:date: 2026-12-30
+:decision-makers: drjost
+
+Status:: {status}
+Traces to:: <<FR-201>>, <<FR-1605>>, <<FR-1606>>, <<FR-1607>>, <<FR-1608>>, <<ADR-0060>>, <<ADR-0124>>, <<ADR-0185>>
+
+== Context and problem statement
+
+RGB fixtures without a dimmer take no part in group Intensity, Intensity rows
+of Live faders and intensity effects. Only the grand master, a master and mute
+reach their light.
+
+== Considered options
+
+. Leave them out and name them (first step, FR-1223).
+. Scale the colour values of each source before the mix.
+. A virtual fixture channel Intensity, mixed as a real one, that scales the
+colours after the mix.
+
+== Decision outcome
+
+Option 3, agreed by drjost on 2026-12-30 as a second step after ADR-0185. It
+reuses the order, mix rules, scenes and Signal flow of a real channel. Option
+2 would give a different result for each colour mix rule and nothing to show.
+FR-1606 replaces FR-201.
+
+=== Consequences
+
+* Good: all lights dim the same way; amber, lime and UV follow the grand
+master too.
+* Bad: an output value of such a fixture can be lower than the colour set by
+hand, so Channels and Signal flow must show the factor.
+* Bad: one more mixed channel for each such fixture and frame.
+
+=== Confirmation
+
+US-897; the golden output is unchanged while nothing sends to it; NFR-001 and
+NFR-100 are measured before the merge.

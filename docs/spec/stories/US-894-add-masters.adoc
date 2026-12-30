@@ -1,0 +1,16 @@
+[#US-894]
+= US-894: Connect a fader as a master in Signal flow
+Status:: draft
+Traces to:: <<FR-1596>>, <<FR-1597>>, <<FR-1598>>, <<FR-1599>>, <<FR-1600>>
+
+As a lighting operator, I want to add a fader under MASTERS of an output
+channel, so that it dims the result of the mix there.
+
+== Acceptance criteria
+
+* Given PAR 1 Intensity at 80% from a scene, when I press + Add, choose Front dim at 50% and "Front PARs · all 8", then all eight PARs output 40% and each lists Front dim under MASTERS.
+* Given that connection and the grand master at 50%, when I add All stage at 50% too, then the output is 10%.
+* Given "Only PAR 1", when I add a fader to Red, then only the red of PAR 1 is scaled.
+* Given an input that is a source of the channel or already its master, when I open the list, then it cannot be chosen and says why.
+* Given a Pan, Tilt, Gobo, Cyan, Magenta or Yellow channel, then it has no + Add; the grand master has no ×.
+* Given a group connection, when I press × on one fixture, then it is gone from the whole group and the fader keeps its other links.

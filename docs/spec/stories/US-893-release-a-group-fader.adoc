@@ -1,0 +1,15 @@
+[#US-893]
+= US-893: Release group faders and keep them in scenes
+Status:: draft
+Traces to:: <<FR-1593>>, <<FR-1594>>, <<FR-1595>>
+
+As a lighting operator, I want to release a group fader and to store it in a
+scene, so that nothing keeps sending unnoticed and a recall sets the fader.
+
+== Acceptance criteria
+
+* Given a group fader at 40% that counts, when I press its Release, then the next source counts, its row is gone from Signal flow and the fader says "not sending".
+* Given that fader stood above a Live fader in the order, when I move it again, then its row is back above the Live fader.
+* Given a show in which no group fader was moved, when Hide channels without a source is on, then channels without another source stay hidden.
+* Given two channels set by hand and three group faders that send, when I choose Release all, then the bar changes from "2 set by hand · 3 group faders" to 0 for both.
+* Given a scene saved with Front Intensity at 70%, when I release the fader and recall the scene, then the fader moves to 70% and sends.
