@@ -102,8 +102,8 @@ struct Snapshot {
 }
 
 /// A fader or knob on its way to a recalled level (FR-1122).
-#[derive(Clone, Copy, Debug)]
-struct Glide {
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct Glide {
     from: f32,
     to: f32,
     start: Instant,
@@ -158,8 +158,6 @@ pub(super) struct SceneState {
     baseline: Option<Snapshot>,
     glides: BTreeMap<String, Glide>,
     output_glides: BTreeMap<String, OutputGlide>,
-    /// The group faders on their way to a recalled level (FR-1594).
-    group_glides: BTreeMap<FaderKey, Glide>,
     /// The controls a recall set and no operator has moved since.
     recalled: BTreeSet<String>,
     /// The scene that was current before the last recall (FR-1063).
@@ -426,33 +424,28 @@ impl Engine {
             }
         }
         // @req FR-1594
-        let moving_groups = !self.scene_state.group_glides.is_empty();
-        let sends = &mut self.sends;
-        let order = &mut self.order;
-        self.scene_state
-            .group_glides
-            .retain(|(group, channel), glide| {
-                let elapsed = now.saturating_duration_since(glide.start);
-                let level = fade_point(
-                    glide.from,
-                    glide.to,
-                    Duration::ZERO,
-                    glide.duration,
-                    glide.curve,
-                    elapsed,
-                );
-                if let Some(send) = sends
-                    .iter_mut()
-                    .find(|s| s.fader && s.group == *group && s.channel == *channel)
-                {
-                    *order += 1;
-                    send.order = *order;
-                    send.level = level;
-                    send.from = level;
-                    send.start = now;
-                }
-                elapsed < glide.duration
-            });
+        let mut moving_groups = false;
+        for send in &mut self.sends {
+            let Some(glide) = send.fade else { continue };
+            moving_groups = true;
+            let elapsed = now.saturating_duration_since(glide.start);
+            let level = fade_point(
+                glide.from,
+                glide.to,
+                Duration::ZERO,
+                glide.duration,
+                glide.curve,
+                elapsed,
+            );
+            self.order += 1;
+            send.order = self.order;
+            send.level = level;
+            send.from = level;
+            send.start = now;
+            if elapsed >= glide.duration {
+                send.fade = None;
+            }
+        }
         !glides.is_empty() || !outputs.is_empty() || moving_groups
     }
 
@@ -464,11 +457,7 @@ impl Engine {
             .sends
             .iter()
             .find(|s| s.fader && s.group == group && s.channel == channel)?;
-        let fade = self
-            .scene_state
-            .group_glides
-            .get(&fader_key(group, channel));
-        Some(fade.map_or(sent.level, |g| g.to))
+        Some(sent.fade.map_or(sent.level, |g| g.to))
     }
 
     /// Where a group fader stands now: a released one at the value of its
@@ -505,9 +494,13 @@ impl Engine {
 
     /// Ends the fade of a group fader the operator moved or released.
     pub(super) fn end_group_fade(&mut self, group: &str, channel: &str) {
-        self.scene_state
-            .group_glides
-            .remove(&fader_key(group, channel));
+        if let Some(send) = self
+            .sends
+            .iter_mut()
+            .find(|s| s.fader && s.group == group && s.channel == channel)
+        {
+            send.fade = None;
+        }
     }
 
     /// Puts a group fader at `level`; one whose group channel is gone stays.
@@ -536,8 +529,6 @@ impl Engine {
             change(&mut group, &mut channel);
             (group, channel)
         };
-        let glides = std::mem::take(&mut self.scene_state.group_glides);
-        self.scene_state.group_glides = glides.into_iter().map(|(k, g)| (renamed(k), g)).collect();
         if let Some(baseline) = &mut self.scene_state.baseline {
             let faders = std::mem::take(&mut baseline.group_faders);
             baseline.group_faders = faders.into_iter().map(|(k, l)| (renamed(k), l)).collect();
@@ -550,9 +541,6 @@ impl Engine {
         for scene in self.scenes.iter_mut().chain(&mut self.scene_state.slot) {
             scene.group_faders.retain(|f| !gone(&f.group, &f.channel));
         }
-        self.scene_state
-            .group_glides
-            .retain(|(g, c), _| !gone(g, c));
         if let Some(baseline) = &mut self.scene_state.baseline {
             baseline.group_faders.retain(|(g, c), _| !gone(g, c));
         }
@@ -1486,16 +1474,19 @@ impl Engine {
                 continue;
             }
             self.place_group_fader(group, channel, from, now);
-            self.scene_state.group_glides.insert(
-                fader_key(group, channel),
-                Glide {
+            if let Some(send) = self
+                .sends
+                .iter_mut()
+                .find(|s| s.fader && s.group == *group && s.channel == *channel)
+            {
+                send.fade = Some(Glide {
                     from,
                     to,
                     start: now,
                     duration: fade,
                     curve: scene.timing.curve,
-                },
-            );
+                });
+            }
             moving = fade;
         }
         moving

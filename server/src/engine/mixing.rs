@@ -450,6 +450,8 @@ pub(super) struct GroupSend {
     /// The output when the value changed, after processing.
     pub(super) from: f32,
     pub(super) start: Instant,
+    /// A recalled scene fades this send in place, without a frame lookup.
+    pub(super) fade: Option<super::scenes::Glide>,
 }
 
 /// Which values the mix uses: those of the frame at a time, or the values
@@ -1395,6 +1397,7 @@ impl Engine {
                 send.start = now;
                 send.level = level;
                 send.order = order;
+                send.fade = None;
             }
             None => self.sends.push(GroupSend {
                 source: source.to_string(),
@@ -1405,6 +1408,7 @@ impl Engine {
                 order,
                 from: 0.0,
                 start: now,
+                fade: None,
             }),
         }
         Ok(())
