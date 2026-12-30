@@ -1446,7 +1446,8 @@
 `+client/tests/shell.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/lib/shell.ts+` +
 `+client/src/screens/SettingsScreen.svelte+`
-|<<FR-527,FR-527>> |Stage plan as the third view of Setup |implemented |<<NEED-040,NEED-040>> |<<US-143,US-143>> |<<ADR-0063,ADR-0063>> |<<TC-102,TC-102>> |`+client/src/screens/SetupScreen.svelte+`
+|<<FR-527,FR-527>> |Stage plan as the third view of Setup |implemented |<<NEED-040,NEED-040>> |<<US-143,US-143>> |<<ADR-0063,ADR-0063>> |<<TC-102,TC-102>> +
+`+client/tests/setup-navigation.test.ts+` |`+client/src/screens/SetupScreen.svelte+`
 |<<FR-528,FR-528>> |Warn when added fixtures go to a universe without a node |implemented |<<NEED-024,NEED-024>>, <<NEED-040,NEED-040>> |<<US-132,US-132>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/SetupScreen.svelte+` +
 `+client/src/screens/setup/AddressView.svelte+`
@@ -1881,7 +1882,8 @@
 `+client/src/lib/displayvalues.ts+` +
 `+client/src/phone/PhoneLive.svelte+` +
 `+client/src/screens/LiveScreen.svelte+`
-|<<FR-911,FR-911>> |Fixture plan display |implemented |<<NEED-013,NEED-013>>, <<NEED-075,NEED-075>> |<<US-603,US-603>> |– |`+client/tests/displays.test.ts+` |`+client/src/components/DisplayControl.svelte+` +
+|<<FR-911,FR-911>> |Fixture plan display |implemented |<<NEED-013,NEED-013>>, <<NEED-075,NEED-075>> |<<US-603,US-603>> |– |`+client/tests/displays.test.ts+` +
+`+client/tests/setup-navigation.test.ts+` |`+client/src/components/DisplayControl.svelte+` +
 `+client/src/lib/displays.ts+` +
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-912,FR-912>> |Level meter display |implemented |<<NEED-075,NEED-075>> |<<US-604,US-604>> |<<ADR-0120,ADR-0120>> |`+client/tests/displays.test.ts+` +
@@ -2428,6 +2430,7 @@
 `+client/tests/viewbar-screens.test.ts+` +
 `+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+`
 |<<FR-1082,FR-1082>> |Sub-views as one segmented control |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/phone-touch.test.ts+` +
+`+client/tests/setup-navigation.test.ts+` +
 `+client/tests/viewbar-live.test.ts+` +
 `+client/tests/viewbar-screens.test.ts+` +
 `+client/tests/viewbar.test.ts+` |`+client/src/ControlPages.svelte+` +
