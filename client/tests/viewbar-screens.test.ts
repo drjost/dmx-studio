@@ -245,6 +245,27 @@ describe("the view bar of Setup", () => {
     expect(document.activeElement?.getAttribute("aria-label")).toBe("Search the library");
   });
 
+  // @req US-643, FR-1087, FR-1093
+  it("switches directly from group channels back to the selected fixture's properties", () => {
+    open(SetupScreen, { selection: [1] });
+    const channels = must(
+      document.querySelector<HTMLElement>('[title="Group channels and their routing"]'),
+    );
+    expect(panel("Properties")).not.toBeNull();
+    press(channels);
+    expect(panel("Group channels")).not.toBeNull();
+    expect(panel("Properties")).toBeNull();
+    expect(channels.getAttribute("aria-pressed")).toBe("true");
+    expect.soft(toggle("right").getAttribute("aria-pressed")).toBe("false");
+
+    press(toggle("right"));
+    expect(panel("Group channels")).toBeNull();
+    expect(channels.getAttribute("aria-pressed")).toBe("false");
+    expect(toggle("right").getAttribute("aria-pressed")).toBe("true");
+    expect(text(toggle("right"))).toBe("Properties (1)");
+    expect(panel("Properties")).not.toBeNull();
+  });
+
   // @req US-643, FR-1090, FR-1093
   it("opens a closed right panel for the group channels of a group", () => {
     open(SetupScreen);

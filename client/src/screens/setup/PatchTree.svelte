@@ -121,8 +121,11 @@
     over = undefined;
     const fixtures = event.dataTransfer?.getData(FIXTURES);
     const mode = event.dataTransfer?.getData(MODE);
-    if (fixtures) move(JSON.parse(fixtures) as number[], to);
-    else if (mode) onmode(JSON.parse(mode) as Queued, to);
+    if (fixtures) {
+      const ids = JSON.parse(fixtures) as number[];
+      move(ids, to);
+      if (typeof to === "string" || to === null) select(ids);
+    } else if (mode) onmode(JSON.parse(mode) as Queued, to);
   }
 
   // @req FR-531

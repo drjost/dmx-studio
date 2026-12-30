@@ -773,6 +773,7 @@
 `+client/src/screens/setup/PatchTree.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-313,FR-313>> |Keep a fixture in one group at most |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |– |`+client/tests/setup.test.ts+` +
+`+server/tests/it/groups.rs+` +
 `+server/tests/it/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
 `+server/src/engine.rs+`
 |<<FR-314,FR-314>> |Show the patch as a tree grouped by group |implemented |<<NEED-018,NEED-018>>, <<NEED-040,NEED-040>> |<<US-134,US-134>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+`
@@ -780,12 +781,18 @@
 `+client/src/screens/setup/PatchTree.svelte+`
 |<<FR-316,FR-316>> |Select a whole group from its header |implemented |<<NEED-018,NEED-018>>, <<NEED-038,NEED-038>> |<<US-135,US-135>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PatchTree.svelte+`
-|<<FR-317,FR-317>> |Move fixtures between groups by drag and drop |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |– |<<TC-102,TC-102>> +
+|<<FR-317,FR-317>> |Move fixtures between groups by drag and drop |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |<<ADR-0184,ADR-0184>> |<<TC-102,TC-102>> +
+`+client/tests/group-move.test.ts+` +
 `+client/tests/setup.test.ts+` +
+`+server/tests/it/groups.rs+` +
 `+server/tests/it/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
-`+client/src/screens/setup/PatchTree.svelte+`
-|<<FR-318,FR-318>> |Move the selection with a button in a group header |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
-`+client/src/screens/setup/PatchTree.svelte+`
+`+client/src/screens/setup/PatchTree.svelte+` +
+`+server/src/engine.rs+`
+|<<FR-318,FR-318>> |Move the selection with a button in a group header |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |<<ADR-0184,ADR-0184>> |`+client/tests/group-move.test.ts+` +
+`+client/tests/setup.test.ts+` +
+`+server/tests/it/groups.rs+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/setup/PatchTree.svelte+` +
+`+server/src/engine.rs+`
 |<<FR-319,FR-319>> |Make a new group from the selection |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |– |`+client/tests/setup.test.ts+` +
 `+server/tests/it/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/SetupScreen.svelte+` +
@@ -921,7 +928,7 @@
 `+server/tests/it/raw_group_channel_names.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-354,FR-354>> |Create an own group channel |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/it/effects_instances.rs+` +
+|<<FR-354,FR-354>> |Create an own group channel |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |<<ADR-0184,ADR-0184>> |`+server/tests/it/effects_instances.rs+` +
 `+server/tests/it/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine.rs+` +
@@ -1594,7 +1601,7 @@
 `+client/src/screens/SetupScreen.svelte+` +
 `+client/src/screens/setup/PatchTree.svelte+` +
 `+server/src/engine.rs+`
-|<<FR-713,FR-713>> |Duplicate fixtures with Ctrl+D |implemented |<<NEED-040,NEED-040>> |– |– |`+client/tests/duplicate.test.ts+` |`+client/src/lib/setup.ts+` +
+|<<FR-713,FR-713>> |Duplicate fixtures with Ctrl+D |implemented |<<NEED-040,NEED-040>> |– |<<ADR-0184,ADR-0184>> |`+client/tests/duplicate.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-714,FR-714>> |Name group channels of raw channels after the fixture definition |implemented |<<NEED-018,NEED-018>> |– |– |`+client/tests/rawgroupnames.test.ts+` +
 `+client/tests/rawroutenames.test.ts+` +
@@ -2482,7 +2489,7 @@
 `+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/SetupScreen.svelte+`
 |<<FR-1092,FR-1092>> |Search the patch list in Setup |implemented |<<NEED-018,NEED-018>>, <<NEED-040,NEED-040>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PatchTree.svelte+`
-|<<FR-1093,FR-1093>> |Panels of Setup |implemented |<<NEED-002,NEED-002>>, <<NEED-040,NEED-040>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/SetupScreen.svelte+`
+|<<FR-1093,FR-1093>> |Panels of Setup |implemented |<<NEED-002,NEED-002>>, <<NEED-040,NEED-040>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>>, <<ADR-0184,ADR-0184>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/SetupScreen.svelte+`
 |<<FR-1094,FR-1094>> |View bar of Live |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/viewbar.ts+` +
 `+client/src/screens/LiveScreen.svelte+`
@@ -3913,4 +3920,9 @@
 |<<Q-840,Q-840>> |Which user runs the server in the container? |answered |<<FR-1572,FR-1572>>, <<ADR-0180,ADR-0180>> |<<FR-1572,FR-1572>> |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-841,Q-841>> |Does the GitHub release wait for the container image? |answered |<<FR-1570,FR-1570>>, <<FR-1579,FR-1579>>, <<ADR-0180,ADR-0180>> |<<FR-1570,FR-1570>> |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-842,Q-842>> |Which other views show the DMX value under the percent? |open |<<Q-700,Q-700>> |– |–
+|<<Q-843,Q-843>> |Where should the group channel kind "own" become "manual"? |answered |<<FR-354,FR-354>> |<<ADR-0184,ADR-0184>> |drjost, 2026-12-29
+|<<Q-844,Q-844>> |What happens when the last fixture leaves a group? |answered |<<FR-318,FR-318>> |<<ADR-0184,ADR-0184>> |drjost, 2026-12-29
+|<<Q-845,Q-845>> |Which drop target comes first in the Setup patch list? |answered |<<FR-317,FR-317>> |<<ADR-0184,ADR-0184>> |drjost, 2026-12-29
+|<<Q-846,Q-846>> |What should Ctrl+D duplicate after row actions are added? |answered |<<FR-713,FR-713>> |<<ADR-0184,ADR-0184>> |drjost, 2026-12-29
+|<<Q-847,Q-847>> |Should removing the wide Setup add button also remove Add fixtures on phones? |answered |<<FR-1093,FR-1093>> |<<ADR-0184,ADR-0184>> |drjost, 2026-12-29
 |===
