@@ -560,7 +560,7 @@ change on stage in at least 95 % of the measured changes.
 
 [#TC-104]
 === TC-104: Channels view and "Why this value?" on a phone
-Traces to:: <<FR-330>>, <<FR-335>>, <<FR-336>>, <<FR-343>>, <<FR-347>>, <<FR-348>>, <<NFR-043>>, <<US-145>>, <<US-147>>, <<US-149>>
+Traces to:: <<FR-330>>, <<FR-335>>, <<FR-336>>, <<FR-347>>, <<FR-348>>, <<FR-1595>>, <<NFR-043>>, <<US-145>>, <<US-147>>, <<US-149>>
 
 Steps:: Patch an RGB par in the group "Front" and a moving head with 16-bit
 pan. Recall a scene at 80 %, set the grand master to 50 % and on a phone open

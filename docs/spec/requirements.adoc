@@ -9976,7 +9976,7 @@ effect instance (FR-818, FR-846), flash fixtures and groups (FR-207), flash a
 channel at full (FR-421), switch the master palette to a named palette
 (FR-950), blackout and freeze on, off and toggle (FR-026, FR-027), launch a
 clip or a scene row and stop a column of a Session page (FR-458), next scene,
-release all channels (FR-343) and stop all effects (FR-991).
+release all channels (FR-1595) and stop all effects (FR-991).
 
 These exist today as links with a behaviour (Link, Behaviour and Function in
 the protocol); this requirement keeps them and makes each one action. Stop
@@ -13007,6 +13007,8 @@ Example: a Live fader at 100 % drives pars 2 to 4 directly (link row to the
 group, Intensity); the group channel Intensity has no value set by hand, so
 its fader reads "not set" and shows the ghost mark at 100 %.
 
+Refined by:: FR-1584, FR-1593 (a group fader is a source, not set by hand; released it reads "not sending"; ADR-0185)
+
 Source:: drjost, 2026-12-28 (review remark 2, decision "ghost mark"); Q-701, Q-702, Q-704; refines FR-345
 
 [#FR-1406]
@@ -13019,6 +13021,8 @@ Priority:: should
 While the group channels of a group are shown on the Groups page, the
 system shall show on the "Set by hand" fader of the chosen group channel
 the ghost mark of FR-1405, at the same level and with the same rules.
+
+Refined by:: FR-1584, FR-1593 (a group fader is a source, not set by hand; released it reads "not sending"; ADR-0185)
 
 Source:: drjost, 2026-12-28 (review remark 2, decision "ghost mark"; GroupMixer.svelte); refines FR-379
 

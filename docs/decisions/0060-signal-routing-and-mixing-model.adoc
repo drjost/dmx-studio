@@ -96,7 +96,8 @@ Each frame, the engine thread computes in this fixed order:
    a Live control. A group fader in the Channels view counts as set by hand
    for its routed fixture channels, and a fixture channel set by hand itself
    wins over it (FR-379). Values set by hand are released when a project is
-   opened (FR-536; Q-247);
+   opened (FR-536; Q-247). Changed by <<ADR-0185>>: a group fader is an
+   ordinary source with a row of its own (<<FR-1584>>), not set by hand;
 ** scenes recalled with Go: one scene contribution per fixture channel,
    inside which the latest scene wins with its fade (FR-005 and the fades of
    ADR-0030 as today); each scene fader above zero is its own contribution

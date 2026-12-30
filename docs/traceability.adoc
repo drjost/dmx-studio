@@ -889,7 +889,7 @@
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-342,FR-342>> |Release one fixture |implemented |<<NEED-020,NEED-020>> |<<US-147,US-147>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/FixtureProperties.svelte+` +
 `+client/src/lib/channelsview.ts+`
-|<<FR-343,FR-343>> |Release all channels |obsolete |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-147,US-147>> |<<ADR-0185,ADR-0185>> |<<TC-104,TC-104>> |–
+|<<FR-343,FR-343>> |Release all channels |obsolete |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |– |<<ADR-0185,ADR-0185>> |– |–
 |<<FR-344,FR-344>> |Choose groups, fixtures or both in the Channels view |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-148,US-148>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-345,FR-345>> |Group strips with group channels |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-148,US-148>> |– |`+client/tests/channelsview.test.ts+` +
@@ -972,6 +972,7 @@
 |<<FR-362,FR-362>> |Limit a group channel |implemented |<<NEED-018,NEED-018>> |<<US-115,US-115>> |– |`+server/tests/it/group_channels.rs+` +
 `+server/tests/it/group_faders.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
+`+server/src/engine.rs+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-363,FR-363>> |Response curve of a group channel |implemented |<<NEED-018,NEED-018>> |<<US-115,US-115>> |– |`+server/tests/it/group_channels.rs+` +
 `+server/tests/it/group_faders.rs+` |`+client/src/GroupMixer.svelte+` +
@@ -980,7 +981,9 @@
 |<<FR-364,FR-364>> |Smooth a group channel |implemented |<<NEED-018,NEED-018>> |<<US-115,US-115>> |– |`+server/tests/it/group_channels.rs+` +
 `+server/tests/it/group_faders.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
-`+server/src/engine/mixing.rs+`
+`+server/src/engine.rs+` +
+`+server/src/engine/mixing.rs+` +
+`+server/src/engine/scenes.rs+`
 |<<FR-365,FR-365>> |Process before routing and mixing |implemented |<<NEED-018,NEED-018>> |<<US-115,US-115>> |<<ADR-0060,ADR-0060>> |`+server/tests/it/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
@@ -1062,7 +1065,7 @@
 `+client/tests/controlpages.test.ts+` +
 `+client/tests/groups.test.ts+` +
 `+server/tests/it/signal_flow.rs+` |–
-|<<FR-379,FR-379>> |Set a group channel in the Channels view |obsolete |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>>, <<ADR-0185,ADR-0185>> |– |–
+|<<FR-379,FR-379>> |Set a group channel in the Channels view |obsolete |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |– |<<ADR-0060,ADR-0060>>, <<ADR-0185,ADR-0185>> |– |–
 |<<FR-380,FR-380>> |Fixed strip on the Live screen |implemented |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>>, <<NEED-015,NEED-015>>, <<NEED-035,NEED-035>> |<<US-155,US-155>> |<<ADR-0063,ADR-0063>> |<<TC-106,TC-106>> +
 `+client/tests/look.test.ts+` |`+client/src/Masters.svelte+` +
 `+client/src/screens/LiveScreen.svelte+`
@@ -2554,6 +2557,7 @@
 `+server/src/engine/session.rs+`
 |<<FR-1122,FR-1122>> |Faders fade to their recalled level |implemented |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |– |`+server/tests/it/group_faders.rs+` +
 `+server/tests/it/scene_parts.rs+` |`+client/src/lib/controls.ts+` +
+`+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+` +
 `+server/src/engine/session.rs+`
 |<<FR-1123,FR-1123>> |Palette and effects switch by their own timing on a recall |implemented |<<NEED-003,NEED-003>>, <<NEED-070,NEED-070>>, <<NEED-077,NEED-077>>, <<NEED-081,NEED-081>> |<<US-510,US-510>>, <<US-650,US-650>> |– |`+server/tests/it/effects_scheduling.rs+` +
@@ -3355,13 +3359,16 @@
 `+server/src/main.rs+`
 |<<FR-1582,FR-1582>> |Show connected effects after the mix even when stopped |draft |<<NEED-044,NEED-044>> |<<US-882,US-882>> |– |– |–
 |<<FR-1583,FR-1583>> |Identify the Live controls linked to a group master |obsolete |<<NEED-044,NEED-044>> |<<US-883,US-883>> (obsolete) |– |– |–
-|<<FR-1584,FR-1584>> |A group channel fader is a source like a Live fader |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>>, <<NEED-078,NEED-078>> |<<US-884,US-884>> |<<ADR-0185,ADR-0185>> |`+client/tests/channelsview.test.ts+` +
+|<<FR-1584,FR-1584>> |A group channel fader is a source like a Live fader |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>>, <<NEED-078,NEED-078>> |<<US-119,US-119>>, <<US-884,US-884>> |<<ADR-0185,ADR-0185>> |`+client/tests/channelsview.test.ts+` +
 `+client/tests/displayvalues.test.ts+` +
 `+client/tests/groupfaders.test.ts+` +
 `+client/tests/mixing.test.ts+` +
 `+server/tests/it/channels_view.rs+` +
 `+server/tests/it/group_faders.rs+` +
 `+server/tests/it/mixing.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/lib/channelsboard.ts+` +
+`+client/src/lib/displayvalues.ts+` +
+`+client/src/lib/flowboard.ts+` +
 `+client/src/lib/flowfixture.ts+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
@@ -3391,7 +3398,8 @@
 `+server/src/engine.rs+` +
 `+server/src/engine/mixing.rs+` +
 `+server/src/engine/scenes.rs+`
-|<<FR-1595,FR-1595>> |Release all releases group faders too |implemented |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-893,US-893>> |– |`+client/tests/boardlooks.test.ts+` +
+|<<FR-1595,FR-1595>> |Release all releases group faders too |implemented |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-147,US-147>>, <<US-893,US-893>> |– |<<TC-104,TC-104>> +
+`+client/tests/boardlooks.test.ts+` +
 `+client/tests/channelsview.test.ts+` +
 `+client/tests/groupfaders.test.ts+` +
 `+client/tests/viewbar-screens.test.ts+` |`+client/src/lib/channelsview.ts+` +
