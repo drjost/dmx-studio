@@ -96,7 +96,7 @@ fn project(name: &str, scene: &str, output: &str) -> Project {
         colour_names: Vec::new(),
         master_palette: None,
         palette_change: Default::default(),
-        kept_colours: Vec::new(),
+        ..Project::default()
     }
 }
 
