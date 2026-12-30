@@ -676,7 +676,10 @@ describe("controls that show the same name as the source of an input", () => {
     const popup = mount(InstancePopup, {
       target: document.body,
       props: {
-        ctx: { show: desk(i, twins), send: (m: ClientMessage) => sent.push(m) } as ScreenContext,
+        ctx: {
+          show: desk(i, twins),
+          send: (m: ClientMessage) => sent.push(m),
+        } as unknown as ScreenContext,
         instance: i,
         popup: { kind: "input", input: "Speed" },
         setPopup: () => {},
