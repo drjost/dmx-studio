@@ -1,5 +1,6 @@
 // Settings and Projects on the phone (US-680, US-681; ADR-0135).
 import { flushSync, mount, unmount } from "svelte";
+import { SvelteMap } from "svelte/reactivity";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import appRaw from "../src/App.svelte?raw";
 import phoneCss from "../src/phone/phone.css?raw";
@@ -124,6 +125,50 @@ afterEach(() => {
   sent = [];
   opened = [];
   vi.restoreAllMocks();
+});
+
+describe("Wide Settings navigation", () => {
+  // @req FR-526, FR-1017, FR-1416, FR-1481
+  it("scrolls on section changes and leaves manual scrolling alone on live updates", () => {
+    const targets: string[] = [];
+    const original = Object.getOwnPropertyDescriptor(Element.prototype, "scrollIntoView");
+    Element.prototype.scrollIntoView = function () {
+      targets.push(this.id);
+    };
+    try {
+      const current = new SvelteMap<string, ScreenContext>();
+      const update = (section?: string) => {
+        current.set("ctx", context({ section, layout: "wide" }));
+        flushSync();
+      };
+      update(OUTPUT_TARGET.section);
+      view = mount(SettingsScreen, {
+        target: document.body,
+        props: {
+          get ctx() {
+            const ctx = current.get("ctx");
+            if (!ctx) throw new Error("Missing Settings context");
+            return ctx;
+          },
+        },
+      });
+      flushSync();
+      expect(targets).toEqual(["output"]);
+      update(OUTPUT_TARGET.section);
+      expect.soft(targets).toEqual(["output"]);
+      for (const section of ["Network", "Mix", "Master", "Universes", undefined, "Output"]) {
+        targets.length = 0;
+        update(section);
+        const expected = section ? [section.toLowerCase()] : [];
+        expect.soft(targets).toEqual(expected);
+        update(section);
+        expect.soft(targets).toEqual(expected);
+      }
+    } finally {
+      if (original) Object.defineProperty(Element.prototype, "scrollIntoView", original);
+      else Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+    }
+  });
 });
 
 describe("Settings on the phone", () => {

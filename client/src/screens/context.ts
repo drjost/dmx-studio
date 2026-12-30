@@ -37,6 +37,8 @@ export interface ScreenContext {
   library: { found: Found | undefined; manufacturers: string[]; opened: FixtureType | undefined };
   /** A part of the screen to show first, e.g. "Output" in Settings. */
   section: string | undefined;
+  /** Rises with each navigation, also to the section chosen last (FR-526). */
+  navigation?: number;
   /** Opens another view, e.g. Settings from a button on a screen. */
   open: (view: View, section?: string) => void;
   /** The master role of this device and the one before it (US-031). */
