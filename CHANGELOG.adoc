@@ -13,6 +13,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Fixed
 
+* In Setup, Properties now switches directly from group channels to the selected fixtures and shows its pressed state only while Properties is visible (US-643, FR-1087, FR-1093).
 * Dragging an unselected fixture onto a group or No group now leaves that fixture selected (FR-317).
 * Removing the last fixture with the No group button or by dragging now keeps the empty group and its Live links (FR-313, FR-317, FR-318).
 
