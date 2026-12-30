@@ -216,3 +216,31 @@ describe("search and filter of the view By control", () => {
     expect(found("", "could").map(([name]) => name)).toEqual(["Fader 1", "Warm"]);
   });
 });
+
+/** The desk with the Live labels "Stage wash" for Fader 1 and "Key light" for Fader 9. */
+function labelledDesk(): State {
+  const s = desk();
+  const labels: Record<string, string> = { "Fader 1": "Stage wash", "Fader 9": "Key light" };
+  for (const c of s.layouts.flatMap((l) => l.pages).flatMap((p) => p.controls)) {
+    const label = labels[c.name];
+    if (label) c.label = label;
+  }
+  return s;
+}
+
+describe("reasons of the view By control with Live labels", () => {
+  // @req US-638, FR-396, FR-1027
+  it.each([
+    ["Highest", "Lower", "Key light is higher (95%)"],
+    ["Lowest", "Higher", "Key light is lower (95%)"],
+    ["Top", "Below", "Key light is above it"],
+    ["Latest", "Older", "Key light changed later"],
+  ] as const)("names the other control by its label (%s wins)", (rule, state, reason) => {
+    const sources = [row("Control", "Fader 9", "Counts", 95), row("Control", "Fader 1", state, 80)];
+    const report: FixtureFlow[] = [
+      { fixture: 1, name: "Wash 1", channels: [channel(sources, { mix_rule: rule })] },
+    ];
+    const one = card(controlCards(labelledDesk(), report), "Stage wash");
+    expect(one.outputs[0]?.reason).toBe(reason);
+  });
+});

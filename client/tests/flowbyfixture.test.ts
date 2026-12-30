@@ -5,12 +5,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import FlowPhoneChannel from "../src/components/FlowPhoneChannel.svelte";
 import MixDefaults from "../src/screens/settings/MixDefaults.svelte";
 import SignalFlow from "../src/SignalFlow.svelte";
+import WhySheet from "../src/WhySheet.svelte";
 import { explain } from "../src/lib/channelsview";
 import { drawnWide } from "../src/lib/phone";
 import { forgetSearches } from "../src/lib/viewbar";
 import type { FlowReport } from "../src/protocol/FlowReport";
 import type { State } from "../src/protocol/State";
-import { channel, flowReport, flowShow } from "./fixtures/flow";
+import { channel, flowReport, flowShow, source } from "./fixtures/flow";
 
 let mounted: Record<string, unknown>[] = [];
 afterEach(() => {
@@ -547,5 +548,119 @@ describe("Signal flow on a phone", () => {
     expect(drawnWide("Effects")).toBe(false);
     expect(drawnWide("Live")).toBe(true);
     expect(drawnWide(undefined)).toBe(false);
+  });
+});
+
+/** The controls of the first Live page. */
+function liveControls(show: State) {
+  const controls = show.layouts[0]?.pages[0]?.controls;
+  if (!controls?.[0]) throw new Error("Missing Live fader");
+  return { controls, fader: controls[0] };
+}
+
+describe("Signal flow By fixture: the names of controls", () => {
+  // @req US-636, FR-396, FR-347
+  it("names a control by its Live label in the desktop Why sheet", () => {
+    const show = flowShow();
+    liveControls(show).fader.label = "Stage wash";
+    mounted.push(
+      mount(WhySheet, {
+        target: document.body,
+        props: {
+          show,
+          universe: 1,
+          fader: { addresses: [41], attribute: "Intensity", max: 255, fixtures: [2] },
+          flow: flowReport(),
+          report: undefined,
+          mode: "side",
+          send: vi.fn(),
+          onsignalflow: () => {},
+          onclose: () => {},
+        },
+      }),
+    );
+    flushSync();
+    const senders = all(".sources li .grow").map(text);
+    expect(senders).toEqual(["Stage wash", "Fader 9"]);
+  });
+
+  // @req US-636, FR-396, FR-1281
+  it("names the Mute button of a row by the Live label and mutes by the internal name", () => {
+    const show = flowShow();
+    const { fader } = liveControls(show);
+    fader.label = "Stage wash";
+    fader.rows = [
+      {
+        target: { type: "Group", name: "Front wash" },
+        drive: { to: "Attribute", attribute: "Intensity" },
+        send: 100,
+      },
+    ];
+    const send = view({ show });
+    const row = rows("Wash 2 · Intensity")[0] as HTMLElement;
+    expect(text(row)).toContain("Stage wash");
+    press(button("Mute Stage wash", row));
+    expect(commands(send)).toEqual([{ type: "SetControlMute", control: "Fader 1", on: true }]);
+  });
+
+  // @req US-636, FR-396
+  it("falls back to the internal name where the label is only white space", () => {
+    const show = flowShow();
+    liveControls(show).fader.label = "   ";
+    view({ show });
+    expect(text(rows("Wash 2 · Intensity")[0])).toContain("Fader 1");
+    press(button("Collapse Wash 2 · Intensity"));
+    expect(text(card("Wash 2 · Intensity"))).toContain("Fader 1");
+  });
+
+  // @req US-636, FR-396, FR-1043
+  it("keeps two controls with equal labels apart by their internal keys", () => {
+    const show = flowShow();
+    const { controls, fader } = liveControls(show);
+    fader.label = "Wash";
+    controls.push({ ...fader, name: "Fader 9", x: 2 });
+    const send = view({ show });
+    for (const row of rows("Wash 2 · Intensity")) expect(text(row)).toContain("Wash");
+    const [first, second] = rows("Wash 2 · Intensity") as [HTMLElement, HTMLElement];
+    drag(second, first);
+    expect(commands(send)).toEqual([
+      {
+        type: "MoveSource",
+        fixture: 2,
+        attribute: "Intensity",
+        source: { kind: "Control", name: "Fader 9" },
+        before: { kind: "Control", name: "Fader 1", group: "Front wash", channel: "Dimmer" },
+      },
+    ]);
+  });
+
+  // @req US-636, FR-396
+  it("keeps the own name of a scene or effect that shares a control's internal name", () => {
+    const show = flowShow();
+    liveControls(show).fader.label = "Stage wash";
+    const report = flowReport();
+    Object.assign(report.fixtures[1]?.channels[1] ?? {}, {
+      sources: [
+        source("Fader 1", "Counts", 100, { kind: "Scene", key: { kind: "Scenes" } }),
+        source("Fader 1", "Lower", 50, {
+          kind: "Effect",
+          key: { kind: "Effect", name: "Fader 1" },
+        }),
+      ],
+    });
+    view({ show, report });
+    const [scene, effect] = rows("Wash 2 · Red").map(text);
+    expect(scene).toContain("Scenes · Fader 1");
+    expect(effect).toContain("Fader 1");
+    expect(effect).not.toContain("Stage wash");
+  });
+
+  // @req US-636, FR-396, FR-1032
+  it("shows the Live label in the line of a folded fixture", () => {
+    const show = flowShow();
+    liveControls(show).fader.label = "Stage wash";
+    view({ show });
+    press(button("Collapse Wash 2"));
+    expect(text(card("Wash 2"))).toContain("Intensity 80% from Stage wash · Red 100% from Scenes");
   });
 });
