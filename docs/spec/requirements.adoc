@@ -15364,7 +15364,8 @@ Source:: drjost, 2026-12-30 (chat: group faders are sources like Live faders, on
 
 [#FR-1596]
 === FR-1596: Connect an input as a master of an output channel
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-044>>, <<NEED-035>>, <<NEED-018>>
 Priority:: should
@@ -15382,7 +15383,8 @@ Source:: drjost, 2026-12-30 (chat: masters are inputs of the output channel, add
 
 [#FR-1597]
 === FR-1597: Masters multiply in series
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-035>>, <<NEED-001>>
 Priority:: should
@@ -15400,7 +15402,8 @@ Source:: drjost, 2026-12-30 (chat: masters are inputs of the output channel, add
 
 [#FR-1598]
 === FR-1598: Channels that take masters
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-035>>, <<NEED-018>>
 Priority:: should
@@ -15416,7 +15419,8 @@ Source:: drjost, 2026-12-30 (chat: masters are inputs of the output channel, add
 
 [#FR-1599]
 === FR-1599: Connect a master for the whole group
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-018>>, <<NEED-044>>
 Priority:: should
@@ -15432,7 +15436,8 @@ Source:: drjost, 2026-12-30 (chat: masters are inputs of the output channel, add
 
 [#FR-1600]
 === FR-1600: Remove a master
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-044>>, <<NEED-035>>
 Priority:: should
@@ -15445,7 +15450,8 @@ Source:: drjost, 2026-12-30 (chat: masters are inputs of the output channel, add
 
 [#FR-1601]
 === FR-1601: Show master connections in the Link panel
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-082>>, <<NEED-044>>
 Priority:: should
@@ -15460,7 +15466,8 @@ Source:: drjost, 2026-12-30 (chat: masters are inputs of the output channel, add
 
 [#FR-1602]
 === FR-1602: A master input always counts
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-035>>, <<NEED-044>>
 Priority:: should
@@ -15482,7 +15489,8 @@ Source:: drjost, 2026-12-30 (chat: "inputs are treated as always sending. the us
 
 [#FR-1603]
 === FR-1603: Master connections follow their ends
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-035>>, <<NEED-018>>
 Priority:: should

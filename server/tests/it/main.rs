@@ -80,6 +80,7 @@ mod locate;
 mod locate_shutter;
 mod master;
 mod master_loss;
+mod masters;
 mod mdns;
 mod midi;
 mod mix_order;
