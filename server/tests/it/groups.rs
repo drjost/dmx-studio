@@ -365,6 +365,35 @@ fn renaming_a_group_to_an_empty_name_keeps_the_old_name_and_states_why() {
     }
 }
 
+// @req US-136, FR-313, FR-317, FR-318
+#[test]
+fn moving_the_last_fixture_to_no_group_keeps_the_group_and_its_fader_link() {
+    let (mut engine, ids) = rig();
+    engine.save_group("Front", &[ids[0]]).unwrap();
+    engine.set_layout(tablet("Front")).unwrap();
+
+    engine.set_group_fixtures("Front", &[]).unwrap();
+
+    assert!(members(&engine, "Front").is_empty());
+    assert!(
+        engine
+            .groups()
+            .iter()
+            .all(|g| !g.fixtures.contains(&ids[0]))
+    );
+    assert_eq!(linked_groups(engine.layouts()), [Some("Front".into())]);
+    assert!(engine.fixtures().iter().any(|f| f.id == ids[0]));
+}
+
+// @req US-024, FR-051
+#[test]
+fn saving_a_new_group_without_selected_fixtures_is_refused() {
+    let (mut engine, _) = rig();
+
+    assert!(engine.save_group("Front", &[]).is_err());
+    assert!(engine.groups().is_empty());
+}
+
 // @req FR-226
 #[test]
 fn saving_a_group_with_an_empty_or_existing_name_keeps_the_groups_as_they_were() {
