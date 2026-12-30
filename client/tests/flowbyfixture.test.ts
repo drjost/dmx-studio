@@ -6,9 +6,12 @@ import FlowPhoneChannel from "../src/components/FlowPhoneChannel.svelte";
 import MixDefaults from "../src/screens/settings/MixDefaults.svelte";
 import SignalFlow from "../src/SignalFlow.svelte";
 import WhySheet from "../src/WhySheet.svelte";
+import ChannelsScreen from "../src/screens/ChannelsScreen.svelte";
+import type { ScreenContext } from "../src/screens/context";
 import { explain } from "../src/lib/channelsview";
 import { drawnWide } from "../src/lib/phone";
 import { forgetSearches } from "../src/lib/viewbar";
+import type { ChannelSource } from "../src/protocol/ChannelSource";
 import type { FlowReport } from "../src/protocol/FlowReport";
 import type { State } from "../src/protocol/State";
 import { channel, flowReport, flowShow, source } from "./fixtures/flow";
@@ -662,5 +665,66 @@ describe("Signal flow By fixture: the names of controls", () => {
     view({ show });
     press(button("Collapse Wash 2"));
     expect(text(card("Wash 2"))).toContain("Intensity 80% from Stage wash · Red 100% from Scenes");
+  });
+});
+
+/** The source texts under the faders of the desktop Channels view, by DMX address. */
+function channelsSources(label: string, sources: ChannelSource[]) {
+  const show = flowShow();
+  liveControls(show).fader.label = label;
+  const values = new Array<number>(512).fill(0);
+  mounted.push(
+    mount(ChannelsScreen, {
+      target: document.body,
+      props: {
+        ctx: {
+          show,
+          send: () => {},
+          layout: "wide",
+          width: 1440,
+          height: 900,
+          panels: "side",
+          selection: [],
+          select: () => {},
+          open: () => {},
+          flow: undefined,
+          channels: { universe: 1, before: values, output: values, sources },
+          connected: true,
+        } as unknown as ScreenContext,
+      },
+    }),
+  );
+  flushSync();
+  return (address: number) =>
+    text(
+      one(`input[aria-label^="Channel ${address} "]`)
+        .closest("div.chan")
+        ?.querySelector("button.src"),
+    );
+}
+
+describe("Channels view: the source under a fader", () => {
+  const control: ChannelSource = { address: 41, kind: "Control", name: "Fader 1", group: null };
+
+  // @req US-636, FR-396, FR-338
+  it("names a control by its Live label", () => {
+    const under = channelsSources("Stage wash", [control]);
+    expect(under(41)).toBe("Stage wash");
+  });
+
+  // @req US-636, FR-396, FR-338
+  it("names a control by its internal name where the label is blank", () => {
+    const under = channelsSources("   ", [control]);
+    expect(under(41)).toBe("Fader 1");
+  });
+
+  // @req US-636, FR-396, FR-338
+  it("keeps the own name of a scene or effect that shares a control's internal name", () => {
+    const under = channelsSources("Stage wash", [
+      { address: 21, kind: "Scene", name: "Fader 1", group: null },
+      { address: 42, kind: "Effect", name: "Fader 1", group: null },
+    ]);
+    expect(under(21)).toBe("Scene Fader 1");
+    expect(under(42)).toBe("Fader 1");
   });
 });
