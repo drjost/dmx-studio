@@ -785,10 +785,12 @@
 `+client/tests/setup.test.ts+` +
 `+server/tests/it/groups.rs+` +
 `+server/tests/it/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
-`+client/src/screens/setup/PatchTree.svelte+`
+`+client/src/screens/setup/PatchTree.svelte+` +
+`+server/src/engine.rs+`
 |<<FR-318,FR-318>> |Move the selection with a button in a group header |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |– |`+client/tests/setup.test.ts+` +
 `+server/tests/it/groups.rs+` |`+client/src/lib/setup.ts+` +
-`+client/src/screens/setup/PatchTree.svelte+`
+`+client/src/screens/setup/PatchTree.svelte+` +
+`+server/src/engine.rs+`
 |<<FR-319,FR-319>> |Make a new group from the selection |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |– |`+client/tests/setup.test.ts+` +
 `+server/tests/it/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/SetupScreen.svelte+` +
