@@ -127,7 +127,7 @@ const CONTROL_KINDS: Partial<Record<ControlKind, string>> = {
 };
 
 /** The kind and the name of a source, in full and as a summary names it. */
-// @req FR-720, FR-723
+// @req FR-396, FR-720, FR-723, FR-1016, FR-1018
 function named(show: State, channel: FlowChannel, source: FlowSource) {
   if (source.kind === "ByHand") {
     return { name: "Set by hand", short: "by hand", kind: "pinned on top" };
@@ -151,9 +151,10 @@ function named(show: State, channel: FlowChannel, source: FlowSource) {
     .flatMap((l) => l.pages)
     .flatMap((p) => p.controls)
     .find((c) => c.name === source.name);
+  const label = control?.label?.trim() || source.name;
   return {
-    name: [source.name, ...pageNames(show.layouts, source.name)].join(" · "),
-    short: source.name,
+    name: [label, ...pageNames(show.layouts, source.name)].join(" · "),
+    short: label,
     kind: (control && CONTROL_KINDS[control.kind]) ?? "control",
   };
 }
