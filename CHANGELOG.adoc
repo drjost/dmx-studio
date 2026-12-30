@@ -13,7 +13,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Fixed
 
-* Signal flow now shows each fader's Live label in source rows and folded summaries, falling back to its original name when unlabeled (FR-396, FR-720, FR-1016, FR-1018).
+* Signal flow (By fixture, By control and Connections, with their Mute buttons), "Why this value?" and the source under a Channels fader now name a control by its Live label, or by its internal name where the label is blank (US-636, US-638: FR-338, FR-347, FR-396, FR-720, FR-1016, FR-1018, FR-1027, FR-1281).
 
 == [0.1.0] - 2026-12-29
 

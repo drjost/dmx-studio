@@ -856,6 +856,7 @@
 `+server/src/web.rs+`
 |<<FR-338,FR-338>> |Name the source of a channel value |implemented |<<NEED-020,NEED-020>> |<<US-146,US-146>> |<<ADR-0072,ADR-0072>> |`+client/tests/boardlooks.test.ts+` +
 `+client/tests/channelsview.test.ts+` +
+`+client/tests/flowbyfixture.test.ts+` +
 `+server/tests/it/channels_view.rs+` |`+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/channelsview.ts+` +
 `+client/src/phone/PhoneChannels.svelte+` +
@@ -1110,10 +1111,19 @@
 `+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/pages.ts+`
 |<<FR-396,FR-396>> |Label and colour of a control |implemented |<<NEED-015,NEED-015>> |<<US-159,US-159>> |– |<<TC-105,TC-105>> +
+`+client/tests/bycontrol-view.test.ts+` +
+`+client/tests/bycontrol.test.ts+` +
 `+client/tests/flowbyfixture.test.ts+` +
-`+client/tests/pages.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/tests/pages.test.ts+` +
+`+client/tests/signalflow-connections.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/bycontrol.ts+` +
+`+client/src/lib/channelsboard.ts+` +
+`+client/src/lib/channelsview.ts+` +
+`+client/src/lib/controlname.ts+` +
 `+client/src/lib/flowfixture.ts+` +
+`+client/src/lib/linking.ts+` +
+`+client/src/lib/mute.ts+` +
 `+client/src/lib/pages.ts+`
 |<<FR-397,FR-397>> |Duplicate a control |implemented |<<NEED-015,NEED-015>> |<<US-159,US-159>> |– |<<TC-105,TC-105>> +
 `+client/tests/pages.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
@@ -1619,7 +1629,8 @@
 `+client/src/lib/placements.ts+`
 |<<FR-719,FR-719>> |Delete a placement of a linked control |implemented |<<NEED-015,NEED-015>> |<<US-412,US-412>> |– |`+client/tests/linked.test.ts+` |`+client/src/lib/pages.ts+`
 |<<FR-720,FR-720>> |A linked control counts once |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-412,US-412>> |– |`+client/tests/flowbyfixture.test.ts+` +
-`+client/tests/linked.test.ts+` |`+client/src/lib/bycontrol.ts+` +
+`+client/tests/linked.test.ts+` +
+`+client/tests/signalflow-connections.test.ts+` |`+client/src/lib/bycontrol.ts+` +
 `+client/src/lib/flowfixture.ts+` +
 `+client/src/lib/placements.ts+`
 |<<FR-721,FR-721>> |Fader behaviour Channel value |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-413,US-413>> |– |`+client/tests/channelvalue.test.ts+` +
@@ -2239,7 +2250,8 @@
 `+client/tests/rawroutenames.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
 `+client/src/lib/bycontrol.ts+` +
 `+client/src/lib/mixing.ts+`
-|<<FR-1027,FR-1027>> |Signal flow of controls: drives now or could drive, with the reason |implemented |<<NEED-044,NEED-044>> |<<US-638,US-638>> |<<ADR-0123,ADR-0123>> |`+client/tests/bycontrol.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
+|<<FR-1027,FR-1027>> |Signal flow of controls: drives now or could drive, with the reason |implemented |<<NEED-044,NEED-044>> |<<US-638,US-638>> |<<ADR-0123,ADR-0123>> |`+client/tests/bycontrol-view.test.ts+` +
+`+client/tests/bycontrol.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
 `+client/src/lib/bycontrol.ts+`
 |<<FR-1028,FR-1028>> |Signal flow of controls: open the sources of an output |implemented |<<NEED-044,NEED-044>> |<<US-638,US-638>> |– |`+client/tests/bycontrol-view.test.ts+` +
 `+client/tests/bycontrol.test.ts+` |`+client/src/SignalFlow.svelte+` +
@@ -2858,7 +2870,9 @@
 |<<FR-1279,FR-1279>> |A muted source keeps its state |implemented |<<NEED-045,NEED-045>> |<<US-705,US-705>> |– |`+server/tests/it/source_mute.rs+` |`+server/src/engine/effects.rs+` +
 `+server/src/engine/source_mute.rs+`
 |<<FR-1280,FR-1280>> |Unmute a source |implemented |<<NEED-045,NEED-045>> |<<US-705,US-705>> |– |`+server/tests/it/source_mute.rs+` |`+server/src/engine/source_mute.rs+`
-|<<FR-1281,FR-1281>> |Mute in the Signal flow |implemented |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |– |`+client/tests/source-mute.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
+|<<FR-1281,FR-1281>> |Mute in the Signal flow |implemented |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |– |`+client/tests/bycontrol-view.test.ts+` +
+`+client/tests/flowbyfixture.test.ts+` +
+`+client/tests/source-mute.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
 `+client/src/components/FlowSourceRows.svelte+` +
 `+client/src/components/MuteButton.svelte+` +
 `+client/src/lib/flowfixture.ts+` +
