@@ -1,6 +1,6 @@
 [#US-136]
 = US-136: Move fixtures between groups
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-313>>, <<FR-317>>, <<FR-318>>, <<FR-319>>
 
 As a lighting operator, I want to move fixtures between groups by dragging or
