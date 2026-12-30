@@ -64,9 +64,34 @@ describe("the choices of a master beyond faders", () => {
   });
 
   // @req FR-1596
-  it("takes an effect output as a source only on the channels of its lane", () => {
-    expect(named(desk(), "Intensity", "Slow · Level").disabled).toMatch(/source/);
-    expect(named(desk(), "Red", "Slow · Level").disabled).toBeUndefined();
+  it("takes an effect output as a source only on the channels its name or choice drives", () => {
+    const state = desk({
+      effects: {
+        definitions: [
+          {
+            name: "Pulse",
+            inputs: [],
+            outputs: [
+              { name: "Intensity", lane: "Speed" },
+              { name: "Level", lane: "Intensity" },
+              { name: "Wave", lane: "Level" },
+            ],
+          },
+        ],
+        instances: [
+          {
+            name: "Slow",
+            definition: "Pulse",
+            targets: [{ type: "Group", group: "PARs" }],
+            channels: { Wave: [{ channels: [{ to: "Attribute", attribute: "Intensity" }] }] },
+          },
+        ],
+      },
+    });
+    expect(named(state, "Intensity", "Slow · Intensity").disabled).toMatch(/source/);
+    expect(named(state, "Intensity", "Slow · Level").disabled).toBeUndefined();
+    expect(named(state, "Intensity", "Slow · Wave").disabled).toMatch(/source/);
+    expect(named(state, "Red", "Slow · Intensity").disabled).toBeUndefined();
   });
 
   // @req FR-1599
