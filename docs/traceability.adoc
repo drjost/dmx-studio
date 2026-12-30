@@ -300,7 +300,8 @@
 `+server/tests/it/palettes.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/link_rows.rs+` +
 `+server/src/web.rs+`
-|<<FR-056,FR-056>> |Confirm deleting a group in use |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0050,ADR-0050>> |`+client/tests/groups.test.ts+` +
+|<<FR-056,FR-056>> |Confirm deleting a group in use |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0050,ADR-0050>> |`+client/tests/deletion-labels.test.ts+` +
+`+client/tests/groups.test.ts+` +
 `+server/tests/it/effects_targets.rs+` +
 `+server/tests/it/groups.rs+` |`+client/src/lib/groups.ts+` +
 `+server/src/engine.rs+` +
@@ -1120,6 +1121,7 @@
 |<<FR-396,FR-396>> |Label and colour of a control |implemented |<<NEED-015,NEED-015>> |<<US-159,US-159>> |– |<<TC-105,TC-105>> +
 `+client/tests/bycontrol-view.test.ts+` +
 `+client/tests/bycontrol.test.ts+` +
+`+client/tests/deletion-labels.test.ts+` +
 `+client/tests/displayvalues.test.ts+` +
 `+client/tests/effects-editor.test.ts+` +
 `+client/tests/effects-screen-render.test.ts+` +
@@ -1138,10 +1140,13 @@
 `+client/src/lib/effects.ts+` +
 `+client/src/lib/effectscreen.ts+` +
 `+client/src/lib/flowfixture.ts+` +
+`+client/src/lib/groups.ts+` +
 `+client/src/lib/linking.ts+` +
 `+client/src/lib/mute.ts+` +
 `+client/src/lib/pages.ts+` +
-`+client/src/lib/scenes.ts+`
+`+client/src/lib/palettes.ts+` +
+`+client/src/lib/scenes.ts+` +
+`+client/src/lib/setup.ts+`
 |<<FR-397,FR-397>> |Duplicate a control |implemented |<<NEED-015,NEED-015>> |<<US-159,US-159>> |– |<<TC-105,TC-105>> +
 `+client/tests/pages.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/pages.ts+`
@@ -1489,7 +1494,8 @@
 `+client/src/screens/setup/PatchTree.svelte+`
 |<<FR-533,FR-533>> |One colour per group |implemented |<<NEED-018,NEED-018>> |<<US-137,US-137>> |– |`+client/tests/channelsview.test.ts+` +
 `+client/tests/setup.test.ts+` |`+client/src/lib/groupcolours.ts+`
-|<<FR-534,FR-534>> |Confirm removing fixtures in use |implemented |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |<<US-138,US-138>> |– |`+client/tests/setup.test.ts+` +
+|<<FR-534,FR-534>> |Confirm removing fixtures in use |implemented |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |<<US-138,US-138>> |– |`+client/tests/deletion-labels.test.ts+` +
+`+client/tests/setup.test.ts+` +
 `+server/tests/it/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PropertyPanel.svelte+` +
 `+server/src/engine.rs+`
@@ -1902,7 +1908,9 @@
 `+client/src/lib/displayvalues.svelte.ts+` +
 `+client/src/lib/displayvalues.ts+`
 |<<FR-910,FR-910>> |Values of a fixture tile |implemented |<<NEED-044,NEED-044>>, <<NEED-075,NEED-075>> |<<US-602,US-602>> |– |`+client/tests/displays.test.ts+` +
-`+client/tests/displayvalues.test.ts+` |`+client/src/components/DisplayControl.svelte+` +
+`+client/tests/displayvalues.test.ts+` +
+`+client/tests/signalflow-navigation.test.ts+` |`+client/src/SignalFlowByFixture.svelte+` +
+`+client/src/components/DisplayControl.svelte+` +
 `+client/src/lib/displays.ts+` +
 `+client/src/lib/displayvalues.ts+` +
 `+client/src/phone/PhoneLive.svelte+` +
@@ -2020,7 +2028,8 @@
 `+server/src/engine/palettes.rs+`
 |<<FR-947,FR-947>> |Duplicate a palette |implemented |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-622,US-622>> |– |`+server/tests/it/palettes_master.rs+` |`+client/src/Palettes.svelte+` +
 `+server/src/engine/palettes.rs+`
-|<<FR-948,FR-948>> |Confirm deleting a palette in use |implemented |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-622,US-622>> |– |`+client/tests/palettes.test.ts+` +
+|<<FR-948,FR-948>> |Confirm deleting a palette in use |implemented |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-622,US-622>> |– |`+client/tests/deletion-labels.test.ts+` +
+`+client/tests/palettes.test.ts+` +
 `+server/tests/it/palettes_master.rs+` |`+client/src/Palettes.svelte+` +
 `+client/src/lib/palettes.ts+` +
 `+server/src/engine/palettes.rs+`
@@ -2292,7 +2301,8 @@
 `+client/src/lib/phone.ts+` +
 `+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/SignalFlowScreen.svelte+`
-|<<FR-1032,FR-1032>> |Signal flow by fixture: one collapsible card per fixture |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-636,US-636>> |– |`+client/tests/flowbyfixture.test.ts+` |`+client/src/SignalFlow.svelte+` +
+|<<FR-1032,FR-1032>> |Signal flow by fixture: one collapsible card per fixture |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-636,US-636>> |– |`+client/tests/flowbyfixture.test.ts+` +
+`+client/tests/signalflow-navigation.test.ts+` |`+client/src/SignalFlow.svelte+` +
 `+client/src/SignalFlowByFixture.svelte+` +
 `+client/src/lib/flowfixture.ts+`
 |<<FR-1033,FR-1033>> |Each output channel keeps a priority order of its sources |implemented |<<NEED-001,NEED-001>>, <<NEED-078,NEED-078>> |<<US-639,US-639>> |<<ADR-0124,ADR-0124>> |`+server/tests/it/mix_order.rs+` |`+server/src/engine/effects.rs+` +
