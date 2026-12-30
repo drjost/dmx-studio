@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 use common::fixture_type;
 use dmx_studio::engine::{
     Attribute, ChannelRule, Engine, FixtureId, FlowChannel, FlowQuery, FlowSource, Percent,
-    Quantise, RowKey, RowKind, RowState, Scene, ScenePart, SourceKind,
+    Processing, Quantise, ResponseCurve, RowKey, RowKind, RowState, Scene, ScenePart, SourceKind,
 };
 use dmx_studio::layouts::Layout;
 use dmx_studio::projects::{self, Project};
@@ -687,4 +687,373 @@ fn picking_a_colour_on_a_group_makes_its_colour_faders_sources() {
     ] {
         fader_row(&engine, id, attribute, channel);
     }
+}
+
+fn process(engine: &mut Engine, channel: &str, processing: Processing) {
+    engine.set_processing("Front", channel, processing).unwrap();
+}
+
+/// The output of PAR 1, sampled every 25 ms while a recall fades the fader
+/// Front Intensity from 0 to 100 % over 2 s; the fader is a Live fader or the
+/// group fader.
+fn recall_course(with_live: bool, processing: Processing) -> Vec<u8> {
+    let (mut engine, _) = rig();
+    if with_live {
+        live_fader_on(&mut engine, "Intensity");
+    }
+    process(&mut engine, "Intensity", processing);
+    let start = Instant::now();
+    let move_to = |engine: &mut Engine, level: f32, now: Instant| {
+        if with_live {
+            engine.set_control_level(LIVE, level);
+        } else {
+            engine
+                .set_group_channel_by_hand("Front", "Intensity", Percent(level), now)
+                .unwrap();
+        }
+    };
+    move_to(&mut engine, 100.0, start);
+    engine.save_scene_as_new(start).unwrap();
+    engine
+        .set_scene_fade("Scene 1", Duration::from_secs(2))
+        .unwrap();
+    move_to(&mut engine, 0.0, start + SEC);
+    // Long after any glide of the smoothing has ended.
+    let recall = start + 5 * SEC;
+    engine.recall_scene("Scene 1", recall).unwrap();
+    (0..=120u32)
+        .map(|step| {
+            let now = recall + Duration::from_millis(25) * step;
+            engine.tick(now);
+            engine.frame_at(now).universe(1)[0]
+        })
+        .collect()
+}
+
+#[track_caller]
+fn assert_same_course(group: &[u8], live: &[u8]) {
+    for (step, (&g, &l)) in group.iter().zip(live).enumerate() {
+        assert!(
+            g.abs_diff(l) <= 5,
+            "after {} ms the group fader gives {g}, a Live fader {l}",
+            step * 25
+        );
+    }
+}
+
+fn smoothed_and_limited() -> Processing {
+    Processing {
+        limit: 50.0,
+        smooth_ms: 500,
+        ..Processing::default()
+    }
+}
+
+// @req US-893, FR-1594, FR-362, FR-364, FR-1122
+#[test]
+fn a_recall_fade_of_a_group_fader_never_passes_the_limit_of_a_smoothed_channel() {
+    let course = recall_course(false, smoothed_and_limited());
+
+    let highest = course.iter().copied().max().unwrap();
+    assert!(highest <= dmx(50.0), "limit {}: {course:?}", dmx(50.0));
+    assert_eq!(course.last(), Some(&dmx(50.0)), "it arrives");
+}
+
+// @req US-893, FR-1594, FR-364, FR-1122
+#[test]
+fn a_recall_fade_of_a_group_fader_is_smoothed_as_that_of_a_live_fader() {
+    let processing = smoothed_and_limited();
+
+    let group = recall_course(false, processing);
+    let live = recall_course(true, processing);
+
+    assert_same_course(&group, &live);
+}
+
+// @req US-893, FR-1594, FR-363, FR-1122
+#[test]
+fn a_recall_fade_of_a_group_fader_follows_the_curve_as_that_of_a_live_fader() {
+    let processing = Processing {
+        curve: ResponseCurve::Square,
+        ..Processing::default()
+    };
+
+    let group = recall_course(false, processing);
+    let live = recall_course(true, processing);
+
+    assert_eq!(group.last(), Some(&255), "it arrives");
+    assert_same_course(&group, &live);
+}
+
+/// The level of the look of `scene` on one fixture channel.
+fn look_level(engine: &Engine, name: &str, id: FixtureId, attribute: Attribute) -> Option<f32> {
+    scene(engine, name)
+        .values
+        .iter()
+        .find(|v| v.fixture == id && v.attribute == attribute)
+        .map(|v| v.level)
+}
+
+/// PAR 1 Red set by hand to 10 %, the group fader Front Red at 100 %, saved
+/// as "Scene 1".
+fn saved_with_par_1_by_hand(engine: &mut Engine, ids: &[FixtureId]) {
+    engine.set_by_hand(&ids[..1], RED, Percent(10.0));
+    group_fader(engine, "Front", "Red", 100.0);
+    engine.save_scene_as_new(Instant::now()).unwrap();
+}
+
+// @req US-893, FR-1594, FR-1141
+#[test]
+fn a_value_set_by_hand_on_a_channel_a_group_fader_reaches_is_saved_into_the_look() {
+    let (mut engine, ids) = rig();
+
+    saved_with_par_1_by_hand(&mut engine, &ids);
+
+    let stored = look_level(&engine, "Scene 1", ids[0], RED);
+    assert!(
+        stored.is_some_and(|l| (l - 10.0).abs() < 0.5),
+        "PAR 1 Red in the look: {stored:?}"
+    );
+    engine.release_by_hand(&ids[..1]);
+    engine.release_group_channel("Front", "Red").unwrap();
+    let now = Instant::now();
+    engine.recall_scene("Scene 1", now).unwrap();
+    engine.tick(now + 3 * SEC);
+    let frame = engine.frame_at(now + 3 * SEC);
+    assert_eq!(frame.universe(1)[1], dmx(10.0), "PAR 1");
+    assert_eq!(frame.universe(1)[3], 255, "PAR 2");
+}
+
+// @req US-893, FR-1594, FR-1141
+#[test]
+fn the_level_a_group_fader_alone_gives_is_not_stored_in_the_look() {
+    let (mut engine, ids) = rig();
+
+    saved_with_par_1_by_hand(&mut engine, &ids);
+
+    assert_eq!(look_level(&engine, "Scene 1", ids[1], RED), None);
+    let first = look_level(&engine, "Scene 1", ids[0], RED);
+    assert!(first.is_none_or(|l| (l - 100.0).abs() > 0.5), "{first:?}");
+}
+
+// @req US-893, FR-1594, FR-1141, FR-1125
+#[test]
+fn changing_a_hand_value_on_a_channel_a_group_fader_reaches_marks_the_scene_modified() {
+    let (mut engine, ids) = rig();
+    saved_with_par_1_by_hand(&mut engine, &ids);
+    assert!(!engine.scene_modified(), "just saved");
+
+    engine.set_by_hand(&ids[..1], RED, Percent(30.0));
+
+    assert!(engine.scene_modified());
+}
+
+// @req US-893, FR-1594, FR-1129, FR-1141
+#[test]
+fn saving_keeps_a_look_value_on_a_channel_that_an_unticked_group_fader_reaches() {
+    let (mut engine, ids) = rig();
+    engine.set(&ids[..2], INTENSITY, Percent(80.0));
+    engine.save_scene_as_new(Instant::now()).unwrap();
+    assert_eq!(
+        look_level(&engine, "Scene 1", ids[0], INTENSITY),
+        Some(80.0)
+    );
+    group_fader(&mut engine, "Front", "Intensity", 30.0);
+    engine.set(&ids[..2], RED, Percent(50.0));
+
+    engine.save_current_scene(&[], Instant::now()).unwrap();
+
+    assert_eq!(stored(&engine, "Scene 1"), Value::Null, "not ticked");
+    for &id in &ids[..2] {
+        assert_eq!(
+            look_level(&engine, "Scene 1", id, INTENSITY),
+            Some(80.0),
+            "the stored look stays"
+        );
+    }
+}
+
+/// "Scene 1" with the group faders Back at 10 % and Front at 100 % as the next
+/// scene of crossfader 1, picked while Front stands at 80 %.
+fn crossfader_from_80(engine: &mut Engine, ids: &[FixtureId]) {
+    engine.save_group("Back", &ids[2..3]).unwrap();
+    group_fader(engine, "Back", "Intensity", 10.0);
+    group_fader(engine, "Front", "Intensity", 100.0);
+    engine.save_scene_as_new(Instant::now()).unwrap();
+    group_fader(engine, "Front", "Intensity", 80.0);
+    engine
+        .set_next_scene(1, Some("Scene 1"), Instant::now())
+        .unwrap();
+}
+
+#[track_caller]
+fn assert_front_on_its_way_from_80(engine: &mut Engine) {
+    engine
+        .move_crossfader(1, Percent(10.0), Instant::now())
+        .unwrap();
+    let front = level_of(engine, "Front", "Intensity").expect("sending");
+    assert!((front - 82.0).abs() < 1.0, "Front stands at {front}");
+}
+
+// @req US-893, FR-1594, FR-1145
+#[test]
+fn a_crossfader_keeps_the_start_of_each_group_fader_after_another_is_unticked() {
+    let (mut engine, ids) = rig();
+    crossfader_from_80(&mut engine, &ids);
+
+    engine
+        .set_scene_part(
+            "Scene 1",
+            &group_part("Back", "Intensity"),
+            false,
+            Instant::now(),
+        )
+        .unwrap();
+
+    assert_front_on_its_way_from_80(&mut engine);
+}
+
+// @req US-893, FR-1594, FR-1145
+#[test]
+fn a_crossfader_keeps_the_start_of_each_group_fader_after_another_group_is_deleted() {
+    let (mut engine, ids) = rig();
+    crossfader_from_80(&mut engine, &ids);
+
+    engine.delete_group("Back", true).unwrap();
+
+    assert_front_on_its_way_from_80(&mut engine);
+}
+
+/// Recalls, with a fade, a scene that holds the released group fader Front Red
+/// while `before` gives the output, and compares the output at the start of the
+/// fade with the output before the recall. Red is on Last changed wins, so the
+/// group fader counts from the start.
+#[track_caller]
+fn assert_fade_starts_at_the_output(
+    processing: Processing,
+    invert: bool,
+    before: impl Fn(&mut Engine, &[FixtureId]),
+    expected: u8,
+) {
+    let (mut engine, ids) = rig();
+    live_fader_on(&mut engine, "Red");
+    if invert {
+        let channels = engine.group_channels("Front").unwrap();
+        let red = channels.into_iter().find(|c| c.name == "Red").unwrap();
+        for mut route in red.routes {
+            route.invert = true;
+            engine.set_channel_route("Front", "Red", route).unwrap();
+        }
+    }
+    process(&mut engine, "Red", processing);
+    group_fader(&mut engine, "Front", "Red", 90.0);
+    engine.save_scene_as_new(Instant::now()).unwrap();
+    let live_part = ScenePart::Control { name: LIVE.into() };
+    engine
+        .set_scene_part("Scene 1", &live_part, false, Instant::now())
+        .unwrap();
+    engine
+        .set_scene_fade("Scene 1", Duration::from_secs(2))
+        .unwrap();
+    engine.release_group_channel("Front", "Red").unwrap();
+    before(&mut engine, &ids);
+    let shown = output(&engine, 2);
+    assert!(shown.abs_diff(expected) <= 2, "before the recall: {shown}");
+    let now = Instant::now();
+
+    engine.recall_scene("Scene 1", now).unwrap();
+    engine.tick(now);
+
+    let start = engine.frame_at(now).universe(1)[1];
+    assert!(
+        start.abs_diff(shown) <= 2,
+        "{shown} before the recall, {start} at the start of the fade"
+    );
+}
+
+fn curve(curve: ResponseCurve) -> Processing {
+    Processing {
+        curve,
+        ..Processing::default()
+    }
+}
+
+fn live_red_at_70(engine: &mut Engine, _: &[FixtureId]) {
+    engine.set_control_level(LIVE, 70.0);
+}
+
+// @req US-893, FR-1594, FR-1122, FR-363
+#[test]
+fn a_released_group_fader_on_a_square_curve_starts_its_fade_without_a_jump() {
+    let square = curve(ResponseCurve::Square);
+    assert_fade_starts_at_the_output(square, false, live_red_at_70, dmx(49.0));
+}
+
+// @req US-893, FR-1594, FR-1122, FR-363
+#[test]
+fn a_released_group_fader_on_a_root_curve_starts_its_fade_without_a_jump() {
+    let root = curve(ResponseCurve::Root);
+    assert_fade_starts_at_the_output(root, false, live_red_at_70, dmx(83.67));
+}
+
+// @req US-893, FR-1594, FR-1122, FR-362
+#[test]
+fn a_released_group_fader_on_a_limited_channel_starts_at_the_nearest_value() {
+    let limit = Processing {
+        limit: 50.0,
+        ..Processing::default()
+    };
+    // Below the limit the start is the output itself.
+    assert_fade_starts_at_the_output(
+        limit,
+        false,
+        |engine, _| engine.set_control_level(LIVE, 40.0),
+        dmx(40.0),
+    );
+    // Above it, which only another source can give, the limit is the nearest.
+    let (mut engine, ids) = rig();
+    process(&mut engine, "Red", limit);
+    group_fader(&mut engine, "Front", "Red", 90.0);
+    engine.save_scene_as_new(Instant::now()).unwrap();
+    engine
+        .set_scene_fade("Scene 1", Duration::from_secs(2))
+        .unwrap();
+    engine.release_group_channel("Front", "Red").unwrap();
+    engine.set(&ids[..2], RED, Percent(80.0));
+    let now = Instant::now();
+    engine.recall_scene("Scene 1", now).unwrap();
+    engine.tick(now);
+    assert!(engine.frame_at(now).universe(1)[1].abs_diff(dmx(50.0)) <= 2);
+}
+
+// @req US-893, FR-1594, FR-1122, FR-359
+#[test]
+fn a_released_group_fader_on_an_inverted_route_starts_its_fade_without_a_jump() {
+    assert_fade_starts_at_the_output(Processing::default(), true, live_red_at_70, dmx(30.0));
+}
+
+// @req US-893, FR-1594, FR-1122, FR-359, FR-363
+#[test]
+fn a_released_group_fader_on_an_inverted_route_with_a_curve_starts_its_fade_without_a_jump() {
+    let square = curve(ResponseCurve::Square);
+    assert_fade_starts_at_the_output(square, true, live_red_at_70, dmx(51.0));
+}
+
+// @req US-884, FR-338, FR-1584
+#[test]
+fn a_value_from_a_group_fader_is_reported_with_its_group_channel() {
+    let (mut engine, _) = rig();
+    group_fader(&mut engine, "Front", "Red", 60.0);
+
+    let report = serde_json::to_value(engine.channels(1, Instant::now())).unwrap();
+
+    let red = report["sources"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|s| s["address"] == 2)
+        .expect("the source of PAR 1 Red");
+    assert_eq!(red["kind"], "GroupFader", "{red}");
+    assert_eq!(red["group"], "Front", "{red}");
+    assert_eq!(red["channel"], "Red", "{red}");
 }
