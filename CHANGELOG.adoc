@@ -11,6 +11,10 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 * A fixture library file `fixture-library.json.gz` next to the program or in the data folder adds its fixture types to the library at start; the console says which file was loaded or why none (FR-1580, FR-1581).
 
+=== Fixed
+
+* Setup: after the "Stage plan" link of a plan display on Live, the sub-view you pick stays; a live update or a fixture selection no longer jumps back to Stage plan (FR-1082, FR-911).
+
 == [0.1.0] - 2026-12-29
 
 === Added
