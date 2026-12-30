@@ -301,6 +301,7 @@
 `+server/src/engine/link_rows.rs+` +
 `+server/src/web.rs+`
 |<<FR-056,FR-056>> |Confirm deleting a group in use |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0050,ADR-0050>> |`+client/tests/deletion-labels.test.ts+` +
+`+client/tests/group-delete-users.test.ts+` +
 `+client/tests/groups.test.ts+` +
 `+server/tests/it/effects_targets.rs+` +
 `+server/tests/it/groups.rs+` |`+client/src/lib/groups.ts+` +
@@ -1127,6 +1128,7 @@
 `+client/tests/effects-screen-render.test.ts+` +
 `+client/tests/effects-screen.test.ts+` +
 `+client/tests/flowbyfixture.test.ts+` +
+`+client/tests/group-delete-users.test.ts+` +
 `+client/tests/linkrows-compact.test.ts+` +
 `+client/tests/pages.test.ts+` +
 `+client/tests/scenes-live.test.ts+` +
@@ -1492,7 +1494,9 @@
 `+server/src/engine.rs+`
 |<<FR-531,FR-531>> |Rename a group in its header |implemented |<<NEED-018,NEED-018>> |<<US-137,US-137>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PatchTree.svelte+`
-|<<FR-532,FR-532>> |Delete a group from its header |implemented |<<NEED-018,NEED-018>> |<<US-137,US-137>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
+|<<FR-532,FR-532>> |Delete a group from its header |implemented |<<NEED-018,NEED-018>> |<<US-137,US-137>> |– |`+client/tests/group-delete-users.test.ts+` +
+`+client/tests/setup.test.ts+` |`+client/src/lib/groups.ts+` +
+`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PatchTree.svelte+`
 |<<FR-533,FR-533>> |One colour per group |implemented |<<NEED-018,NEED-018>> |<<US-137,US-137>> |– |`+client/tests/channelsview.test.ts+` +
 `+client/tests/setup.test.ts+` |`+client/src/lib/groupcolours.ts+`
