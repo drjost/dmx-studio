@@ -135,6 +135,10 @@
   // @req US-894, FR-1596: the channel a master is being chosen for.
   let adding: { fixture: number; attribute: Attribute } | null = $state(null);
   const addingTo = $derived(show.fixtures.find((f) => f.id === adding?.fixture));
+  // A fixture that has gone closes the chooser for good.
+  $effect(() => {
+    if (adding && !addingTo) adding = null;
+  });
   const reported = $derived(
     (flows ?? []).flatMap((f) => f.channels.map((channel) => ({ fixture: f.fixture, channel }))),
   );
@@ -272,7 +276,8 @@
             <!-- @req FR-1104, FR-1402 -->
             <div class="columns" aria-hidden="true">
               <span></span><span>Sources · top = higher priority</span><span>Mix rule</span>
-              <span>Processing</span><span>Masters</span><span>Output</span>
+              <span class="after"><span>Processing</span><span>Masters</span></span>
+              <span>Output</span>
             </div>
           {/if}
           {#each channels as c, place (c.attribute)}
@@ -365,7 +370,9 @@
     flex: 1;
   }
   .cards {
-    --flow-columns: 26px minmax(0, 1fr) 170px 100px 190px 152px;
+    /* A source row needs 297 px and 80 px for its name. */
+    --flow-columns: 26px minmax(380px, 1fr) 170px 100px 190px 152px;
+    container: flow / inline-size;
     flex: 1;
     min-width: 0;
     min-height: 0;
@@ -438,6 +445,33 @@
     font-weight: 700;
     letter-spacing: 0.06em;
     color: var(--muted);
+  }
+  .after {
+    display: contents;
+  }
+  /* Narrower than the six columns need: Processing and Masters below each other. */
+  @container flow (width < 1130px) {
+    article {
+      --flow-columns: 26px minmax(380px, 1fr) minmax(140px, 170px) minmax(160px, 190px)
+        minmax(120px, 152px);
+    }
+    .after {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 6px;
+    }
+  }
+  /* Beside a wide side panel: the sources on a line of their own. */
+  @container flow (width < 926px) {
+    article {
+      --flow-columns: 26px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .columns > :nth-child(2) {
+      grid-column: 2 / -1;
+    }
+    .columns > :nth-child(3) {
+      grid-column: 2;
+    }
   }
   .phonecard {
     padding: 8px 10px;

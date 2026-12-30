@@ -1,7 +1,7 @@
 // Mute, solo, group masters, group channels, values set by hand and the
 // Signal flow report (US-113 to US-122; ADR-0060). The engine mixes; this
 // module only builds messages and words.
-import { shownNameOf } from "./controlname";
+import { inputControlNames } from "./controlname";
 import { percentText } from "./format";
 import type { EffectInstance } from "../protocol/EffectInstance";
 import type { EffectTarget } from "../protocol/EffectTarget";
@@ -209,12 +209,16 @@ export function sourceLabel(source: FlowSource): string {
   return `${name}${via} · ${percentText(source.level)}`;
 }
 
-/** The name of an input that is connected as a master. */
-// @req FR-1596, FR-1601
-export function masterInputName(show: State | undefined, input: MasterInput): string {
+/** The name of an input that is connected as a master; for a list pass one `inputControlNames`. */
+// @req FR-1596, FR-1601, FR-396
+export function masterInputName(
+  show: State | undefined,
+  input: MasterInput,
+  named = show ? inputControlNames(show) : (name: string) => name,
+): string {
   switch (input.from) {
     case "Control":
-      return shownNameOf(show, input.control);
+      return named(input.control);
     case "GroupChannel":
       return `${input.group} › ${show ? groupChannelLabel(show, input.group, input.channel) || input.channel : input.channel}`;
     case "Output":

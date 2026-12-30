@@ -48,6 +48,7 @@
     xyValue,
     type Value,
   } from "../lib/livecard";
+  import { onlyMaster } from "../lib/mute";
   import { buttonLook, SYMBOLS } from "../lib/buttonlook";
   import { gridColours, screenColour } from "../lib/colourgrid";
   import LiveCard from "./LiveCard.svelte";
@@ -493,6 +494,7 @@
       ? {
           muted: control.muted ?? false,
           can: canMute(control, show),
+          master: onlyMaster(show, control),
           toggle: () => send({ type: "SetControlMute", control: control.name, on: !control.muted }),
         }
       : undefined,

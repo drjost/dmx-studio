@@ -434,8 +434,8 @@ function matches(o: Output, query: string): boolean {
   );
 }
 
-/** The cards and rows that the search and the filter leave. */
-// @req FR-1030
+/** The cards and rows that the search and the filter leave; a master drives while connected. */
+// @req FR-1030, FR-1601
 export function searchCards(cards: Card[], search: string, filter: Filter): Shown[] {
   const query = search.trim().toLowerCase();
   return cards.flatMap((card): Shown[] => {
@@ -450,7 +450,10 @@ export function searchCards(cards: Card[], search: string, filter: Filter): Show
         (query === "" || nameHit || hits.has(o.key)) &&
         (filter === "all" || (filter === "now") === o.drives),
     );
-    const bare = card.outputs.length === 0 && filter === "all" && (query === "" || nameHit);
+    const bare =
+      (query === "" || nameHit) &&
+      ((filter === "all" && card.outputs.length === 0) ||
+        (filter === "now" && card.masters !== undefined));
     return outputs.length > 0 || bare ? [{ card, outputs, nameHit, hits }] : [];
   });
 }

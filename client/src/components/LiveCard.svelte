@@ -29,7 +29,7 @@
     description?: Description | undefined;
     value?: Value | undefined;
     /** Absent on displays and labels (FR-1432). */
-    mute?: { muted: boolean; can: boolean; toggle: () => void } | undefined;
+    mute?: { muted: boolean; can: boolean; master?: boolean; toggle: () => void } | undefined;
     /** The handlers of a button, whose whole card is pressed. */
     press?: HTMLButtonAttributes | undefined;
     /** The whole frame of a knob is its vertical slider (FR-1287). */
@@ -162,7 +162,9 @@
         ? "Mute is not available for this control yet"
         : mute.muted
           ? "Muted: press to unmute"
-          : "Mute this source: it leaves the mix",
+          : mute.master
+            ? "Mute this master: it no longer dims"
+            : "Mute this source: it leaves the mix",
     )}
     <!-- Some browsers show no tooltip on a disabled button: the wrapper has it too. -->
     <span class="mutewrap" title={hint}>

@@ -3,15 +3,17 @@
 // holds the connections and multiplies; this module only words and arranges.
 import type { Attribute } from "../protocol/Attribute";
 import type { ClientMessage } from "../protocol/ClientMessage";
-import type { Control } from "../protocol/Control";
+import type { EffectInstance } from "../protocol/EffectInstance";
+import type { FixtureState } from "../protocol/FixtureState";
 import type { FlowChannel } from "../protocol/FlowChannel";
+import type { LinkRow } from "../protocol/LinkRow";
 import type { Master } from "../protocol/Master";
 import type { MasterInput } from "../protocol/MasterInput";
 import type { MasterTarget } from "../protocol/MasterTarget";
 import type { OutputLevel } from "../protocol/OutputLevel";
 import type { State } from "../protocol/State";
 import { channelName } from "./channelnames";
-import { shownName } from "./controlname";
+import { inputControlNames } from "./controlname";
 import { levelOf } from "./controls";
 import { groupChannelLabel, groupMembers, instanceChannels, masterInputName } from "./mixing";
 
@@ -78,6 +80,37 @@ export function masterRows(
   });
 }
 
+/** On each fixture the channels that a control is a master of, in words. */
+// @req FR-1601
+export function masterFixtures(show: State, control: string): Map<number, string[]> {
+  const found = new Map<number, string[]>();
+  for (const { input, target, attribute } of show.masters ?? []) {
+    if (input.from !== "Control" || input.control !== control) continue;
+    for (const { id } of lightOf(show, target, attribute)) {
+      const lines = found.get(id) ?? [];
+      const line = `× master · ${channelName(show, id, attribute)}`;
+      // Connected for the group and for the fixture, it counts once.
+      if (!lines.includes(line)) found.set(id, [...lines, line]);
+    }
+  }
+  return found;
+}
+
+/** For whom the × of a master ends the connection. */
+// @req FR-1600
+export function removeTitle(show: State, target: MasterTarget): string {
+  if (target.type === "Fixture") return "Remove from this channel";
+  return `Remove for all ${groupMembers(show, target.group).length} of ${target.group}`;
+}
+
+/** The fixtures of the target that have the channel: only these are dimmed. */
+function lightOf(show: State, target: MasterTarget, attribute: Attribute): FixtureState[] {
+  const members = new Set(
+    target.type === "Group" ? groupMembers(show, target.group) : [target.fixture],
+  );
+  return show.fixtures.filter((f) => members.has(f.id) && f.channels.includes(attribute));
+}
+
 /** One input the chooser offers. */
 export interface MasterChoice {
   label: string;
@@ -113,7 +146,8 @@ interface GroupFader {
 function groupFaders(show: State, group: string): GroupFader[] {
   const listed = show.group_channels?.find((g) => g.group === group);
   if (listed) return listed.channels;
-  const members = show.fixtures.filter((f) => groupMembers(show, group).includes(f.id));
+  const ids = new Set(groupMembers(show, group));
+  const members = show.fixtures.filter((f) => ids.has(f.id));
   return [...new Set(members.flatMap((f) => f.channels))].map((attribute) => ({
     name: attribute,
     routes: members.map((f) => ({
@@ -123,111 +157,138 @@ function groupFaders(show: State, group: string): GroupFader[] {
   }));
 }
 
-const passes = (routes: GroupFader["routes"], fixture: number, attribute: Attribute) =>
-  routes.some((r) => r.fixture === fixture && r.attribute === attribute);
+/** Every control on a page of the show. */
+const allControls = (show: State) =>
+  show.layouts.flatMap((l) => l.pages).flatMap((p) => p.controls);
 
-/** Whether a row of the control drives this channel of the fixture. */
-function controlDrives(show: State, control: Control, fixture: number, attribute: Attribute) {
-  return (control.rows ?? []).some(({ target, drive }) => {
-    if (["GroupMaster", "Speed", "Size", "Input", "Feed"].includes(drive.to)) return false;
-    if (target.type === "GroupChannel") {
-      const channel = groupFaders(show, target.group).find((c) => c.name === target.channel);
-      return !!channel && passes(channel.routes, fixture, attribute);
-    }
-    if (target.type === "Channel") {
-      const f = show.fixtures.find((x) => x.id === fixture);
-      return (
-        f?.universe === target.universe && f.channels[target.channel - f.address] === attribute
-      );
-    }
-    if (drive.to !== "Attribute" && drive.to !== "Output") return false;
-    const reached =
-      target.type === "Fixture"
-        ? target.fixture === fixture
-        : target.type === "Group" && groupMembers(show, target.name).includes(fixture);
-    return reached && drive.attribute === attribute;
-  });
-}
+/** One text per input, to look it up by. */
+const inputKey = (input: MasterInput): string =>
+  JSON.stringify(
+    input.from === "Control"
+      ? [input.from, input.control]
+      : input.from === "GroupChannel"
+        ? [input.from, input.group, input.channel]
+        : [input.from, input.instance, input.output],
+  );
 
-/** Whether the input is a source of this channel of the fixture. */
+/**
+ * Finds the inputs that are sources of the channel on a fixture of the target,
+ * by the rules of the server. What all inputs share is worked out once here.
+ */
 // @req FR-1596
-function isSourceOf(
+function sourceFinder(
   show: State,
-  input: MasterInput,
-  fixture: number,
-  attribute: Attribute,
-  channel: FlowChannel | undefined,
-): boolean {
-  const sources = channel?.sources ?? [];
-  if (input.from === "GroupChannel") {
-    const found = groupFaders(show, input.group).find((c) => c.name === input.channel);
-    return !!found && passes(found.routes, fixture, attribute);
-  }
-  if (input.from === "Control") {
-    return (
-      sources.some((s) => s.kind === "Control" && s.name === input.control) ||
-      show.layouts
-        .flatMap((l) => l.pages)
-        .flatMap((p) => p.controls)
-        .some((c) => c.name === input.control && controlDrives(show, c, fixture, attribute))
-    );
-  }
-  const instance = show.effects?.instances?.find((i) => i.name === input.instance);
-  const lane = show.effects?.definitions
-    ?.find((d) => d.name === instance?.definition)
-    ?.outputs?.find((o) => o.name === input.output)?.lane;
-  const state = show.fixtures.find((f) => f.id === fixture);
-  if (!instance || !lane || !state) return false;
-  // An effect that acts on the mixed value is no source.
-  if (sources.some((s) => s.kind === "Effect" && s.name === input.instance && s.after_mix)) {
-    return false;
-  }
-  return instanceChannels(show, instance, state, [lane]).includes(attribute);
-}
-
-/** Why an input cannot be connected to the target, if it cannot. */
-// @req FR-1596
-function refusal(
-  show: State,
-  input: MasterInput,
-  fixture: number,
-  attribute: Attribute,
   target: MasterTarget,
+  attribute: Attribute,
   channels: NonNullable<ChoiceContext["channels"]>,
-): string | undefined {
-  const fixtures = target.type === "Group" ? groupMembers(show, target.group) : [fixture];
-  const source = fixtures.some((id) =>
-    isSourceOf(
-      show,
-      input,
-      id,
-      attribute,
-      channels.find((c) => c.fixture === id && c.channel.attribute === attribute)?.channel,
-    ),
+): (input: MasterInput) => boolean {
+  const fixtures = lightOf(show, target, attribute);
+  const ids = new Set(fixtures.map((f) => f.id));
+  const addresses = new Set(
+    fixtures.map((f) => `${f.universe}.${f.address + f.channels.indexOf(attribute)}`),
   );
-  if (source) {
-    return target.type === "Group"
-      ? "already a source of this channel in the group"
-      : "already a source of this channel";
+
+  const groups = new Map<string, boolean>();
+  function hasGroup(name: string): boolean {
+    const known = groups.get(name);
+    if (known !== undefined) return known;
+    const found = groupMembers(show, name).some((id) => ids.has(id));
+    groups.set(name, found);
+    return found;
   }
-  const key = JSON.stringify(input);
-  const connected = (show.masters ?? []).some(
-    (m) =>
-      m.attribute === attribute &&
-      JSON.stringify(m.input) === key &&
-      (m.target.type === "Group"
-        ? target.type === "Group"
-          ? m.target.group === target.group
-          : groupMembers(show, m.target.group).includes(fixture)
-        : target.type === "Fixture" && m.target.fixture === fixture),
+
+  const routes = new Map<string, Set<string>>();
+  /** Whether the group channel drives the channel on one of the fixtures. */
+  function passes(group: string, channel: string): boolean {
+    let driving = routes.get(group);
+    if (!driving) {
+      const on = groupFaders(show, group).filter((c) =>
+        c.routes.some((r) => r.attribute === attribute && ids.has(r.fixture)),
+      );
+      driving = new Set(on.map((c) => c.name));
+      routes.set(group, driving);
+    }
+    return driving.has(channel);
+  }
+
+  /** Whether a link row drives the channel on one of the fixtures. */
+  function drives({ target: to, drive }: LinkRow): boolean {
+    if (drive.to === "Attribute" || drive.to === "Output") {
+      if (drive.attribute !== attribute) return false;
+      return to.type === "Fixture" ? ids.has(to.fixture) : to.type === "Group" && hasGroup(to.name);
+    }
+    if (drive.to !== "Value" && drive.to !== "ChannelValue") return false;
+    return to.type === "Channel"
+      ? addresses.has(`${to.universe}.${to.channel}`)
+      : to.type === "GroupChannel" && passes(to.group, to.channel);
+  }
+
+  // What the rows drive, and what has sent as the report has it.
+  const controls = new Set(
+    allControls(show)
+      .filter((c) => c.rows?.some(drives))
+      .map((c) => c.name),
   );
-  return connected ? "already a master of this channel" : undefined;
+  for (const { fixture, channel } of channels) {
+    if (channel.attribute !== attribute || !ids.has(fixture)) continue;
+    for (const s of channel.sources) if (s.kind === "Control") controls.add(s.name);
+  }
+
+  // The attributes that end on the channel: itself and those routed to it.
+  const leading = new Set<string>([attribute.toLowerCase()]);
+  for (const c of (show.group_channels ?? []).flatMap((g) => g.channels)) {
+    if (c.attribute && c.routes.some((r) => r.attribute === attribute && ids.has(r.fixture))) {
+      leading.add(c.attribute.toLowerCase());
+    }
+  }
+
+  /** Whether the output can drive the channel at all; it spares a look at each fixture. */
+  const mayDrive = (instance: EffectInstance, output: string): boolean =>
+    leading.has(output.toLowerCase()) ||
+    (instance.targets ?? []).some((t) => t.type === "GroupChannel") ||
+    (instance.channels?.[output] ?? [])
+      .flatMap((c) => c.channels)
+      .some((c) => c.to === "Attribute" && leading.has(c.attribute.toLowerCase()));
+
+  function outputDrives(name: string, output: string): boolean {
+    const instance = show.effects?.instances?.find((i) => i.name === name);
+    const definition = show.effects?.definitions?.find((d) => d.name === instance?.definition);
+    if (!instance || !definition) return false;
+    // An effect that acts on the mixed value is no source.
+    if (definition.inputs.some((i) => i.builtin === "Before")) return false;
+    // The channels go by the name of the output, not by its lane.
+    if (!definition.outputs.some((o) => o.name === output && o.lane !== null)) return false;
+    if (!mayDrive(instance, output)) return false;
+    return fixtures.some((f) => instanceChannels(show, instance, f, [output]).includes(attribute));
+  }
+
+  return (input) => {
+    if (input.from === "Control") return controls.has(input.control);
+    if (input.from === "GroupChannel") return passes(input.group, input.channel);
+    return outputDrives(input.instance, input.output);
+  };
+}
+
+/** The inputs that are masters of the channel for this target already. */
+function connectedTo(show: State, target: MasterTarget, attribute: Attribute): Set<string> {
+  const covers = (of: MasterTarget) => {
+    if (target.type === "Group") return of.type === "Group" && of.group === target.group;
+    return of.type === "Group"
+      ? groupMembers(show, of.group).includes(target.fixture)
+      : of.fixture === target.fixture;
+  };
+  return new Set(
+    (show.masters ?? [])
+      .filter((m) => m.attribute === attribute && covers(m.target))
+      .map((m) => inputKey(m.input)),
+  );
 }
 
 /** The faders and knobs of the Live pages, once each. */
 // @req FR-1602
 function controlChoices(show: State): Omit<MasterChoice, "disabled">[] {
   const seen = new Set<string>();
+  const named = inputControlNames(show);
   return show.layouts
     .flatMap((l) => l.pages)
     .flatMap((page) => page.controls.map((control) => ({ page, control })))
@@ -239,7 +300,7 @@ function controlChoices(show: State): Omit<MasterChoice, "disabled">[] {
         levelOf(control, show, []) ??
         0;
       return {
-        label: shownName(control),
+        label: named(control.name),
         detail: `Live ${control.kind.toLowerCase()} · ${page.name}`,
         kind: "control",
         input: { from: "Control", control: control.name },
@@ -306,19 +367,22 @@ export function masterChoices(
   context: ChoiceContext = {},
 ): MasterChoice[] {
   const target = context.target ?? firstTarget(show, fixture);
+  const isSource = sourceFinder(show, target, attribute, context.channels ?? []);
+  const connected = connectedTo(show, target, attribute);
+  const refusal = (input: MasterInput): string | undefined => {
+    if (isSource(input)) {
+      return target.type === "Group"
+        ? "already a source of this channel in the group"
+        : "already a source of this channel";
+    }
+    return connected.has(inputKey(input)) ? "already a master of this channel" : undefined;
+  };
   return [
     ...controlChoices(show),
     ...faderChoices(show),
     ...outputChoices(show, context.outputs ?? []),
   ].map((choice) => {
-    const disabled = refusal(
-      show,
-      choice.input,
-      fixture,
-      attribute,
-      target,
-      context.channels ?? [],
-    );
+    const disabled = refusal(choice.input);
     return disabled ? { ...choice, disabled } : choice;
   });
 }

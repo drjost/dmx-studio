@@ -1,9 +1,14 @@
 <script lang="ts">
   // The chooser behind "+ Add" under MASTERS: what the master dims (the group
   // or this fixture) and which input it is, with its present value (US-894).
-  import { untrack } from "svelte";
   import { SOURCE_COLOURS } from "../lib/flowboard";
-  import { addMasterMessages, firstTarget, masterChoices, masterGroups } from "../lib/masters";
+  import {
+    addMasterMessages,
+    firstTarget,
+    masterChoices,
+    masterGroups,
+    type MasterChoice,
+  } from "../lib/masters";
   import { percentText } from "../lib/format";
   import { valueWatch } from "../lib/valuewatch";
   import type { Attribute } from "../protocol/Attribute";
@@ -35,8 +40,8 @@
     onclose: () => void;
   } = $props();
 
-  // @req FR-1599
-  let target: MasterTarget = $state(untrack(() => firstTarget(show, fixture.id)));
+  const same = (a: MasterTarget, b: MasterTarget | undefined) =>
+    JSON.stringify(a) === JSON.stringify(b);
   const scopes: { text: string; target: MasterTarget }[] = $derived([
     ...masterGroups(show, fixture.id).map((g) => ({
       text: `${g.name} · all ${g.fixtures.length}`,
@@ -44,6 +49,11 @@
     })),
     { text: `Only ${fixture.name}`, target: { type: "Fixture" as const, fixture: fixture.id } },
   ]);
+  // @req FR-1599: the scope pressed; where its group has gone, the first again.
+  let pressed: MasterTarget | undefined = $state();
+  const target = $derived(
+    scopes.find((s) => same(s.target, pressed))?.target ?? firstTarget(show, fixture.id),
+  );
 
   // @req FR-1602: the values of effect outputs come from the value watch.
   const wanted = $derived(
@@ -70,6 +80,22 @@
       outputs: values?.outputs ?? [],
     }),
   );
+  // @req FR-1596
+  const KINDS: { kind: MasterChoice["kind"]; title: string }[] = [
+    { kind: "control", title: "Faders" },
+    { kind: "groupChannel", title: "Group faders" },
+    { kind: "effect", title: "Effects" },
+  ];
+  let query = $state("");
+  const needle = $derived(query.trim().toLowerCase());
+  const found = $derived(
+    choices.filter((c) => `${c.label} ${c.detail}`.toLowerCase().includes(needle)),
+  );
+  const sections = $derived(
+    KINDS.map((k) => ({ ...k, choices: found.filter((c) => c.kind === k.kind) })).filter(
+      (k) => k.choices.length > 0,
+    ),
+  );
   const colours = {
     control: SOURCE_COLOURS.control,
     groupChannel: SOURCE_COLOURS.groupChannel,
@@ -83,10 +109,10 @@
 
   let box: HTMLElement | undefined = $state();
 
-  // Focus moves into the chooser and back to where it came from.
+  // Focus moves to the search field and back to where it came from.
   function opened(node: HTMLElement) {
     const before = document.activeElement as HTMLElement | null;
-    node.focus();
+    node.querySelector("input")?.focus();
     return () => before?.focus();
   }
 
@@ -96,8 +122,8 @@
       event.stopPropagation();
       onclose();
     } else if (event.key === "Tab" && box) {
-      const items = [...box.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")];
-      const at = items.indexOf(document.activeElement as HTMLButtonElement);
+      const items = [...box.querySelectorAll<HTMLElement>("button:not(:disabled), input")];
+      const at = items.indexOf(document.activeElement as HTMLElement);
       const next = at + (event.shiftKey ? -1 : 1);
       if (at >= 0 && next >= 0 && next < items.length) return;
       event.preventDefault();
@@ -125,35 +151,50 @@
   </header>
   <span class="caption">Dims</span>
   <div class="scopes" role="group" aria-label="Dims">
-    {#each scopes as s (s.text)}
-      {const on = $derived(JSON.stringify(s.target) === JSON.stringify(target))}
-      <button type="button" class={{ on }} aria-pressed={on} onclick={() => (target = s.target)}>
+    {#each scopes as s (JSON.stringify(s.target))}
+      {const on = $derived(same(s.target, target))}
+      <button type="button" class={{ on }} aria-pressed={on} onclick={() => (pressed = s.target)}>
         {s.text}
       </button>
     {/each}
   </div>
   <span class="caption">Input</span>
-  <ul>
-    {#each choices as c (JSON.stringify(c.input))}
-      <li>
-        <button
-          type="button"
-          class="choice"
-          disabled={c.disabled !== undefined}
-          onclick={() => choose(c.input)}
-        >
-          <span class="sq" style:background={colours[c.kind]}></span>
-          <span class="what">
-            {c.label}
-            <small>{c.disabled ?? `${c.detail}${c.off ? `, ${c.off}` : ""}`}</small>
-          </span>
-          <b class="mono">{c.unknown ? "…" : percentText(c.level)}</b>
-        </button>
-      </li>
+  <input
+    type="search"
+    placeholder="Search faders, group faders and effects"
+    aria-label="Search inputs"
+    bind:value={query}
+  />
+  <div class="inputs">
+    {#each sections as section (section.kind)}
+      <h4 class="caption">{section.title}</h4>
+      <ul aria-label={section.title}>
+        {#each section.choices as c (JSON.stringify(c.input))}
+          <li>
+            <button
+              type="button"
+              class="choice"
+              disabled={c.disabled !== undefined}
+              onclick={() => choose(c.input)}
+            >
+              <span class="sq" style:background={colours[c.kind]}></span>
+              <span class="what">
+                {c.label}
+                <small>{c.disabled ?? `${c.detail}${c.off ? `, ${c.off}` : ""}`}</small>
+              </span>
+              <b class="mono">{c.unknown ? "…" : percentText(c.level)}</b>
+            </button>
+          </li>
+        {/each}
+      </ul>
     {:else}
-      <li class="caption">No fader, knob, group fader or effect output yet.</li>
+      <p class="caption">
+        {needle
+          ? `No input matches “${query.trim()}”.`
+          : "No fader, knob, group fader or effect output yet."}
+      </p>
     {/each}
-  </ul>
+  </div>
 </div>
 
 <style>
@@ -208,17 +249,33 @@
   .scopes button {
     flex: 1;
     font-size: 12px;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .scopes button.on {
     border-color: var(--accent);
     background: var(--accent-bg);
   }
+  input {
+    min-height: var(--touch);
+    box-sizing: border-box;
+    width: 100%;
+  }
+  .inputs {
+    min-height: 0;
+    overflow: hidden auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  h4,
+  p {
+    margin: 0;
+  }
   ul {
     list-style: none;
     margin: 0;
     padding: 0;
-    min-height: 0;
-    overflow: auto;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -231,6 +288,7 @@
     width: 100%;
     padding: 4px 10px;
     text-align: left;
+    white-space: normal;
   }
   .sq {
     flex: none;

@@ -182,11 +182,15 @@
           </div>
           {#if d.note}
             <span class="line alone">{d.note}</span>
-          {:else}
+          {:else if d.channels.length > 0}
             <span class="line mono">
               {d.channels.map((c) => `${address(c.universe, c.address)} ${c.function}`).join(", ")}
             </span>
           {/if}
+          <!-- @req FR-1601 -->
+          {#each d.masters ?? [] as line (line)}
+            <span class="line">{line}</span>
+          {/each}
         </li>
       {:else}
         <li class="alone">No control reaches this fixture.</li>
@@ -231,11 +235,15 @@
           </div>
           {#if d.note}
             <span class="line alone">{d.note}</span>
-          {:else}
+          {:else if d.channels.length > 0}
             <span class="line mono">
               {d.channels.map((c) => `${address(c.universe, c.address)} ${c.function}`).join(", ")}
             </span>
           {/if}
+          <!-- @req FR-1601 -->
+          {#each d.masters ?? [] as line (line)}
+            <span class="line">{line}</span>
+          {/each}
         </li>
       {:else}
         <li class="alone">This control reaches no fixture.</li>

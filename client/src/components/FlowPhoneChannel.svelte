@@ -54,7 +54,7 @@
     </button>
   </div>
   <!-- @req US-895: the masters, read-only. -->
-  <FlowMasters {show} {channel} attribute={channel.attribute} />
+  <FlowMasters {show} {channel} {needle} attribute={channel.attribute} />
   {#if open}
     <FlowSourceRows rows={sourceRows(show, channel)} {needle} {send} />
   {/if}

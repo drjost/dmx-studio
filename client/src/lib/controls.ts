@@ -82,10 +82,8 @@ export function hasFixtureTargets(control: Control): boolean {
 // @req FR-410
 export function fixturesOf(control: Control, show: State, selection: number[]): number[] {
   if (!hasFixtureTargets(control)) return [...selection];
-  const ids: number[] = [];
-  const add = (id: number) => {
-    if (!ids.includes(id)) ids.push(id);
-  };
+  const ids = new Set<number>();
+  const add = (id: number) => void ids.add(id);
   for (const t of targetsOf(control)) {
     if (t.type === "Group") groupMembers(show, t.name).forEach(add);
     else if (t.type === "Fixture") add(t.fixture);
@@ -93,11 +91,12 @@ export function fixturesOf(control: Control, show: State, selection: number[]): 
       groupMembers(show, t.group).forEach(add);
     }
   }
-  return ids;
+  return [...ids];
 }
 
 function fixtureStates(show: State, ids: number[]): FixtureState[] {
-  return ids.flatMap((id) => show.fixtures.filter((f) => f.id === id));
+  const byId = new Map(show.fixtures.map((f) => [f.id, f]));
+  return ids.flatMap((id) => byId.get(id) ?? []);
 }
 
 function channelTargets(control: Control): { universe: number; channel: number }[] {

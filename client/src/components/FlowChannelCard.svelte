@@ -61,6 +61,8 @@
     onaddmaster: () => void;
   } = $props();
 
+  let addButton: HTMLButtonElement | undefined = $state();
+
   const name = $derived(channelTitle(show, fixture.id, channel.attribute));
   const label = $derived(`${fixture.name} · ${name}`);
   const rows = $derived(sourceRows(show, channel));
@@ -189,35 +191,45 @@
   </div>
 
   <!-- @req FR-376 -->
-  <div class="chain">
-    {#each chain as d (d.name)}
-      <span class="dash" style:border-color={d.border} style:color={d.fg} title={d.title}>
-        {d.name}
-      </span>
-    {:else}
-      <span class="meta">no processing</span>
-    {/each}
-  </div>
-  <div class="chain">
-    <FlowMasters {show} {channel} {send} attribute={channel.attribute} />
-    {#each masters as m (m.name)}
-      <span class="chip" style:background={m.bg} style:color={m.fg}>{m.name}</span>
-    {:else}
-      {#if !connected && !takesMasters(channel.attribute)}
-        <span class="meta">none</span>
+  <div class="after">
+    <div class="chain">
+      {#each chain as d (d.name)}
+        <span class="dash" style:border-color={d.border} style:color={d.fg} title={d.title}>
+          {d.name}
+        </span>
+      {:else}
+        <span class="meta">no processing</span>
+      {/each}
+    </div>
+    <div class="chain">
+      <FlowMasters
+        {show}
+        {channel}
+        {needle}
+        {send}
+        attribute={channel.attribute}
+        onremoved={() => addButton?.focus()}
+      />
+      {#each masters as m (m.name)}
+        <span class="chip" style:background={m.bg} style:color={m.fg}>{m.name}</span>
+      {:else}
+        {#if !connected && !takesMasters(channel.attribute)}
+          <span class="meta">none</span>
+        {/if}
+      {/each}
+      <!-- @req FR-1598 -->
+      {#if takesMasters(channel.attribute)}
+        <button
+          type="button"
+          class="addmaster"
+          aria-label={`Add a master to ${label}`}
+          bind:this={addButton}
+          onclick={onaddmaster}
+        >
+          + Add
+        </button>
       {/if}
-    {/each}
-    <!-- @req FR-1598 -->
-    {#if takesMasters(channel.attribute)}
-      <button
-        type="button"
-        class="addmaster"
-        aria-label={`Add a master to ${label}`}
-        onclick={onaddmaster}
-      >
-        + Add
-      </button>
-    {/if}
+    </div>
   </div>
 
   <!-- @req FR-377, NFR-044 -->
@@ -338,6 +350,9 @@
     font-size: 11px;
     text-align: left;
   }
+  .after {
+    display: contents;
+  }
   .chain {
     display: flex;
     flex-wrap: wrap;
@@ -410,5 +425,23 @@
   .dmxsub {
     font-size: 11px;
     color: var(--muted);
+  }
+  /* The widths of SignalFlowByFixture: first Processing and Masters share a
+     column, then the sources take a line of their own. */
+  @container flow (width < 1130px) {
+    .after {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+  }
+  @container flow (width < 926px) {
+    .first {
+      grid-row: span 2;
+    }
+    .sources {
+      grid-column: 2 / -1;
+    }
   }
 </style>

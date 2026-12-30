@@ -20,10 +20,10 @@ import type { State } from "../protocol/State";
 import { channelName } from "./channelnames";
 import { channelKind } from "./channelsview";
 import { CHANNEL_VALUE, channelSourceName } from "./channelvalue";
-import { shownNameOf } from "./controlname";
+import { inputControlNames, shownNameOf } from "./controlname";
 import { kindColour } from "./flowboard";
 import { muteOfControl, muteOfEffect, type SourceMute } from "./mute";
-import { groupChannelLabel } from "./mixing";
+import { groupChannelLabel, masterInputName } from "./mixing";
 import { pageNames } from "./placements";
 
 /** The six mix rules, as offered, with a line that explains each. */
@@ -378,11 +378,11 @@ function isAddress(needle: string, fixture: FixtureState, channel: FlowChannel):
 export const searchNeedle = (query: string) => query.trim().toLowerCase();
 
 /**
- * The fixtures with a match, by id: fixture, channel and source names, group
- * channels, channel numbers and DMX addresses. A number matches names that
- * contain it too.
+ * The fixtures with a match, by id: fixture, channel, source and master names,
+ * group channels, channel numbers and DMX addresses. A number matches names
+ * that contain it too.
  */
-// @req FR-1021, FR-1022
+// @req FR-1021, FR-1022, FR-1596
 export function searchFlow(
   show: State,
   flows: FixtureFlow[],
@@ -390,6 +390,7 @@ export function searchFlow(
 ): Map<number, FixtureHit> {
   const needle = searchNeedle(query);
   const found = new Map<number, FixtureHit>();
+  const named = inputControlNames(show);
   for (const fixture of show.fixtures) {
     const channels = new Map<Attribute, ChannelHit>();
     const all = flows.find((f) => f.fixture === fixture.id)?.channels ?? [];
@@ -399,7 +400,10 @@ export function searchFlow(
         (r) => contains(r.name, needle) || contains(r.via, needle),
       );
       const name = contains(channelTitle(show, fixture.id, channel.attribute), needle);
-      if (address || source || name) channels.set(channel.attribute, { address, source });
+      const master = channel.masters.some(
+        (m) => m.kind === "Input" && contains(masterInputName(show, m.input, named), needle),
+      );
+      if (address || source || name || master) channels.set(channel.attribute, { address, source });
     }
     const itself = contains(fixture.name, needle);
     if (!itself && channels.size === 0) continue;
