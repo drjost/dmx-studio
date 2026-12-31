@@ -1,6 +1,6 @@
 [#US-886]
 = US-886: Mix each output channel by its priority order and rule
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1033>>, <<FR-1034>>, <<FR-1035>>, <<FR-1036>>, <<FR-1040>>, <<FR-1041>>, <<FR-1586>>, <<FR-1043>>, <<FR-1044>>, <<FR-1023>>, <<NFR-092>>
 
 As a lighting operator, I want each output channel to mix its sources by an

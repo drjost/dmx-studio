@@ -7,6 +7,8 @@
 Status:: {status}
 Traces to:: <<ADR-0060>>, <<ADR-0047>>
 
+NOTE: <<ADR-0185>> replaces the part about the group master (show format 5).
+
 Concerns the storage behind FR-350, FR-351, FR-353, FR-354, FR-357, FR-361, FR-365, FR-540 and FR-541,
 which are implemented as described here; accepting or changing this ADR
 changes only where the settings are kept.

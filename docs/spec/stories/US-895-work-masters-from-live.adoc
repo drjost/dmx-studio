@@ -1,6 +1,6 @@
 [#US-895]
 = US-895: Work masters from Live and trust what they do
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1601>>, <<FR-1602>>, <<FR-1603>>, <<FR-1611>>, <<FR-1585>>
 
 As a lighting operator, I want master faders to behave like my other Live

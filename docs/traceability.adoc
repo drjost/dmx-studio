@@ -904,7 +904,7 @@
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-346,FR-346>> |Filter the Channels view |implemented |<<NEED-020,NEED-020>> |<<US-148,US-148>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/phone/PhoneChannels.svelte+`
-|<<FR-347,FR-347>> |Explain why a channel has its value |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-149,US-149>>, <<US-892,US-892>> |– |<<TC-104,TC-104>> +
+|<<FR-347,FR-347>> |Explain why a channel has its value |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-149,US-149>> (obsolete), <<US-892,US-892>> |– |<<TC-104,TC-104>> +
 `+client/tests/channelsview.test.ts+` +
 `+client/tests/flowbyfixture.test.ts+` +
 `+client/tests/phone.test.ts+` |`+client/src/WhySheet.svelte+` +
@@ -912,7 +912,7 @@
 `+client/src/lib/phone.ts+` +
 `+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+`
-|<<FR-348,FR-348>> |Set by hand from the explanation |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-149,US-149>>, <<US-892,US-892>> |– |<<TC-104,TC-104>> +
+|<<FR-348,FR-348>> |Set by hand from the explanation |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-149,US-149>> (obsolete), <<US-892,US-892>> |– |<<TC-104,TC-104>> +
 `+client/tests/channelsview.test.ts+` |`+client/src/WhySheet.svelte+` +
 `+client/src/lib/channelsview.ts+` +
 `+client/src/phone/PhoneChannels.svelte+`
@@ -3921,7 +3921,7 @@
 |<<Q-296,Q-296>> |Which colour does the band of a fixture get, as groups have no colour yet? |answered |<<US-145,US-145>> |<<US-145,US-145>>, <<ADR-0071,ADR-0071>> |drjost, 2026-12-24
 |<<Q-297,Q-297>> |How does a fader of the Channels view set a fixture channel by hand? |answered |<<US-145,US-145>>, <<US-147,US-147>> |<<US-145,US-145>>, <<US-147,US-147>>, <<ADR-0072,ADR-0072>> |drjost, 2026-12-24
 |<<Q-298,Q-298>> |Does "Release all" in the Channels view also release group channels set by hand? |answered |<<US-147,US-147>> |<<US-147,US-147>> |drjost, 2026-12-24
-|<<Q-299,Q-299>> |Which value does "Set by hand" in the "Why this value?" sheet keep, and which value counts as "before the masters" while freeze holds the output? |answered |<<US-145,US-145>>, <<US-149,US-149>> |<<US-145,US-145>>, <<US-149,US-149>> |drjost, 2026-12-24
+|<<Q-299,Q-299>> |Which value does "Set by hand" in the "Why this value?" sheet keep, and which value counts as "before the masters" while freeze holds the output? |answered |<<US-145,US-145>>, <<US-149,US-149>> (obsolete) |<<US-145,US-145>>, <<US-149,US-149>> (obsolete) |drjost, 2026-12-24
 |<<Q-300,Q-300>> |Does every device show "Flashing" while a flash button is held on one device? |answered |<<US-160,US-160>> |<<FR-400,FR-400>>, <<US-160,US-160>> |drjost, 2026-12-24
 |<<Q-301,Q-301>> |Which fixtures does a control drive that has no group or fixture among its targets? |answered |<<US-161,US-161>>, <<US-162,US-162>>, <<US-163,US-163>>, <<US-164,US-164>> |<<US-161,US-161>>, <<US-162,US-162>>, <<US-163,US-163>>, <<US-164,US-164>> |drjost, 2026-12-24
 |<<Q-302,Q-302>> |How does a Level fader scale a group? |answered |<<US-161,US-161>> |<<FR-401,FR-401>> (obsolete), <<US-161,US-161>> |drjost, 2026-12-24
