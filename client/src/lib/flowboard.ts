@@ -218,7 +218,7 @@ export interface MasterChip {
 const AMBER_CHIP = { bg: "var(--warn)", fg: "var(--warn-ink)" };
 const GREY_CHIP = { bg: "var(--surface-2)", fg: "var(--muted)" };
 
-/** The master chips of a channel: connected masters, mute, solo, grand master, blackout. */
+/** The master chips of a channel: muted, not soloed, solo, connected masters, grand master, blackout. */
 // @req FR-1585
 export function flowMasters(channel: FlowChannel): MasterChip[] {
   return channel.masters.map((m: FlowMaster): MasterChip => {

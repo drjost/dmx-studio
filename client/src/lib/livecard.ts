@@ -18,6 +18,19 @@ import { fedSwitches } from "./effects";
 import { actionName, colourOf, targetName, targetsOf, type DrawerTab } from "./pages";
 import { hasActions } from "./actions";
 import { isMaster, isSource } from "./mute";
+import { controlMasterTargets } from "./masters";
+
+// @req FR-1596, FR-1602
+function masterTargets(control: Control, show?: State): string[] {
+  return show
+    ? controlMasterTargets(show, control.name).map((target) =>
+        target.type === "Group"
+          ? target.group
+          : (show.fixtures.find((fixture) => fixture.id === target.fixture)?.name ??
+            `#${target.fixture}`),
+      )
+    : [];
+}
 
 /** The inputs of effect instances that read the position of a control ("Glow · Speed"). */
 // @req FR-989
@@ -36,11 +49,14 @@ function fedInputs(control: Control, show?: State): string[] {
   );
 }
 
-/** Whether a control operates anything: a target, or an input of an instance. */
-// @req FR-989
+/** Whether a control operates anything: a target, an effect input, or a master input. */
+// @req FR-989, FR-1596, FR-1602
 export function isLinked(control: Control, show?: State): boolean {
   return (
-    targetsOf(control).length > 0 || hasActions(control) || fedInputs(control, show).length > 0
+    targetsOf(control).length > 0 ||
+    hasActions(control) ||
+    fedInputs(control, show).length > 0 ||
+    masterTargets(control, show).length > 0
   );
 }
 
@@ -50,7 +66,7 @@ function recalledScene(control: Control, show?: State) {
 }
 
 /** The targets of a control in one line ("Back chase + Strobe"); "No target" without targets. */
-// @req FR-393, FR-400
+// @req FR-393, FR-400, FR-1602
 export function subText(control: Control, show?: State): string {
   const targets = targetsOf(control);
   if (control.kind === "Label" && targets.length === 0) return "";
@@ -61,6 +77,8 @@ export function subText(control: Control, show?: State): string {
   if (scene && show?.current_scene !== scene.name) return sceneSummary(scene);
   const named = [...targets.map((t) => targetName(t, show)), ...fed].join(" + ");
   if (named) return named;
+  const masters = masterTargets(control, show);
+  if (masters.length > 0) return `Master: ${masters.join(" + ")}`;
   // A button whose actions name nothing, such as "Tap tempo".
   return hasActions(control) ? "Actions" : idleText(control.kind);
 }
@@ -160,7 +178,7 @@ export const BEHAVIOUR_HELP: Record<Behaviour, string> = {
   Go: "Recall the scene, start the effect.",
   Toggle: "Press to switch on, press again to switch off.",
   Flash: "Active only while held down.",
-  Level: "Scales the intensity of the targets (scene, group).",
+  Level: "Sends a level to the targets (scene, group).",
   Attribute: "Sets one attribute of the group, e.g. red, white or zoom.",
   Speed: "Speed of the running effects, 0–200%.",
   Size: "How strongly the running effects count, 0–100%.",

@@ -732,7 +732,7 @@ export function levelMessages(
   selection: number[],
   level: number,
 ): ClientMessage[] {
-  // The server drives the link rows from the position (FR-1228).
+  // The server drives the link rows from the position (FR-1588).
   // @req FR-1588
   if (drivenByRows(control)) return [];
   const behaviour = behaviourOf(control);
@@ -865,7 +865,7 @@ export function rememberedLevel(control: Control, show: State): number | undefin
 /**
  * The position a fader or knob shows. A control with rows prefers the position
  * the server kept; one without rows follows what it drives where possible
- * (FR-401, FR-009, FR-1278, FR-1602).
+ * (FR-401, FR-009, FR-1590, FR-1602).
  */
 export function levelOf(control: Control, show: State, selection: number[]): number | undefined {
   // A control with rows is a source of its own: it shows its own position.

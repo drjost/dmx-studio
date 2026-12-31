@@ -8,7 +8,7 @@ import { isDisplay } from "./displays";
 
 /**
  * Whether the control sends values to output channels or effect inputs
- * (FR-1278). Buttons, displays, and Speed or Size rows are no
+ * (FR-1590). Buttons, displays, and Speed or Size rows are no
  * sources.
  */
 // @req FR-1591, FR-1282

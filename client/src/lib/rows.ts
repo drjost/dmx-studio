@@ -54,7 +54,7 @@ export function rowTargets(rows: LinkRow[]): Link[] {
     .filter((t, i, all) => all.findIndex((other) => sameTarget(other, t)) === i);
 }
 
-/** How a fader or knob with rows acts: as its first row says (FR-1237). */
+/** How a fader or knob with rows acts: as its first row says (FR-1589). */
 export function rowBehaviour(control: Control): Behaviour {
   const drive = control.rows?.[0]?.drive.to;
   if (drive === "Speed" || drive === "Size") return drive;
