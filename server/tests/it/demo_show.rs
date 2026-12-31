@@ -1374,6 +1374,105 @@ mod demo_venue {
         desk.running.stop();
     }
 
+    /// Opens the stored project `name` and returns the first state that shows it.
+    async fn open(socket: &mut Socket, name: &str) -> Value {
+        send(socket, json!({ "type": "SwitchProject", "name": name })).await;
+        state_where(socket, |s| s["project"] == name).await
+    }
+
+    /// Switches the DMX output of the open project on or off.
+    async fn switch_output(socket: &mut Socket, on: bool) {
+        send(socket, json!({ "type": "SetOutputEnabled", "enabled": on })).await;
+        state_where(socket, |s| s["output_enabled"] == on).await;
+    }
+
+    // @req FR-1632, US-909
+    #[tokio::test(flavor = "multi_thread")]
+    async fn the_demo_venue_opens_with_the_output_off_and_sends_nothing() {
+        let desk = desk("demo-off");
+        let mut device = connect(desk.web.local_addr()).await;
+        let (node, target) = common::node();
+        add_demo(&mut device, NAME).await;
+
+        let state = open(&mut device, NAME).await;
+        assert_eq!(state["output_enabled"], false, "the delivered demo");
+
+        // With an output assigned there is somewhere to send to.
+        send(
+            &mut device,
+            json!({ "type": "Assign", "universe": 1, "route": {
+                "protocol": "ArtNet", "target": target.to_string(), "port_address": 0 } }),
+        )
+        .await;
+        let state = state_where(&mut device, |s| {
+            s["universes"]
+                .as_array()
+                .is_some_and(|u| u.iter().any(|u| !u["route"].is_null()))
+        })
+        .await;
+        assert_eq!(state["output_enabled"], false);
+        assert!(
+            common::receive_art_dmx(&node).is_none(),
+            "assigned while off"
+        );
+
+        // Opening it again, from a project whose output is on, sends nothing.
+        open(&mut device, "Rehearsal").await;
+        let state = open(&mut device, NAME).await;
+        assert_eq!(state["output_enabled"], false);
+        assert!(common::receive_art_dmx(&node).is_none(), "opened while off");
+        desk.running.stop();
+    }
+
+    // Only the switch is checked: without assigned outputs the restored output
+    // has the default route, a broadcast, so it is never run here.
+    // @req FR-1632, US-909
+    #[test]
+    fn after_a_restart_with_the_demo_venue_open_the_output_is_still_off() {
+        let path = temp_path("demo-restart").with_extension("db");
+        let mut store = ProjectStore::open(&path).unwrap();
+        store.add_demo().unwrap();
+        store.set_active(NAME).unwrap();
+
+        let start = startup::restore(&store).unwrap();
+
+        assert!(!start.output.is_enabled());
+    }
+
+    // @req FR-1632, US-909
+    #[tokio::test(flavor = "multi_thread")]
+    async fn each_project_opens_with_the_output_as_it_was_left() {
+        let desk = desk("demo-switches");
+        let mut device = connect(desk.web.local_addr()).await;
+        switch_output(&mut device, false).await;
+        send(
+            &mut device,
+            json!({ "type": "CreateProject", "name": "Tour" }),
+        )
+        .await;
+        listed(&mut device, "Tour").await;
+        add_demo(&mut device, NAME).await;
+
+        let new = open(&mut device, "Tour").await;
+        assert_eq!(new["output_enabled"], true, "a new project");
+        let demo = open(&mut device, NAME).await;
+        assert_eq!(demo["output_enabled"], false, "the delivered demo");
+        switch_output(&mut device, true).await;
+
+        let off = open(&mut device, "Rehearsal").await;
+        assert_eq!(off["output_enabled"], false, "left off");
+        let on = open(&mut device, NAME).await;
+        assert_eq!(on["output_enabled"], true, "left on");
+
+        // The switch of the project that is active after a restart counts.
+        open(&mut device, "Rehearsal").await;
+        desk.running.stop();
+        let mut store = ProjectStore::open(&desk.store).unwrap();
+        assert!(!startup::restore(&store).unwrap().output.is_enabled());
+        store.set_active(NAME).unwrap();
+        assert!(startup::restore(&store).unwrap().output.is_enabled());
+    }
+
     /// Stops the server when the test ends, also when it fails.
     struct Program(Child);
 
