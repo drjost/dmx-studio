@@ -2589,9 +2589,12 @@
 |<<FR-1127,FR-1127>> |Opening a show recalls the Default scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-653,US-653>> |– |`+server/tests/it/masters_restart.rs+` +
 `+server/tests/it/scene_parts.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
-|<<FR-1128,FR-1128>> |SCENE block in the fixed strip of Live |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-651,US-651>> |<<ADR-0127,ADR-0127>> |`+client/tests/scenes-live.test.ts+` |`+client/src/Masters.svelte+` +
+|<<FR-1128,FR-1128>> |SCENE block in the fixed strip of Live |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-651,US-651>> |<<ADR-0127,ADR-0127>> |`+client/tests/scenes-live.test.ts+` +
+`+server/tests/it/scenes.rs+` |`+client/src/Masters.svelte+` +
 `+client/src/components/SceneBlock.svelte+` +
-`+client/src/lib/scenes.ts+`
+`+client/src/lib/scenes.ts+` +
+`+server/src/engine/scenes.rs+` +
+`+server/src/engine/session.rs+`
 |<<FR-1129,FR-1129>> |Save into the current scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-006,US-006>>, <<US-651,US-651>> |<<ADR-0127,ADR-0127>> |`+client/tests/scenes-live.test.ts+` +
 `+server/tests/it/group_faders.rs+` +
 `+server/tests/it/scene_parts.rs+` |`+server/src/engine.rs+` +
@@ -2634,7 +2637,9 @@
 |<<FR-1139,FR-1139>> |Recall scenes on the phone, no saving there |implemented |<<NEED-002,NEED-002>>, <<NEED-081,NEED-081>> |<<US-655,US-655>> |– |`+client/tests/phone-touch.test.ts+` +
 `+client/tests/scenes-live.test.ts+` |`+client/src/Masters.svelte+` +
 `+client/src/components/SceneBlock.svelte+` +
-`+client/src/screens/LiveScreen.svelte+`
+`+client/src/screens/LiveScreen.svelte+` +
+`+server/src/engine/scenes.rs+` +
+`+server/src/engine/session.rs+`
 |<<FR-1140,FR-1140>> |Recalled scenes in Signal flow |implemented |<<NEED-044,NEED-044>>, <<NEED-078,NEED-078>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/scene_parts.rs+` |`+server/src/engine/mixing.rs+`
 |<<FR-1141,FR-1141>> |Values set by hand go into the look |implemented |<<NEED-020,NEED-020>>, <<NEED-081,NEED-081>> |<<US-651,US-651>> |– |`+server/tests/it/group_faders.rs+` +
 `+server/tests/it/scene_parts.rs+` |`+server/src/engine/scenes.rs+`

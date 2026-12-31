@@ -32,9 +32,8 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 === Fixed
 
 * A soloed group without fixtures no longer leaves every light dark (FR-1609; replaces FR-367).
-
 * Fixtures dropped on "New group" stay selected, also a row that was not selected before (FR-1610).
-
+* The SCENE block counts down the fade of a recall only once; it no longer starts again after the light has finished fading (FR-1128).
 * A fader or knob that is only connected as a master can be moved on Live and on the phone (US-895: FR-1596, FR-1602).
 * Deleting a group that a master scales names the connected controls and effects and asks first (US-024, US-894: FR-056, FR-1603).
 * Release on a channel in Channels and on the phone also ends a value set in the property panel (FR-341, FR-535).
