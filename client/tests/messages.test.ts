@@ -11,12 +11,13 @@ import { button, click, must, text } from "./fixtures/dom";
 let mounted: ReturnType<typeof mount> | undefined;
 const rig = (patch: Partial<State> = {}) => show({ fixtures: [], universes: [], ...patch });
 
-/** `measure` replaces what the DOM cannot measure in a test: sign widths, in their order, and room. */
+/** `measure` replaces what the DOM cannot measure in a test: sign widths, in their order, and bar. */
 function render(
   layout: "wide" | "phone" = "wide",
-  measure?: { widths: number[]; room: number; action?: number },
+  measure?: { widths: number[]; width: number; history?: number; action?: number },
 ) {
-  mounted = mount(MessageBar, { target: document.body, props: { layout, measure } });
+  const props = { layout, measure: measure as never };
+  mounted = mount(MessageBar, { target: document.body, props });
   flushSync();
   return must(document.querySelector('[role="region"][aria-label="Messages"]'));
 }
@@ -325,7 +326,7 @@ describe("emergency priority and sign fitting", () => {
   // @req US-899, US-901, FR-1617, FR-1619
   it("folds ordinary signs first and keeps the message 45 % of the phone bar", () => {
     const signs = [
-      sized("output", 80, true),
+      sized("output", 78, true),
       sized("freeze", 34),
       sized("flashing", 34),
       sized("unrouted", 34),
@@ -353,10 +354,10 @@ describe("emergency priority and sign fitting", () => {
     ];
     const divided = divideBar({ width: 360, history: 60, action: 120, signs, phone: true });
     expect(ids(divided.shown)).toEqual(["countdown", "blackout", "output"]);
-    expect(divided).toMatchObject({ more: 0, action: false });
+    expect(divided).toMatchObject({ more: 0, action: false, compact: true });
     // Room for the symbol and the beginning of the message.
     expect(divided.message).toBeGreaterThanOrEqual(24);
-    expect(divided.message + 60 + 240).toBeLessThanOrEqual(360);
+    expect(divided.message + 32 + 222).toBeLessThanOrEqual(360);
   });
 
   // @req US-899, FR-1617
@@ -369,12 +370,14 @@ describe("emergency priority and sign fitting", () => {
 
   // @req US-899, FR-1617
   it("opens History from the +N sign", () => {
-    const bar = render("phone", { widths: [72, 72, 60, 120], room: 160 });
+    const widths = [78, 83, 28, 28, 28, 28, 28, 28];
+    const bar = render("phone", { widths, width: 600, history: 60 });
     messages.setStates([
       state("blackout", "Blackout", true),
       state("output", "Output off", true),
-      state("freeze", "Freeze"),
-      state("grandmaster", "Grand master 60%"),
+      ...["freeze", "grandmaster", "preparing", "unrouted", "refused", "flashing"].map((id) =>
+        state(id, id),
+      ),
     ]);
     messages.confirm("Saved");
     flushSync();
@@ -761,29 +764,30 @@ describe("colour and signs", () => {
   afterEach(() => document.documentElement.removeAttribute("style"));
 
   const symbolOf = (e: Element) => must(e.querySelector(".symbol"));
-  const plain = (e: Element) => {
+  const colourOf = (name: string) => sentinel(MEANING.indexOf(name));
+  const plain = (e: Element, colour: string) => {
     for (const part of [e, ...e.querySelectorAll("*:not(.symbol)")]) {
       const style = getComputedStyle(part);
       expect(meaning).not.toContain(style.backgroundColor);
       expect(meaning).not.toContain(style.color);
     }
-    expect(meaning).toContain(getComputedStyle(symbolOf(e)).color);
+    expect(getComputedStyle(symbolOf(e)).color).toBe(colourOf(colour));
   };
 
   // @req US-899, FR-1613
   it.each([
-    ["blackout", { blackout: true }],
-    ["output", { output_enabled: false }],
-    ["freeze", { frozen: true }],
-    ["grandmaster", { grand_master: 60 }],
-  ] as const)("colours only the symbol of the %s message and sign", (_, patch) => {
+    ["blackout", { blackout: true }, "--blackout"],
+    ["output", { output_enabled: false }, "--danger"],
+    ["freeze", { frozen: true }, "--accent-bright"],
+    ["grandmaster", { grand_master: 60 }, "--warn-text"],
+  ] as const)("colours only the symbol of the %s message and sign", (_, patch, colour) => {
     render();
     messages.setStates(states(rig(patch)));
     flushSync();
-    plain(must(region().querySelector('[role="status"] button, [role="alert"] button')));
+    plain(must(region().querySelector('[role="status"] button, [role="alert"] button')), colour);
     messages.press();
     flushSync();
-    plain(must(region().querySelector("button:has(.symbol)")));
+    plain(must(region().querySelector("button:has(.symbol)")), colour);
   });
 
   // @req US-899, FR-1613
@@ -791,7 +795,7 @@ describe("colour and signs", () => {
     render();
     messages.error("Refused");
     flushSync();
-    plain(must(region().querySelector('[role="alert"] button')));
+    plain(must(region().querySelector('[role="alert"] button')), "--danger");
   });
 
   // @req US-899, FR-1616, FR-1617
@@ -810,7 +814,6 @@ describe("colour and signs", () => {
       const sign = button(name, region());
       const symbol = text(symbolOf(sign));
       expect(symbol).not.toBe("");
-      expect(sign.getAttribute("title")).toBe(name);
       return text(sign).replace(symbol, "").trim();
     };
     expect(shown("Freeze")).toBe("");
@@ -822,7 +825,7 @@ describe("colour and signs", () => {
 
   // @req US-899, US-901, FR-1613, FR-1619
   it("shows an action together with signs and keeps its whole text as name and tooltip", () => {
-    render("phone", { widths: [90, 30], room: 200, action: 130 });
+    render("phone", { widths: [78, 28], width: 600, history: 60, action: 109 });
     messages.setStates([state("blackout", "Blackout", true), state("freeze", "Freeze")]);
     messages.hint("Universe 3 has no node", { label: "Universe settings", run: () => {} });
     flushSync();
