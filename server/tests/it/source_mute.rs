@@ -317,7 +317,8 @@ fn speed_and_size_rows_alone_do_not_make_a_fader_a_muteable_source() {
 // @req US-890, FR-1590, FR-1591
 #[test]
 fn muting_a_red_source_leaves_its_speed_row_active() {
-    let sample = |level| {
+    // Speed is what the fader is moved to while it is muted.
+    let sample = |level, moved| {
         let (mut engine, _) = rig();
         engine.set_effect_definition(sawtooth("Ramp", 1.0)).unwrap();
         engine
@@ -353,16 +354,20 @@ fn muting_a_red_source_leaves_its_speed_row_active() {
         engine.set_control_mute("Red and speed", true).unwrap();
         assert_eq!(engine.frame().universe(1)[1], 0, "Red leaves the mix");
         assert_eq!(engine.running_effects(), ["Beat"]);
+        engine.set_control_level("Red and speed", moved);
+        assert_eq!(engine.frame().universe(1)[1], 0, "Red stays out");
         engine
             .frame_at(start + std::time::Duration::from_millis(250))
             .universe(1)[0]
     };
-    let fast = sample(80.0);
-    let slow = sample(25.0);
+    let fast = sample(80.0, 80.0);
+    let slow = sample(25.0, 25.0);
     assert!(
         slow < fast,
         "Speed still changes the effect: {slow} < {fast}"
     );
+    assert_eq!(sample(80.0, 25.0), slow, "moved down while muted");
+    assert_eq!(sample(25.0, 80.0), fast, "moved up while muted");
 }
 
 // @req US-889, FR-1590, FR-1541

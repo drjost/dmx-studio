@@ -728,6 +728,71 @@ fn a_deleted_group_takes_its_master_connections() {
     desk.assert_out(ids[0], INTENSITY, 80.0, "no master left");
 }
 
+// @req US-895, FR-056, FR-1603
+#[test]
+fn deleting_a_group_names_the_controls_and_effects_that_are_its_masters() {
+    let (desk, ids) = with_beat();
+    // Connected in another order than the controls have on the page.
+    desk.add(effect_output("Beat"), front(), INTENSITY);
+    desk.add(control("All stage"), front(), INTENSITY);
+    desk.add(control("Front dim"), front(), INTENSITY);
+    desk.add(control("Front dim"), front(), RED);
+
+    let refused = desk.send(json!({"type": "DeleteGroup", "name": "Front PARs",
+        "confirmed": false}));
+
+    let error = refused.expect_err("deleting the target of a master needs a confirmation");
+    assert!(
+        error.contains("is used by Front dim, All stage, Beat;"),
+        "each user once, controls before effects: {error}"
+    );
+
+    desk.ok(json!({"type": "DeleteGroup", "name": "Front PARs", "confirmed": true}));
+
+    desk.assert_masters(&[]);
+    let state = desk.published("group deleted", |s| {
+        s.groups.iter().all(|g| g.name != "Front PARs")
+    });
+    let controls: Vec<_> = state.layouts[0].pages[0]
+        .controls
+        .iter()
+        .map(|c| c.name.as_str())
+        .collect();
+    assert_eq!(controls, ["Front dim", "All stage", "Back dim"]);
+    desk.assert_out(ids[0], INTENSITY, 80.0, "no master left");
+}
+
+// @req US-895, FR-056, FR-1603
+#[test]
+fn masters_of_fixtures_and_of_other_groups_do_not_use_a_group() {
+    let (desk, ids) = desk();
+    desk.add(control("Front dim"), only(ids[0]), INTENSITY);
+    desk.add(
+        control("All stage"),
+        json!({"type": "Group", "group": "Back"}),
+        INTENSITY,
+    );
+    // A group fader as input is neither a control nor an animation.
+    desk.add(group_fader("Back", "Intensity"), front(), INTENSITY);
+
+    desk.ok(json!({"type": "DeleteGroup", "name": "Front PARs", "confirmed": false}));
+}
+
+// @req US-895, FR-056, FR-1603
+#[test]
+fn a_user_of_a_group_by_a_row_or_target_and_a_master_is_named_once() {
+    let (desk, _) = with_beat();
+    let back = json!({"type": "Group", "group": "Back"});
+    desk.add(control("Back dim"), back.clone(), RED);
+    desk.add(effect_output("Beat"), back, RED);
+
+    let refused = desk.send(json!({"type": "DeleteGroup", "name": "Back",
+        "confirmed": false}));
+
+    let error = refused.expect_err("deleting a group in use needs a confirmation");
+    assert!(error.contains("is used by Back dim, Beat;"), "{error}");
+}
+
 // @req US-895, FR-1603
 #[test]
 fn a_deleted_group_of_a_group_fader_input_takes_its_masters() {

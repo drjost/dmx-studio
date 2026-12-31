@@ -1,4 +1,5 @@
-// Mute, solo and the group master (US-116, US-117, US-118; ADR-0060).
+// Mute and solo of groups, fixtures and controls (US-116, US-117, US-889;
+// ADR-0060).
 use crate::common;
 
 use std::sync::Arc;
