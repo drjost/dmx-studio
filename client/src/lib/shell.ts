@@ -50,8 +50,8 @@ export const OUTPUT_TARGET = { view: "Settings", section: "Output" } as const;
 const WIDE = 1024;
 /** Width from which side panels stand beside the workspace. */
 const SIDE = 1280;
-/** Width from which the full output state fits beside the top-bar masters. */
-const FULL_OUTPUT_STATE = 1360;
+/** Full output state fits from 1400 px, measured with the master-device crown and up to 128 universes. */
+const FULL_OUTPUT_STATE = 1400;
 
 /** The layout for a screen `width` CSS pixels wide, whatever the input device. */
 // @req FR-500, FR-501
@@ -110,7 +110,7 @@ export function outputState(state: State): string {
 }
 
 /**
- * The output state of a top bar `width` CSS pixels wide: below 1360 px only
+ * The output state of a top bar `width` CSS pixels wide: below 1400 px only
  * "On" with the number of universes, or "Off", so that nothing overlaps.
  */
 // @req FR-553

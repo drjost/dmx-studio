@@ -15,7 +15,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Fixed
 
-* Blackout in the top bar is no longer cut off in windows of 1280 to about 1310 px (FR-553).
+* Blackout in the top bar remains visible in windows from 1280 px wide, including on the master device with its crown icon (FR-553).
 * The question before deleting a group names every control that uses it, also through a group channel, a link row, a "Set channel" action, a display or a level meter (FR-056, FR-532, FR-396).
 * Deletion questions for palettes, groups and fixtures name Live controls by their labels, falling back to internal names for blank labels; scene, effect and Session cell names and command keys stay as entered (US-636: FR-396, FR-948, FR-056, FR-534).
 * Signal flow scrolls to the fixture opened from Live once per opening, without jumping on live updates (US-636: FR-1032, FR-910).
