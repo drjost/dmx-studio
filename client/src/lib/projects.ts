@@ -75,6 +75,11 @@ export function createProjectMessage(name: string): ClientMessage {
   return { type: "CreateProject", name: name.trim() };
 }
 
+// @req FR-1631, US-909
+export function addDemoMessage(): ClientMessage {
+  return { type: "AddDemoProject" };
+}
+
 // @req FR-161
 export function renameProjectMessage(from: string, to: string): ClientMessage {
   return { type: "RenameProject", from, to: to.trim() };
