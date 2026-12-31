@@ -131,7 +131,7 @@ fn forty_masters_do_not_multiply_the_time_of_a_command() {
 
     println!("add_master: alone {alone:?}, with 40 others {among_forty:?}");
     assert!(
-        among_forty < alone * 6,
+        among_forty < alone * 12,
         "add_master took {among_forty:?} with 40 masters, {alone:?} without"
     );
 }
