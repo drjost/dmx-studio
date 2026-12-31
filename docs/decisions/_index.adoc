@@ -193,3 +193,7 @@ include::0184-setup-group-identity-and-selection.adoc[leveloffset=+1]
 include::0185-group-fader-source.adoc[leveloffset=+1]
 
 include::0186-virtual-intensity.adoc[leveloffset=+1]
+
+include::0187-one-message-bar-at-the-bottom-of-the-shell.adoc[leveloffset=+1]
+
+include::0188-the-grid-size-belongs-to-each-page.adoc[leveloffset=+1]

@@ -15696,3 +15696,445 @@ the moved fixtures selected.
 As FR-317 does for the other groups and "No group".
 
 Source:: drjost, 2026-12-30
+
+== Message bar (review 2026-12-29, prototype approved 2026-12-31)
+
+One bar at the bottom shows every message of the app (ADR-0187; prototype
+docs/prototypes/message-bar). A _hint_ tells the operator what to do next, a
+_confirmation_ says that something was done, an _error_ says that something
+was not done, and a _state_ holds until it ends. "Proposal" marks what drjost
+has not decided himself; the approval of a requirement accepts it.
+
+[cols="3,2,3",options="header"]
+|===
+|Shown today |Kind |With the message bar
+
+|Bands under the top bar: fallback look, preparing the nodes, blackout, output off, freeze, grand master below 100 %, connection lost, time left until the fallback look |state |message bar (FR-1616)
+|Notice of universes without a node in Setup |state |message bar on every screen, with "Universe settings" (FR-1481)
+|Warnings of refused and flashing effects under the view bar of Effects and at the top of the phone's effect list |state |message bar; the flash warning beside the effect stays too
+|"State saved", "State recalled", "No state saved" |confirmation |message bar (FR-1615)
+|Definition stored or deleted, result of a fixture file import, controls page added to Live |confirmation or error |message bar
+|Lost master role, notes from opening a project, controls left out of a page |hint |message bar
+|Refused actions: band under the top bar, on the Live page, after a drop, an add or a duplicate in Setup |error |message bar
+|"+ Effect" while the project has no definition |hint |message bar, no window
+|Field errors, address conflicts and warnings at a row or field, invalid plan of fixtures to add |- |stay beside the field or row
+|Questions before deleting, choices such as the definition of "+ Effect", "Move N fixtures" with Cancel |- |stay
+|Flash warning beside an effect or its test (FR-838) |- |stays
+|Locate with its stop button |- |stays
+|Network change with the time left until it is undone, node and network warnings in Settings, waiting for a MIDI input |- |stay
+|Empty lists, "Connecting to the server…", counts and the status in the view bar |- |stay
+|===
+
+[#FR-1613]
+=== FR-1613: One message bar for all messages
+Status:: draft
+Traces to:: <<NEED-002>>, <<NEED-006>>
+Priority:: should
+
+The system shall show the hints, confirmations, errors and states of the
+table above on every screen in one message bar at the bottom, and none of
+them in a band above the content or in a window.
+
+* The bar shows one message at a time in one line: the symbol and colour of
+its meaning (FR-1482), the text and at most one button, such as "Universe
+settings". A text that does not fit ends in "…"; History and the tooltip
+show all of it.
+* Proposal: the bar is at most 32 CSS pixels high with a mouse and 44 by touch
+(NFR-020). On the wide layout it is always there, so nothing moves when a
+message comes. Panels and drawers do not cover it.
+* A hint, confirmation or error shows on the device it concerns, a state on
+every device where it holds.
+
+Refines FR-528, FR-1481, FR-1484 and the line "Notice of universes without a
+node" of the view bar inventory.
+
+Source:: drjost, 2026-12-30 (one small bar at the bottom for all notices) and 2026-12-31 ("prototype is fine"); review remarks 8, 17, 19 and 32; ADR-0187
+
+[#FR-1614]
+=== FR-1614: Click a message away
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+When the operator presses a hint, a confirmation or an error in the message
+bar, the system shall remove it from the bar and not show it there again.
+
+Hints and errors stay until then (proposal). One that gave way to a newer
+message comes back when that message is gone, the newest first.
+
+Source:: drjost, 2026-12-30 (dismissable notices are gone once clicked away); ADR-0187
+
+[#FR-1615]
+=== FR-1615: Confirmations leave by themselves
+Status:: draft
+Traces to:: <<NEED-002>>, <<NEED-081>>
+Priority:: should
+
+When an action of the operator has been carried out that the table above
+lists as a confirmation, or a page, layout, definition, step or project has
+been added, the system shall show its confirmation in the message bar of that
+device for 4 seconds.
+
+This includes the state slot: "State saved", "State recalled" and, when the
+slot holds nothing, "No state saved" with nothing changed. Proposal: 4
+seconds for all of them in place of the 2 seconds of FR-1409, since the bar is
+at the edge of the screen and covers nothing.
+
+Replaces:: FR-1409 (when implemented)
+
+Source:: prototype docs/prototypes/message-bar; ADR-0187
+
+[#FR-1616]
+=== FR-1616: States stay as a message or a sign
+Status:: draft
+Traces to:: <<NEED-006>>, <<NEED-023>>, <<NEED-024>>, <<NEED-035>>
+Priority:: must
+
+While a state of the table below holds, the system shall show it in the
+message bar as its message or, after the operator pressed the message or
+another message took its place, as a small sign that shows the message again
+when pressed.
+
+[cols="3,2,3",options="header"]
+|===
+|State |Emergency |In the message or sign
+
+|Connection to the server lost (FR-011) |yes |-
+|Time left until the fallback look (FR-076) |yes |seconds left, also in the sign
+|Fallback look (FR-077) |yes |-
+|Blackout (FR-026) |yes |-
+|DMX output off (FR-136) |yes |button "Settings › Output"
+|Preparing the nodes (FR-081) |no |button "Settings › Master device"
+|Freeze (FR-028) |no |-
+|Grand master below 100 % (FR-203) |no |percentage, also in the sign
+|Universes with fixtures but without a node (FR-090) |no |the universes; button "Universe settings"
+|Effects with a flash warning (FR-838) |no |the effects
+|Refused effects (NFR-072) |no |the reason
+|===
+
+A state shows its message when it begins, when what it names grows (one more
+universe without a node), and when the app is opened. When it ends, message
+and sign go. The signs stand at the right, before "History".
+
+Source:: drjost, 2026-12-30 (states stay until they end and shrink to a small sign); prototype docs/prototypes/message-bar; ADR-0187
+
+[#FR-1617]
+=== FR-1617: Emergency states are never hidden
+Status:: draft
+Traces to:: <<NEED-006>>, <<NEED-023>>
+Priority:: must
+
+While an emergency state of FR-1616 holds, the system shall show it in the
+message bar with its message or with a sign that carries its name, such as
+"Blackout", before all other signs.
+
+Proposals:
+
+* An emergency state that begins takes the place of any other message at once.
+* A confirmation, hint or error takes the place of its message; the message
+returns when that one is gone, unless the operator had pressed it away.
+* When the signs do not fit, the other signs give way to "+N", which opens
+History; the signs of emergency states never do.
+
+Source:: decision 2026-12-30 on the message bar, with the driver of ADR-0063 that blackout, output off and a lost connection show on every screen; ADR-0187
+
+[#FR-1618]
+=== FR-1618: History of the messages
+Status:: draft
+Traces to:: <<NEED-002>>, <<NEED-044>>
+Priority:: should
+
+When the operator presses "History" in the message bar, the system shall open
+a small window above the bar at the bottom right that lists the states that
+still hold and below them the earlier messages, newest first, each with its
+time.
+
+* A press outside the window, on "History" again or the Escape key closes it;
+it has no close button.
+* A state that ended is listed with the time it began.
+* Proposal: each device keeps its own history of up to 100 messages until its
+browser tab is closed; loading the page again keeps it.
+
+Source:: drjost, 2026-12-30 ("include a history, so we ca use the bar for all kind of messages. make the messages a window popo up in the right bottom corner where you click to open"); ADR-0187
+
+[#FR-1619]
+=== FR-1619: Message bar on the phone
+Status:: draft
+Traces to:: <<NEED-002>>, <<NEED-006>>
+Priority:: should
+
+While the phone layout is shown and a message or state is to be shown, the
+system shall show the message bar across the page directly above the masters
+bar, also while a sheet is open.
+
+Proposals:
+
+* Without a message or state the bar takes no room on the phone; More offers
+"Messages", which opens the same history.
+* A text takes up to two lines on the phone.
+* The history opens as a window over the whole width above the bar.
+* With the phone held sideways the bar is at the bottom between the tabs and
+the masters strip (FR-552).
+
+Source:: drjost, 2026-12-30 (one bar on every screen); layout proposed by the specifier; FR-503; ADR-0187
+
+== Live: edit a page (review 2026-12-29, prototype approved 2026-12-31)
+
+[#FR-1620]
+=== FR-1620: Controls library beside the page
+Status:: draft
+Traces to:: <<NEED-015>>
+Priority:: should
+
+While the wide layout shows a control page in edit mode, the system shall show
+at the left of the page the panel "Controls" with a search field and a tree
+with the branches Controls, Displays, Scenes, Effects, Groups, Palettes and
+Functions, each listing its items with the size they get on the page.
+
+* An item is dragged onto the page, or pressed and then a cell or a control is
+pressed, as today. What a drop does stays (FR-390 to FR-392, FR-906, FR-1160);
+where these say drawer or tab, the panel and its branch are meant.
+* The search shows the items whose name holds the text, in opened branches.
+* The displays keep their one-line descriptions.
+* "Controls" at the left of the view bar opens and closes the panel (FR-1087).
+
+Replaces:: FR-388 (when implemented)
+
+Source:: drjost, 2026-12-29 (review remark 28) and 2026-12-31 ("prototype is fine")
+
+[#FR-1621]
+=== FR-1621: Master column only outside the edit mode
+Status:: draft
+Traces to:: <<NEED-006>>, <<NEED-035>>, <<NEED-004>>, <<NEED-015>>
+Priority:: should
+
+While the wide layout shows Live, the system shall show, outside the edit
+mode, the fixed strip beside every control page with exactly the controls it
+has today, and in the edit mode, in place of the strip, the grand master,
+Freeze and Blackout in the top bar as on the other screens (FR-553).
+
+The strip holds the grand master, SCENE (FR-1128), Blackout, Freeze, Stop all
+effects, tap tempo and the speed master, and no button that flashes all
+fixtures. While editing, SCENE, Stop all effects, tempo and speed are not on
+the screen; "Done" brings them back.
+
+Replaces:: FR-380 (when implemented)
+
+Source:: drjost, 2026-12-29 (review remark 28) and 2026-12-31 ("prototype is fine")
+
+[#FR-1622]
+=== FR-1622: Every page has its own grid size
+Status:: draft
+Traces to:: <<NEED-015>>
+Priority:: should
+
+The system shall keep for every control page its own number of columns and
+rows, from 3 × 3 to 16 × 12, and place, move and resize controls on the wide
+layout only on free whole cells inside this grid, each control at least one
+cell.
+
+* A new page has 8 columns and 6 rows; a copy of a page has the size of the
+page.
+* Project files of today open unchanged: a page without a size has 8 × 6
+(ADR-0188).
+* The phone keeps its 4 columns (FR-504).
+* Proposal: 16 × 12 is the upper limit. The page scrolls where a cell would
+get smaller than 44 × 44 CSS pixels (NFR-020).
+
+Replaces:: FR-382 and FR-395 (when implemented)
+
+Source:: drjost, 2026-12-29 (review remark 29: edit rows and columns, at least 3 × 3) and 2026-12-31 ("prototype is fine"); ADR-0188
+
+[#FR-1623]
+=== FR-1623: Change the grid size of a page
+Status:: draft
+Traces to:: <<NEED-015>>
+Priority:: should
+
+When the operator adds or removes a column or a row under "Size" in the Page
+panel of the edit mode, the system shall change the size of the shown page on
+every device, unless a control would then lie outside.
+
+In that case the size stays and the message bar names the control.
+
+Columns go and come at the right, rows at the bottom. Example: “Mixer” does
+not fit on 7 × 6. Move or delete it first. At the limits of FR-1622 the
+button is off.
+
+Source:: drjost, 2026-12-29 (review remark 29) and 2026-12-31 ("prototype is fine")
+
+[#FR-1624]
+=== FR-1624: See and choose the layouts
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-002>>
+Priority:: should
+
+While the project has more than one layout, the system shall offer in the view
+bar of Live a list of all layouts that names the shown one and shows the
+chosen one on this device.
+
+"+ New layout" keeps the present layout, as today: it adds an empty one and
+shows it. But the wide layout offers no way back, so the old one seems to be
+cleared; only the phone and Connections have this list. The confirmation says
+it: Layout “Layout 2” added. “Main” is still in the list of layouts. A new
+layout is called "Layout N" with the next free number, in place of "Desk".
+
+Refines FR-042 and FR-1094.
+
+Source:: drjost, 2026-12-29 (review remark 27: "+ New layout" seems to clear the layout) and 2026-12-31 ("prototype is fine")
+
+== Effects: library in the tree and step library (review 2026-12-29, prototype approved 2026-12-31)
+
+[#FR-1625]
+=== FR-1625: Project and library in the effects tree
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-052>>
+Priority:: should
+
+While the wide layout shows Effects, the system shall show in the effects tree
+below "All effects" the branch "In this project" with the definitions of the
+project and their effects, and the branch "Library" with the definitions of
+the effect library, each with "+ Add".
+
+* The branch "In this project" keeps all functions of the tree of today.
+* Each definition of the library has Delete with its question in a ⋯ menu
+(FR-845). The window "Effect library" and the buttons at the foot of the tree
+go.
+* The branch says that it is for every project and, when it is empty, how a
+definition gets there ("Store in library").
+* The search of FR-1302 covers both branches.
+
+Replaces:: FR-1295 (when implemented)
+
+Source:: drjost, 2026-12-29 (review remark 38) and 2026-12-31 ("prototype is fine")
+
+[#FR-1626]
+=== FR-1626: Add a definition from the library
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator presses "+ Add" at a definition of the library, the system
+shall add a copy of it to the project, select the copy in the tree and leave
+the library unchanged.
+
+If the project already has the name, then the copy gets the next free one, as
+today, such as "Chase 2", and the confirmation names it. (The prototype
+refuses instead.)
+
+Refines FR-821.
+
+Source:: drjost, 2026-12-31 ("prototype is fine"); equal names as built today
+
+[#FR-1627]
+=== FR-1627: View bar of Effects
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-002>>
+Priority:: should
+
+While the wide layout shows Effects, the system shall show the same view bar
+whatever the main area shows, with, from left to right, the toggle "Effects"
+of the tree, "+ New definition", the search field, the count of shown effects,
+"Stop all effects", the primary "+ Effect" with its menu of definitions and
+its drop target, and the toggles "Step library" and "Groups and fixtures" of
+the right panel.
+
+The running effects no longer show as chips in the bar. The tree and the rows
+mark them and start and stop each of them (FR-1292, FR-1293), so the list of
+running effects of FR-991 is the tree. "Step library" shows only while a
+definition is open. The warnings under the bar go to the message bar
+(FR-1616). The phone layout of Effects does not change.
+
+Replaces:: FR-1300 (when implemented)
+
+Source:: drjost, 2026-12-29 (review remark 33), 2026-12-30 (review remark 41) and 2026-12-31 ("prototype is fine")
+
+[#FR-1628]
+=== FR-1628: New definition without asking for a name
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator presses "+ New definition", the system shall create a
+definition named "Effect N", where N is the lowest number from 1 that is free,
+and open it.
+
+Its content is that of FR-802. Rename stays in the ⋯ menu of the tree
+(FR-1296).
+
+Source:: drjost, 2026-12-29 (review remark 34) and 2026-12-31 ("prototype is fine")
+
+[#FR-1629]
+=== FR-1629: Step library as a panel
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-052>>, <<NEED-054>>
+Priority:: should
+
+While a definition is open and "Step library" is on in the view bar, the
+system shall show as the right panel, in place of "Groups and fixtures", a
+tree of the steps in the groups Make, Change, Distribute, Time and Script with
+a search field, where a press on a step opens its description and "+" adds
+the step before the Output.
+
+* The description says what the window says today: what the step does, its
+settings, which of them also take a lane, and what it writes.
+* Script also shows its example and the formula language. The recipes for
+basic effects are a branch "Building a basic effect" at the end.
+* With 16 steps "+" is off and the panel says why.
+* The window "Step library" and "+ Add step" with its short list go; the
+introduction of the editor names the panel instead.
+
+Replaces:: FR-1000 (when implemented)
+
+Source:: drjost, 2026-12-29 (review remark 40) and 2026-12-31 ("prototype is fine")
+
+== Faders and demo venue (decisions of 2026-12-30)
+
+[#FR-1630]
+=== FR-1630: Double-click a fader to set it to 100 %
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-035>>, <<NEED-002>>
+Priority:: should
+
+When the operator double-clicks or double-taps a fader, the system shall set
+that fader to 100 % at once.
+
+* Faders are the grand master and the speed master, the faders and the colour
+mixer on Live pages, and the faders of groups, channels and selected fixtures
+in Setup, Channels and Signal flow, on the wide layout and the phone.
+* Not included: knobs (FR-1288), the crossfader, the colour picker and the
+sliders of settings.
+* Proposal: a fader for speed or size goes to 100 %, the normal value, also
+where its range goes higher.
+* Proposal: a double-tap is two taps within 400 ms at most 20 CSS pixels apart.
+A press that drags the fader is no tap. The first click acts as today, so the
+fader first jumps to the pointer if that is beside the cap.
+* In the edit mode of Live nothing is operated (FR-389).
+
+Source:: drjost, 2026-12-30 (review remark 42: "double clicking faders make them 100%"; "grand master also")
+
+[#FR-1631]
+=== FR-1631: Demo venue in every release
+Status:: draft
+Traces to:: <<NEED-031>>, <<NEED-013>>
+Priority:: should
+
+When the operator chooses "Add demo venue" in Projects, the system shall add a
+new project with a fresh copy of the example project that is built into the
+program, without a network connection.
+
+* It is offered on the wide layout and the phone, in every release archive and
+in the container image.
+* The first copy is called "Demo Venue", further ones "Demo Venue 2" and so
+on; copies the operator changed stay as they are.
+* Proposal: as with a new project, the show that runs stays open; the operator
+presses "Switch" to open the demo. The copy has no outputs, so it sends
+nothing before the operator assigns one.
+* The first start opens an empty project, as today (FR-161), never the demo.
+* Precondition: the sources and licences of its 7 fixture types are checked
+and recorded before it goes into the program (NEED-083, FR-1311). Release
+v0.1.0 waits for this requirement.
+
+Refines FR-1207 and FR-1464.
+
+Source:: drjost, 2026-12-30 (review remark 43: the demo venue as a standard project in every release; first start empty, demo on request, v0.1.0 waits)

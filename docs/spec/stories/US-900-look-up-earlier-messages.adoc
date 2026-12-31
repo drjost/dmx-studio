@@ -1,0 +1,14 @@
+[#US-900]
+= US-900: Look up earlier messages
+Status:: draft
+Traces to:: <<FR-1618>>
+
+As a lighting operator, I want to look up earlier messages, so that I can read
+one that I missed or clicked away.
+
+== Acceptance criteria
+
+* Given Freeze is on and two earlier messages, when I press “History”, then a window at the bottom right lists Freeze under the states that still hold and below it the two messages, newest first, each with its time.
+* Given the window is open, when I press outside it, press “History” again or press Escape, then it closes; it has no close button.
+* Given Freeze has ended, when I open the history, then Freeze is among the earlier messages with the time it began.
+* Given 100 messages in the history, when another one comes, then the oldest is gone; when I load the page again in the same tab, then the history is still there.

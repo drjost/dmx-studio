@@ -1,0 +1,15 @@
+[#US-909]
+= US-909: Try the demo venue
+Status:: draft
+Traces to:: <<FR-1631>>
+
+As a lighting operator, I want to open a finished example, so that I can learn
+the app without building a show first.
+
+== Acceptance criteria
+
+* Given a fresh installation without a network connection, when I start it, then an empty project is open; when I choose “Add demo venue” in Projects, then “Demo Venue” is in the list and the empty project stays open.
+* Given “Demo Venue” was added, when I press “Switch”, then its fixtures, pages and effects are there and no output is assigned.
+* Given I changed or renamed a copy, when I add the demo venue again, then the new copy is as delivered and my copy is unchanged; if “Demo Venue” is taken, the new one is “Demo Venue 2”.
+* Given a phone, then Projects offers the demo venue too.
+* Given a release archive or the container image, then the demo venue can be added without any further file.

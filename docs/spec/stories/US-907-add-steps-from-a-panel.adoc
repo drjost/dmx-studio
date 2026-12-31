@@ -1,0 +1,16 @@
+[#US-907]
+= US-907: Add steps from a panel
+Status:: draft
+Traces to:: <<FR-1629>>
+
+As a lighting operator, I want the step library beside the definition, so that
+I can read about a step and add it while I see the lanes.
+
+== Acceptance criteria
+
+* Given an open definition and “Groups and fixtures” open, when I press “Step library”, then the step library takes its place; when I press “Groups and fixtures”, then it changes back.
+* Given the panel, when I press “Wave”, then I read what it does, its settings, which can come from a lane, and what it writes.
+* Given the panel, when I press “+” at “Wave”, then Wave is added as the last step before the Output.
+* Given the panel, when I open Script and “Building a basic effect”, then I find the formula language and all recipes that the window has today.
+* Given a text in the search of the panel, then only steps whose name holds it show.
+* Given a definition with 16 steps, then “+” is off and the panel says why.
