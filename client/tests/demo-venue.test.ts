@@ -11,7 +11,7 @@ import { show } from "./fixtures/show";
 let view: object | undefined;
 let sent: ClientMessage[] = [];
 
-const projects = { projects: [], active: "Club", switch_fade_ms: 3000 };
+const projects = { type: "Projects" as const, projects: [], active: "Club", switch_fade_ms: 3000 };
 const send = (message: ClientMessage) => sent.push(message);
 
 const layouts = {
