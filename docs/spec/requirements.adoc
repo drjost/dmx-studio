@@ -15842,6 +15842,11 @@ Proposals:
 returns when that one is gone, unless the operator had pressed it away.
 * When the signs do not fit, the other signs give way to "+N", which opens
 History; the signs of emergency states never do.
+* When the message is still too narrow after that, its button gives way too, and
+then "+N" and "History", which both open the history, become one small button
+and the signs move closer together. From a width of 360 CSS pixels the symbol
+and the beginning of the message always stay readable and nothing is cut off at
+the edge.
 
 Source:: decision 2026-12-30 on the message bar, with the driver of ADR-0063 that blackout, output off and a lost connection show on every screen; ADR-0187
 
@@ -15860,6 +15865,8 @@ time.
 * A press outside the window, on "History" again or the Escape key closes it;
 it has no close button.
 * A state that ended is listed with the time it began.
+* A message that comes again with the same text moves to the top with its new
+time instead of being listed twice.
 * Proposal: each device keeps its own history of up to 100 messages until its
 browser tab is closed; loading the page again keeps it.
 
