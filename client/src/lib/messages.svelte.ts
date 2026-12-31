@@ -238,6 +238,11 @@ class Messages {
 
   #raise(id: string): void {
     const emergency = this.#states.find((s) => s.state.id === id)?.state.emergency;
+    // An error that nobody pressed away stays; the state is only a sign.
+    if (!emergency && this.#queue.some((q) => q.message.kind === "error")) {
+      this.#states = this.#states.map((s) => (s.state.id === id ? { ...s, up: false } : s));
+      return;
+    }
     const top = this.#top();
     // Only a message of the operator's device or an emergency replaces an emergency.
     const below = !emergency && top !== undefined && "state" in top && top.state.emergency;
@@ -432,8 +437,19 @@ const SPACE = {
   wide: { padding: 16, gap: 6, action: 36, more: 34 },
   phone: { padding: 8, gap: 4, action: 22, more: 30 },
 };
-/** In the compact form: the one button for the history, and what each sign saves. */
-const COMPACT = { history: 32, sign: 6 };
+/**
+ * In the compact form: the one button for the history, what each sign saves, and
+ * where `many` emergency signs shorten: the message and a sign keep at least this.
+ */
+const COMPACT = { history: 32, sign: 6, many: 4, message: 40, shortest: 28 };
+
+/** Cuts the widest of `widths` to one common width, until all fit into `room`. */
+function shorten(widths: number[], room: number): number[] {
+  let widest = Math.max(...widths);
+  const cut = () => widths.map((w) => Math.min(w, widest));
+  while (widest > COMPACT.shortest && cut().reduce((sum, w) => sum + w, 0) > room) widest--;
+  return cut();
+}
 
 /**
  * Divides a bar of `width` between the message, the action button (`action`,
@@ -441,7 +457,8 @@ const COMPACT = { history: 32, sign: 6 };
  * the ordinary signs go behind "+N" first, then the action button shrinks,
  * and it goes when even that is too little. On the phone the last step is
  * `compact`: "+N" and "History" are one button and the signs, whose usual widths
- * are given, have less padding. `idle` says there is no message.
+ * are given, have less padding; four or more that still do not fit shorten.
+ * `widths` are those of the signs in `shown`. `idle` says there is no message.
  */
 // @req FR-1613, FR-1617, FR-1619
 export function divideBar<S extends { emergency: boolean; width: number }>(bar: {
@@ -451,7 +468,14 @@ export function divideBar<S extends { emergency: boolean; width: number }>(bar: 
   signs: S[];
   phone: boolean;
   idle?: boolean;
-}): { shown: S[]; more: number; action: boolean; compact: boolean; message: number } {
+}): {
+  shown: S[];
+  widths: number[];
+  more: number;
+  action: boolean;
+  compact: boolean;
+  message: number;
+} {
   const { width, history, signs, phone } = bar;
   const { padding, gap, action: shortest, more } = SPACE[phone ? "phone" : "wide"];
   const part = bar.idle ? 0 : phone ? Math.max(140, width * 0.45) : Math.min(260, width * 0.35);
@@ -476,16 +500,29 @@ export function divideBar<S extends { emergency: boolean; width: number }>(bar: 
   let divided = divide(bar.action);
   if (divided.action && divided.message < part) divided = divide(0);
   if (!phone || divided.message >= part) {
-    return { ...divided, compact: false, message: Math.max(0, divided.message) };
+    return {
+      ...divided,
+      widths: divided.shown.map((s) => s.width),
+      compact: false,
+      message: Math.max(0, divided.message),
+    };
   }
   // Every ordinary sign stands behind the one button.
   const shown = signs.filter((s) => s.emergency);
-  const message = shown.reduce(
-    (rest, s) => rest - taken(s.width - COMPACT.sign),
-    width - padding - COMPACT.history - gap,
-  );
+  const free =
+    width -
+    padding -
+    COMPACT.history -
+    gap -
+    shown.reduce((sum, s) => sum + (taken(s.width) - s.width), 0);
+  let widths = shown.map((s) => Math.max(0, s.width - COMPACT.sign));
+  if (shown.length >= COMPACT.many) {
+    widths = shorten(widths, free - (bar.idle ? 0 : COMPACT.message));
+  }
+  const message = widths.reduce((rest, w) => rest - w, free);
   return {
     shown,
+    widths,
     more: signs.length - shown.length,
     action: false,
     compact: true,

@@ -54,7 +54,8 @@
   const divided = $derived.by(() => {
     const parts = measure ?? { width, ...natural };
     if (parts.width === 0) {
-      return { shown: signs, more: 0, action: true, compact: false, message: 0 };
+      const shown = signs.map((state) => ({ state, cut: undefined }));
+      return { shown, more: 0, action: true, compact: false, message: 0 };
     }
     const result = divideBar({
       width: parts.width,
@@ -68,7 +69,13 @@
       phone: layout === "phone",
       idle: !current,
     });
-    return { ...result, shown: result.shown.map((s) => s.state) };
+    const less = result.compact ? 6 : 0;
+    const shown = result.shown.map((s, i) => {
+      const width = result.widths[i] ?? 0;
+      // Only a shortened sign gets a width; the others take their own.
+      return { state: s.state, cut: width < s.width - less ? `${width}px` : undefined };
+    });
+    return { ...result, shown };
   });
   /** "+N" and "History" as one button (FR-1617). */
   const behind = $derived(`${divided.more} more ${divided.more === 1 ? "state" : "states"}`);
@@ -232,15 +239,17 @@
     {/if}
     <!-- @req FR-1616, FR-1617 -->
     {#snippet signText(state: StateMessage)}
+      {const name = $derived(state.emergency ? state.sign : state.percent)}
       <span class="symbol" aria-hidden="true">{symbol(state)}</span>
-      {state.emergency ? state.sign : state.percent}
+      {#if name}<span class="text">{name}</span>{/if}
     {/snippet}
-    {#each divided.shown as state (state.id)}
+    {#each divided.shown as { state, cut } (state.id)}
       <button
         type="button"
         class={["sign", `tone-${tone(state)}`]}
         title={state.emergency ? state.text : state.sign}
         aria-label={state.sign}
+        style:width={cut}
         onclick={(event) => pressSign(event, state.id)}
       >
         {@render signText(state)}
