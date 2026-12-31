@@ -967,6 +967,16 @@ impl Engine {
         (!left.is_zero()).then_some(left)
     }
 
+    /// Forgets the fade of the latest recall once it is over; whether it
+    /// was just then, so that a state without the time left goes out once.
+    // @req FR-1128, FR-1139
+    pub(super) fn end_scene_fade(&mut self, now: Instant) -> bool {
+        self.scene_state
+            .fade_until
+            .take_if(|end| *end <= now)
+            .is_some()
+    }
+
     // ---- storing ---------------------------------------------------------
 
     /// Stores the present setting of `part` in `scene`.
