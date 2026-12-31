@@ -227,7 +227,7 @@ pub enum MuteTarget {
     Fixture { id: FixtureId },
 }
 
-/// The groups and fixtures that are muted or soloed (FR-366, FR-367).
+/// The groups and fixtures that are muted or soloed (FR-366, FR-1609).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct MuteSolo {
@@ -1640,7 +1640,7 @@ impl Engine {
         toggle(&mut self.mute_solo.muted, target, on);
     }
 
-    /// Solos or ends the solo of a group or a fixture (FR-367).
+    /// Solos or ends the solo of a group or a fixture (FR-1609).
     // @req FR-1609, FR-369
     pub fn set_solo(&mut self, target: MuteTarget, on: bool) {
         toggle(&mut self.mute_solo.soloed, target, on);

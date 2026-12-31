@@ -186,7 +186,7 @@ recalled_controls?: Array<string>,
  */
 buttons_save?: boolean, 
 /**
- * The groups and fixtures that are muted or soloed (FR-366, FR-367).
+ * The groups and fixtures that are muted or soloed (FR-366, FR-1609).
  */
 mute_solo?: MuteSolo, 
 /**

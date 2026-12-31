@@ -1016,7 +1016,7 @@ pub struct Engine {
     control_outputs: BTreeMap<String, BTreeMap<RowOutput, f32>>,
     /// The values of the faders with the behaviour Channel value (FR-721).
     channel_values: Shared<BTreeMap<ValueChannel, f32>>,
-    /// The groups and fixtures that are muted or soloed (FR-366, FR-367).
+    /// The groups and fixtures that are muted or soloed (FR-366, FR-1609).
     mute_solo: MuteSolo,
     /// Raw channels set by hand in the channel view (FR-339).
     overrides: BTreeMap<(u16, u16), Override>,
@@ -4587,7 +4587,7 @@ pub enum Command {
         instance: String,
         on: bool,
     },
-    /// Solos or ends the solo of a group or a fixture (FR-367).
+    /// Solos or ends the solo of a group or a fixture (FR-1609).
     SetSolo {
         target: MuteTarget,
         on: bool,
@@ -4900,7 +4900,7 @@ pub struct State {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     #[ts(optional, as = "Option<bool>")]
     pub buttons_save: bool,
-    /// The groups and fixtures that are muted or soloed (FR-366, FR-367).
+    /// The groups and fixtures that are muted or soloed (FR-366, FR-1609).
     #[serde(default, skip_serializing_if = "is_default")]
     #[ts(optional, as = "Option<MuteSolo>")]
     pub mute_solo: MuteSolo,
