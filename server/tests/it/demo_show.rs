@@ -1545,18 +1545,23 @@ mod demo_venue {
     }
 
     /// Switches from "Dark", whose output is `dark_on`, to "Lit", whose output
-    /// is on, with a switch fade of 3 s, after activating Freeze if `freeze`.
-    /// Returns the dimmer bytes of the first packets the node of "Lit" gets
-    /// and whether Freeze is then active. Both nodes are private and on
-    /// loopback.
-    async fn first_levels_of_lit(name: &str, dark_on: bool, freeze: bool) -> (Vec<u8>, bool) {
+    /// is `lit_on`, with a switch fade of 3 s, after activating Freeze if
+    /// `freeze`. An output that is off is then switched on. Returns the dimmer
+    /// bytes of the first packets the node of "Lit" gets and whether Freeze is
+    /// active when "Lit" is open. Both nodes are private and on loopback.
+    async fn first_levels_of_lit(
+        name: &str,
+        dark_on: bool,
+        lit_on: bool,
+        freeze: bool,
+    ) -> (Vec<u8>, bool) {
         let (dark_node, dark_target) = common::node();
         let (lit_node, lit_target) = common::node();
         let path = temp_path(name).with_extension("db");
         let mut store = ProjectStore::open(&path).unwrap();
         for project in [
             dimmed("Dark", 80.0, dark_on, dark_target),
-            dimmed("Lit", 20.0, true, lit_target),
+            dimmed("Lit", 20.0, lit_on, lit_target),
         ] {
             store
                 .import(project, projects::Outputs::FromFile, None)
@@ -1591,6 +1596,10 @@ mod demo_venue {
         }
 
         let state = open(&mut device, "Lit").await;
+        if !lit_on {
+            assert!(common::receive_art_dmx(&lit_node).is_none(), "Lit is off");
+            switch_output(&mut device, true).await;
+        }
         let levels = (0..6)
             .map(|_| common::receive_art_dmx(&lit_node).expect("Lit is sent").1[0])
             .collect();
@@ -1601,7 +1610,7 @@ mod demo_venue {
     // @req FR-1632, FR-160, US-909
     #[tokio::test(flavor = "multi_thread")]
     async fn switching_on_by_opening_a_project_sends_only_its_light_at_once() {
-        let (levels, _) = first_levels_of_lit("demo-off-on", false, false).await;
+        let (levels, _) = first_levels_of_lit("demo-off-on", false, true, false).await;
 
         assert_eq!(levels, [LIT_LOOK; 6]);
     }
@@ -1609,7 +1618,7 @@ mod demo_venue {
     // @req FR-160, US-909
     #[tokio::test(flavor = "multi_thread")]
     async fn a_switch_with_the_output_on_before_still_fades() {
-        let (levels, _) = first_levels_of_lit("demo-on-on", true, false).await;
+        let (levels, _) = first_levels_of_lit("demo-on-on", true, true, false).await;
 
         assert!(
             levels[0] > LIT_LOOK,
@@ -1620,7 +1629,7 @@ mod demo_venue {
     // @req FR-1632, FR-028, US-909
     #[tokio::test(flavor = "multi_thread")]
     async fn switching_on_by_opening_a_project_releases_freeze() {
-        let (levels, frozen) = first_levels_of_lit("demo-off-on-freeze", false, true).await;
+        let (levels, frozen) = first_levels_of_lit("demo-off-on-freeze", false, true, true).await;
 
         assert_eq!(levels, [LIT_LOOK; 6]);
         assert!(!frozen, "Freeze is released");
@@ -1629,10 +1638,19 @@ mod demo_venue {
     // @req FR-1632, FR-028, US-909
     #[tokio::test(flavor = "multi_thread")]
     async fn a_switch_with_the_output_on_before_keeps_freeze() {
-        let (levels, frozen) = first_levels_of_lit("demo-on-on-freeze", true, true).await;
+        let (levels, frozen) = first_levels_of_lit("demo-on-on-freeze", true, true, true).await;
 
         assert_eq!(levels, [DARK_LOOK; 6]);
         assert!(frozen, "Freeze stays active");
+    }
+
+    // @req FR-1632, FR-028, US-909
+    #[tokio::test(flavor = "multi_thread")]
+    async fn opening_a_project_that_is_off_while_the_output_is_off_releases_freeze() {
+        let (levels, frozen) = first_levels_of_lit("demo-off-off-freeze", false, false, true).await;
+
+        assert!(!frozen, "Freeze is released");
+        assert_eq!(levels, [LIT_LOOK; 6]);
     }
 
     /// Stops the server when the test ends, also when it fails.
