@@ -1061,17 +1061,37 @@ mod tests {
 
     // @req FR-1602
     #[test]
-    fn a_never_moved_group_master_fader_behind_a_send_amount_shows_zero() {
+    fn a_never_moved_intensity_fader_behind_a_send_amount_shows_its_source() {
         let two = || Link::Group { name: "Two".into() };
         let (mut engine, _) = show(vec![
-            fader("Plain", 1, vec![row(two(), RowDrive::GroupMaster, 100.0)]),
-            fader("Half", 2, vec![row(two(), RowDrive::GroupMaster, 50.0)]),
+            fader(
+                "Plain",
+                1,
+                vec![row(
+                    two(),
+                    RowDrive::Attribute {
+                        attribute: INTENSITY,
+                    },
+                    100.0,
+                )],
+            ),
+            fader(
+                "Half",
+                2,
+                vec![row(
+                    two(),
+                    RowDrive::Attribute {
+                        attribute: INTENSITY,
+                    },
+                    50.0,
+                )],
+            ),
         ]);
 
         assert_eq!(engine.shown_position("Plain"), 100.0);
-        assert_eq!(engine.shown_position("Half"), 0.0);
+        assert_eq!(engine.shown_position("Half"), 100.0);
         engine.add_master(on_group(control("Half"), "One")).unwrap();
-        assert_eq!(engine.frame().universe(1)[0], 0);
+        assert_eq!(engine.frame().universe(1)[0], 255);
     }
 
     // @req FR-722, FR-1602

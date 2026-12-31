@@ -95,12 +95,10 @@ impl Engine {
         if control.kind.is_display() || control.kind == ControlKind::Label || control.can_mute() {
             return false;
         }
-        let rows_drive = control.rows.iter().any(|row| {
-            !matches!(
-                &row.drive,
-                RowDrive::GroupMaster | RowDrive::Speed | RowDrive::Size
-            )
-        });
+        let rows_drive = control
+            .rows
+            .iter()
+            .any(|row| !matches!(&row.drive, RowDrive::Speed | RowDrive::Size));
         let rows_are_source = match control.kind {
             ControlKind::Fader
             | ControlKind::Knob

@@ -662,8 +662,6 @@ pub enum RowDrive {
     Input {
         name: String,
     },
-    /// The group master, after the mix (FR-1222, Q-632).
-    GroupMaster,
     /// One output of an XY pad or colour mixer to an input of an effect
     /// instance (FR-1522).
     Feed {
@@ -738,7 +736,6 @@ impl LinkRow {
             RowDrive::Speed => "Speed".into(),
             RowDrive::Size => "Size".into(),
             RowDrive::Input { name } | RowDrive::Feed { name, .. } => name.clone(),
-            RowDrive::GroupMaster => "Group master".into(),
         };
         format!("{target} · {drive}")
     }
@@ -969,7 +966,7 @@ impl Control {
 
     /// The rows a newly added `target` gets (FR-1221, FR-1230, FR-1231,
     /// FR-1240); none for a target that stands in `targets`.
-    // @req FR-1221, FR-1230, FR-1231, FR-1240
+    // @req FR-1221, FR-1230, FR-1231, FR-1240, FR-1587
     pub fn first_rows(&self, target: &Link) -> Vec<LinkRow> {
         let row = |drive| LinkRow::new(target.clone(), drive);
         match target {

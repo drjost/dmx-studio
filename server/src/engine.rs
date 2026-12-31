@@ -492,8 +492,7 @@ pub struct SceneColour {
     pub colour: String,
 }
 
-/// A named list of fixtures in a fixed order, with its group channels and
-/// its group master (ADR-0060).
+/// A named list of fixtures in a fixed order, with its group channels.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct Group {
@@ -504,30 +503,17 @@ pub struct Group {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<GroupChannel>>")]
     pub channels: Vec<GroupChannel>,
-    /// The group master in percent (FR-541).
-    #[serde(default = "full", skip_serializing_if = "is_full")]
-    #[ts(optional, as = "Option<f32>")]
-    pub master: f32,
 }
 
 impl Group {
-    /// A group of `fixtures` without group channels, at full group master.
+    /// A group of `fixtures` without group channels.
     pub fn new(name: &str, fixtures: Vec<FixtureId>) -> Self {
         Group {
             name: name.to_string(),
             fixtures,
             channels: Vec::new(),
-            master: 100.0,
         }
     }
-}
-
-fn full() -> f32 {
-    100.0
-}
-
-fn is_full(level: &f32) -> bool {
-    *level >= 100.0
 }
 
 /// A colour as red, green and blue levels in percent.
@@ -4593,11 +4579,6 @@ pub enum Command {
         target: MuteTarget,
         on: bool,
     },
-    /// Sets the group master of a group (FR-541).
-    SetGroupMaster {
-        group: String,
-        level: Percent,
-    },
     /// Moves a source of a fixture channel above `before`, or to the bottom
     /// (FR-1043).
     MoveSource {
@@ -5569,7 +5550,6 @@ impl Worker {
                 self.engine.set_solo(target, on);
                 Ok(())
             }
-            Command::SetGroupMaster { group, level } => self.engine.set_group_master(&group, level),
             // @req FR-1043
             Command::MoveSource {
                 fixture,

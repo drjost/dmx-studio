@@ -13,7 +13,7 @@ use super::{
     SceneColour, SceneValue, Value, fade_point, scene_length, scene_name,
 };
 use crate::engine::channel_value::ValueChannel;
-use crate::layouts::{Control, ControlKind, Link, OutputValue, RowDrive, RowOutput, Shaping};
+use crate::layouts::{Control, ControlKind, OutputValue, RowDrive, RowOutput, Shaping};
 
 /// The values of the outputs of one control.
 type Outputs = BTreeMap<RowOutput, f32>;
@@ -319,14 +319,6 @@ impl Engine {
             RowDrive::ChannelValue => ValueChannel::of(&row.target)
                 .and_then(|key| self.channel_values.get(&key).copied())
                 .unwrap_or(0.0),
-            RowDrive::GroupMaster => match &row.target {
-                Link::Group { name } => self
-                    .groups
-                    .iter()
-                    .find(|g| &g.name == name)
-                    .map_or(0.0, |g| g.master),
-                _ => 0.0,
-            },
             &RowDrive::Attribute { attribute } => self
                 .row_fixtures(&row.target)
                 .into_iter()
@@ -376,9 +368,6 @@ impl Engine {
                     hand.or_else(|| self.values.get(&key).map(|v| v.level.0))
                 })
                 .unwrap_or(0.0),
-            // Behind a send amount or a shape the group master does not tell
-            // where the fader stands: devices show 0 (FR-009).
-            RowDrive::GroupMaster if row.send != 100.0 || control.shape.is_some() => 0.0,
             _ => self.derived_level(control),
         }
     }

@@ -3,16 +3,11 @@ import type { FixtureId } from "./FixtureId";
 import type { GroupChannel } from "./GroupChannel";
 
 /**
- * A named list of fixtures in a fixed order, with its group channels and
- * its group master (ADR-0060).
+ * A named list of fixtures in a fixed order, with its group channels.
  */
 export type Group = { name: string, fixtures: Array<FixtureId>, 
 /**
  * The own and added group channels and the automatic ones whose
  * routing or processing changed (FR-353 to FR-365).
  */
-channels?: Array<GroupChannel>, 
-/**
- * The group master in percent (FR-541).
- */
-master?: number, };
+channels?: Array<GroupChannel>, };

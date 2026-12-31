@@ -65,7 +65,7 @@ impl Engine {
     /// Sends what the rows of the fader or knob `control` at the position
     /// `level` send. Speed and Size rows drive the effects, input rows are
     /// read by their instance.
-    // @req FR-1228, FR-1224, FR-1227, FR-1230, FR-416, FR-419
+    // @req FR-1228, FR-1224, FR-1227, FR-1230, FR-416, FR-419, FR-1588
     pub(super) fn drive_rows(
         &mut self,
         control: &Control,
@@ -92,9 +92,6 @@ impl Engine {
             let value = single * row.send.clamp(0.0, 100.0) / 100.0;
             // A target that is gone takes nothing.
             match (&row.drive, &row.target) {
-                (RowDrive::GroupMaster, Link::Group { name: group }) => {
-                    let _ = self.set_group_master(group, Percent(value));
-                }
                 (RowDrive::Value, Link::GroupChannel { group, channel }) => {
                     let _ = self.send_group_channel(name, group, channel, Percent(value), now);
                 }
@@ -886,15 +883,10 @@ impl Engine {
                 .into_iter()
                 .map(|attribute| RowDrive::Output { output, attribute })
                 .collect(),
-            RowDrive::Attribute { .. } | RowDrive::GroupMaster => {
-                let master =
-                    matches!(row.target, Link::Group { .. }).then_some(RowDrive::GroupMaster);
-                attributes
-                    .into_iter()
-                    .map(|attribute| RowDrive::Attribute { attribute })
-                    .chain(master)
-                    .collect()
-            }
+            RowDrive::Attribute { .. } => attributes
+                .into_iter()
+                .map(|attribute| RowDrive::Attribute { attribute })
+                .collect(),
             _ => Vec::new(),
         }
     }
@@ -965,7 +957,6 @@ impl Engine {
                 part && fixtures && self.row_attributes(&row.target).contains(attribute)
                     || part && fixtures && *attribute == output.usual()
             }
-            RowDrive::GroupMaster => level && matches!(row.target, Link::Group { .. }),
             RowDrive::Value => level && single_channel,
             RowDrive::ChannelValue => {
                 control.kind == ControlKind::Fader && single_channel && control.rows.len() == 1

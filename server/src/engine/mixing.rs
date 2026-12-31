@@ -366,10 +366,6 @@ pub enum FlowMaster {
     Muted,
     NotSoloed,
     Solo,
-    GroupMaster {
-        group: String,
-        percent: f32,
-    },
     GrandMaster {
         percent: f32,
     },
@@ -1623,14 +1619,6 @@ impl Engine {
         self.mute_solo = kept;
     }
 
-    /// Sets the group master of the group `name`, from 0 to 100 % (FR-541).
-    // @req FR-541
-    pub fn set_group_master(&mut self, name: &str, level: Percent) -> Result<(), EngineError> {
-        let index = self.group_index(name)?;
-        self.groups[index].master = level.0.clamp(0.0, 100.0);
-        Ok(())
-    }
-
     /// Renames a group in sends and in mute and solo.
     pub(super) fn rename_group_uses(&mut self, from: &str, to: &str) {
         for send in self.sends.iter_mut().filter(|s| s.group == from) {
@@ -1682,22 +1670,15 @@ impl Engine {
         (muted, not_soloed, soloed)
     }
 
-    /// The share of light each fixture keeps after mute, solo, its group
-    /// master and the grand master (ADR-0060, masters).
-    // @req FR-366, FR-367, FR-368, FR-541, FR-200
+    /// The share of light each fixture keeps after mute, solo and the grand master.
+    // @req FR-366, FR-367, FR-368, FR-200
     // @req FR-1286: after the mix, whatever the mute of the sources.
     pub(super) fn master_factor(&self, fixture: FixtureId) -> f32 {
         let (muted, not_soloed, _) = self.darkness(fixture);
         if muted || not_soloed {
             return 0.0;
         }
-        let groups: f32 = self
-            .groups
-            .iter()
-            .filter(|g| g.fixtures.contains(&fixture))
-            .map(|g| g.master / 100.0)
-            .product();
-        groups * self.grand_master.0 / 100.0
+        self.grand_master.0 / 100.0
     }
 
     /// The group channels of every group for one frame, built once per
@@ -2390,10 +2371,11 @@ impl Engine {
     }
 
     /// The masters that change `attribute` of `fixture`, which stands at the
-    /// place `at` of the patch (FR-376).
+    /// place `at` of the patch.
+    // @req FR-1585
     fn masters_of(&self, at: usize, fixture: &Fixture, attribute: Attribute) -> Vec<FlowMaster> {
         // @req FR-1601, FR-1602
-        let mut masters = self.connected_masters(at, attribute);
+        let mut masters = Vec::new();
         if lights(fixture, attribute) {
             let (muted, not_soloed, soloed) = self.darkness(fixture.id);
             if muted {
@@ -2405,16 +2387,9 @@ impl Engine {
             if soloed {
                 masters.push(FlowMaster::Solo);
             }
-            for group in self
-                .groups
-                .iter()
-                .filter(|g| g.fixtures.contains(&fixture.id))
-            {
-                masters.push(FlowMaster::GroupMaster {
-                    group: group.name.clone(),
-                    percent: group.master,
-                });
-            }
+        }
+        masters.extend(self.connected_masters(at, attribute));
+        if lights(fixture, attribute) {
             masters.push(FlowMaster::GrandMaster {
                 percent: self.grand_master.0,
             });

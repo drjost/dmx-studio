@@ -33,7 +33,8 @@ pub const FORMAT: &str = "dmx-studio-project";
 /// an older version are refused, not converted (FR-1075, FR-1142), and files of a
 /// newer one are refused too (FR-157).
 // @req FR-1246
-pub const FORMAT_VERSION: u32 = 4;
+// @req FR-1604
+pub const FORMAT_VERSION: u32 = 5;
 
 /// Whether the stored project file `data` states another format version than
 /// this server reads; such a file must not be written over.
@@ -510,9 +511,6 @@ mod v1 {
         /// Group channels (FR-353 to FR-365); files without them have none.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub channels: Vec<crate::engine::GroupChannel>,
-        /// Group master in percent (FR-541); files without it have 100.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        pub master: Option<f32>,
     }
 
     #[derive(Debug, Serialize, Deserialize)]
@@ -1167,7 +1165,6 @@ fn to_v1(project: &Project) -> v1::File {
                 name: g.name.clone(),
                 fixtures: g.fixtures.iter().map(|f| f.0).collect(),
                 channels: g.channels.clone(),
-                master: (g.master < 100.0).then_some(g.master),
             })
             .collect(),
         colour_names: project.colour_names.clone(),
@@ -1279,7 +1276,6 @@ fn from_v1(mut file: v1::File) -> Result<Project, ProjectError> {
             .into_iter()
             .map(|g| Group {
                 channels: g.channels,
-                master: g.master.map_or(100.0, |m| m.clamp(0.0, 100.0)),
                 ..Group::new(&g.name, g.fixtures.into_iter().map(FixtureId).collect())
             })
             .collect(),

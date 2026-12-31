@@ -811,11 +811,6 @@ pub enum ClientMessage {
         target: MuteTarget,
         on: bool,
     },
-    /// Sets the group master of a group (FR-541).
-    SetGroupMaster {
-        group: String,
-        level: f32,
-    },
     /// Moves a source row of a fixture channel above the row `before`, or to
     /// the bottom without one (FR-1043).
     MoveSource {
@@ -1255,10 +1250,6 @@ impl TryFrom<ClientMessage> for Command {
                 Command::SetEffectMute { instance, on }
             }
             ClientMessage::SetSolo { target, on } => Command::SetSolo { target, on },
-            ClientMessage::SetGroupMaster { group, level } => Command::SetGroupMaster {
-                group,
-                level: Percent(level),
-            },
             // @req FR-1043
             ClientMessage::MoveSource {
                 fixture,
@@ -1587,7 +1578,6 @@ impl ClientMessage {
             | ClientMessage::SetGroup { .. }
             | ClientMessage::SetGrandMaster { .. }
             | ClientMessage::SetSpeedMaster { .. }
-            | ClientMessage::SetGroupMaster { .. }
             | ClientMessage::SetControlLevel { .. }
             | ClientMessage::SetChannelValue { .. }
             | ClientMessage::SetByHand { .. }
