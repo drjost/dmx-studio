@@ -4170,4 +4170,5 @@
 |<<Q-854,Q-854>> |Does a scene store group faders as levels of the faders? |answered |<<FR-1594,FR-1594>> |<<FR-1594,FR-1594>> |drjost, 2026-12-30
 |<<Q-855,Q-855>> |Does Release all also release the group faders? |answered |<<FR-1595,FR-1595>> |<<FR-1595,FR-1595>> |drjost, 2026-12-30
 |<<Q-856,Q-856>> |Does the flash warning cover effect outputs used as masters? |answered |<<FR-838,FR-838>>, <<FR-1596,FR-1596>> |<<FR-838,FR-838>> |drjost, 2026-12-31
+|<<Q-857,Q-857>> |How does a MIDI fader dim a group without the group master? |answered |<<FR-032,FR-032>>, <<FR-1588,FR-1588>>, <<FR-1596,FR-1596>> |<<FR-1588,FR-1588>> |drjost, 2026-12-31
 |===

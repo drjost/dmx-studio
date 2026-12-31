@@ -21,6 +21,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 * BREAKING: show files have format 5. Files of an older format, including those of 0.1.0, are refused with a message that names both formats; the open show stays as it is. There is no conversion (US-896: FR-1604).
 * A Level fader on a group is a source for the Intensity of its fixtures and shows its own position (US-888: FR-1588; replaces FR-1228).
+* A MIDI fader linked to a group is a source for the Intensity of its fixtures too and no longer scales the group; there is no MIDI replacement for the group master yet (US-888: FR-1588; Q-857).
 
 === Removed
 
