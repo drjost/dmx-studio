@@ -557,33 +557,35 @@ describe("search By fixture", () => {
   });
 });
 
+/** The matrix of Connections, with the details beside it. */
+function connections(masters: object[] = [master("Front dim")], controls = [fader("Front dim")]) {
+  mounted = mount(SignalFlowScreen, {
+    target: document.body,
+    props: liveProps<{ ctx: ScreenContext }>({
+      ctx: {
+        show: show(masters, { layouts: layouts(controls) }),
+        send: () => undefined,
+        layout: "wide",
+        width: 1440,
+        height: 900,
+        panels: "side",
+        selection: [],
+        select: () => {},
+        open: () => {},
+        library: { found: undefined, manufacturers: [], opened: undefined },
+        flow: undefined,
+        connected: true,
+        section: "Connections",
+      } as unknown as ScreenContext,
+    }),
+  });
+  flushSync();
+  return must(
+    document.querySelector('table[aria-label="Connection matrix of controls and fixtures"]'),
+  );
+}
+
 describe("Connections and a pure master", () => {
-  function connections() {
-    mounted = mount(SignalFlowScreen, {
-      target: document.body,
-      props: liveProps<{ ctx: ScreenContext }>({
-        ctx: {
-          show: show([master("Front dim")], { layouts: layouts([fader("Front dim")]) }),
-          send: () => undefined,
-          layout: "wide",
-          width: 1440,
-          height: 900,
-          panels: "side",
-          selection: [],
-          select: () => {},
-          open: () => {},
-          library: { found: undefined, manufacturers: [], opened: undefined },
-          flow: undefined,
-          connected: true,
-          section: "Connections",
-        } as unknown as ScreenContext,
-      }),
-    });
-    flushSync();
-    return must(
-      document.querySelector('table[aria-label="Connection matrix of controls and fixtures"]'),
-    );
-  }
   const details = (name: string) =>
     text(all("ul li").find((li) => text(li).includes(name) && !li.closest("table")));
 
@@ -704,4 +706,94 @@ describe("the time of the choices", () => {
       expect(took).toBeLessThan(200);
     },
   );
+});
+
+/** The bodies of the style rules of exactly this selector. */
+const styleOf = (raw: string, selector: string) =>
+  [...raw.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter((r) => (r[1] ?? "").split(",").some((s) => s.trim() === selector))
+    .map((r) => r[2])
+    .join("\n");
+
+describe("many groups in the chooser", () => {
+  // @req US-894, FR-1599
+  it("wraps the scope buttons at their own width in an area that scrolls", () => {
+    const button = styleOf(chooserRaw, ".scopes button");
+    expect(button).not.toMatch(/(^|[\s;])flex(-grow)?:\s*[1-9]/);
+    expect(button).toMatch(/max-width:\s*100%/);
+    const area = styleOf(chooserRaw, ".scopes");
+    expect(area).toMatch(/flex-wrap:\s*wrap/);
+    expect(area).toMatch(/max-height:/);
+    expect(area).toMatch(/overflow(-y)?:[^;]*(auto|scroll)/);
+  });
+});
+
+describe("two masters with one shown name", () => {
+  // @req US-895, FR-396, FR-1601
+  it("lists both in the details of the fixture in Connections", () => {
+    const faders = [fader("a", { label: "Dim" }), fader("b", { label: "Dim", x: 2 })];
+    const table = connections([master("a"), master("b")], faders);
+
+    press(must(table.querySelector<HTMLElement>('thead button[aria-label^="PAR 1 "]')));
+
+    const cards = all("ul li")
+      .filter((li) => !li.closest("table"))
+      .map(text)
+      .filter((t) => t.includes("Dim") && t.includes("× master · Intensity"));
+    expect(cards).toHaveLength(2);
+  });
+});
+
+describe("a Channel value fader as an input", () => {
+  const rows = (channel: number): Control["rows"] => [
+    { target: { type: "Channel", universe: 1, channel }, drive: { to: "ChannelValue" } },
+  ];
+
+  // @req US-894, FR-1602
+  it("shows the value of its channel, not its old position", () => {
+    const state = show([], {
+      layouts: layouts([fader("Stray", { rows: rows(100) })]),
+      control_levels: [{ control: "Stray", level: 80 }],
+      channel_values: [{ target: { type: "Channel", universe: 1, channel: 100 }, level: 20 }],
+    });
+    flow(state);
+    openChooser();
+    expect(text(inDialog("Stray"))).toContain("20%");
+  });
+
+  // @req US-894, FR-1596
+  it("is a source of a 16 bit channel also from its fine address", () => {
+    const plainDetail = { default: 0, fine_of: null, ranges: [] };
+    const state = baseShow({
+      fixture_types: [
+        {
+          name: "Par",
+          modes: [
+            {
+              name: "Standard",
+              channels: ["Intensity", "Intensity", "Red"],
+              details: [plainDetail, { ...plainDetail, fine_of: 0 }, plainDetail],
+            },
+          ],
+        } as unknown as State["fixture_types"][number],
+      ],
+      fixtures: [fixture(1, "PAR 1", ["Intensity", "Intensity", "Red"], 1)],
+      groups: [],
+      layouts: layouts([fader("Stray", { rows: rows(2) })]),
+    });
+    const stray = (attribute: Attribute) =>
+      must(masterChoices(state, 1, attribute).find((c) => c.label === "Stray"));
+    expect(stray("Intensity").disabled).toMatch(/source/);
+    expect(stray("Red").disabled).toBeUndefined();
+  });
+});
+
+describe("the shared heading of the narrow layouts", () => {
+  // @req US-894, FR-1596
+  it("reads Processing · Masters", () => {
+    // Written as text or added by the style; which width shows it is checked by eye.
+    expect(byFixtureRaw).toMatch(
+      /Processing(<\/span>)?\s*·\s*(<span[^>]*>)?Masters|content:\s*["'][^"']*(·|\\0{0,4}b7)/i,
+    );
+  });
 });
