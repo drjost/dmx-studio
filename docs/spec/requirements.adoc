@@ -15667,7 +15667,8 @@ Source:: drjost, 2026-12-30 (chat: Intensity for fixtures without it, as a secon
 
 [#FR-1609]
 === FR-1609: A soloed group without fixtures has no effect
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-31
 Process:: minimal
 Traces to:: <<NEED-045>>, <<NEED-018>>
 Priority:: should

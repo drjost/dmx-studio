@@ -183,6 +183,68 @@ fn freeze_holds_the_output_when_mute_or_solo_change() {
     assert_eq!(output(&engine, 7), 0);
 }
 
+/// Intensity and red of the four pars and red of the batten.
+fn lights(engine: &Engine) -> [u8; 9] {
+    [1, 2, 3, 4, 5, 6, 7, 8, 9].map(|channel| output(engine, channel))
+}
+
+// @req US-116, FR-1609
+#[test]
+fn a_soloed_group_without_fixtures_has_no_effect() {
+    let (mut engine, _) = rig();
+    engine.set_group_fixtures("Front", &[]).unwrap();
+    let without_solo = lights(&engine);
+
+    engine.set_solo(group("Front"), true);
+
+    assert_eq!(lights(&engine), without_solo);
+}
+
+// @req US-116, FR-1609
+#[test]
+fn a_soloed_group_whose_last_fixture_moved_out_has_no_effect() {
+    let (mut engine, ids) = rig();
+    engine.set_solo(group("Front"), true);
+    engine.set_group_fixtures("Back", &ids).unwrap();
+
+    assert_eq!(output(&engine, 1), dmx(80.0), "Par 1, moved out of Front");
+    assert_eq!(output(&engine, 5), dmx(80.0), "Par 3");
+    assert_eq!(output(&engine, 9), dmx(80.0), "batten without intensity");
+}
+
+// @req US-116, FR-1609, FR-367
+#[test]
+fn a_soloed_empty_group_changes_nothing_beside_another_solo() {
+    let (mut engine, ids) = rig();
+    engine.set_group_fixtures("Front", &[]).unwrap();
+    for other in [MuteTarget::Fixture { id: ids[2] }, group("Back")] {
+        engine.set_solo(other.clone(), true);
+        let alone = lights(&engine);
+
+        engine.set_solo(group("Front"), true);
+
+        assert_eq!(lights(&engine), alone, "beside {other:?}");
+        assert_eq!(output(&engine, 1), 0, "Par 1 is not soloed");
+        engine.set_solo(group("Front"), false);
+        engine.set_solo(other, false);
+    }
+}
+
+// @req US-116, FR-1609
+#[test]
+fn the_solo_of_an_empty_group_stays_and_works_once_a_fixture_joins() {
+    let (mut engine, ids) = rig();
+    engine.set_group_fixtures("Front", &[]).unwrap();
+    engine.set_solo(group("Front"), true);
+    assert_eq!(output(&engine, 5), dmx(80.0), "no effect while empty");
+    assert_eq!(engine.mute_solo().soloed, vec![group("Front")]);
+
+    engine.set_group_fixtures("Front", &ids[..1]).unwrap();
+
+    assert_eq!(output(&engine, 1), dmx(80.0), "joined the soloed group");
+    assert_eq!(output(&engine, 5), 0, "not soloed");
+}
+
 /// Waits until the engine publishes a state that fulfils `check`.
 fn published(running: &Running, check: impl Fn(&State) -> bool) -> Arc<State> {
     let state = running.handle().state();
