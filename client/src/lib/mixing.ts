@@ -36,7 +36,7 @@ export function isMuted(show: State, target: MuteTarget): boolean {
 }
 
 /** Whether `target` is soloed. */
-// @req FR-367
+// @req FR-1609
 export function isSoloed(show: State, target: MuteTarget): boolean {
   return (show.mute_solo?.soloed ?? []).some((t) => same(t, target));
 }
@@ -46,13 +46,21 @@ export function muteMessage(target: MuteTarget, on: boolean): ClientMessage {
   return { type: "SetMute", target, on };
 }
 
-// @req FR-367
+// @req FR-1609
 export function soloMessage(target: MuteTarget, on: boolean): ClientMessage {
   return { type: "SetSolo", target, on };
 }
 
 function groupsOf(show: State, fixture: number): string[] {
   return show.groups.filter((g) => g.fixtures.includes(fixture)).map((g) => g.name);
+}
+
+/** Whether a solo is in force: a soloed group without fixtures is none. */
+// @req FR-1609
+function soloing(show: State): boolean {
+  return (show.mute_solo?.soloed ?? []).some(
+    (t) => t.kind === "Fixture" || show.groups.some((g) => g.name === t.name && g.fixtures.length),
+  );
 }
 
 /** Why the fixture `id` gives no light: mute wins over solo (FR-368). */
@@ -63,8 +71,7 @@ export function fixtureDarkness(show: State, id: number): Darkness {
     ...groupsOf(show, id).map((name): MuteTarget => ({ kind: "Group", name })),
   ];
   if (targets.some((t) => isMuted(show, t))) return "muted";
-  const soloing = (show.mute_solo?.soloed ?? []).length > 0;
-  if (soloing && !targets.some((t) => isSoloed(show, t))) return "not soloed";
+  if (soloing(show) && !targets.some((t) => isSoloed(show, t))) return "not soloed";
   return null;
 }
 
@@ -73,8 +80,7 @@ export function fixtureDarkness(show: State, id: number): Darkness {
 export function groupDarkness(show: State, name: string): Darkness {
   const group: MuteTarget = { kind: "Group", name };
   if (isMuted(show, group)) return "muted";
-  const soloing = (show.mute_solo?.soloed ?? []).length > 0;
-  if (soloing && !isSoloed(show, group)) {
+  if (soloing(show) && !isSoloed(show, group)) {
     const members = show.groups.find((g) => g.name === name)?.fixtures ?? [];
     const lit = members.some((id) => isSoloed(show, { kind: "Fixture", id }));
     if (!lit) return "not soloed";

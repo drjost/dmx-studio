@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dmx-studio: ideas in the current design</title>
+<meta name="claude:search" content="Clickable prototype of dmx-studio, a lighting control app, on its real screens. Shows a message bar with history at the bottom, a controls library on the left while editing a Live page, project and library branches in the effects tree, and a step library panel. Dark interface; buttons above switch screens and trigger messages.">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#07090c;color:#e6e9ee;font:14px/1.5 Inter,system-ui,"Segoe UI",sans-serif}
+main{max-width:1472px;margin:auto;padding:14px 16px 32px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-bottom:12px}.set{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.set>span{color:#a0a8b4;font-size:13px;margin-right:2px}
+button{min-height:36px;padding:0 12px;border:1px solid #333b47;border-radius:8px;background:#161a20;color:#e6e9ee;font:600 13px inherit;font-family:inherit;cursor:pointer}
+button:hover{background:#1b2028}button[aria-pressed=true]{border-color:#4c9aff;background:#1c2b44}button:focus-visible{outline:2px solid #4c9aff;outline-offset:2px}
+.frame{position:relative;width:100%;aspect-ratio:1440/900;overflow:hidden;border:1px solid #262c35;border-radius:10px;background:#0e1014}
+iframe{position:absolute;left:0;top:0;width:1440px;height:900px;border:0;transform-origin:0 0}
+h1{margin:18px 0 6px;font-size:18px}ul{margin:0;padding-left:20px;max-width:80ch}li{margin:4px 0}.q{color:#f5c26b}
+</style></head><body><main>
+<div class="bar"><div class="set" id="go"><span>Screen</span><button data-go="edit">Live · edit page</button><button data-go="live">Live</button><button data-go="fx">Effects</button><button data-go="def">Effect definition</button><button data-go="setup">Setup</button></div>
+<div class="set"><span>Try a message</span><button data-say="save">Save</button><button data-say="error">Error</button><button data-say="lost">Connection lost / back</button><button data-say="node">No node / back</button><button data-say="output">Output off / on</button></div></div>
+<div class="frame"><iframe src="app.html" title="dmx-studio prototype"></iframe></div>
+<div id="notes"></div>
+</main><script>
+{const f=document.querySelector("iframe"),box=document.querySelector(".frame"),notes=document.getElementById("notes");
+const N={
+edit:["Live, edit page",["The library is on the left, as a tree like the fixture library in Setup. It opens and closes with “Controls” in the view bar. The master column goes while you edit.","Grand master, Freeze and Blackout move to the top bar, as in every other view. Tempo, speed, scene and Stop all come back with “Done”.","Drag a control onto the page, or press it and then a cell. The demo page is full: add a row first (Size, on the right).","Size: columns and rows, at least 3 × 3. It never cuts off a control; the message bar says which one is in the way."]],
+live:["Live",["The master column is as today. Press “Edit page” to edit (in the app: hold).","Try Blackout and Freeze: both show as messages for as long as they are on."]],
+fx:["Effects",["The tree has two branches: “In this project” and “Library”. “+ Add” copies a definition into the project, so the window “From library” goes.","Each definition has a colour, and its effects have the same one in the tree and in the list.","“+ New definition” is in the view bar and asks for no name. The running effects are gone from the bar; the tree marks them.","Press “Chase” to open its definition."]],
+def:["Effect definition",["The step library is a panel on the right, opened and closed in the view bar like the panels in Live. It takes turns with “Groups and fixtures”.","Press a name to read what the step does. “+” adds it before the output. The settings of an added step are only sketched."]],
+setup:["Setup",["Unchanged, except for the message bar. “+ Add fixtures” shows the missing node as a message at the bottom instead of a banner."]]};
+const BAR="Message bar: click a message to dismiss it. A state that still holds shrinks to a sign beside History; click the sign to see it again. Confirmations leave after 4 seconds. History opens a window; click outside it or on History again to close it.";
+const fit=()=>{f.style.transform=`scale(${box.clientWidth/1440})`};new ResizeObserver(fit).observe(box);fit();
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(b)f.contentWindow.postMessage(b.dataset.go?{go:b.dataset.go}:{say:b.dataset.say},"*")});
+const show=n=>{for(const b of document.querySelectorAll("[data-go]"))b.setAttribute("aria-pressed",b.dataset.go===n);const [t,l]=N[n];notes.innerHTML=`<h1>What is new: ${t}</h1><ul>${[...l,BAR].map(x=>`<li>${x}</li>`).join("")}</ul>`};
+addEventListener("message",e=>{if(e.data?.at)show(e.data.at)});show("edit")}
+</script></body></html>

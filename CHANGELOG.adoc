@@ -9,6 +9,8 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
+* A double-click or double-tap on a fader sets it to 100 %; a speed or size fader goes to its normal value (US-908: FR-1630).
+
 * Releasing a channel, a fixture or all channels now also ends what faders and knobs sent live to the selected fixtures, and a master paused there acts again; the view bar of Channels counts these channels as live (US-898: FR-1612).
 
 * Masters of output channels: in Signal flow, "+ Add" under Masters connects a fader, knob, group fader or effect output that scales the result of the mix, for the whole group or one fixture. The Link panel, By control, Connections and the phone show the connections, and a muted, released or stopped input counts as 100%. A fader that also sends live to the same channel pauses as its master there, and Live faders and knobs used as masters keep their position when the server restarts (US-894, US-895: FR-1596 to FR-1603, FR-1611).
@@ -29,6 +31,8 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Fixed
 
+* A soloed group without fixtures no longer leaves every light dark (FR-1609; replaces FR-367).
+* Fixtures dropped on "New group" stay selected, also a row that was not selected before (FR-1610).
 * The SCENE block counts down the fade of a recall only once; it no longer starts again after the light has finished fading (FR-1128).
 * A fader or knob that is only connected as a master can be moved on Live and on the phone (US-895: FR-1596, FR-1602).
 * Deleting a group that a master scales names the connected controls and effects and asks first (US-024, US-894: FR-056, FR-1603).

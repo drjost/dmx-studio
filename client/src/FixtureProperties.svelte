@@ -4,6 +4,7 @@
   // Setup, intensity, colour and position set by hand, "Release this
   // fixture" and "Locate" (US-150). Beside the workspace from 1280 px, else
   // a drawer or a sheet (FR-502).
+  import { fullOnDouble } from "./lib/doubletap";
   import Panel from "./screens/Panel.svelte";
   import "./screens/board.css";
   import type { Attribute } from "./protocol/Attribute";
@@ -122,6 +123,7 @@
             max="100"
             step="1"
             value={intensity}
+            {@attach fullOnDouble()}
             oninput={(e) => set("Intensity", Number((e.target as HTMLInputElement).value))}
           />
         </label>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fullOnDouble } from "../lib/doubletap";
   import { onDestroy } from "svelte";
   // One control of a page outside edit mode (FR-393, FR-399 to FR-409): it
   // operates all of its targets with its one behaviour.
@@ -27,6 +28,7 @@
     rowColours,
     rowPressMessages,
     travelOf,
+    normalOf,
     xyMessages,
     type MixerChannel,
   } from "../lib/controls";
@@ -670,6 +672,7 @@
           disabled={missing || idle}
           aria-label={label}
           oninput={fade}
+          {@attach fullOnDouble(() => normalOf(control))}
           style:background-image={markLine}
           style:--knob-stripe={stripe.colour}
         />
@@ -805,6 +808,7 @@
               value={mixShown[channel] ?? 0}
               style:--fader-fill={MIXER_LOOK[channel].colour}
               aria-label={channel}
+              {@attach fullOnDouble()}
               oninput={(e) => setMix(channel, e)}
             />
             <span class="letter" style:color={MIXER_LOOK[channel].colour}>

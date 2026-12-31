@@ -1,0 +1,58 @@
+[#ADR-0187]
+= ADR-0187: One message bar at the bottom of the shell for every message
+:status: accepted
+:date: 2026-12-31
+:decision-makers: drjost (direction 2026-12-30, prototype and approval 2026-12-31), written by agent
+
+Status:: {status}
+Traces to:: <<FR-1613>>, <<FR-1614>>, <<FR-1615>>, <<FR-1616>>, <<FR-1617>>, <<FR-1618>>, <<FR-1619>>, <<ADR-0063>>, <<ADR-0126>>
+Affects existing items:: <<FR-1409>> (replaced by FR-1615 when implemented); <<FR-011>>, <<FR-026>>, <<FR-028>>, <<FR-076>>, <<FR-090>>, <<FR-136>>, <<FR-203>>, <<FR-528>>, <<FR-1481>>, <<FR-1484>> (stay valid; their notices move)
+
+== Context and problem statement
+
+Messages show today as bands under the top bar, bands inside a view, a toast
+and small windows. They push the content down, look different and are too big
+(review remarks 8, 17, 19, 32). ADR-0063 put the notices of the shell under the
+top bar. Where do messages go, and how does a state such as Blackout stay
+visible without taking room?
+
+== Decision drivers
+
+* One small place for all messages, with a history (drjost, 2026-12-30).
+* Blackout, output off and a lost connection must be seen on every screen
+(ADR-0063).
+* The content must not move when a message comes.
+
+== Considered options
+
+. Keep the bands and make them smaller.
+. Toasts that stack over the content in a corner.
+. One bar at the bottom: one message at a time, signs for states that still
+hold, and a history.
+
+== Decision outcome
+
+Option 3, as drjost decided after the prototype docs/prototypes/message-bar.
+Bands keep moving the content, and toasts cover controls. The bar is part of
+the shell, so views hand their messages to it and draw none themselves. What
+belongs to a field, a question or a running task stays in its place. Emergency
+states keep a named sign, so a routine message cannot hide them (FR-1617).
+
+This amends the place of the notices in ADR-0063 and the notice lines in the
+inventory of ADR-0126. The history lives in the browser tab; the server and
+the project file do not change.
+
+=== Consequences
+
+* Good, because every message has one place, one look and can be read again.
+* Good, because the content no longer jumps.
+* Bad, because the bar takes about 32 pixels of every wide screen, and on the
+phone a row while there is something to say.
+* Bad, because a message at the bottom is seen later than one at the top; the
+emergency states therefore also keep their marks on the masters and in the top
+bar.
+
+=== Confirmation
+
+US-899 to US-901. A test over all screens finds no message band outside the bar
+except those the table of the requirements keeps.

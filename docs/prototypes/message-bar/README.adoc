@@ -1,0 +1,32 @@
+= Message bar, edit page, effects tree and step library: prototype
+
+Clickable study of 2026-12-31 on the real screens of the app. Open `index.html`
+(it shows `app.html`). Screens are captured from the running app with the demo
+show; only the new parts work and nothing is sent. drjost reviewed it the same
+day: "prototype is fine".
+
+[cols="1,4,2",options="header"]
+|===
+|Screen |New |Requirements
+|All |Message bar at the bottom with signs for states and a history. The buttons above the frame trigger messages. |FR-1613 to FR-1618, ADR-0187
+|Live, edit page |Controls library at the left, masters in the top bar, size of the page |FR-1620 to FR-1624, ADR-0188
+|Effects |Branches "In this project" and "Library", "+ New definition" without a name, no running chips |FR-1625 to FR-1628
+|Effect definition |Step library as a panel at the right |FR-1629
+|===
+
+Not taken over:
+
+* *The colours of the effect definitions* in the tree and the list (review
+remark 36). drjost doubts them; they are dropped. Ignore them here.
+* "+ Add" refuses a name that the project already has. The app keeps adding a
+number, such as "Chase 2" (FR-1626).
+* Every sign looks alike. Signs of emergency states carry their name (FR-1617).
+* The panel leaves out the formula language, the recipes and the search of the
+step library. They stay (FR-1629).
+
+Not shown: the phone (FR-1619), the list of layouts (FR-1624), double-click on a
+fader (FR-1630) and the demo venue in Projects (FR-1631).
+
+An earlier study is on the branch docs/review29-prototypes
+(docs/prototypes/review-29). It was too far from the current design; its list
+of the messages of today was used for the requirements.

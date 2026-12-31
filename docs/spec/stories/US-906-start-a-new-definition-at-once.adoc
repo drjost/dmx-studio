@@ -1,0 +1,15 @@
+[#US-906]
+= US-906: Start a new definition at once
+Status:: draft
+Traces to:: <<FR-1627>>, <<FR-1628>>
+
+As a lighting operator, I want a short view bar and a new definition with one
+press, so that I can start building at once.
+
+== Acceptance criteria
+
+* Given Effects, then “+ New definition” stands right after the toggle “Effects” and before the search.
+* Given the definitions “Effect 1” and “Effect 3”, when I press “+ New definition”, then “Effect 2” is created and open, and no window asks for a name.
+* Given two running effects, then the view bar shows no chips; the tree marks both and stops each of them, and “Stop all effects” stops both.
+* Given no definition, when I press “+ Effect”, then the message bar says how to make one and no window opens.
+* Given the list of effects, then “Step library” is not in the view bar; given an open definition, then it is.

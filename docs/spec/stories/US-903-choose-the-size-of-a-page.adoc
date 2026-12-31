@@ -1,0 +1,16 @@
+[#US-903]
+= US-903: Choose the size of a page
+Status:: draft
+Traces to:: <<FR-1622>>, <<FR-1623>>
+
+As a lighting operator, I want to set the columns and rows of a page, so that
+a small page has big controls and a full page gets more room.
+
+== Acceptance criteria
+
+* Given a page of 8 × 6 and a second page, when I add a row, then the page has 8 × 7 on every device, a control fits in the new row, and the second page stays at 8 × 6.
+* Given the control “Mixer” in column 8, when I remove a column, then the size stays at 8 × 6 and the message bar names “Mixer”.
+* Given a page of 3 × 3, then columns and rows cannot be removed; given 16 × 12, then none can be added.
+* Given a control at the last column, when I make it wider or drag it over the edge, then it stays as it is.
+* Given a project made before page sizes, when I open it, then every page has 8 × 6 and all controls are where they were.
+* Given a page of 12 × 8, when I show it on a phone, then its controls stand in 4 columns as before.

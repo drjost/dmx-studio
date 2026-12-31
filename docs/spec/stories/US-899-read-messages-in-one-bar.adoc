@@ -1,0 +1,16 @@
+[#US-899]
+= US-899: Read messages in one bar
+Status:: draft
+Traces to:: <<FR-1613>>, <<FR-1614>>, <<FR-1615>>, <<FR-1616>>, <<FR-1617>>
+
+As a lighting operator, I want all messages in one small bar at the bottom, so
+that nothing jumps or covers my controls and I still see what holds.
+
+== Acceptance criteria
+
+* Given any screen of the wide layout, when I save the state, then “State saved” shows in the bar at the bottom for 4 seconds, no band or window opens and the content does not move.
+* Given a refused action, when its error shows, then it stays until I press it; after that it is gone from the bar.
+* Given the output is off, when I press its message, then a sign “Output off” stays in the bar; when I press the sign, then the message shows again; when the output is switched on, then both are gone.
+* Given Blackout is on and its message shows, when I save the state, then the bar shows “State saved” and a sign “Blackout”, and after 4 seconds the message of Blackout again.
+* Given an error shows, when the connection to the server is lost, then the bar shows that at once, and the error again once the connection is back.
+* Given fixtures on universe 3 without a node, when I add them in Setup, then the bar names universe 3 with the button “Universe settings”; a wrong address in a field still shows its error beside the field.

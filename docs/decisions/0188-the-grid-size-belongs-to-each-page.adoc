@@ -1,0 +1,48 @@
+[#ADR-0188]
+= ADR-0188: The grid size belongs to each page, as optional fields of project format 5
+:status: proposed
+:date: 2026-12-31
+:decision-makers: proposed by agent, for drjost
+
+Status:: {status}
+Traces to:: <<FR-1622>>, <<FR-1623>>, <<ADR-0064>>, <<Q-858>>
+Affects existing items:: <<FR-382>>, <<FR-395>> (replaced by FR-1622 when implemented); <<FR-504>>, <<FR-544>> (stay valid)
+
+== Context and problem statement
+
+ADR-0064 fixes every page at 8 × 6. drjost wants to choose columns and rows of
+a page, at least 3 × 3 (review remark 29). The project file already holds
+`columns` and `rows`, but once for a whole layout, and the server accepts only
+8 and 6 there and takes any other number for an old layout that it converts
+(`check` and `convert` in server/src/layouts.rs). A page has no size.
+
+== Considered options
+
+. One size for the whole layout: no new field, but adding a row to one page
+changes all pages, and a full page blocks a smaller size for the others.
+. A size for each page: two new fields.
+
+== Decision outcome
+
+Option 2, as in the approved prototype, where the size is in the Page panel.
+The page gets the optional numbers `columns` and `rows`; without them it has
+8 × 6. The numbers of the layout stay at 8 and 6, so the conversion of FR-544 is
+not touched. The server refuses a page outside 3 × 3 to 16 × 12 and a control
+outside its page.
+
+The format number stays 5 as long as no program with format 5 has been
+released: projects of today open unchanged and nothing is converted. After a
+release the same change would need number 6, because the released program would
+ignore the size and show controls outside its grid (Q-858).
+
+=== Consequences
+
+* Good, because each page gets the room it needs and no project is lost.
+* Bad, because pages of one layout can have cells of different sizes, so a
+fader is not in the same place on every page.
+* Bad, because many columns make small cells; the page then scrolls.
+
+=== Confirmation
+
+US-903, and a test that a project of format 5 without page sizes opens and is
+saved without a change of its pages.

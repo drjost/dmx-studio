@@ -2,6 +2,6 @@
 import type { MuteTarget } from "./MuteTarget";
 
 /**
- * The groups and fixtures that are muted or soloed (FR-366, FR-367).
+ * The groups and fixtures that are muted or soloed (FR-366, FR-1609).
  */
 export type MuteSolo = { muted: Array<MuteTarget>, soloed: Array<MuteTarget>, };

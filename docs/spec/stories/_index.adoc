@@ -597,3 +597,25 @@ include::US-896-refuse-shows-with-group-masters.adoc[leveloffset=+1]
 include::US-897-dim-fixtures-without-intensity.adoc[leveloffset=+1]
 
 include::US-898-end-live-sends.adoc[leveloffset=+1]
+
+include::US-899-read-messages-in-one-bar.adoc[leveloffset=+1]
+
+include::US-900-look-up-earlier-messages.adoc[leveloffset=+1]
+
+include::US-901-read-messages-on-a-phone.adoc[leveloffset=+1]
+
+include::US-902-build-a-page-from-the-controls-library.adoc[leveloffset=+1]
+
+include::US-903-choose-the-size-of-a-page.adoc[leveloffset=+1]
+
+include::US-904-switch-between-layouts.adoc[leveloffset=+1]
+
+include::US-905-take-effects-from-the-library.adoc[leveloffset=+1]
+
+include::US-906-start-a-new-definition-at-once.adoc[leveloffset=+1]
+
+include::US-907-add-steps-from-a-panel.adoc[leveloffset=+1]
+
+include::US-908-set-a-fader-to-full-with-a-double-click.adoc[leveloffset=+1]
+
+include::US-909-try-the-demo-venue.adoc[leveloffset=+1]

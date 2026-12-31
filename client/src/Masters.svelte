@@ -6,6 +6,7 @@
   // Tap sets the one show tempo (FR-381).
   import type { ClientMessage } from "./protocol/ClientMessage";
   import type { State } from "./protocol/State";
+  import { fullOnDouble } from "./lib/doubletap";
   import { blackoutMessage, freezeMessage, grandMasterMessage, stopAllMessages } from "./lib/shell";
   import { createShowTap, tapTempoMessage, tempoText } from "./lib/tempo";
   import { sessionActive, stopAllMessage } from "./lib/session";
@@ -72,6 +73,7 @@
         step="1"
         value={grandMaster}
         aria-label="Grand master"
+        {@attach fullOnDouble()}
         oninput={setGrandMaster}
       />
       <span class="mono gmvalue">{Math.round(grandMaster)}%</span>
@@ -122,6 +124,7 @@
         step="1"
         value={speed}
         aria-label="Speed master"
+        {@attach fullOnDouble(() => 100)}
         oninput={setSpeed}
       />
     </label>
@@ -152,6 +155,7 @@
         step="1"
         value={grandMaster}
         aria-label="Grand master"
+        {@attach fullOnDouble()}
         oninput={setGrandMaster}
       />
     </label>

@@ -1,0 +1,14 @@
+[#US-901]
+= US-901: Read messages on a phone
+Status:: draft
+Traces to:: <<FR-1619>>
+
+As a lighting operator, I want to see messages above the masters bar of the
+phone, so that I notice them without losing room for the controls.
+
+== Acceptance criteria
+
+* Given a phone without any message or state, then no message bar takes room; More offers “Messages”, which opens the history.
+* Given a phone, when Blackout is switched on on another device, then the bar shows it directly above the masters bar, also while a sheet is open.
+* Given a screen 360 CSS pixels wide with output off, Blackout and three other states, then the signs of output off and Blackout show their names and the others that do not fit are behind “+N”.
+* Given a phone held sideways, when a message comes, then the bar is at the bottom between the tabs and the masters strip.

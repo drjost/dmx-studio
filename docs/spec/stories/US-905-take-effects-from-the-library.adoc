@@ -1,0 +1,16 @@
+[#US-905]
+= US-905: Take effects from the library
+Status:: draft
+Traces to:: <<FR-1625>>, <<FR-1626>>
+
+As a lighting operator, I want to see the definitions of the project and of
+the library in one tree, so that I know which is which and can use both.
+
+== Acceptance criteria
+
+* Given “Chase” in the project and in the library, then the tree shows it in “In this project” with its effects and in “Library” with “+ Add”.
+* Given “Rainbow” only in the library, when I press “+ Add”, then the project has “Rainbow”, it is selected, and the library still has it.
+* Given “Chase” in both, when I press “+ Add”, then the project gets “Chase 2”, the message bar names it, and “Chase” is unchanged.
+* Given a definition of the library, when I choose Delete in its ⋯ menu and confirm, then it is gone from the library and projects keep their copies.
+* Given an empty library, then the branch says how a definition gets there.
+* Given a text in the search, then both branches show only what matches.

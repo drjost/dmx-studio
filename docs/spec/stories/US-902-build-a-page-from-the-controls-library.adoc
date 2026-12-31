@@ -1,0 +1,16 @@
+[#US-902]
+= US-902: Build a page from the controls library
+Status:: draft
+Traces to:: <<FR-1620>>, <<FR-1621>>
+
+As a lighting operator, I want the controls beside the page I edit, so that I
+find a control and see the page at the same time.
+
+== Acceptance criteria
+
+* Given Live, when I start the edit mode, then the panel “Controls” takes the place of the master column, and grand master, Freeze and Blackout are in the top bar and work.
+* Given the panel, when I type “par” into its search, then only items with “par” in the name show, in opened branches; without a match the panel says that nothing was found.
+* Given an empty cell, when I drag Fader there, or press Fader and then the cell, then a fader is created there and selected.
+* Given a control on the page, when I drag a scene of the panel onto it, then the scene is added to its targets.
+* Given the edit mode, when I press “Controls” in the view bar, then the panel closes and the page gets its room.
+* Given the edit mode, when I press “Done”, then the master column is back with scene, tempo, speed and “Stop all effects”.
