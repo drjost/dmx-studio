@@ -162,7 +162,7 @@ describe("states from the show", () => {
     ["output", { output_enabled: false }, "DMX output off", true, "Output off"],
     ["preparing", { preparing_nodes: true }, "Preparing the DMX nodes", false, "Preparing nodes"],
     ["freeze", { frozen: true }, "Freeze", false, "Freeze"],
-    ["grandmaster", { grand_master: 60 }, "Grand master", false, "Grand master 60 %"],
+    ["grandmaster", { grand_master: 60 }, "Grand master", false, "Grand master 60%"],
   ] as const)(
     "derives %s with its text, sign and emergency flag",
     (id, patch, label, emergency, sign) => {
@@ -307,7 +307,7 @@ describe("emergency priority and sign fitting", () => {
       state("output", "Output off", true),
       state("blackout", "Blackout", true),
       state("freeze", "Freeze"),
-      state("grandmaster", "Grand master 60 %"),
+      state("grandmaster", "Grand master 60%"),
       state("unrouted", "Universe 3"),
     ];
     const fitted = fitSigns(signs, [72, 72, 60, 120, 80], 160);
@@ -333,7 +333,7 @@ describe("emergency priority and sign fitting", () => {
       state("blackout", "Blackout", true),
       state("output", "Output off", true),
       state("freeze", "Freeze"),
-      state("grandmaster", "Grand master 60 %"),
+      state("grandmaster", "Grand master 60%"),
     ]);
     messages.confirm("Saved");
     flushSync();
@@ -540,7 +540,7 @@ describe("states over time", () => {
     messages.press();
     messages.setStates(states(rig({ grand_master: 50 })));
     expect(messages.current).toBeNull();
-    expect(messages.signs).toEqual([expect.objectContaining({ sign: "Grand master 50 %" })]);
+    expect(messages.signs).toEqual([expect.objectContaining({ sign: "Grand master 50%" })]);
   });
 
   // @req US-899, FR-1616, FR-1618

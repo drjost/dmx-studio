@@ -80,7 +80,7 @@ describe("the actions Save state, Recall state and No scene", () => {
     expect(messages).toEqual([{ type: "LeaveScene" }]);
   });
 
-  // @req US-802, FR-1409
+  // @req US-802, FR-1615
   it("says that the state was saved or recalled, or that none is saved", () => {
     operateButton(act({ type: "RecallState" }), rig(), [], true, send);
     operateButton(act({ type: "SaveState" }), rig(), [], true, send);

@@ -12,6 +12,7 @@ import { addControl } from "../src/lib/controlpages";
 import { FLOW_DESCRIPTION } from "../src/lib/flowboard";
 import { paletteModes } from "../src/lib/palettes";
 import { idleText } from "../src/lib/livecard";
+import { messages, states } from "../src/lib/messages.svelte";
 import type { Layout } from "../src/protocol/Layout";
 import { button, click, must, text } from "./fixtures/dom";
 import { liveProps } from "./fixtures/props.svelte";
@@ -174,14 +175,21 @@ describe("terms", () => {
     expect(found(/higher value wins for intensity|FR-1037\)\./)).toEqual([]);
   });
 
-  // @req US-830, FR-1481
+  // @req US-830, FR-1481, FR-1616
   it("points to Universe settings", () => {
     expect(found(/Output settings/)).toEqual([]);
-    for (const file of [
-      "../src/screens/SetupScreen.svelte",
-      "../src/screens/setup/AddressView.svelte",
-    ])
-      expect(sources[file]).toContain("Universe settings");
+    expect(sources["../src/screens/setup/AddressView.svelte"]).toContain("Universe settings");
+    // The notice of the message bar offers it too and opens the same place.
+    const fixtures = show().fixtures.map((f) => ({ ...f, universe: 3 }));
+    const notice = states(
+      show({ fixtures, universes: [{ universe: 3, route: null, values: [], set_channels: [1] }] }),
+    ).find((s) => s.id === "unrouted");
+    expect(notice?.action?.label).toBe("Universe settings");
+    const navigate = vi.fn();
+    messages.navigate = navigate;
+    notice?.action?.run();
+    messages.reset();
+    expect(navigate.mock.calls).toEqual([["Settings", "Universes"]]);
     // The button opens Settings › Universes, not Settings › Output.
     const setup = sources["../src/screens/SetupScreen.svelte"] ?? "";
     expect(setup).toContain('ctx.open("Settings", "Universes")');

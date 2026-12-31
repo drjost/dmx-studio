@@ -3038,8 +3038,7 @@
 |<<FR-1408,FR-1408>> |Recall the state slot |implemented |<<NEED-012,NEED-012>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |`+server/tests/it/scene_outputs.rs+` +
 `+server/tests/it/state_slot.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
-|<<FR-1409,FR-1409>> |Short notice on save and on an empty slot |obsolete |<<NEED-081,NEED-081>> |<<US-802,US-802>> |– |`+client/tests/state-slot.test.ts+` +
-`+server/tests/it/state_slot.rs+` |–
+|<<FR-1409,FR-1409>> |Short notice on save and on an empty slot |obsolete |<<NEED-081,NEED-081>> |<<US-802,US-802>> |– |– |–
 |<<FR-1410,FR-1410>> |State slot keys |draft |<<NEED-002,NEED-002>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |– |–
 |<<FR-1411,FR-1411>> |State slot actions for buttons |implemented |<<NEED-079,NEED-079>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |`+client/tests/state-slot.test.ts+` |`+client/src/lib/buttonactions.ts+` +
 `+client/src/lib/controls.ts+` +
@@ -3553,15 +3552,19 @@
 `+client/tests/messages.test.ts+` |`+client/src/components/MessageBar.svelte+` +
 `+client/src/lib/messages.svelte.ts+`
 |<<FR-1615,FR-1615>> |Confirmations leave by themselves |implemented |<<NEED-002,NEED-002>>, <<NEED-081,NEED-081>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-screens.test.ts+` +
-`+client/tests/messages.test.ts+` |`+client/src/ControlPages.svelte+` +
+`+client/tests/messages.test.ts+` +
+`+client/tests/state-slot.test.ts+` +
+`+server/tests/it/state_slot.rs+` |`+client/src/ControlPages.svelte+` +
 `+client/src/Projects.svelte+` +
 `+client/src/effects/DefinitionEditor.svelte+` +
 `+client/src/effects/Definitions.svelte+` +
 `+client/src/lib/messages.svelte.ts+` +
 `+client/src/lib/midi.ts+` +
 `+server/src/engine/scenes.rs+`
-|<<FR-1616,FR-1616>> |States stay as a message or a sign |implemented |<<NEED-006,NEED-006>>, <<NEED-023,NEED-023>>, <<NEED-024,NEED-024>>, <<NEED-035,NEED-035>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-screens.test.ts+` +
-`+client/tests/messages.test.ts+` |`+client/src/App.svelte+` +
+|<<FR-1616,FR-1616>> |States stay as a message or a sign |implemented |<<NEED-006,NEED-006>>, <<NEED-023,NEED-023>>, <<NEED-024,NEED-024>>, <<NEED-035,NEED-035>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/effects-warnings.test.ts+` +
+`+client/tests/messages-screens.test.ts+` +
+`+client/tests/messages.test.ts+` +
+`+client/tests/ui-terms.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/components/MessageBar.svelte+` +
 `+client/src/lib/messages.svelte.ts+`
 |<<FR-1617,FR-1617>> |Emergency states are never hidden |implemented |<<NEED-006,NEED-006>>, <<NEED-023,NEED-023>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages.test.ts+` |`+client/src/components/MessageBar.svelte+` +

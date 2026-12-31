@@ -148,7 +148,7 @@ fn a_recall_takes_the_time_of_a_fade_time_action() {
     assert_eq!(engine.control_level("Front"), Some(100.0));
 }
 
-// @req US-802, FR-1407, FR-1409
+// @req US-802, FR-1407, FR-1615
 #[test]
 fn the_slot_is_one_and_empty_until_saved_and_after_opening_a_show() {
     let (mut engine, _) = rig();
