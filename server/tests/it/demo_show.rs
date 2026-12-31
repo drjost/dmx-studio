@@ -1161,13 +1161,15 @@ async fn build(d: &mut Device) {
 /// "Add demo venue" (FR-1631): the example is built into the program and added
 /// as a new project on request.
 mod demo_venue {
-    use std::net::TcpListener;
+    use std::collections::BTreeMap;
+    use std::net::{Ipv4Addr, TcpListener};
     use std::process::{Child, Command, Stdio};
     use std::time::Instant;
 
     use super::*;
-    use dmx_studio::engine::{FixtureType, Percent, Source};
+    use dmx_studio::engine::{Fixture, FixtureId, FixtureType, Percent, SceneValue, Source};
     use dmx_studio::network::NetworkSettings;
+    use dmx_studio::output::RouteSetting;
     use dmx_studio::startup::{self, Start};
     use dmx_studio::{import, library};
 
@@ -1501,6 +1503,115 @@ mod demo_venue {
         assert!(!startup::restore(&store).unwrap().output.is_enabled());
         store.set_active(NAME).unwrap();
         assert!(startup::restore(&store).unwrap().output.is_enabled());
+    }
+
+    /// The dimmer byte of "Dark" (80 %) and of "Lit" (20 %).
+    const DARK_LOOK: u8 = 204;
+    const LIT_LOOK: u8 = 51;
+
+    /// A project with one dimmer at `level` that sends universe 1 to `node`.
+    fn dimmed(name: &str, level: f32, on: bool, node: SocketAddr) -> Project {
+        let par = common::fixture_type("Par", &[Attribute::Intensity]);
+        Project {
+            name: name.into(),
+            fixtures: vec![Fixture {
+                id: FixtureId(1),
+                name: "Front".into(),
+                type_name: par.name.clone(),
+                mode: "Standard".into(),
+                universe: 1,
+                address: 1,
+                channels: vec![Attribute::Intensity],
+                invert_pan: false,
+                invert_tilt: false,
+                swap: false,
+            }],
+            fixture_types: vec![par],
+            levels: vec![SceneValue {
+                fixture: FixtureId(1),
+                attribute: Attribute::Intensity,
+                level,
+            }],
+            outputs: BTreeMap::from([(
+                1,
+                RouteSetting::ArtNet {
+                    target: node.to_string(),
+                    port_address: 0,
+                },
+            )]),
+            output_enabled: on,
+            ..Project::default()
+        }
+    }
+
+    /// Switches from "Dark", whose output is `dark_on`, to "Lit", whose output
+    /// is on, with a switch fade of 3 s. Returns the dimmer bytes of the first
+    /// packets the node of "Lit" gets. Both nodes are private and on loopback.
+    async fn first_levels_of_lit(name: &str, dark_on: bool) -> Vec<u8> {
+        let (dark_node, dark_target) = common::node();
+        let (lit_node, lit_target) = common::node();
+        let path = temp_path(name).with_extension("db");
+        let mut store = ProjectStore::open(&path).unwrap();
+        for project in [
+            dimmed("Dark", 80.0, dark_on, dark_target),
+            dimmed("Lit", 20.0, true, lit_target),
+        ] {
+            store
+                .import(project, projects::Outputs::FromFile, None)
+                .unwrap();
+        }
+        store.set_switch_fade(Duration::from_secs(3)).unwrap();
+        store.set_active("Dark").unwrap();
+        let Start {
+            engine, mut output, ..
+        } = startup::restore(&store).unwrap();
+        output.set_local_address(Some(Ipv4Addr::LOCALHOST)).unwrap();
+        let running = engine::spawn(engine, output);
+        let web = WebServer::start_with_projects(
+            "127.0.0.1:0".parse().unwrap(),
+            Assets::Dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/client")),
+            running.handle(),
+            store,
+            Folder::new(temp_dir(&format!("{name}-folder"))),
+        )
+        .expect("server starts");
+        let mut device = connect(web.local_addr()).await;
+        state_where(&mut device, |s| s["project"] == "Dark").await;
+        let sent = common::receive_art_dmx(&dark_node);
+        match dark_on {
+            true => assert_eq!(sent.expect("Dark is sent").1[0], DARK_LOOK),
+            false => assert!(sent.is_none(), "Dark is off"),
+        }
+
+        send(
+            &mut device,
+            json!({ "type": "SwitchProject", "name": "Lit" }),
+        )
+        .await;
+        let levels = (0..6)
+            .map(|_| common::receive_art_dmx(&lit_node).expect("Lit is sent").1[0])
+            .collect();
+        running.stop();
+        levels
+    }
+
+    // @req FR-1632, FR-160, US-909
+    #[tokio::test(flavor = "multi_thread")]
+    async fn switching_on_by_opening_a_project_sends_only_its_light_at_once() {
+        let levels = first_levels_of_lit("demo-off-on", false).await;
+
+        assert_eq!(levels, [LIT_LOOK; 6]);
+    }
+
+    // @req FR-160, US-909
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_switch_with_the_output_on_before_still_fades() {
+        let levels = first_levels_of_lit("demo-on-on", true).await;
+
+        assert!(
+            levels[0] > LIT_LOOK,
+            "the fade starts near the light before: {levels:?}"
+        );
     }
 
     /// Stops the server when the test ends, also when it fails.

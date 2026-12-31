@@ -160,4 +160,18 @@ mod tests {
         assert!(Arc::ptr_eq(&waiting.frame.unwrap(), &second));
         assert!(slot.lock().frame.is_none());
     }
+
+    // @req FR-1632
+    #[test]
+    fn a_dropped_frame_is_not_sent_and_the_changes_stay() {
+        let slot = Slot::default();
+        slot.put_change(Change::Enabled(true));
+        slot.put_frame(Arc::new(Frame::default()));
+
+        slot.drop_frame();
+
+        let waiting = slot.take();
+        assert!(waiting.frame.is_none());
+        assert!(matches!(waiting.changes[..], [Change::Enabled(true)]));
+    }
 }
