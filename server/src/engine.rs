@@ -1016,7 +1016,7 @@ pub struct Engine {
     control_outputs: BTreeMap<String, BTreeMap<RowOutput, f32>>,
     /// The values of the faders with the behaviour Channel value (FR-721).
     channel_values: Shared<BTreeMap<ValueChannel, f32>>,
-    /// The groups and fixtures that are muted or soloed (FR-366, FR-367).
+    /// The groups and fixtures that are muted or soloed (FR-366, FR-1609).
     mute_solo: MuteSolo,
     /// Raw channels set by hand in the channel view (FR-339).
     overrides: BTreeMap<(u16, u16), Override>,
@@ -2718,7 +2718,7 @@ impl Engine {
     /// and red, green, blue and white of the fixtures without intensity;
     /// with zero, this darkens the fixture. A channel with a fine channel is
     /// scaled as one 16-bit value (ADR-0044).
-    // @req FR-026, FR-200, FR-201, FR-366, FR-367, FR-1597
+    // @req FR-026, FR-200, FR-201, FR-366, FR-1609, FR-1597
     fn dim(&self, frame: &mut Frame, factor: impl Fn(FixtureId) -> f32) {
         for fixture in &self.fixtures {
             let factor = factor(fixture.id);
@@ -4587,7 +4587,7 @@ pub enum Command {
         instance: String,
         on: bool,
     },
-    /// Solos or ends the solo of a group or a fixture (FR-367).
+    /// Solos or ends the solo of a group or a fixture (FR-1609).
     SetSolo {
         target: MuteTarget,
         on: bool,
@@ -4900,7 +4900,7 @@ pub struct State {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     #[ts(optional, as = "Option<bool>")]
     pub buttons_save: bool,
-    /// The groups and fixtures that are muted or soloed (FR-366, FR-367).
+    /// The groups and fixtures that are muted or soloed (FR-366, FR-1609).
     #[serde(default, skip_serializing_if = "is_default")]
     #[ts(optional, as = "Option<MuteSolo>")]
     pub mute_solo: MuteSolo,

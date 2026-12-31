@@ -24,6 +24,7 @@ import type { Control } from "../src/protocol/Control";
 import type { Scene } from "../src/protocol/Scene";
 import type { State } from "../src/protocol/State";
 import { show } from "./fixtures/show";
+import { liveProps } from "./fixtures/props.svelte";
 import { all, button, click, must, text } from "./fixtures/dom";
 
 const scene = (name: string, patch: Partial<Scene> = {}): Scene => ({
@@ -130,6 +131,95 @@ describe("the SCENE block", () => {
     expect(all("button")).toHaveLength(0);
     // @req FR-1419
     expect(all("option").map((o) => text(o))).toEqual(["No scene", "Default", "Chorus"]);
+  });
+});
+
+describe("the countdown of a recall in the SCENE block", () => {
+  // The status text of a SCENE block whose parent hands it new states.
+  function fadingBlock(patch: Partial<State> = {}, editable = true) {
+    vi.useFakeTimers();
+    const props = liveProps({ show: rig(patch), send, editable });
+    render(SceneBlock, props);
+    return {
+      status: () => text(document.querySelector(".status")),
+      publish(next: Partial<State>) {
+        props.show = rig(next);
+        flushSync();
+      },
+      wait(ms: number) {
+        vi.advanceTimersByTime(ms);
+        flushSync();
+      },
+    };
+  }
+
+  // Another message of the server leaves the time of the recall as it was.
+  const other = (level: number): Partial<State> => ({
+    scene_fading_ms: 2000,
+    control_levels: [{ control: "Haze", level }],
+  });
+
+  function countsOnce(editable: boolean) {
+    const block = fadingBlock({ scene_fading_ms: 2000 }, editable);
+    expect(block.status()).toBe("fading 2 s");
+
+    block.wait(1000);
+    block.publish(other(10));
+    expect(block.status()).toBe("fading 1 s");
+
+    block.wait(1200);
+    expect(block.status()).toBe("as saved");
+    block.publish(other(20));
+    expect(block.status()).toBe("as saved");
+    block.wait(1000);
+    expect(block.status()).toBe("as saved");
+  }
+
+  // @req US-651, FR-1128
+  it("counts once, whatever else changes in later states", () => {
+    countsOnce(true);
+  });
+
+  // @req US-655, FR-1139
+  it("counts once on the phone", () => {
+    countsOnce(false);
+  });
+
+  // @req US-651, FR-1128
+  it("starts anew for a new recall and ends with a state without a fade", () => {
+    const block = fadingBlock({ scene_fading_ms: 2000 });
+    block.wait(1000);
+
+    block.publish({ scene_fading_ms: 5000 });
+    expect(block.status()).toBe("fading 5 s");
+
+    block.publish({});
+    expect(block.status()).toBe("as saved");
+
+    block.publish({ scene_fading_ms: 2000 });
+    expect(block.status()).toBe("fading 2 s");
+  });
+
+  // @req US-651, FR-1128
+  it("starts anew for a recall of another scene with the same time during a fade", () => {
+    const block = fadingBlock({ scene_fading_ms: 2000 });
+    block.wait(1400);
+    expect(block.status()).toBe("fading 1 s");
+
+    block.publish({ scene_fading_ms: 2000, current_scene: "Default" });
+
+    expect(block.status()).toBe("fading 2 s");
+  });
+
+  // @req US-651, FR-1128
+  it("never shows more seconds than the fade lasts", () => {
+    const block = fadingBlock();
+    // Between two ticks of the 200 ms timer.
+    block.wait(150);
+
+    block.publish({ scene_fading_ms: 2000 });
+
+    expect(block.status()).toBe("fading 2 s");
   });
 });
 

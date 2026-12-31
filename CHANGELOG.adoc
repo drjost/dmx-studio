@@ -11,6 +11,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 * "Add demo venue" in Projects, on the wide layout and the phone, adds a finished example project that is built into the program; it needs no file or network connection, has no outputs assigned and opens with the DMX output off (US-909: FR-1631, FR-1632).
 * Every project remembers its DMX output switch: opening a project or restarting the server sets the output as the project was last left, and project files carry the setting while it is off; a new project and a file without it have the output on (US-909: FR-1632).
+* A double-click or double-tap on a fader sets it to 100 %; a speed or size fader goes to its normal value (US-908: FR-1630).
 
 * Releasing a channel, a fixture or all channels now also ends what faders and knobs sent live to the selected fixtures, and a master paused there acts again; the view bar of Channels counts these channels as live (US-898: FR-1612).
 
@@ -32,6 +33,9 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Fixed
 
+* A soloed group without fixtures no longer leaves every light dark (FR-1609; replaces FR-367).
+* Fixtures dropped on "New group" stay selected, also a row that was not selected before (FR-1610).
+* The SCENE block counts down the fade of a recall only once; it no longer starts again after the light has finished fading (FR-1128).
 * A fader or knob that is only connected as a master can be moved on Live and on the phone (US-895: FR-1596, FR-1602).
 * Deleting a group that a master scales names the connected controls and effects and asks first (US-024, US-894: FR-056, FR-1603).
 * Release on a channel in Channels and on the phone also ends a value set in the property panel (FR-341, FR-535).

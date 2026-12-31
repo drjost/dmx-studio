@@ -716,6 +716,13 @@ export function travelOf(control: Control): number {
   return behaviourOf(control) === "Speed" ? 200 : 100;
 }
 
+/** The position of a fader or knob that stands for 100 %, the normal value. */
+// @req FR-1630
+export function normalOf(control: Control): number {
+  // With rows, 100 % speed stands at the middle of the travel (FR-1231).
+  return behaviourOf(control) === "Speed" && drivenByRows(control) ? 50 : 100;
+}
+
 /**
  * The messages a fader or knob at `level` sends for all of its targets
  * (FR-401, FR-402, FR-410, FR-412): Level scales scenes and sets the
@@ -857,8 +864,7 @@ export function rememberedLevel(control: Control, show: State): number | undefin
   // Effects run at 100% until a Speed or Size control is moved.
   // @req FR-916
   const behaviour = behaviourOf(control);
-  // With rows, 100 % speed stands at the middle of the travel (FR-1231).
-  const full = behaviour === "Speed" && drivenByRows(control) ? 50 : 100;
+  const full = normalOf(control);
   return kept ?? (behaviour === "Speed" || behaviour === "Size" ? full : undefined);
 }
 

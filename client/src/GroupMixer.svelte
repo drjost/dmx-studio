@@ -9,6 +9,7 @@
   import type { MuteTarget } from "./protocol/MuteTarget";
   import type { Processing } from "./protocol/Processing";
   import type { State } from "./protocol/State";
+  import { fullOnDouble } from "./lib/doubletap";
   import {
     channelKindLabel,
     groupChannelFaderMessage,
@@ -139,7 +140,7 @@
           {#if groupDarkness(show, group.name)}<span class="tag">
               {groupDarkness(show, group.name)}
             </span>{/if}
-          <!-- @req FR-366, FR-367 -->
+          <!-- @req FR-366, FR-1609 -->
           <button
             class={["ms", "mute-toggle", { on: isMuted(show, target(group.name)) }]}
             aria-pressed={isMuted(show, target(group.name))}
@@ -231,6 +232,7 @@
               max="100"
               step="1"
               value={hold.show(`hand/${open}/${current.name}`, handLevel(open, current.name) ?? 0)}
+              {@attach fullOnDouble()}
               oninput={(e) => moveByHand(open!, current.name, e)}
             />
           </span>

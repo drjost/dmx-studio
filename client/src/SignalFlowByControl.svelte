@@ -2,6 +2,7 @@
   // Signal flow By control (US-638): one card per control with every output
   // channel it drives now or could drive. The header view switch of
   // SignalFlow.svelte places it and passes what it shows.
+  import { fullOnDouble } from "./lib/doubletap";
   import { untrack, type Snippet } from "svelte";
   import FlowHelp from "./components/FlowHelp.svelte";
   import MuteButton from "./components/MuteButton.svelte";
@@ -24,6 +25,7 @@
     isHeld,
     operateButton,
     travelOf,
+    normalOf,
   } from "./lib/controls";
   import { watchMessage } from "./lib/mixing";
 
@@ -314,6 +316,7 @@
                   value={at}
                   aria-label={`Level of ${card.name}`}
                   style={`accent-color: ${card.colour}`}
+                  {@attach fullOnDouble(() => normalOf(card.control!))}
                   oninput={(e) => slide(card, e)}
                 />
                 <span class="mono level">{at}%</span>

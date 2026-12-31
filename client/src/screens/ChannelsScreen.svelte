@@ -5,6 +5,7 @@
   // "Why this value?"; the group channels as blocks before the fixtures; the
   // property panel of the chosen fixture beside the faders (ADR-0060,
   // ADR-0063, ADR-0072, ADR-0093).
+  import { fullOnDouble } from "../lib/doubletap";
   import FixtureProperties from "../FixtureProperties.svelte";
   import GhostMark from "../components/GhostMark.svelte";
   import ColourSwatch from "../components/ColourSwatch.svelte";
@@ -401,6 +402,7 @@
                           aria-label={`${strip.group} › ${c.label ?? c.name}`}
                           style={`accent-color: ${look.colour}; --fader-fill: ${look.colour}`}
                           value={byte}
+                          {@attach fullOnDouble()}
                           oninput={(e) => moveGroup(strip.group, c.name, e)}
                         />
                       </div>
@@ -562,6 +564,7 @@
                           aria-label={`Channel ${addressText(fader)} ${look.label}`}
                           style={`accent-color: ${look.colour}; --fader-fill: ${look.colour}`}
                           {value}
+                          {@attach fullOnDouble()}
                           oninput={(e) => move(fader, e)}
                         />
                       </div>
@@ -692,6 +695,7 @@
                 `selected/${attribute}`,
                 levelOf(ctx.show, ctx.selection, attribute),
               )}
+              {@attach fullOnDouble()}
               oninput={(e) => setSelected(attribute, e)}
             />
             <output>

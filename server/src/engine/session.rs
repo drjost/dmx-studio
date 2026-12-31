@@ -534,6 +534,8 @@ impl Engine {
         changed |= self.tick_effects(now);
         // @req FR-1122
         changed |= self.tick_controls(now);
+        // @req FR-1128, FR-1139
+        changed |= self.end_scene_fade(now);
         self.settle_masters();
         changed
     }

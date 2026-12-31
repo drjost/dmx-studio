@@ -26,9 +26,17 @@
   let now = $state(Date.now());
   // The time the recall ends on this device.
   let ends = $state(0);
+  // Derived, so that a new state with the same values does not count anew.
+  const left = $derived(show.scene_fading_ms);
+  const scene = $derived(show.current_scene);
+  // @req FR-1128, FR-1139
   $effect(() => {
-    const left = show.scene_fading_ms;
-    untrack(() => (ends = left ? Date.now() + left : 0));
+    const ms = left;
+    void scene;
+    untrack(() => {
+      now = Date.now();
+      ends = ms ? now + ms : 0;
+    });
   });
   const timer = setInterval(() => (now = Date.now()), 200);
   onDestroy(() => clearInterval(timer));

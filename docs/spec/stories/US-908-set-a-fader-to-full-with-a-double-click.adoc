@@ -1,6 +1,6 @@
 [#US-908]
 = US-908: Set a fader to full with a double-click
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1630>>
 
 As a lighting operator, I want to set a fader to 100 % with a double-click, so

@@ -808,7 +808,7 @@ pub enum ClientMessage {
         instance: String,
         on: bool,
     },
-    /// Solos or ends the solo of a group or a fixture (FR-367).
+    /// Solos or ends the solo of a group or a fixture (FR-1609).
     SetSolo {
         target: MuteTarget,
         on: bool,

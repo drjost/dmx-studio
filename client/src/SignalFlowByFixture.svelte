@@ -239,7 +239,7 @@
           <span class="where">
             {f.channels.length === 1 ? "1 channel" : `${f.channels.length} channels`}
           </span>
-          <!-- @req FR-366, FR-367 -->
+          <!-- @req FR-366, FR-1609 -->
           <button
             type="button"
             class={["ms", "mute-toggle", { on: isMuted(show, target(f.id)) }]}

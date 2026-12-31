@@ -1,7 +1,7 @@
 [#US-116]
 = US-116: Mute and solo groups and fixtures
 Status:: draft
-Traces to:: <<FR-366>>, <<FR-367>>, <<FR-368>>, <<FR-369>>, <<FR-370>>
+Traces to:: <<FR-366>>, <<FR-1609>>, <<FR-368>>, <<FR-369>>, <<FR-370>>
 
 As a lighting operator, I want to mute or solo groups and fixtures, so that
 I can take lights out or hear one part of the rig without losing my

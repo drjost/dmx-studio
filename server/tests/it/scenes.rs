@@ -5,7 +5,8 @@ use crate::common;
 use std::time::{Duration, Instant};
 
 use common::fixture_type;
-use dmx_studio::engine::{Attribute, Engine, FixtureId, Percent, Scene};
+use dmx_studio::engine::{Attribute, Command, Engine, FixtureId, Percent, Scene};
+use dmx_studio::output::Output;
 
 const NO_FADE: Duration = Duration::ZERO;
 
@@ -268,4 +269,61 @@ fn recalling_an_unknown_scene_is_refused() {
     let error = engine.recall_scene("Ballad", Instant::now()).unwrap_err();
 
     assert!(error.0.contains("Ballad"), "{error}");
+}
+
+// --- the states a recall publishes ---------------------------------------
+
+/// Recalls a scene with `fade` on a running engine. Returns, for every state
+/// published from the recall until nothing has come for a second, whether it
+/// says that the recall still fades.
+async fn published_after_recall(fade: Duration) -> Vec<bool> {
+    let (mut engine, ids) = rig();
+    engine.set(&ids, Attribute::Intensity, Percent(80.0));
+    engine.save_scene("Ballad", &ids, fade).unwrap();
+    engine.set(&ids, Attribute::Intensity, Percent(20.0));
+    let running = dmx_studio::engine::spawn(engine, Output::new().unwrap());
+    let handle = running.handle();
+    let mut states = handle.state();
+    states.borrow_and_update();
+
+    handle
+        .execute(Command::RecallScene {
+            name: "Ballad".into(),
+        })
+        .await
+        .unwrap();
+
+    let mut fading = Vec::new();
+    // The first state may take long on a loaded machine; the end of the fade
+    // is waited for as long, while it is missing.
+    loop {
+        let quiet = match fading.last() {
+            Some(false) => Duration::from_secs(1),
+            _ => Duration::from_secs(10),
+        };
+        match tokio::time::timeout(quiet, states.changed()).await {
+            Ok(changed) => changed.unwrap(),
+            Err(_) => break,
+        }
+        fading.push(states.borrow_and_update().scene_fading_ms.is_some());
+        assert!(fading.len() < 10, "a state for every frame: {fading:?}");
+    }
+    running.stop();
+    fading
+}
+
+// @req US-651, FR-1128
+#[tokio::test(flavor = "multi_thread")]
+async fn the_end_of_a_fade_publishes_one_state_without_the_time_left() {
+    let fading = published_after_recall(Duration::from_secs(1)).await;
+
+    assert_eq!(fading, [true, false], "the recall and the end of the fade");
+}
+
+// @req FR-1128
+#[tokio::test(flavor = "multi_thread")]
+async fn a_recall_without_a_fade_publishes_no_further_state() {
+    let fading = published_after_recall(NO_FADE).await;
+
+    assert_eq!(fading, [false], "the recall only");
 }
