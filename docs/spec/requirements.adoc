@@ -15823,7 +15823,8 @@ when pressed.
 
 A state shows its message when it begins, when what it names grows (one more
 universe without a node), and when the app is opened. When it ends, message
-and sign go. The signs stand at the right, before "History".
+and sign go. While an error is in the bar, a state that is no emergency starts
+as a sign and the error stays until it is pressed (drjost, 2026-12-31). The signs stand at the right, before "History".
 
 Source:: drjost, 2026-12-30 (states stay until they end and shrink to a small sign); prototype docs/prototypes/message-bar; ADR-0187
 
@@ -15849,7 +15850,10 @@ History; the signs of emergency states never do.
 then "+N" and "History", which both open the history, become one small button
 and the signs move closer together. From a width of 360 CSS pixels the symbol
 and the beginning of the message always stay readable and nothing is cut off at
-the edge.
+the edge (drjost, 2026-12-31).
+* Only when four or more signs of emergency states still do not fit then, their
+names end in "…"; the symbol always stays and the tooltip shows the whole text
+(drjost, 2026-12-31).
 
 Source:: decision 2026-12-30 on the message bar, with the driver of ADR-0063 that blackout, output off and a lost connection show on every screen; ADR-0187
 
