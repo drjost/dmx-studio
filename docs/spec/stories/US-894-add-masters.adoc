@@ -1,6 +1,6 @@
 [#US-894]
 = US-894: Connect a fader as a master in Signal flow
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1596>>, <<FR-1597>>, <<FR-1598>>, <<FR-1599>>, <<FR-1600>>
 
 As a lighting operator, I want to add a fader under MASTERS of an output

@@ -82,10 +82,8 @@ export function hasFixtureTargets(control: Control): boolean {
 // @req FR-410
 export function fixturesOf(control: Control, show: State, selection: number[]): number[] {
   if (!hasFixtureTargets(control)) return [...selection];
-  const ids: number[] = [];
-  const add = (id: number) => {
-    if (!ids.includes(id)) ids.push(id);
-  };
+  const ids = new Set<number>();
+  const add = (id: number) => void ids.add(id);
   for (const t of targetsOf(control)) {
     if (t.type === "Group") groupMembers(show, t.name).forEach(add);
     else if (t.type === "Fixture") add(t.fixture);
@@ -93,11 +91,12 @@ export function fixturesOf(control: Control, show: State, selection: number[]): 
       groupMembers(show, t.group).forEach(add);
     }
   }
-  return ids;
+  return [...ids];
 }
 
 function fixtureStates(show: State, ids: number[]): FixtureState[] {
-  return ids.flatMap((id) => show.fixtures.filter((f) => f.id === id));
+  const byId = new Map(show.fixtures.map((f) => [f.id, f]));
+  return ids.flatMap((id) => byId.get(id) ?? []);
 }
 
 function channelTargets(control: Control): { universe: number; channel: number }[] {
@@ -866,9 +865,9 @@ export function rememberedLevel(control: Control, show: State): number | undefin
 }
 
 /**
- * The position a fader or knob shows, from what devices see: derived from
- * the fixtures it drives where that is possible, else the position the
- * server kept (FR-401, FR-009).
+ * The position a fader or knob shows. A control with rows prefers the position
+ * the server kept; one without rows follows what it drives where possible
+ * (FR-401, FR-009, FR-1278, FR-1602).
  */
 export function levelOf(control: Control, show: State, selection: number[]): number | undefined {
   // A control with rows is a source of its own: it shows its own position.

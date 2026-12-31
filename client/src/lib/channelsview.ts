@@ -518,7 +518,7 @@ export function explain(channel: FlowChannel, show?: State): Why {
         wins: s.counts,
       })),
     rule: ruleLabel(channel.rule),
-    masters: channel.masters.map(masterLabel),
+    masters: channel.masters.map((m) => masterLabel(m, show)),
     ...outputText(channel.dmx),
   };
 }

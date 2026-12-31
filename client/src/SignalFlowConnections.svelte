@@ -169,8 +169,8 @@
     {const shared = $derived(conflicts(matrix, chosenFixture.id, ruleOf))}
     <!-- @req FR-437, FR-438 -->
     <ul class="detail">
-      {#each fixtureDetail(matrix, chosenFixture.id) as d (d.control + d.page)}
-        {const owner = $derived(matrix.rows.find((r) => r.name === d.control && r.page === d.page))}
+      {#each fixtureDetail(matrix, chosenFixture.id) as d (rowKey(d))}
+        {const owner = $derived(matrix.rows.find((r) => rowKey(r) === rowKey(d)))}
         <li class="card">
           <div class="head">
             <span
@@ -182,11 +182,15 @@
           </div>
           {#if d.note}
             <span class="line alone">{d.note}</span>
-          {:else}
+          {:else if d.channels.length > 0}
             <span class="line mono">
               {d.channels.map((c) => `${address(c.universe, c.address)} ${c.function}`).join(", ")}
             </span>
           {/if}
+          <!-- @req FR-1601 -->
+          {#each d.masters ?? [] as line (line)}
+            <span class="line">{line}</span>
+          {/each}
         </li>
       {:else}
         <li class="alone">No control reaches this fixture.</li>
@@ -222,7 +226,7 @@
       </ul>
     {/if}
     <ul class="detail">
-      {#each controlDetail(chosenRow, matrix) as d (d.fixture)}
+      {#each controlDetail(chosenRow, matrix) as d, i (i)}
         <li class="card">
           <div class="head">
             <span class="mark" style:background={markOf(chosenRow)}></span>
@@ -231,11 +235,15 @@
           </div>
           {#if d.note}
             <span class="line alone">{d.note}</span>
-          {:else}
+          {:else if d.channels.length > 0}
             <span class="line mono">
               {d.channels.map((c) => `${address(c.universe, c.address)} ${c.function}`).join(", ")}
             </span>
           {/if}
+          <!-- @req FR-1601 -->
+          {#each d.masters ?? [] as line (line)}
+            <span class="line">{line}</span>
+          {/each}
         </li>
       {:else}
         <li class="alone">This control reaches no fixture.</li>

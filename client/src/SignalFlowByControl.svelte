@@ -81,11 +81,13 @@
   const searching = $derived(search.trim() !== "");
   const shown = $derived(searchCards(cards, search, filter));
   const outputs = $derived(cards.flatMap((c) => c.outputs));
-  const driving = $derived(outputs.filter((o) => o.drives).length);
+  // @req FR-1601: a connected master counts as driving.
+  const masters = $derived(cards.reduce((sum, c) => sum + (c.masters?.length ?? 0), 0));
+  const drivingOutputs = $derived(outputs.filter((o) => o.drives).length);
   const filters: { id: Filter; label: string }[] = $derived([
     { id: "all", label: "All outputs" },
-    { id: "now", label: `Drives now ${driving}` },
-    { id: "could", label: `Could drive ${outputs.length - driving}` },
+    { id: "now", label: `Drives now ${drivingOutputs + masters}` },
+    { id: "could", label: `Could drive ${outputs.length - drivingOutputs}` },
   ]);
 
   const toggled = (list: string[], id: string) =>
@@ -102,7 +104,10 @@
   }
 
   function summary(card: Card): string {
-    const names = card.outputs.filter((o) => o.drives).map((o) => o.name);
+    const names = [
+      ...card.outputs.filter((o) => o.drives).map((o) => o.name),
+      ...(card.masters ?? []),
+    ];
     return names.length > 0 ? `Drives now: ${names.join(", ")}` : "Drives nothing right now";
   }
 
@@ -122,6 +127,9 @@
 
   // Faders and knobs: the position moved here is held (FR-1506).
   const positions = createHold();
+
+  /** Whether the card is that of a control that is only a master. */
+  const pureMaster = (card: Card) => card.outputs.length === 0 && card.masters !== undefined;
 
   const playing = (card: Card) =>
     card.kind === "effect"
@@ -260,7 +268,12 @@
             <div class="state">
               <!-- @req FR-1281, FR-1284 -->
               {#if mute}
-                <MuteButton name={mute.name} muted={mute.muted} onclick={() => send(mute.toggle)} />
+                <MuteButton
+                  name={mute.name}
+                  muted={mute.muted}
+                  master={mute.master ?? false}
+                  onclick={() => send(mute.toggle)}
+                />
               {/if}
               {#if card.kind !== "control"}
                 {const on = $derived(playing(card))}
@@ -286,6 +299,8 @@
                 >
                   {status}
                 </button>
+              {:else if pureMaster(card)}
+                <span class={["switch", { on: !mute?.muted }]}>master</span>
               {:else}
                 {const on = $derived(card.outputs.some((o) => o.sends !== "–"))}
                 <span class={["switch", { on }]}>{on ? "on" : "off"}</span>
@@ -305,9 +320,17 @@
               {/if}
             </div>
             <div class="counts">
-              <span><b>{card.outputs.length}</b> outputs</span>
-              <span class="now"><b>{now}</b> drives now</span>
-              <span class="could"><b>{card.outputs.length - now}</b> could drive</span>
+              {#if !pureMaster(card)}
+                <span><b>{card.outputs.length}</b> outputs</span>
+                <span class="now"><b>{now}</b> drives now</span>
+                <span class="could"><b>{card.outputs.length - now}</b> could drive</span>
+              {/if}
+              {#if card.masters}
+                <span class="now">
+                  <b>{card.masters.length}</b>
+                  {card.masters.length === 1 ? "master connection" : "master connections"}
+                </span>
+              {/if}
             </div>
           </header>
 
@@ -320,9 +343,18 @@
             </ul>
           {/if}
 
+          <!-- @req FR-1601 -->
+          {#if card.masters}
+            <ul class="linkrows" aria-label={`Masters of ${card.name}`}>
+              {#each card.masters as line, i (i)}
+                <li>{line}</li>
+              {/each}
+            </ul>
+          {/if}
+
           {#if !open}
             <div class="summary">{summary(card)}</div>
-          {:else}
+          {:else if !pureMaster(card)}
             <div class="outputs">
               <!-- @req FR-1104 -->
               <div class="cols head">

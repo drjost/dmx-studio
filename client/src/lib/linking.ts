@@ -33,6 +33,7 @@ import { targetsOf } from "./pages";
 import { pageNames } from "./placements";
 import { linkKey } from "./targetpicker";
 import { rowLines } from "./linkpanel";
+import { masterFixtures, masterRows } from "./masters";
 import { drivenByRows, hasOutputRows, isOutputControl, rowTargets, sameTarget } from "./rows";
 
 /** Range, invert, curve and fan of a control, with their defaults (FR-416 to FR-419). */
@@ -543,6 +544,8 @@ export interface MatrixRow {
   instances: InstanceRow[];
   /** Its link rows in words: target, attribute and send amount (FR-1229). */
   lines: string[];
+  /** The channels it is a master of, by fixture, as "× master · Intensity" (FR-1601). */
+  masters?: Map<number, string[]>;
 }
 
 /** An effect instance and what it drives on the fixtures of its group. */
@@ -666,7 +669,12 @@ export function matrixRows(layout: Layout, show: State, page: number | "all"): M
         reaches: reaches(control, show, []),
         instances: instances.filter((i) => own.has(i.name)),
         // @req FR-1229
-        lines: rowLines(show, control),
+        // @req FR-1601: and the channels it is a master of.
+        lines: [
+          ...rowLines(show, control),
+          ...masterRows(show, { control: control.name }).map((r) => r.text),
+        ],
+        masters: masterFixtures(show, control.name),
       });
     });
   });
@@ -758,8 +766,13 @@ export interface FixtureDetail {
   control: string;
   kind: string;
   page: string;
+  /** The place of the control, as in its matrix row: two can show one name. */
+  pageIndex: number;
+  index: number;
   channels: DetailChannel[];
   note?: string;
+  /** The channels the control is a master of here (FR-1601). */
+  masters?: string[];
 }
 
 const NONE = "no matching channel: left alone";
@@ -781,13 +794,23 @@ function driven(row: MatrixRow, fixture: number): DetailChannel[] | undefined {
 const withNote = (channels: DetailChannel[]) =>
   channels.length > 0 ? { channels } : { channels, note: NONE };
 
+/** What a control drives on a fixture and is a master of there; nothing where it does neither. */
+// @req FR-437, FR-439, FR-1601
+function onFixture(row: MatrixRow, fixture: number) {
+  const channels = driven(row, fixture);
+  const masters = row.masters?.get(fixture);
+  if (!channels && !masters) return undefined;
+  return { ...(channels ? withNote(channels) : { channels: [] }), ...(masters ? { masters } : {}) };
+}
+
 /** Every control that reaches the fixture with the channels it drives (FR-437). */
 // @req FR-437
 export function fixtureDetail(matrix: Matrix, fixture: number): FixtureDetail[] {
   return matrix.rows.flatMap((row) => {
-    const channels = driven(row, fixture);
-    if (!channels) return [];
-    return [{ control: row.name, kind: row.kind, page: row.page, ...withNote(channels) }];
+    const found = onFixture(row, fixture);
+    if (!found) return [];
+    const { name: control, kind, page, pageIndex, index } = row;
+    return [{ control, kind, page, pageIndex, index, ...found }];
   });
 }
 
@@ -861,6 +884,8 @@ export interface ControlFixture {
   address: string;
   channels: DetailChannel[];
   note?: string;
+  /** The channels the control is a master of here (FR-1601). */
+  masters?: string[];
 }
 
 /** The longest name a column header of the matrix shows before it is shortened. */
@@ -887,16 +912,16 @@ export function addressRange(f: FixtureState): string {
   return addressText(f.universe, f.address, last);
 }
 
-/** Every fixture a control reaches with the channels it drives there (FR-439). */
-// @req FR-439
-export function controlDetail(row: MatrixRow, _matrix: Matrix): ControlFixture[] {
-  void _matrix;
+/** Every fixture a control reaches or is a master of, with the channels there (FR-439). */
+// @req FR-439, FR-1601
+export function controlDetail(row: MatrixRow, matrix: Matrix): ControlFixture[] {
   const fixtures = new Map(
     [row, ...row.instances].flatMap((x) => x.reaches.map((r) => [r.fixture.id, r.fixture])),
   );
+  for (const f of matrix.fixtures) if (row.masters?.has(f.id)) fixtures.set(f.id, f);
   return [...fixtures.values()].map((f) => ({
     fixture: f.name,
     address: addressRange(f),
-    ...withNote(driven(row, f.id) ?? []),
+    ...(onFixture(row, f.id) ?? withNote([])),
   }));
 }

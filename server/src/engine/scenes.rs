@@ -316,18 +316,9 @@ impl Engine {
             // 100 % speed stands at the middle (Q-634).
             RowDrive::Speed => 50.0,
             RowDrive::Size => 100.0,
-            RowDrive::ChannelValue => match &row.target {
-                Link::GroupChannel { group, channel } => Some(ValueChannel::Group {
-                    group: group.clone(),
-                    channel: channel.clone(),
-                }),
-                &Link::Channel { universe, channel } => {
-                    Some(ValueChannel::Dmx { universe, channel })
-                }
-                _ => None,
-            }
-            .and_then(|key| self.channel_values.get(&key).copied())
-            .unwrap_or(0.0),
+            RowDrive::ChannelValue => ValueChannel::of(&row.target)
+                .and_then(|key| self.channel_values.get(&key).copied())
+                .unwrap_or(0.0),
             RowDrive::GroupMaster => match &row.target {
                 Link::Group { name } => self
                     .groups
@@ -357,6 +348,39 @@ impl Engine {
                 .and_then(|c| c.first())
                 .map_or(0.0, |c| self.derived_level(c))
         })
+    }
+
+    /// The position that devices show for the fader or knob `name`. A hand
+    /// value can set it, but scene snapshots keep their programmed value.
+    // @req FR-1602
+    pub(super) fn shown_position(&self, name: &str) -> f32 {
+        let control = self.all_controls().find(|c| c.name == name);
+        let row = control.and_then(|c| c.rows.first());
+        let shared = row.is_some_and(|r| r.drive == RowDrive::ChannelValue);
+        // The faders of a channel show its value, whichever was moved (FR-722).
+        if let Some(level) = self.control_level(name)
+            && !shared
+        {
+            return level;
+        }
+        let (Some(control), Some(row)) = (control, row) else {
+            return 0.0;
+        };
+        match row.drive {
+            RowDrive::Attribute { attribute } => self
+                .row_fixtures(&row.target)
+                .into_iter()
+                .find_map(|id| {
+                    let key = (id, attribute);
+                    let hand = self.hand.get(&key).map(|h| h.0);
+                    hand.or_else(|| self.values.get(&key).map(|v| v.level.0))
+                })
+                .unwrap_or(0.0),
+            // Behind a send amount or a shape the group master does not tell
+            // where the fader stands: devices show 0 (FR-009).
+            RowDrive::GroupMaster if row.send != 100.0 || control.shape.is_some() => 0.0,
+            _ => self.derived_level(control),
+        }
     }
 
     /// Sends what the fader or knob `name` at `level` sends to its targets,
@@ -432,12 +456,12 @@ impl Engine {
             }
         }
         // @req FR-1594
-        let mut moving_groups = false;
-        for send in &mut self.sends {
+        let moving_groups = self.sends.iter().any(|s| s.fade.is_some());
+        let sends = moving_groups.then_some(&mut self.sends);
+        for send in sends.into_iter().flatten() {
             let Some(GroupFade { glide, processing }) = send.fade else {
                 continue;
             };
-            moving_groups = true;
             let elapsed = now.saturating_duration_since(glide.start);
             let level = fade_point(
                 glide.from,

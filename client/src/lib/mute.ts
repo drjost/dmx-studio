@@ -29,6 +29,16 @@ export function isSource(show: State, control: Control): boolean {
   );
 }
 
+/** Whether the control is connected as a master of an output channel. */
+// @req FR-1602
+export const isMaster = (show: State, control: string): boolean =>
+  (show.masters ?? []).some((m) => m.input.from === "Control" && m.input.control === control);
+
+/** Whether the control only dims: a master that is no source. */
+// @req FR-1602
+export const onlyMaster = (show: State, control: Control): boolean =>
+  isMaster(show, control.name) && !isSource(show, control);
+
 /** The command that mutes or unmutes a control. */
 export const controlMute = (control: string, on: boolean): ClientMessage => ({
   type: "SetControlMute",
@@ -48,14 +58,17 @@ export interface SourceMute {
   /** The name shown, for a control its Live label; `toggle` has the internal name. */
   name: string;
   muted: boolean;
+  /** Set for a control that is only a master: muted, it no longer dims. */
+  master?: true;
   toggle: ClientMessage;
 }
 
 /**
- * The mute of the control `name`; none for a missing name or a non-source
- * without a press mute. A mute that is on can always be switched off.
+ * The mute of the control `name`; none for a missing name, or for one that is
+ * neither a source nor a master and has no press mute. A mute that is on can
+ * always be switched off.
  */
-// @req FR-396, FR-1281, FR-1278, FR-1466, FR-1540
+// @req FR-396, FR-1281, FR-1278, FR-1466, FR-1540, FR-1602
 export function muteOfControl(show: State, name: string): SourceMute | undefined {
   const found = show.layouts
     .flatMap((l) => l.pages)
@@ -63,9 +76,15 @@ export function muteOfControl(show: State, name: string): SourceMute | undefined
     .find((c) => c.name === name);
   if (!found || found.kind === "Label" || isDisplay(found)) return undefined;
   const presses = ["Button", "SceneList", "ColourRow"].includes(found.kind);
-  if (!presses && !isSource(show, found) && !found.muted) return undefined;
+  const master = onlyMaster(show, found);
+  if (!presses && !master && !isSource(show, found) && !found.muted) return undefined;
   const muted = found.muted ?? false;
-  return { name: shownName(found), muted, toggle: controlMute(name, !muted) };
+  return {
+    name: shownName(found),
+    muted,
+    ...(master ? { master } : {}),
+    toggle: controlMute(name, !muted),
+  };
 }
 
 /** The mute of the effect instance `name`. */

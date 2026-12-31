@@ -7707,6 +7707,9 @@ intensity or colour output more than 3 times per second between low and
 high, the system shall show a warning about photosensitive people next to
 the instance or the preview.
 
+The warning looks at the outputs that set a channel. An output used only as a
+master does not count, also when it scales the channel fast (Q-856).
+
 Source:: risk R-06; takes the place of FR-043 for effects (Q-500)
 
 [#FR-839]
@@ -15374,7 +15377,8 @@ Source:: drjost, 2026-12-30 (chat: group faders are sources like Live faders, on
 
 [#FR-1596]
 === FR-1596: Connect an input as a master of an output channel
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-044>>, <<NEED-035>>, <<NEED-018>>
 Priority:: should
@@ -15392,7 +15396,8 @@ Source:: drjost, 2026-12-30 (chat: masters are inputs of the output channel, add
 
 [#FR-1597]
 === FR-1597: Masters multiply in series
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-035>>, <<NEED-001>>
 Priority:: should
@@ -15410,7 +15415,8 @@ Source:: drjost, 2026-12-30 (chat: masters are inputs of the output channel, add
 
 [#FR-1598]
 === FR-1598: Channels that take masters
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-035>>, <<NEED-018>>
 Priority:: should
@@ -15426,7 +15432,8 @@ Source:: drjost, 2026-12-30 (chat: masters are inputs of the output channel, add
 
 [#FR-1599]
 === FR-1599: Connect a master for the whole group
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-018>>, <<NEED-044>>
 Priority:: should
@@ -15442,7 +15449,8 @@ Source:: drjost, 2026-12-30 (chat: masters are inputs of the output channel, add
 
 [#FR-1600]
 === FR-1600: Remove a master
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-044>>, <<NEED-035>>
 Priority:: should
@@ -15455,7 +15463,8 @@ Source:: drjost, 2026-12-30 (chat: masters are inputs of the output channel, add
 
 [#FR-1601]
 === FR-1601: Show master connections in the Link panel
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-082>>, <<NEED-044>>
 Priority:: should
@@ -15470,7 +15479,8 @@ Source:: drjost, 2026-12-30 (chat: masters are inputs of the output channel, add
 
 [#FR-1602]
 === FR-1602: A master input always counts
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-035>>, <<NEED-044>>
 Priority:: should
@@ -15492,7 +15502,8 @@ Source:: drjost, 2026-12-30 (chat: "inputs are treated as always sending. the us
 
 [#FR-1603]
 === FR-1603: Master connections follow their ends
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-035>>, <<NEED-018>>
 Priority:: should
@@ -15501,6 +15512,24 @@ When an input, group or fixture of a master connection is renamed, the system
 shall keep the connection, and when one of them is deleted, remove it.
 
 Source:: drjost, 2026-12-30 (chat: masters are inputs of the output channel, added in Signal flow; prototype group-faders; ADR-0185).
+
+[#FR-1611]
+=== FR-1611: Keep master faders over a restart
+Status:: implemented
+Approved by:: drjost, 2026-12-31
+Process:: extended
+Traces to:: <<NEED-035>>, <<NEED-011>>
+Priority:: should
+
+When the server starts with the project it had before it stopped, the system
+shall set each Live fader and knob that is connected as a master to the
+position it had before.
+
+Without this a master fader that drives nothing else would stand at 0% after a
+crash or power cut and keep its lights dark (FR-1602). It follows FR-204 for
+the grand master. Opening or switching to a show is not a restart (FR-1127).
+
+Source:: drjost, 2026-12-31 (chat: "keep the fader position", answer to the review of the masters).
 
 [#FR-1604]
 === FR-1604: Refuse show files with group masters

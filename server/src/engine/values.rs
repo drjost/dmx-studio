@@ -258,6 +258,14 @@ impl Engine {
     /// Automatic.
     // @req FR-904
     pub(super) fn drop_dead_indicators(&mut self) {
+        // The layouts count as changed only if one goes.
+        let dead = |i: &Indicator| !self.indicator_exists(i);
+        if !self
+            .all_controls()
+            .any(|c| c.indicator.as_ref().is_some_and(dead))
+        {
+            return;
+        }
         let mut layouts = std::mem::take(&mut self.layouts);
         for control in layouts
             .iter_mut()

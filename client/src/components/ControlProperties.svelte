@@ -48,6 +48,7 @@
   import { description, targetColour, typeName } from "../lib/livecard";
   import ButtonLookProperties from "./ButtonLookProperties.svelte";
   import { applyRows, tickedTargets, type TargetList } from "../lib/linkpanel";
+  import { masterRows, removeMasterMessage } from "../lib/masters";
   import { isOutputControl, sameTarget } from "../lib/rows";
   import LinkRows from "./LinkRows.svelte";
   import {
@@ -104,6 +105,8 @@
   const behaviour = $derived(behaviourOf(control));
   /** A fader or knob says on rows what it drives (FR-1220). */
   const level = $derived(control.kind === "Fader" || control.kind === "Knob");
+  // @req FR-1601
+  const masterOf = $derived(level ? masterRows(show, { control: control.name }) : []);
   /** Faders, knobs, XY pads and colour mixers have the two lists of rows (FR-1234). */
   const rowed = $derived(level || isOutputControl(control));
   /** Positions and a colour picker link targets with a fixed meaning (FR-1242). */
@@ -615,6 +618,30 @@
             {/if}
           </div>
         {/if}
+      </div>
+    {/if}
+
+    {#if masterOf.length > 0}
+      <!-- @req FR-1601, FR-1600 -->
+      <div class="box">
+        <div class="boxhead">
+          <span class="caption">Master of</span>
+        </div>
+        {#each masterOf as m (JSON.stringify(m.master))}
+          <div class="row">
+            <div class="what">
+              <strong>{m.text}</strong>
+            </div>
+            <button
+              type="button"
+              class="plain x"
+              aria-label={`Remove ${m.text}`}
+              onclick={() => send(removeMasterMessage(m.master))}
+            >
+              ×
+            </button>
+          </div>
+        {/each}
       </div>
     {/if}
 

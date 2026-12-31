@@ -59,6 +59,8 @@ pub const DEFAULT_SWITCH_FADE: Duration = Duration::from_secs(3);
 #[derive(Clone, Debug, PartialEq)]
 pub struct Project {
     pub name: String,
+    /// Connections from show inputs to fixture channels (FR-1603).
+    pub masters: Vec<crate::engine::Master>,
     /// The project's own copies of the fixture types it uses (Q-103).
     pub fixture_types: Vec<FixtureType>,
     pub fixtures: Vec<Fixture>,
@@ -113,6 +115,7 @@ impl Default for Project {
     fn default() -> Self {
         Project {
             name: String::new(),
+            masters: Vec::new(),
             fixture_types: Vec::new(),
             fixtures: Vec::new(),
             scenes: Vec::new(),
@@ -216,6 +219,7 @@ impl Project {
         }
         Project {
             name: name.to_string(),
+            masters: state.masters.clone(),
             effects: state.effects.clone(),
             // @req FR-1033, FR-1037, FR-1020
             channel_mix: state.channel_mix.clone(),
@@ -422,6 +426,8 @@ mod v1 {
         pub format: String,
         pub version: u32,
         pub name: String,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub masters: Vec<crate::engine::Master>,
         pub fixture_types: Vec<FixtureType>,
         pub fixtures: Vec<Fixture>,
         pub scenes: Vec<Scene>,
@@ -1081,6 +1087,7 @@ fn to_v1(project: &Project) -> v1::File {
         session: (project.session != Session::default()).then(|| project.session.clone()),
         effects: (!project.effects.is_empty()).then(|| project.effects.clone()),
         channel_mix: project.channel_mix.clone(),
+        masters: project.masters.clone(),
         mix_defaults: (project.mix_defaults != MixDefaults::default())
             .then_some(project.mix_defaults),
         channel_orders: project.channel_orders.clone(),
@@ -1326,6 +1333,7 @@ fn from_v1(mut file: v1::File) -> Result<Project, ProjectError> {
         session: file.session.unwrap_or_default(),
         effects: file.effects.unwrap_or_default(),
         channel_mix: file.channel_mix,
+        masters: file.masters,
         mix_defaults: file.mix_defaults.unwrap_or_default(),
         channel_orders: file.channel_orders,
         buttons_save: file.buttons_save,

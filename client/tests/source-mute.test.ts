@@ -70,6 +70,92 @@ function live(control: Control, patch: Partial<State> = {}) {
 const badge = (within: ParentNode = document) => within.querySelector('[aria-label="muted"]');
 
 describe("mute on the Live control", () => {
+  // @req US-894, FR-1602, FR-1278
+  it.each(["Fader", "Knob"] as const)(
+    "keeps a moved %s at its server position through mute and unmute while fixtures show another value",
+    (kind) => {
+      const control: Control = {
+        ...fader,
+        name: "White fan",
+        kind,
+        rows: [
+          {
+            target: { type: "Group", name: "Pars" },
+            drive: { to: "Attribute", attribute: "White" },
+            send: 100,
+          },
+        ],
+      };
+      const changed = rig([control], {
+        control_levels: [{ control: control.name, level: 70 }],
+        fixtures: show().fixtures.map((fixture) =>
+          fixture.id === 2 ? { ...fixture, levels: { White: 20 } } : fixture,
+        ),
+      });
+      const props = liveProps({ control, show: changed, selection: [] as number[], send });
+      mounted = mount(LiveControl, { target: document.body, props });
+      flushSync();
+      const position = () => {
+        expect(text(must(document.querySelector(".val")))).toBe("70%");
+        if (kind === "Fader") {
+          expect(must(document.querySelector<HTMLInputElement>('input[type="range"]')).value).toBe(
+            "70",
+          );
+        } else {
+          expect(
+            must(document.querySelector('[role="slider"]')).getAttribute("aria-valuenow"),
+          ).toBe("70");
+        }
+      };
+      position();
+      props.control = { ...control, muted: true };
+      flushSync();
+      position();
+      props.control = { ...control, muted: false };
+      flushSync();
+      position();
+    },
+  );
+
+  // @req US-894, FR-1602, FR-1278
+  it("lets a fader that was never moved follow the fixture value", () => {
+    const control: Control = {
+      ...fader,
+      name: "White fan",
+      rows: [
+        {
+          target: { type: "Group", name: "Pars" },
+          drive: { to: "Attribute", attribute: "White" },
+          send: 100,
+        },
+      ],
+    };
+    live(control, {
+      fixtures: show().fixtures.map((fixture) =>
+        fixture.id === 2 ? { ...fixture, levels: { White: 20 } } : fixture,
+      ),
+    });
+    expect(must(document.querySelector<HTMLInputElement>('input[type="range"]')).value).toBe("20");
+    expect(text(must(document.querySelector(".val")))).toBe("20%");
+  });
+
+  // @req US-894, FR-1602, FR-1278
+  it("keeps a Channel value fader on the shared channel value", () => {
+    const target = { type: "Channel" as const, universe: 1, channel: 1 };
+    const control: Control = {
+      ...fader,
+      name: "Channel value",
+      behaviour: "ChannelValue",
+      rows: [{ target, drive: { to: "ChannelValue" } }],
+    };
+    live(control, {
+      control_levels: [{ control: control.name, level: 70 }],
+      channel_values: [{ target, level: 35, output: 20 }],
+    });
+    expect(must(document.querySelector<HTMLInputElement>('input[type="range"]')).value).toBe("35");
+    expect(text(must(document.querySelector(".val")))).toBe("35%");
+  });
+
   // @req US-705, FR-1282
   it("offers a small M that mutes the control", () => {
     live(fader);

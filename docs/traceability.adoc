@@ -17,7 +17,7 @@
 |<<NEED-008,NEED-008>> |Follow the running order of the event |<<STK-001,STK-001>> |–
 |<<NEED-009,NEED-009>> |Light in time with the music |<<STK-001,STK-001>> |<<FR-381,FR-381>>, <<FR-444,FR-444>>, <<FR-445,FR-445>>, <<FR-455,FR-455>>, <<FR-818,FR-818>>, <<FR-820,FR-820>>, <<FR-831,FR-831>>, <<FR-1263,FR-1263>>, <<FR-1552,FR-1552>>
 |<<NEED-010,NEED-010>> |Keep strangers away from the lights |<<STK-001,STK-001>> |–
-|<<NEED-011,NEED-011>> |Continue after an interruption |<<STK-001,STK-001>> |<<FR-010,FR-010>>, <<FR-029,FR-029>>, <<FR-030,FR-030>>, <<FR-080,FR-080>>, <<FR-204,FR-204>>, <<FR-540,FR-540>>, <<FR-1285,FR-1285>>, <<NFR-005,NFR-005>>, <<NFR-006,NFR-006>>
+|<<NEED-011,NEED-011>> |Continue after an interruption |<<STK-001,STK-001>> |<<FR-010,FR-010>>, <<FR-029,FR-029>>, <<FR-030,FR-030>>, <<FR-080,FR-080>>, <<FR-204,FR-204>>, <<FR-540,FR-540>>, <<FR-1285,FR-1285>>, <<FR-1611,FR-1611>>, <<NFR-005,NFR-005>>, <<NFR-006,NFR-006>>
 |<<NEED-012,NEED-012>> |Operate without looking at a screen |<<STK-001,STK-001>> |<<FR-031,FR-031>>, <<FR-032,FR-032>>, <<FR-033,FR-033>>, <<FR-213,FR-213>>, <<FR-825,FR-825>>, <<FR-1069,FR-1069>>, <<FR-1124,FR-1124>>, <<FR-1269,FR-1269>>, <<FR-1270,FR-1270>>, <<FR-1272,FR-1272>>, <<FR-1408,FR-1408>>, <<FR-1412,FR-1412>>, <<FR-1421,FR-1421>>, <<NFR-002,NFR-002>>
 |<<NEED-013,NEED-013>> |Prepare a show away from the rig |<<STK-001,STK-001>> |<<FR-034,FR-034>>, <<FR-035,FR-035>>, <<FR-136,FR-136>>, <<FR-911,FR-911>>
 |<<NEED-014,NEED-014>> |Aim and move the moving parts of fixtures |<<STK-001,STK-001>> |<<FR-004,FR-004>>, <<FR-014,FR-014>>, <<FR-036,FR-036>>, <<FR-037,FR-037>>, <<FR-038,FR-038>>, <<FR-112,FR-112>>, <<FR-225,FR-225>>, <<FR-336,FR-336>>, <<FR-403,FR-403>>, <<FR-405,FR-405>>, <<FR-408,FR-408>>, <<FR-409,FR-409>>, <<FR-1239,FR-1239>>, <<FR-1240,FR-1240>>, <<FR-1241,FR-1241>>, <<FR-1242,FR-1242>>, <<FR-1443,FR-1443>>, <<FR-1522,FR-1522>> (+4 obsolete)
@@ -35,7 +35,7 @@
 |<<NEED-031,NEED-031>> |Keep several projects on one server |<<STK-001,STK-001>> |<<FR-152,FR-152>>, <<FR-155,FR-155>>, <<FR-159,FR-159>>, <<FR-160,FR-160>>, <<FR-161,FR-161>>, <<FR-162,FR-162>>, <<FR-163,FR-163>>, <<FR-165,FR-165>>, <<FR-526,FR-526>>, <<FR-536,FR-536>>, <<FR-1102,FR-1102>>, <<FR-1201,FR-1201>>, <<FR-1205,FR-1205>>, <<FR-1206,FR-1206>>, <<FR-1207,FR-1207>>, <<FR-1475,FR-1475>>, <<FR-1604,FR-1604>>, <<NFR-028,NFR-028>>
 |<<NEED-032,NEED-032>> |Choose common fixtures from a built-in library |<<STK-001,STK-001>> |–
 |<<NEED-033,NEED-033>> |Describe or correct a fixture in the user interface |<<STK-001,STK-001>> |<<FR-177,FR-177>>, <<FR-178,FR-178>>, <<FR-179,FR-179>>, <<FR-180,FR-180>>, <<FR-181,FR-181>>, <<FR-182,FR-182>>, <<FR-183,FR-183>>, <<FR-184,FR-184>>, <<FR-227,FR-227>>
-|<<NEED-035,NEED-035>> |Dim the whole rig at once |<<STK-001,STK-001>> |<<FR-200,FR-200>>, <<FR-201,FR-201>>, <<FR-202,FR-202>>, <<FR-203,FR-203>>, <<FR-204,FR-204>>, <<FR-205,FR-205>>, <<FR-380,FR-380>>, <<FR-503,FR-503>>, <<FR-541,FR-541>>, <<FR-553,FR-553>>, <<FR-1066,FR-1066>>, <<FR-1596,FR-1596>>, <<FR-1597,FR-1597>>, <<FR-1598,FR-1598>>, <<FR-1600,FR-1600>>, <<FR-1602,FR-1602>>, <<FR-1603,FR-1603>>, <<FR-1605,FR-1605>>, <<FR-1606,FR-1606>>
+|<<NEED-035,NEED-035>> |Dim the whole rig at once |<<STK-001,STK-001>> |<<FR-200,FR-200>>, <<FR-201,FR-201>>, <<FR-202,FR-202>>, <<FR-203,FR-203>>, <<FR-204,FR-204>>, <<FR-205,FR-205>>, <<FR-380,FR-380>>, <<FR-503,FR-503>>, <<FR-541,FR-541>>, <<FR-553,FR-553>>, <<FR-1066,FR-1066>>, <<FR-1596,FR-1596>>, <<FR-1597,FR-1597>>, <<FR-1598,FR-1598>>, <<FR-1600,FR-1600>>, <<FR-1602,FR-1602>>, <<FR-1603,FR-1603>>, <<FR-1605,FR-1605>>, <<FR-1606,FR-1606>>, <<FR-1611,FR-1611>>
 |<<NEED-036,NEED-036>> |Give a short accent with the light |<<STK-001,STK-001>> |<<FR-206,FR-206>>, <<FR-207,FR-207>>, <<FR-208,FR-208>>, <<FR-209,FR-209>>, <<FR-210,FR-210>>, <<FR-211,FR-211>>, <<FR-212,FR-212>>, <<FR-213,FR-213>>, <<FR-399,FR-399>>, <<FR-421,FR-421>>, <<FR-1052,FR-1052>>, <<FR-1144,FR-1144>>
 |<<NEED-037,NEED-037>> |Find which physical light a fixture is |<<STK-001,STK-001>> |<<FR-214,FR-214>>, <<FR-215,FR-215>>, <<FR-216,FR-216>>, <<FR-217,FR-217>>, <<FR-218,FR-218>>, <<FR-349,FR-349>>, <<FR-377,FR-377>>, <<FR-508,FR-508>>, <<FR-538,FR-538>>, <<FR-727,FR-727>>
 |<<NEED-038,NEED-038>> |Change several fixtures in one step |<<STK-001,STK-001>> |<<FR-219,FR-219>>, <<FR-220,FR-220>>, <<FR-221,FR-221>>, <<FR-222,FR-222>>, <<FR-306,FR-306>>, <<FR-315,FR-315>>, <<FR-316,FR-316>>, <<FR-325,FR-325>>, <<FR-327,FR-327>>, <<FR-328,FR-328>>, <<FR-329,FR-329>>, <<FR-429,FR-429>>, <<FR-431,FR-431>>, <<FR-513,FR-513>>, <<FR-529,FR-529>>, <<FR-530,FR-530>>, <<FR-712,FR-712>> (+2 obsolete)
@@ -1132,6 +1132,7 @@
 `+client/tests/flowbyfixture.test.ts+` +
 `+client/tests/group-delete-users.test.ts+` +
 `+client/tests/linkrows-compact.test.ts+` +
+`+client/tests/masters-review.test.ts+` +
 `+client/tests/pages.test.ts+` +
 `+client/tests/scenes-live.test.ts+` +
 `+client/tests/signalflow-connections.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
@@ -1146,6 +1147,7 @@
 `+client/src/lib/flowfixture.ts+` +
 `+client/src/lib/groups.ts+` +
 `+client/src/lib/linking.ts+` +
+`+client/src/lib/mixing.ts+` +
 `+client/src/lib/mute.ts+` +
 `+client/src/lib/pages.ts+` +
 `+client/src/lib/palettes.ts+` +
@@ -1676,7 +1678,8 @@
 |<<FR-722,FR-722>> |Channel value faders follow the channel value |implemented |<<NEED-015,NEED-015>>, <<NEED-020,NEED-020>> |<<US-413,US-413>> |– |`+client/tests/channelvalue.test.ts+` +
 `+server/tests/it/channel_value.rs+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/channelvalue.ts+` +
-`+server/src/engine/channel_value.rs+`
+`+server/src/engine/channel_value.rs+` +
+`+server/src/engine/masters.rs+`
 |<<FR-723,FR-723>> |Channel value faders in the Signal flow and the connection matrix |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-413,US-413>> |– |`+client/tests/channelvalue.test.ts+` |`+client/src/lib/bycontrol.ts+` +
 `+client/src/lib/channelvalue.ts+` +
 `+client/src/lib/flowfixture.ts+` +
@@ -1768,7 +1771,8 @@
 `+server/src/effects.rs+` +
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-817,FR-817>> |Feed one instance into another |implemented |<<NEED-052,NEED-052>>, <<NEED-070,NEED-070>> |<<US-509,US-509>> |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>> |`+server/tests/it/effects_modify.rs+` |`+server/src/engine/effects.rs+`
+|<<FR-817,FR-817>> |Feed one instance into another |implemented |<<NEED-052,NEED-052>>, <<NEED-070,NEED-070>> |<<US-509,US-509>> |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>> |`+server/tests/it/effects_modify.rs+` |`+server/src/engine/effects.rs+` +
+`+server/src/engine/masters.rs+`
 |<<FR-818,FR-818>> |Start and stop an instance like a clip |implemented |<<NEED-009,NEED-009>>, <<NEED-050,NEED-050>>, <<NEED-070,NEED-070>> |<<US-014,US-014>>, <<US-510,US-510>> |<<ADR-0110,ADR-0110>>, <<ADR-0115,ADR-0115>> |<<TC-114,TC-114>> +
 `+client/tests/effects-editor.test.ts+` +
 `+client/tests/effects-scheduling.test.ts+` +
@@ -2592,7 +2596,8 @@
 `+server/src/engine.rs+` +
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/scenes.rs+`
-|<<FR-1127,FR-1127>> |Opening a show recalls the Default scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-653,US-653>> |– |`+server/tests/it/scene_parts.rs+` |`+server/src/engine.rs+` +
+|<<FR-1127,FR-1127>> |Opening a show recalls the Default scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-653,US-653>> |– |`+server/tests/it/masters_restart.rs+` +
+`+server/tests/it/scene_parts.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-1128,FR-1128>> |SCENE block in the fixed strip of Live |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-651,US-651>> |<<ADR-0127,ADR-0127>> |`+client/tests/scenes-live.test.ts+` |`+client/src/Masters.svelte+` +
 `+client/src/components/SceneBlock.svelte+` +
@@ -2924,7 +2929,8 @@
 `+client/src/SignalFlowConnections.svelte+` +
 `+client/src/lib/shell.ts+`
 |<<FR-1278,FR-1278>> |A muted source contributes nothing |implemented |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |<<ADR-0137,ADR-0137>>, <<ADR-0185,ADR-0185>> |`+client/tests/source-mute.test.ts+` +
-`+server/tests/it/source_mute.rs+` |`+client/src/lib/mute.ts+` +
+`+server/tests/it/source_mute.rs+` |`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/mute.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/mixing.rs+` +
@@ -3422,14 +3428,72 @@
 `+client/src/lib/controls.ts+` +
 `+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+`
-|<<FR-1596,FR-1596>> |Connect an input as a master of an output channel |draft |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>>, <<NEED-044,NEED-044>> |<<US-894,US-894>> |<<ADR-0185,ADR-0185>> |– |–
-|<<FR-1597,FR-1597>> |Masters multiply in series |draft |<<NEED-001,NEED-001>>, <<NEED-035,NEED-035>> |<<US-894,US-894>> |<<ADR-0185,ADR-0185>> |– |–
-|<<FR-1598,FR-1598>> |Channels that take masters |draft |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-894,US-894>> |– |– |–
-|<<FR-1599,FR-1599>> |Connect a master for the whole group |draft |<<NEED-018,NEED-018>>, <<NEED-044,NEED-044>> |<<US-894,US-894>> |– |– |–
-|<<FR-1600,FR-1600>> |Remove a master |draft |<<NEED-035,NEED-035>>, <<NEED-044,NEED-044>> |<<US-894,US-894>> |– |– |–
-|<<FR-1601,FR-1601>> |Show master connections in the Link panel |draft |<<NEED-044,NEED-044>>, <<NEED-082,NEED-082>> |<<US-895,US-895>> |– |– |–
-|<<FR-1602,FR-1602>> |A master input always counts |draft |<<NEED-035,NEED-035>>, <<NEED-044,NEED-044>> |<<US-895,US-895>> |– |– |–
-|<<FR-1603,FR-1603>> |Master connections follow their ends |draft |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-895,US-895>> |– |– |–
+|<<FR-1596,FR-1596>> |Connect an input as a master of an output channel |implemented |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>>, <<NEED-044,NEED-044>> |<<US-894,US-894>> |<<ADR-0185,ADR-0185>> |`+client/tests/masters-review.test.ts+` +
+`+client/tests/masters.test.ts+` +
+`+client/tests/unit/masters-choices.test.ts+` +
+`+client/tests/unit/masters-routes.test.ts+` +
+`+server/tests/it/masters.rs+` |`+client/src/SignalFlowByFixture.svelte+` +
+`+client/src/components/FlowMasters.svelte+` +
+`+client/src/components/MasterChooser.svelte+` +
+`+client/src/lib/flowfixture.ts+` +
+`+client/src/lib/masters.ts+` +
+`+client/src/lib/mixing.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/effects.rs+` +
+`+server/src/engine/link_rows.rs+` +
+`+server/src/engine/masters.rs+`
+|<<FR-1597,FR-1597>> |Masters multiply in series |implemented |<<NEED-001,NEED-001>>, <<NEED-035,NEED-035>> |<<US-894,US-894>> |<<ADR-0185,ADR-0185>> |`+server/tests/it/masters.rs+` +
+`+server/tests/it/masters_timing.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/masters.rs+`
+|<<FR-1598,FR-1598>> |Channels that take masters |implemented |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-894,US-894>> |– |`+client/tests/masters.test.ts+` +
+`+client/tests/unit/masters-choices.test.ts+` +
+`+server/tests/it/masters.rs+` |`+client/src/components/FlowChannelCard.svelte+` +
+`+client/src/lib/masters.ts+` +
+`+server/src/engine/masters.rs+`
+|<<FR-1599,FR-1599>> |Connect a master for the whole group |implemented |<<NEED-018,NEED-018>>, <<NEED-044,NEED-044>> |<<US-894,US-894>> |– |`+client/tests/masters-review.test.ts+` +
+`+client/tests/masters.test.ts+` +
+`+client/tests/unit/masters-choices.test.ts+` +
+`+server/tests/it/masters.rs+` +
+`+server/tests/it/masters_timing.rs+` |`+client/src/components/MasterChooser.svelte+` +
+`+client/src/lib/masters.ts+` +
+`+server/src/engine/masters.rs+`
+|<<FR-1600,FR-1600>> |Remove a master |implemented |<<NEED-035,NEED-035>>, <<NEED-044,NEED-044>> |<<US-894,US-894>> |– |`+client/tests/masters-review.test.ts+` +
+`+client/tests/masters.test.ts+` +
+`+server/tests/it/masters.rs+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/components/FlowMasters.svelte+` +
+`+client/src/lib/masters.ts+` +
+`+server/src/engine/masters.rs+`
+|<<FR-1601,FR-1601>> |Show master connections in the Link panel |implemented |<<NEED-044,NEED-044>>, <<NEED-082,NEED-082>> |<<US-895,US-895>> |– |`+client/tests/masters-review.test.ts+` +
+`+client/tests/masters.test.ts+` +
+`+client/tests/unit/masters-routes.test.ts+` +
+`+server/tests/it/masters.rs+` |`+client/src/SignalFlowByControl.svelte+` +
+`+client/src/SignalFlowConnections.svelte+` +
+`+client/src/components/ControlProperties.svelte+` +
+`+client/src/lib/bycontrol.ts+` +
+`+client/src/lib/linking.ts+` +
+`+client/src/lib/masters.ts+` +
+`+client/src/lib/mixing.ts+` +
+`+server/src/engine/masters.rs+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-1602,FR-1602>> |A master input always counts |implemented |<<NEED-035,NEED-035>>, <<NEED-044,NEED-044>> |<<US-895,US-895>> |– |`+client/tests/masters-review.test.ts+` +
+`+client/tests/masters.test.ts+` +
+`+client/tests/source-mute.test.ts+` +
+`+client/tests/unit/masters-choices.test.ts+` +
+`+server/tests/it/masters.rs+` |`+client/src/components/FlowMasters.svelte+` +
+`+client/src/components/LiveControl.svelte+` +
+`+client/src/components/MasterChooser.svelte+` +
+`+client/src/lib/livecard.ts+` +
+`+client/src/lib/masters.ts+` +
+`+client/src/lib/mute.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/effects.rs+` +
+`+server/src/engine/masters.rs+` +
+`+server/src/engine/mixing.rs+` +
+`+server/src/engine/scenes.rs+`
+|<<FR-1603,FR-1603>> |Master connections follow their ends |implemented |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-895,US-895>> |– |`+client/tests/masters-review.test.ts+` +
+`+server/tests/it/masters.rs+` +
+`+server/tests/it/masters_restart.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/masters.rs+`
 |<<FR-1604,FR-1604>> |Refuse show files with group masters |draft |<<NEED-031,NEED-031>> |<<US-896,US-896>> |<<ADR-0185,ADR-0185>> |– |–
 |<<FR-1605,FR-1605>> |Virtual Intensity for fixtures without Intensity |draft |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |– |–
 |<<FR-1606,FR-1606>> |Virtual Intensity scales the colours |draft |<<NEED-001,NEED-001>>, <<NEED-035,NEED-035>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |– |–
@@ -3437,8 +3501,12 @@
 |<<FR-1608,FR-1608>> |Show virtual Intensity |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |– |–
 |<<FR-1609,FR-1609>> |A soloed group without fixtures has no effect |draft |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |– |– |– |–
 |<<FR-1610,FR-1610>> |Fixtures dropped on New group stay selected |draft |<<NEED-018,NEED-018>> |– |– |– |–
+|<<FR-1611,FR-1611>> |Keep master faders over a restart |implemented |<<NEED-011,NEED-011>>, <<NEED-035,NEED-035>> |<<US-895,US-895>> |– |`+server/tests/it/masters_restart.rs+` |`+server/src/engine/masters.rs+` +
+`+server/src/startup.rs+` +
+`+server/src/store.rs+`
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/it/large_patch.rs+` +
+`+server/tests/it/masters_timing.rs+` +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-002,NFR-002>> |Reaction time |implemented |<<NEED-001,NEED-001>>, <<NEED-012,NEED-012>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>>, <<ADR-0014,ADR-0014>>, <<ADR-0018,ADR-0018>> |<<TC-002,TC-002>> +
 `+server/tests/it/large_patch.rs+` +
@@ -3543,10 +3611,16 @@
 |<<NFR-056,NFR-056>> |Dark screens with high contrast |implemented |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |<<US-110,US-110>> |<<ADR-0063,ADR-0063>>, <<ADR-0090,ADR-0090>> |<<TC-094,TC-094>> +
 `+client/tests/look.test.ts+` |–
 |<<NFR-057,NFR-057>> |Visible size of live controls with a mouse |implemented |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |<<US-110,US-110>> |<<ADR-0042,ADR-0042>>, <<ADR-0063,ADR-0063>>, <<ADR-0090,ADR-0090>> |<<TC-094,TC-094>> +
-`+client/tests/look.test.ts+` |`+client/src/App.svelte+` +
-`+client/src/Masters.svelte+`
+`+client/tests/look.test.ts+` +
+`+client/tests/masters-review.test.ts+` +
+`+client/tests/unit/masters-choices.test.ts+` |`+client/src/App.svelte+` +
+`+client/src/Masters.svelte+` +
+`+client/src/components/FlowChannelCard.svelte+` +
+`+client/src/components/FlowMasters.svelte+` +
+`+client/src/components/MasterChooser.svelte+`
 |<<NFR-058,NFR-058>> |Time limits with a large patch |implemented |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |<<US-142,US-142>> |– |<<TC-100,TC-100>> +
-`+server/tests/it/large_patch.rs+` |–
+`+server/tests/it/large_patch.rs+` +
+`+server/tests/it/masters_timing.rs+` |–
 |<<NFR-070,NFR-070>> |Steady output with running effects |approved |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |– |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>>, <<ADR-0115,ADR-0115>> |`+server/tests/it/effects_timing.rs+` |–
 |<<NFR-071,NFR-071>> |Formulas of a Script step cannot reach outside their inputs |implemented |<<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-508,US-508>> |– |`+server/tests/it/effects_script.rs+` +
 `+server/tests/it/expression.rs+` |`+server/src/expression.rs+`
@@ -4062,4 +4136,5 @@
 |<<Q-853,Q-853>> |What does the group fader drive in a group with mixed fixture capabilities? |answered |<<FR-1584,FR-1584>>, <<FR-1605,FR-1605>> |<<ADR-0185,ADR-0185>>, <<ADR-0186,ADR-0186>> |drjost, 2026-12-30
 |<<Q-854,Q-854>> |Does a scene store group faders as levels of the faders? |answered |<<FR-1594,FR-1594>> |<<FR-1594,FR-1594>> |drjost, 2026-12-30
 |<<Q-855,Q-855>> |Does Release all also release the group faders? |answered |<<FR-1595,FR-1595>> |<<FR-1595,FR-1595>> |drjost, 2026-12-30
+|<<Q-856,Q-856>> |Does the flash warning cover effect outputs used as masters? |answered |<<FR-838,FR-838>>, <<FR-1596,FR-1596>> |<<FR-838,FR-838>> |drjost, 2026-12-31
 |===

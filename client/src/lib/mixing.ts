@@ -1,6 +1,7 @@
 // Mute, solo, group masters, group channels, values set by hand and the
 // Signal flow report (US-113 to US-122; ADR-0060). The engine mixes; this
 // module only builds messages and words.
+import { inputControlNames } from "./controlname";
 import { percentText } from "./format";
 import type { EffectInstance } from "../protocol/EffectInstance";
 import type { EffectTarget } from "../protocol/EffectTarget";
@@ -11,6 +12,7 @@ import type { FlowChannel } from "../protocol/FlowChannel";
 import type { FlowMaster } from "../protocol/FlowMaster";
 import type { FlowQuery } from "../protocol/FlowQuery";
 import type { FlowSource } from "../protocol/FlowSource";
+import type { MasterInput } from "../protocol/MasterInput";
 import type { GroupChannelState } from "../protocol/GroupChannelState";
 import type { MixRule } from "../protocol/MixRule";
 import type { MuteTarget } from "../protocol/MuteTarget";
@@ -207,10 +209,32 @@ export function sourceLabel(source: FlowSource): string {
   return `${name}${via} · ${percentText(source.level)}`;
 }
 
+/** The name of an input that is connected as a master; for a list pass one `inputControlNames`. */
+// @req FR-1596, FR-1601, FR-396
+export function masterInputName(
+  show: State | undefined,
+  input: MasterInput,
+  named = show ? inputControlNames(show) : (name: string) => name,
+): string {
+  switch (input.from) {
+    case "Control":
+      return named(input.control);
+    case "GroupChannel":
+      return `${input.group} › ${show ? groupChannelLabel(show, input.group, input.channel) || input.channel : input.channel}`;
+    case "Output":
+      return `${input.instance} · ${input.output}`;
+  }
+}
+
 /** The words for a master that changes a channel. */
-// @req FR-376
-export function masterLabel(master: FlowMaster): string {
+// @req FR-376, FR-1601
+export function masterLabel(master: FlowMaster, show?: State): string {
   switch (master.kind) {
+    case "Input": {
+      const off = { Muted: "muted", Released: "released", NotRunning: "not running" };
+      const why = master.off ? `, ${off[master.off]}` : "";
+      return `${masterInputName(show, master.input)} ${percentText(master.percent)}${why}`;
+    }
     case "Muted":
       return "muted";
     case "NotSoloed":
@@ -351,8 +375,9 @@ export function instanceChannels(
   show: State,
   instance: EffectInstance,
   fixture: FixtureState,
+  lanes: string[] = instanceLanes(show, instance),
 ): Attribute[] {
-  const found = instanceLanes(show, instance).flatMap((lane) => [
+  const found = lanes.flatMap((lane) => [
     ...laneAttributes(show, instance, lane, fixture).map((a) => reached(show, a, fixture)),
     ...(instance.targets ?? []).map((t) =>
       t.type === "GroupChannel" && drivesGroupChannel(instance, lane, t)

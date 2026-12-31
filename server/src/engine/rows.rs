@@ -411,7 +411,11 @@ impl Engine {
     /// The fixture channels that the link rows of a control drive, whether
     /// it was moved or not.
     // @req FR-1228
-    fn link_rows(&self, control: &Control, add: &mut dyn FnMut((FixtureId, Attribute), RowKey)) {
+    pub(super) fn link_rows(
+        &self,
+        control: &Control,
+        add: &mut dyn FnMut((FixtureId, Attribute), RowKey),
+    ) {
         for row in &control.rows {
             match (&row.drive, &row.target) {
                 (

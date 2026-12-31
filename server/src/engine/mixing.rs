@@ -355,11 +355,24 @@ pub struct FlowProcessing {
 #[serde(tag = "kind")]
 #[ts(export)]
 pub enum FlowMaster {
+    /// An input connected to this fixture channel (FR-1601, FR-1602).
+    Input {
+        input: super::MasterInput,
+        name: String,
+        percent: f32,
+        target: super::MasterTarget,
+        off: Option<super::masters::MasterOff>,
+    },
     Muted,
     NotSoloed,
     Solo,
-    GroupMaster { group: String, percent: f32 },
-    GrandMaster { percent: f32 },
+    GroupMaster {
+        group: String,
+        percent: f32,
+    },
+    GrandMaster {
+        percent: f32,
+    },
     Blackout,
     Flash,
     Locate,
@@ -880,7 +893,7 @@ fn attribute_name(attribute: Attribute) -> String {
 
 impl Engine {
     /// The fixtures by id.
-    fn fixture_index(&self) -> HashMap<FixtureId, &Fixture> {
+    pub(super) fn fixture_index(&self) -> HashMap<FixtureId, &Fixture> {
         self.fixtures.iter().map(|f| (f.id, f)).collect()
     }
 
@@ -1223,6 +1236,14 @@ impl Engine {
         self.rename_channel_in_layouts(group, from, &to);
         self.stored_channel(group, &state).name = to.clone();
         self.rename_effect_channel(group, from, &to);
+        self.rename_masters(|master| {
+            if let super::MasterInput::GroupChannel { group: g, channel } = &mut master.input
+                && g == group
+                && channel == from
+            {
+                channel.clone_from(&to);
+            }
+        });
         Ok(())
     }
 
@@ -1238,8 +1259,7 @@ impl Engine {
         }
         let index = self.group_index(group)?;
         self.groups[index].channels.retain(|c| c.name != channel);
-        self.sends
-            .retain(|s| !(s.group == group && s.channel == channel));
+        self.retain_sends(|s| !(s.group == group && s.channel == channel));
         self.forget_value_group(group, Some(channel));
         self.forget_fader_parts(|g, c| g == group && c == channel);
         // @req FR-998
@@ -1383,6 +1403,15 @@ impl Engine {
             .collect()
     }
 
+    /// Ends the sends to group channels that `keep` does not keep.
+    pub(super) fn retain_sends(&mut self, keep: impl FnMut(&GroupSend) -> bool) {
+        let before = self.sends.len();
+        self.sends.retain(keep);
+        if self.sends.len() != before {
+            self.sent_keys += 1;
+        }
+    }
+
     pub(super) fn send(
         &mut self,
         source: &str,
@@ -1410,6 +1439,10 @@ impl Engine {
         let position = self.sends.iter().position(|s| {
             s.fader == fader && s.source == source && s.group == group && s.channel == channel
         });
+        // A group fader is a source of its channel whether it sends or not.
+        if position.is_none() && !fader {
+            self.sent_keys += 1;
+        }
         // @req FR-1034, FR-1584
         if position.is_none() {
             let kind = if fader {
@@ -1559,6 +1592,9 @@ impl Engine {
                 }
             }
         }
+        if !joined.is_empty() {
+            self.sent_keys += 1;
+        }
         for key in joined {
             self.join_row(key, RowKind::Control, source, None);
         }
@@ -1621,7 +1657,7 @@ impl Engine {
 
     /// Forgets the sends and the mute and solo of a deleted group.
     pub(super) fn forget_group_uses(&mut self, name: &str) {
-        self.sends.retain(|s| s.group != name);
+        self.retain_sends(|s| s.group != name);
         self.forget_fader_parts(|group, _| group == name);
         let other = |t: &MuteTarget| !matches!(t, MuteTarget::Group { name: n } if n == name);
         self.mute_solo.muted.retain(other);
@@ -1984,11 +2020,15 @@ impl Engine {
     // @req FR-374, FR-375, FR-376, FR-377, FR-1023, FR-1140, NFR-044
     pub fn flow(&self, query: &FlowQuery, now: Instant) -> FlowReport {
         let frame = self.frame_at(now);
+        if self.frozen.is_some() {
+            // A held frame mixes nothing; the masters show their values now.
+            self.mixed_frame(now);
+        }
         let mut tables = self.prepare(Mode::Frame, now);
         let connected: Connected = self.connected_rows();
         let rows = |key: (FixtureId, Attribute)| connected.get(&key).map_or(&[][..], Vec::as_slice);
         let mut fixtures = Vec::new();
-        for fixture in &self.fixtures {
+        for (at, fixture) in self.fixtures.iter().enumerate() {
             let wanted = match query {
                 FlowQuery::Fixtures { fixtures } => fixtures.contains(&fixture.id),
                 FlowQuery::Source { .. } => true,
@@ -2013,7 +2053,7 @@ impl Engine {
                 })
                 .map(|mix| {
                     let connected = rows((fixture.id, mix.attribute));
-                    self.report_channel(fixture, mix, &data, connected)
+                    self.report_channel((at, fixture), mix, &data, connected)
                 })
                 .collect();
             if !channels.is_empty() {
@@ -2183,7 +2223,7 @@ impl Engine {
     // @req FR-1023
     fn report_channel(
         &self,
-        fixture: &Fixture,
+        (at, fixture): (usize, &Fixture),
         mix: ChannelMix<'_>,
         data: &[u8],
         connected: &[RowKey],
@@ -2341,7 +2381,7 @@ impl Engine {
             channel_type: ChannelType::of(mix.attribute),
             sources,
             processing,
-            masters: self.masters_of(fixture, mix.attribute),
+            masters: self.masters_of(at, fixture, mix.attribute),
             level: mix.level.map(|l| l.0),
             universe: fixture.universe,
             addresses,
@@ -2349,9 +2389,11 @@ impl Engine {
         }
     }
 
-    /// The masters that change `attribute` of `fixture` (FR-376).
-    fn masters_of(&self, fixture: &Fixture, attribute: Attribute) -> Vec<FlowMaster> {
-        let mut masters = Vec::new();
+    /// The masters that change `attribute` of `fixture`, which stands at the
+    /// place `at` of the patch (FR-376).
+    fn masters_of(&self, at: usize, fixture: &Fixture, attribute: Attribute) -> Vec<FlowMaster> {
+        // @req FR-1601, FR-1602
+        let mut masters = self.connected_masters(at, attribute);
         if lights(fixture, attribute) {
             let (muted, not_soloed, soloed) = self.darkness(fixture.id);
             if muted {

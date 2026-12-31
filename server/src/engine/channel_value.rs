@@ -2,6 +2,7 @@
 //! per group channel or DMX channel, which competes in the mix like any
 //! source, named [`CHANNEL_VALUE`] (FR-721, FR-722).
 
+use std::collections::BTreeMap;
 use std::time::Instant;
 
 use serde::Serialize;
@@ -18,6 +19,20 @@ pub(super) const CHANNEL_VALUE: &str = "Channel value";
 pub(super) enum ValueChannel {
     Group { group: String, channel: String },
     Dmx { universe: u16, channel: u16 },
+}
+
+impl ValueChannel {
+    /// The channel that `target` names, if it is one.
+    pub(super) fn of(target: &Link) -> Option<Self> {
+        match target {
+            Link::GroupChannel { group, channel } => Some(ValueChannel::Group {
+                group: group.clone(),
+                channel: channel.clone(),
+            }),
+            &Link::Channel { universe, channel } => Some(ValueChannel::Dmx { universe, channel }),
+            _ => None,
+        }
+    }
 }
 
 /// The value of one channel as devices show it.
@@ -177,13 +192,14 @@ impl Engine {
     }
 
     fn rekey(&mut self, change: impl Fn(&mut ValueChannel)) {
-        self.channel_values = std::mem::take(&mut self.channel_values)
+        self.channel_values = std::mem::take(&mut *self.channel_values)
             .into_iter()
             .map(|(mut key, level)| {
                 change(&mut key);
                 (key, level)
             })
-            .collect();
+            .collect::<BTreeMap<_, _>>()
+            .into();
     }
 
     /// Forgets the values of a deleted group, or of one of its channels.

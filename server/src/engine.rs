@@ -3,6 +3,7 @@
 //! One thread owns the engine (ADR-0012). Other blocks send commands through
 //! an [`EngineHandle`] and watch the published [`State`].
 
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::net::Ipv4Addr;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -37,6 +38,7 @@ mod channel_value;
 mod effect_targets;
 mod effects;
 mod link_rows;
+mod masters;
 mod source_mute;
 pub use effects::{EffectCellError, EffectRate, QueuedEffect};
 mod mixing;
@@ -57,6 +59,8 @@ pub use channel_value::ChannelValue;
 use channel_value::ValueChannel;
 use mixing::{ChannelMix, GroupSend, Mode as MixMode, RoutingCache};
 mod rows;
+use masters::MasterState;
+pub use masters::{Master, MasterInput, MasterTarget};
 pub use mixing::RowState;
 pub use mixing::{
     ChannelRoute, ChannelSource, ChannelsReport, FixtureFlow, FlowChannel, FlowMaster,
@@ -1010,22 +1014,22 @@ pub struct Engine {
     fixtures: Shared<Vec<Fixture>>,
     /// The scenes and the changes no control names: one source per
     /// channel in which the latest change wins (FR-1040, Q-246).
-    values: KeyMap<(FixtureId, Attribute), Value>,
+    values: Shared<KeyMap<(FixtureId, Attribute), Value>>,
     /// The scene that set each value of `values`; none for other changes.
     origins: KeyMap<(FixtureId, Attribute), String>,
     /// Values set by hand on fixture channels, with their order (FR-535).
-    hand: KeyMap<(FixtureId, Attribute), (f32, u64)>,
+    hand: Shared<KeyMap<(FixtureId, Attribute), (f32, u64)>>,
     /// Values that named controls send to fixture channels.
     controls: BTreeMap<String, HashMap<(FixtureId, Attribute), Value>>,
     /// Values sent to group channels by controls or by hand (FR-360).
-    sends: Vec<GroupSend>,
+    sends: Shared<Vec<GroupSend>>,
     /// The last position of each fader and knob, by control name (FR-1228, FR-009).
-    control_levels: BTreeMap<String, f32>,
+    control_levels: Shared<BTreeMap<String, f32>>,
     /// The last values of the outputs of XY pads and colour controls with
     /// link rows, by control name (FR-1520).
     control_outputs: BTreeMap<String, BTreeMap<RowOutput, f32>>,
     /// The values of the faders with the behaviour Channel value (FR-721).
-    channel_values: BTreeMap<ValueChannel, f32>,
+    channel_values: Shared<BTreeMap<ValueChannel, f32>>,
     /// The groups and fixtures that are muted or soloed (FR-366, FR-367).
     mute_solo: MuteSolo,
     /// Raw channels set by hand in the channel view (FR-339).
@@ -1033,6 +1037,9 @@ pub struct Engine {
     /// Raw channels that named controls drive (FR-420, FR-421), by universe,
     /// channel and control; a value set by hand wins over them (FR-371).
     channel_controls: BTreeMap<(u16, u16, String), Override>,
+    /// Goes up when a control starts or ends to send to a channel or a group
+    /// channel, but not with the values it sends (FR-1596).
+    sent_keys: u64,
     fades: KeyMap<(FixtureId, Attribute), Fade>,
     scenes: Shared<Vec<Scene>>,
     /// Recalled levels on their way, the current scene's baseline (ADR-0127).
@@ -1110,6 +1117,10 @@ pub struct Engine {
     channel_orders: BTreeMap<String, Vec<Attribute>>,
     /// The group channels of every group, built on change (ADR-0129).
     routing_cache: RoutingCache,
+    /// The inputs connected to fixture channels after the mix (FR-1596).
+    masters: Shared<Vec<Master>>,
+    /// What the connections come to for the frame (FR-1597, FR-1599).
+    master_state: RefCell<MasterState>,
 }
 
 /// The lowest and highest show tempo in beats per minute (FR-381).
@@ -1818,6 +1829,9 @@ impl Engine {
                 Override { value, order },
             )
             .is_none();
+        if first {
+            self.sent_keys += 1;
+        }
         // @req FR-1034
         if first && let Some(key) = self.fixture_channel(universe, channel) {
             self.join_row(key, RowKind::Control, source, None);
@@ -1834,8 +1848,10 @@ impl Engine {
         channel: u16,
     ) -> Result<(), EngineError> {
         check_channel(universe, channel)?;
-        self.channel_controls
-            .remove(&(universe, channel, source.to_string()));
+        let key = (universe, channel, source.to_string());
+        if self.channel_controls.remove(&key).is_some() {
+            self.sent_keys += 1;
+        }
         Ok(())
     }
 
@@ -2129,6 +2145,18 @@ impl Engine {
         self.rename_rows(|row| {
             if row.group.as_deref() == Some(from) {
                 row.group = Some(to.clone());
+            }
+        });
+        self.rename_masters(|master| {
+            if let MasterTarget::Group { group } = &mut master.target
+                && group == from
+            {
+                group.clone_from(&to);
+            }
+            if let MasterInput::GroupChannel { group, .. } = &mut master.input
+                && group == from
+            {
+                group.clone_from(&to);
             }
         });
         self.groups[index].name = to;
@@ -2791,10 +2819,23 @@ impl Engine {
         layouts::convert(&mut layout);
         layouts::check(&layout)?;
         self.keep_control_mutes(&mut layout);
-        let old = self.rows_by_control();
         self.add_new_parts(&mut layout);
         // @req FR-1522
         self.add_effect_feeds(&mut layout);
+        // @req FR-1596, FR-1603: refused before anything changes.
+        let renamed = self.renamed_master_control(&layout);
+        for control in layout.pages.iter().flat_map(|p| &p.controls) {
+            let name = match &renamed {
+                Some((from, to)) if *to == control.name => from,
+                _ => &control.name,
+            };
+            self.check_control_rows(name, control)?;
+        }
+        if let Some((from, to)) = renamed {
+            self.rename_master_control(&from, &to);
+        }
+        // After the rename, so that only a change of the rows is left.
+        let old = self.rows_by_control();
         match self.layouts.iter_mut().find(|l| l.name == layout.name) {
             Some(existing) => *existing = layout,
             None => self.layouts.push(layout),
@@ -3159,6 +3200,7 @@ impl Engine {
         self.hand.clear();
         self.overrides.clear();
         self.channel_controls.clear();
+        self.sent_keys += 1;
         // @req FR-540
         self.mute_solo = MuteSolo::default();
         self.fades.clear();
@@ -3234,6 +3276,7 @@ impl Engine {
             project.mix_defaults,
             &project.channel_orders,
         );
+        self.load_masters(&project.masters);
         // @req FR-078, FR-082
         self.master_timeout = project.master_timeout_s.map(|s| {
             Duration::from_secs(u64::from(s)).clamp(MASTER_TIMEOUT_MIN, MASTER_TIMEOUT_MAX)
@@ -3420,9 +3463,12 @@ impl Engine {
 
     /// The masters, the transition and locate on the values `frame` of the mix.
     fn mastered_frame(&self, mut frame: Frame, now: Instant) -> Frame {
-        // Mute, solo, group masters and the grand master act after the
-        // flashes (FR-537).
-        self.dim(&mut frame, |fixture| self.master_factor(fixture));
+        // @req FR-1597, FR-1602
+        if self.masters.is_empty() {
+            self.dim(&mut frame, |fixture| self.master_factor(fixture));
+        } else {
+            self.apply_connected_masters(&mut frame);
+        }
         if let Some(transition) = &self.transition {
             self.blend(&mut frame, transition, now);
         }
@@ -3434,6 +3480,7 @@ impl Engine {
     /// The values at `now` before the masters: the mix, the animations, the
     /// channels set by hand and the flashes (FR-330, ADR-0072).
     fn mixed_frame(&self, now: Instant) -> Frame {
+        self.begin_masters();
         let mut frame = Frame::default();
         let mut tables = self.prepare(MixMode::Frame, now);
         for fixture in &self.fixtures {
@@ -4529,6 +4576,13 @@ pub enum Command {
         control: String,
         on: bool,
     },
+    /// Connects or disconnects an input after the mix (FR-1596, FR-1600).
+    AddMaster {
+        master: Master,
+    },
+    RemoveMaster {
+        master: Master,
+    },
     /// Mutes or unmutes an effect instance as a source of the mix (FR-1283).
     SetEffectMute {
         instance: String,
@@ -4776,6 +4830,11 @@ pub struct State {
     pub located: Vec<FixtureId>,
     /// The layouts of control pages (FR-039).
     pub layouts: Vec<Layout>,
+    /// The saved input connections that act as masters.
+    // @req FR-1596, FR-1603
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<Master>>")]
+    pub masters: Vec<Master>,
     /// The grand master in percent.
     pub grand_master: f32,
     /// The fixtures on the stage plan (FR-034); omitted while there are none.
@@ -5198,6 +5257,7 @@ impl Worker {
                         if result.is_ok() || batch {
                             // @req FR-904
                             self.engine.drop_dead_indicators();
+                            self.engine.settle_masters();
                             changed = true;
                             // At once, so that a hang right after a change
                             // still finds the new setup in the watchdog.
@@ -5502,6 +5562,8 @@ impl Worker {
                 Ok(())
             }
             Command::SetControlMute { control, on } => self.engine.set_control_mute(&control, on),
+            Command::AddMaster { master } => self.engine.add_master(master),
+            Command::RemoveMaster { master } => self.engine.remove_master(&master),
             Command::SetEffectMute { instance, on } => self.engine.set_effect_mute(&instance, on),
             Command::SetSolo { target, on } => {
                 self.engine.set_solo(target, on);
@@ -5875,6 +5937,7 @@ impl Worker {
                         continue;
                     }
                     let result = self.apply(command);
+                    self.engine.settle_masters();
                     if first.is_ok() {
                         first = result;
                     }
@@ -6007,6 +6070,7 @@ impl Worker {
             sparse_send: self.settings.sparse_send,
             blackout: self.engine.blackout(),
             layouts: self.engine.layouts().to_vec(),
+            masters: self.engine.masters().to_vec(),
             placements: self.engine.placements().to_vec(),
             midi_links: self.engine.midi_links().to_vec(),
             frozen: self.engine.frozen(),

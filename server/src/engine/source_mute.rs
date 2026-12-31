@@ -82,7 +82,7 @@ fn value_channels(control: &Control) -> Vec<ValueChannel> {
 }
 
 impl Engine {
-    fn all_controls(&self) -> impl Iterator<Item = &Control> {
+    pub(super) fn all_controls(&self) -> impl Iterator<Item = &Control> {
         self.layouts
             .iter()
             .flat_map(|l| &l.pages)
@@ -127,7 +127,13 @@ impl Engine {
     fn control_can_mute(&self, control: &Control) -> bool {
         !control.kind.is_display()
             && control.kind != ControlKind::Label
-            && (control.can_mute() || control.muted || self.control_is_source(control))
+            && (control.can_mute()
+                || control.muted
+                || self.control_is_source(control)
+                || self.masters.iter().any(|m| {
+                    matches!(&m.input,
+                    super::MasterInput::Control { control: name } if name == &control.name)
+                }))
     }
 
     /// What is muted now.
