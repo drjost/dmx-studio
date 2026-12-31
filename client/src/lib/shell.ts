@@ -50,6 +50,8 @@ export const OUTPUT_TARGET = { view: "Settings", section: "Output" } as const;
 const WIDE = 1024;
 /** Width from which side panels stand beside the workspace. */
 const SIDE = 1280;
+/** Width from which the full output state fits beside the top-bar masters. */
+const FULL_OUTPUT_STATE = 1360;
 
 /** The layout for a screen `width` CSS pixels wide, whatever the input device. */
 // @req FR-500, FR-501
@@ -108,13 +110,13 @@ export function outputState(state: State): string {
 }
 
 /**
- * The output state of a top bar `width` CSS pixels wide: below 1280 px only
+ * The output state of a top bar `width` CSS pixels wide: below 1360 px only
  * "On" with the number of universes, or "Off", so that nothing overlaps.
  */
 // @req FR-553
 export function outputStateShort(state: State, width: number): string {
   const full = outputState(state);
-  if (width >= SIDE) return full;
+  if (width >= FULL_OUTPUT_STATE) return full;
   return state.output_enabled
     ? `On · ${state.universes.filter((u) => u.route !== null).length}`
     : "Off";
