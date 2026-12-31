@@ -403,7 +403,7 @@ async fn a_fader_sweep_costs_little_and_reaches_the_other_devices_quickly() {
         // One batch per frame period, as the client of FR-1505 sends it.
         mover
             .send(json!({"type": "Batch", "messages": [
-                {"type": "SetControlLevel", "control": "Front PARs", "level": level},
+                {"type": "SetControlLevel", "control": "Back bars", "level": level},
                 {"type": "SetControlLevel", "control": "Front PARs", "level": level},
             ]}))
             .await;

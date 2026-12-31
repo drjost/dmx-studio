@@ -5,7 +5,7 @@ use std::time::Instant;
 
 use crate::common;
 
-use common::effects::{drives, group as effect_group, steady};
+use common::effects::{drives, group as effect_group, sawtooth, steady};
 use common::fixture_type;
 use dmx_studio::effects::{EffectConnection, EffectInstance};
 use dmx_studio::engine::{
@@ -312,6 +312,57 @@ fn speed_and_size_rows_alone_do_not_make_a_fader_a_muteable_source() {
             "{name} is no source"
         );
     }
+}
+
+// @req US-890, FR-1590, FR-1591
+#[test]
+fn muting_a_red_source_leaves_its_speed_row_active() {
+    let sample = |level| {
+        let (mut engine, _) = rig();
+        engine.set_effect_definition(sawtooth("Ramp", 1.0)).unwrap();
+        engine
+            .set_effect_instance(EffectInstance {
+                name: "Beat".into(),
+                definition: "Ramp".into(),
+                targets: vec![effect_group("Front")],
+                channels: drives(&[("Level", Attribute::Intensity)]),
+                ..EffectInstance::default()
+            })
+            .unwrap();
+        let rows = vec![
+            LinkRow::new(
+                Link::Effect {
+                    name: "Beat".into(),
+                },
+                RowDrive::Speed,
+            ),
+            LinkRow::new(
+                Link::Group {
+                    name: "Front".into(),
+                },
+                RowDrive::Attribute {
+                    attribute: Attribute::Red,
+                },
+            ),
+        ];
+        desk(&mut engine, vec![fader("Red and speed", 1, rows)]);
+        let start = Instant::now();
+        engine.start_effect("Beat", start).unwrap();
+        engine.set_control_level("Red and speed", level);
+        assert!(engine.frame().universe(1)[1] > 0);
+        engine.set_control_mute("Red and speed", true).unwrap();
+        assert_eq!(engine.frame().universe(1)[1], 0, "Red leaves the mix");
+        assert_eq!(engine.running_effects(), ["Beat"]);
+        engine
+            .frame_at(start + std::time::Duration::from_millis(250))
+            .universe(1)[0]
+    };
+    let fast = sample(80.0);
+    let slow = sample(25.0);
+    assert!(
+        slow < fast,
+        "Speed still changes the effect: {slow} < {fast}"
+    );
 }
 
 // @req US-889, FR-1590, FR-1541

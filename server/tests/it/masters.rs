@@ -1986,6 +1986,26 @@ fn changing_a_row_so_that_a_master_becomes_a_source_is_refused() {
 
 // @req US-894, FR-1596
 #[test]
+fn duplicating_a_row_so_that_a_master_becomes_a_source_is_refused() {
+    let (mut engine, _) = rig();
+    let mut front_dim = fader("Front dim", 1);
+    front_dim.rows = vec![row(
+        group_link("Front PARs"),
+        RowDrive::Attribute { attribute: RED },
+    )];
+    engine.set_layout(layout(vec![front_dim])).unwrap();
+    let desk = start(engine);
+    desk.add(control("Front dim"), front(), INTENSITY);
+
+    assert_conflict_refused(
+        &desk,
+        json!({"type": "DuplicateRow", "layout": "Desk", "control": "Front dim",
+            "index": 0}),
+    );
+}
+
+// @req US-894, FR-1596
+#[test]
 fn an_effect_target_that_makes_a_master_a_source_is_refused() {
     let (desk, ids) = with_beat();
     desk.ok(json!({"type": "StartEffect", "name": "Beat"}));
