@@ -5601,6 +5601,12 @@ impl Worker {
                 let fade = if self.enabled { fade } else { Duration::ZERO };
                 // @req FR-1127
                 self.engine.open_project(&project, Instant::now(), fade)?;
+                // Freeze would hold that unseen light; a refused project has
+                // left above and changes nothing.
+                // @req FR-1632, FR-028
+                if !self.enabled {
+                    self.engine.set_freeze(false, Instant::now());
+                }
                 // A frame of the project before must not go to the new targets.
                 // @req FR-1632
                 self.sender.drop_frame();
