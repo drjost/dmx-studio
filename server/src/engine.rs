@@ -1868,12 +1868,15 @@ impl Engine {
     }
 
     /// Returns a channel to the value that the fixtures give it, without the
-    /// live sends to that fixture channel.
-    // @req FR-067, FR-1612
+    /// value set by hand on and the live sends to that fixture channel.
+    // @req FR-067, FR-341, FR-1612
     pub fn release_channel(&mut self, universe: u16, channel: u16) -> Result<(), EngineError> {
         check_channel(universe, channel)?;
         self.overrides.remove(&(universe, channel));
         if let Some(released) = self.fixture_channel(universe, channel) {
+            // The Release button of Channels sends only this command, also for
+            // a value set in the property panel (FR-535).
+            self.hand.remove(&released);
             self.end_live_sends(|key| key == released);
         }
         Ok(())

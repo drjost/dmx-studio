@@ -4,7 +4,7 @@
 
 use std::borrow::Cow;
 use std::cmp::Ordering;
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -1562,52 +1562,27 @@ impl Engine {
         self.end_live_sends(|(f, _)| fixtures.contains(&f));
     }
 
-    /// The entries of `controls`, by control and channel, that no link row of
-    /// their control reaches now: what faders and knobs sent live to the
-    /// selected fixtures.
-    // @req FR-1612
-    fn live_sends(&self) -> Vec<(&str, (FixtureId, Attribute))> {
-        if self.controls.is_empty() {
-            return Vec::new();
-        }
-        let mut linked: HashMap<&str, HashSet<(FixtureId, Attribute)>> = HashMap::new();
-        for control in self.all_controls() {
-            if self.controls.contains_key(&control.name) {
-                let keys = linked.entry(&control.name).or_default();
-                self.link_rows(control, &mut |key, _| {
-                    keys.insert(key);
-                });
-            }
-        }
-        let mut found = Vec::new();
-        for (name, values) in &self.controls {
-            let linked = linked.get(name.as_str());
-            found.extend(
-                values
-                    .keys()
-                    .filter(|key| !linked.is_some_and(|l| l.contains(key)))
-                    .map(|&key| (name.as_str(), key)),
-            );
-        }
-        found
-    }
-
-    /// Ends the live sends to the fixture channels that `released` names.
+    /// Ends the live sends to the fixture channels that `released` names: the
+    /// entries of `controls` that no row of their control writes.
     // @req FR-1612
     pub(super) fn end_live_sends(&mut self, released: impl Fn((FixtureId, Attribute)) -> bool) {
-        let gone: Vec<(String, (FixtureId, Attribute))> = self
-            .live_sends()
-            .into_iter()
-            .filter(|&(_, key)| released(key))
-            .map(|(name, key)| (name.to_string(), key))
+        // Only the rows of controls that send to a released channel are
+        // resolved: "Release all" sends one command per channel.
+        let names: Vec<String> = self
+            .controls
+            .iter()
+            .filter(|(_, values)| values.keys().any(|&key| released(key)))
+            .map(|(name, _)| name.clone())
             .collect();
-        for (name, key) in &gone {
-            if let Some(values) = self.controls.get_mut(name) {
-                values.remove(key);
+        for name in names {
+            let written = self.written_by_rows(&name);
+            if let Some(values) = self.controls.get_mut(&name) {
+                let before = values.len();
+                values.retain(|key, _| written.contains(key) || !released(*key));
+                if values.len() != before {
+                    self.sent_keys += 1;
+                }
             }
-        }
-        if !gone.is_empty() {
-            self.sent_keys += 1;
         }
     }
 
@@ -1615,11 +1590,12 @@ impl Engine {
     /// attribute.
     // @req FR-1612
     pub fn live_channels(&self) -> Vec<(FixtureId, Attribute)> {
-        let mut found: Vec<(FixtureId, Attribute)> =
-            self.live_sends().into_iter().map(|(_, key)| key).collect();
-        found.sort();
-        found.dedup();
-        found
+        let mut found = BTreeSet::new();
+        for (name, values) in self.controls.iter().filter(|(_, v)| !v.is_empty()) {
+            let written = self.written_by_rows(name);
+            found.extend(values.keys().filter(|key| !written.contains(key)));
+        }
+        found.into_iter().collect()
     }
 
     /// The fixture channels set by hand, by fixture and attribute.
