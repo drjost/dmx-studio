@@ -305,10 +305,12 @@
 `+client/tests/group-delete-users.test.ts+` +
 `+client/tests/groups.test.ts+` +
 `+server/tests/it/effects_targets.rs+` +
-`+server/tests/it/groups.rs+` |`+client/src/lib/groups.ts+` +
+`+server/tests/it/groups.rs+` +
+`+server/tests/it/masters.rs+` |`+client/src/lib/groups.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/effects.rs+` +
-`+server/src/engine/link_rows.rs+`
+`+server/src/engine/link_rows.rs+` +
+`+server/src/engine/masters.rs+`
 |<<FR-057,FR-057>> |Save a colour palette |obsolete |<<NEED-019,NEED-019>> |<<US-026,US-026>> |<<ADR-0047,ADR-0047>>, <<ADR-0050,ADR-0050>> |– |–
 |<<FR-058,FR-058>> |Apply a palette colour |implemented |<<NEED-019,NEED-019>> |<<US-026,US-026>> |<<ADR-0050,ADR-0050>> |`+server/tests/it/palettes.rs+` |`+client/src/screens/LiveScreen.svelte+` +
 `+server/src/engine.rs+`
@@ -3506,9 +3508,12 @@
 `+server/src/engine/masters.rs+` +
 `+server/src/engine/mixing.rs+` +
 `+server/src/engine/scenes.rs+`
-|<<FR-1603,FR-1603>> |Master connections follow their ends |implemented |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-895,US-895>> |– |`+client/tests/masters-review.test.ts+` +
+|<<FR-1603,FR-1603>> |Master connections follow their ends |implemented |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-895,US-895>> |– |`+client/tests/group-delete-users.test.ts+` +
+`+client/tests/masters-review.test.ts+` +
 `+server/tests/it/masters.rs+` +
-`+server/tests/it/masters_restart.rs+` |`+server/src/engine.rs+` +
+`+server/tests/it/masters_restart.rs+` |`+client/src/lib/groups.ts+` +
+`+client/src/lib/setup.ts+` +
+`+server/src/engine.rs+` +
 `+server/src/engine/masters.rs+`
 |<<FR-1604,FR-1604>> |Refuse show files with group masters |implemented |<<NEED-031,NEED-031>> |<<US-896,US-896>> |<<ADR-0185,ADR-0185>> |`+server/tests/it/demo_show.rs+` +
 `+server/tests/it/golden.rs+` +

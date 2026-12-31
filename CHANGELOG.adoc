@@ -28,7 +28,8 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Fixed
 
-* A fader or knob that is only connected as a master can be moved on Live and on the phone, and its card names what it scales instead of "No target" (US-895: FR-1596, FR-1602).
+* A fader or knob that is only connected as a master can be moved on Live and on the phone (US-895: FR-1596, FR-1602).
+* Deleting a group that a master scales names the connected controls and effects and asks first (US-024, US-894: FR-056, FR-1603).
 * Release on a channel in Channels and on the phone also ends a value set in the property panel (FR-341, FR-535).
 * A muted fader or knob on a control page keeps its position instead of jumping to the value of the lights (FR-1278, FR-1602).
 * Blackout in the top bar remains visible in windows from 1280 px wide, including on the master device with its crown icon (FR-553).
