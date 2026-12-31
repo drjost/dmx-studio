@@ -7,6 +7,8 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 == [Unreleased]
 
+== [0.2.0] - 2027-01-01
+
 === Added
 
 * One message bar at the bottom of every screen shows all hints, confirmations, errors and states, with at most one button, and no bands, toasts or message windows are left; a message is pressed away, confirmations leave after 4 seconds, and a state stays as a sign until it ends, emergency states always with their name, which is shortened only when four or more do not fit on a narrow phone. An error nobody pressed away stays when an ordinary state begins, and Escape closes the history (US-899: FR-1613, FR-1614, FR-1615, FR-1616, FR-1617).
