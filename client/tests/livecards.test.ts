@@ -399,7 +399,7 @@ describe("mute", () => {
     expect(hasMute(control("Status"))).toBe(false);
   });
 
-  // @req US-810, FR-1432, FR-1540
+  // @req US-810, FR-1432, FR-1591
   it("greys the M out where mute is not built yet", () => {
     card(fader({ rows: [] }));
     const m = must(muteButton());

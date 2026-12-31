@@ -53,7 +53,7 @@ describe("Connection", () => {
     expect(errors).toEqual(["no"]);
   });
 
-  // @req US-121, FR-374
+  // @req US-885, FR-374
   it("passes Signal flow reports to the page", () => {
     const reports: unknown[] = [];
     new Connection("ws://x/ws", {
@@ -70,7 +70,7 @@ describe("Connection", () => {
     expect(reports).toEqual([{ query: { Source: { name: "A" } }, fixtures: [] }]);
   });
 
-  // @req US-121, FR-715, FR-1023
+  // @req US-885, FR-715, FR-1023
   it("passes on the connected sources that send nothing, as rows of their channel", () => {
     const reports: unknown[] = [];
     new Connection("ws://x/ws", {

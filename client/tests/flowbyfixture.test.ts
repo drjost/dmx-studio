@@ -203,7 +203,7 @@ describe("Signal flow By fixture: source rows", () => {
     expect(text(card(name))).toContain("Stage wash");
   });
 
-  // @req US-636, US-639, FR-1043
+  // @req US-636, US-886, FR-1043
   it("moves a row with its move up and move down buttons", () => {
     const send = view();
     press(button("Raise the priority of Fader 9", card("Wash 2 · Intensity")));
@@ -216,7 +216,7 @@ describe("Signal flow By fixture: source rows", () => {
     ]);
   });
 
-  // @req US-636, US-639, FR-1043
+  // @req US-636, US-886, FR-1043
   it("moves a row by dragging it, only within its channel", () => {
     const send = view();
     const [first, second] = rows("Wash 2 · Intensity") as [HTMLElement, HTMLElement];

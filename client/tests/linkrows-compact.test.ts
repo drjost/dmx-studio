@@ -33,7 +33,7 @@ function render(rows: LinkRow[], kind: Control["kind"] = "Fader") {
 }
 
 describe("link rows in the 340 px panel", () => {
-  // @req US-873, US-891, FR-1592
+  // @req US-891, FR-1592
   it("keeps system choices, amount and icon actions on one line", () => {
     const target = { type: "Group", name: "Pars" } as const;
     const group = render([
@@ -61,7 +61,7 @@ describe("link rows in the 340 px panel", () => {
     expect(source).toMatch(/\.send input::-webkit-inner-spin-button/);
   });
 
-  // @req US-873, FR-1530
+  // @req US-891, FR-1592
   it("shows Channel value in full without a send amount", () => {
     const target = { type: "Group", name: "Pars" } as const;
     const group = render([{ target, drive: { to: "ChannelValue" } }]);
@@ -72,7 +72,7 @@ describe("link rows in the 340 px panel", () => {
     expect(line.querySelector(".send")).toBeNull();
   });
 
-  // @req US-873, FR-1530
+  // @req US-891, FR-1592
   it("shortens an operator name and keeps its full text in tooltips", () => {
     const name = "Centre tilt of the big circle";
     const target = { type: "Effect", name: "Circle effect with a long name" } as const;

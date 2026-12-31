@@ -173,7 +173,7 @@ fn rule_of(engine: &mut Engine, id: FixtureId, rule: ChannelRule) {
     engine.set_channel_rule(id, RED, Some(rule)).unwrap();
 }
 
-// @req US-639, FR-1033
+// @req US-886, FR-1033
 #[test]
 fn a_source_through_a_group_channel_is_a_row_of_its_own_below_set_by_hand() {
     let (mut engine, ids) = rig();
@@ -194,7 +194,7 @@ fn a_source_through_a_group_channel_is_a_row_of_its_own_below_set_by_hand() {
     assert_eq!(flow.sources.len(), 3);
 }
 
-// @req US-639, FR-1034
+// @req US-886, FR-1034
 #[test]
 fn a_new_source_joins_at_the_bottom_whatever_its_name() {
     let (mut engine, ids) = rig();
@@ -239,7 +239,7 @@ fn a_new_source_joins_at_the_bottom_whatever_its_name() {
     );
 }
 
-// @req US-639, FR-1035
+// @req US-886, FR-1035
 #[test]
 fn top_of_list_latest_highest_and_lowest_pick_one_source() {
     let (mut engine, ids) = two_faders();
@@ -259,7 +259,7 @@ fn top_of_list_latest_highest_and_lowest_pick_one_source() {
     assert_eq!(dmx(&engine, 2), 0, "a fader at zero sends");
 }
 
-// @req US-639, FR-1035
+// @req US-886, FR-1035
 #[test]
 fn between_equal_sources_the_higher_row_wins() {
     let (mut engine, ids) = two_faders();
@@ -274,7 +274,7 @@ fn between_equal_sources_the_higher_row_wins() {
     }
 }
 
-// @req US-639, FR-1035
+// @req US-886, FR-1035
 #[test]
 fn a_source_that_sends_nothing_does_not_take_part() {
     let (mut engine, ids) = two_faders();
@@ -288,7 +288,7 @@ fn a_source_that_sends_nothing_does_not_take_part() {
     assert_eq!(flow.sources[2].state, RowState::NotSending);
 }
 
-// @req US-639, FR-1036
+// @req US-886, FR-1036
 #[test]
 fn add_up_is_capped_and_average_takes_the_mean_whatever_the_order() {
     let (mut engine, ids) = two_faders();
@@ -395,7 +395,7 @@ fn apply_to_all_copies_the_rule_to_the_fixtures_of_the_type_only() {
     assert!(channel(&engine, ids[1], INTENSITY).default_rule);
 }
 
-// @req US-639, FR-1040
+// @req US-886, FR-1040
 #[test]
 fn a_recall_and_a_move_are_changes_but_a_running_effect_is_not() {
     let (mut engine, ids) = rig();
@@ -458,7 +458,7 @@ fn half_way(level: f32, rule: ChannelRule, effect_on_top: bool) -> u8 {
     engine.frame_at(start + Duration::from_secs(1)).universe(1)[1]
 }
 
-// @req US-639, FR-1041
+// @req US-886, FR-1041
 #[test]
 fn a_fading_source_scales_in_add_up_and_is_weighted_in_the_average() {
     assert_near(
@@ -473,7 +473,7 @@ fn a_fading_source_scales_in_add_up_and_is_weighted_in_the_average() {
     );
 }
 
-// @req US-639, FR-1041
+// @req US-886, FR-1041
 #[test]
 fn a_fading_source_blends_the_output_under_the_rules_that_pick_one() {
     assert_near(half_way(255.0, ChannelRule::Latest, false), 70.0, "latest");
@@ -488,7 +488,7 @@ fn a_fading_source_blends_the_output_under_the_rules_that_pick_one() {
     assert_near(half_way(51.0, ChannelRule::Highest, false), 40.0, "lower");
 }
 
-// @req US-639, FR-1041
+// @req US-886, FR-1041
 #[test]
 fn a_fading_intensity_blends_under_the_default_rule_without_a_jump() {
     let (engine, _, start) = fading(255.0);
@@ -498,7 +498,7 @@ fn a_fading_intensity_blends_under_the_default_rule_without_a_jump() {
     }
 }
 
-// @req US-639, FR-1042, FR-1586
+// @req US-886, FR-1586
 #[test]
 fn masters_act_after_the_mix_and_are_no_rows() {
     let (mut engine, ids) = rig();
@@ -513,7 +513,7 @@ fn masters_act_after_the_mix_and_are_no_rows() {
     assert_eq!(keys(&engine, ids[0], INTENSITY), [row("A"), row("B")]);
 }
 
-// @req US-639, FR-1043
+// @req US-886, FR-1043
 #[test]
 fn a_moved_source_counts_from_the_next_frame_and_keeps_its_place_in_the_project() {
     let (mut engine, ids) = two_faders();
@@ -536,7 +536,7 @@ fn a_moved_source_counts_from_the_next_frame_and_keeps_its_place_in_the_project(
     assert_eq!(channel(&reopened, ids[0], RED).mix_rule, ChannelRule::Top);
 }
 
-// @req US-639, FR-1043
+// @req US-886, FR-1043
 #[test]
 fn a_source_cannot_be_moved_into_another_channel() {
     let (mut engine, ids) = two_faders();
@@ -602,7 +602,7 @@ fn older_show() -> (Engine, Vec<FixtureId>) {
     (engine, ids)
 }
 
-// @req US-639, FR-1044
+// @req US-886, FR-1044
 #[test]
 fn an_older_show_gets_the_order_of_kind_and_name_with_default_rules() {
     let (engine, ids) = older_show();
@@ -646,7 +646,7 @@ fn an_older_show_gets_the_order_of_kind_and_name_with_default_rules() {
     assert!(!opened.channel_mix().is_empty());
 }
 
-// @req US-639, FR-1044
+// @req US-886, FR-1044
 #[test]
 fn an_older_show_keeps_its_output() {
     let (mut engine, ids) = older_show();
@@ -676,7 +676,7 @@ fn an_older_show_keeps_its_output() {
     }
 }
 
-// @req US-636, US-639, FR-1023
+// @req US-636, US-886, FR-1023
 #[test]
 fn the_report_gives_each_row_its_state_under_each_rule() {
     let (mut engine, ids) = two_faders();
@@ -750,7 +750,7 @@ fn a_connected_source_that_sends_nothing_keeps_its_row() {
     assert_eq!(flow.rule, MixRule::Nothing);
 }
 
-// @req US-639, FR-1033
+// @req US-886, FR-1033
 #[test]
 fn renamed_sources_keep_their_place() {
     let (mut engine, ids) = rig();
@@ -828,7 +828,7 @@ fn red_of(message: &Value) -> Option<&Value> {
         .find(|c| c["attribute"] == "Red")
 }
 
-// @req US-636, US-639, US-640, FR-1023, FR-1037, FR-1038, FR-1039, FR-1043, FR-1020
+// @req US-636, US-886, US-640, FR-1023, FR-1037, FR-1038, FR-1039, FR-1043, FR-1020
 #[tokio::test(flavor = "multi_thread")]
 async fn a_device_changes_orders_and_rules_and_watches_them() {
     let (engine, ids) = two_faders();

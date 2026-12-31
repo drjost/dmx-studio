@@ -91,7 +91,7 @@ fn dmx(engine: &Engine, channel: usize) -> u8 {
     engine.frame().universe(1)[channel - 1]
 }
 
-// @req US-692, FR-1228
+// @req US-888, FR-1588
 #[test]
 fn a_group_row_intensity_drives_the_intensity_channels_and_is_a_source_of_them() {
     let (mut engine, ids) = rig();
@@ -123,7 +123,7 @@ fn a_group_row_intensity_drives_the_intensity_channels_and_is_a_source_of_them()
     assert_eq!(source.key.as_ref().map(|k| k.kind), Some(RowKind::Control));
 }
 
-// @req US-690, FR-1223
+// @req US-887, FR-1223
 #[test]
 fn a_row_leaves_fixtures_without_its_attribute_alone() {
     let (mut engine, _) = rig();
@@ -157,7 +157,7 @@ fn one_target_on_two_rows_drives_both_and_the_same_attribute_is_refused() {
     assert_eq!(rows_of(&engine)[1], attribute(front(), Attribute::Blue));
 }
 
-// @req US-690, US-693, US-695, FR-1221, FR-1230, FR-1231
+// @req US-887, US-693, US-695, FR-1221, FR-1230, FR-1231
 #[test]
 fn a_new_target_gets_its_first_row() {
     let (mut engine, ids) = rig();
@@ -199,7 +199,7 @@ fn a_new_target_gets_its_first_row() {
     );
 }
 
-// @req US-690, US-695, US-693, FR-1221, FR-1230, FR-1231, FR-1246
+// @req US-887, US-695, US-693, FR-1221, FR-1230, FR-1231, FR-1246
 #[test]
 fn targets_written_without_rows_become_rows() {
     let (mut engine, _) = rig();
@@ -299,7 +299,7 @@ fn each_row_has_its_send_amount_and_an_own_fixture_row_wins_over_its_group() {
     assert_eq!(dmx(&engine, 2), 51);
 }
 
-// @req US-690, FR-1587, FR-1588
+// @req US-887, FR-1587, FR-1588
 #[test]
 fn a_group_intensity_row_drives_fixture_channels_as_a_source() {
     let (mut engine, _) = rig();
@@ -520,7 +520,7 @@ fn a_show_file_of_format_3_is_refused() {
     assert_eq!(error, ProjectError::OlderVersion { file: 3, server: 5 });
 }
 
-// @req US-690, FR-1220, FR-1227
+// @req US-887, FR-1220, FR-1227
 #[test]
 fn rows_are_kept_with_the_project_file_and_follow_a_renamed_group() {
     let (mut engine, _) = rig();
@@ -629,7 +629,7 @@ fn a_target_added_to_a_colour_picker_gets_a_row_for_every_part() {
     assert!(rows_of(&engine).is_empty());
 }
 
-// @req US-692, FR-1228
+// @req US-888, FR-1588
 #[test]
 fn a_fixture_that_leaves_the_group_of_a_row_is_released() {
     let (mut engine, ids) = rig();

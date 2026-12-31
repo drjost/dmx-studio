@@ -73,7 +73,7 @@ const texts = (control: Control, row: number) =>
   rowChoices(show(), control, at(control.rows, row)).map((c) => c.text);
 
 describe("the rows of a fader", () => {
-  // @req US-690, US-887, FR-1587
+  // @req US-887, FR-1587
   it("offers group attributes only, with Intensity first and partial counts", () => {
     expect(texts(fader([drive(pars, "Intensity")]), 0)).toEqual([
       "Intensity",
@@ -103,7 +103,7 @@ describe("the rows of a fader", () => {
     );
   });
 
-  // @req US-690, FR-1223
+  // @req US-887, FR-1223
   it("names the fixtures a row leaves alone", () => {
     const c = fader([drive(pars, "White"), drive(pars, "Red")]);
     expect(leftAloneText(show(), c, at(c.rows, 0))).toBe("White: Par 1 has none, left alone");
@@ -179,7 +179,7 @@ describe("the rows of a fader", () => {
     expect(valueText(fader([drive(pars, "Intensity")]), 60, false, show())).toBe("Intensity · 60%");
   });
 
-  // @req FR-1228, FR-1231
+  // @req FR-1588, FR-1231
   it("leaves it to the server what a fader with rows sends, on a travel of 0 to 100 %", () => {
     const speed = fader([{ target: wave, drive: { to: "Speed" } }]);
     expect(levelMessages(speed, show(), [], 40)).toEqual([]);
@@ -191,7 +191,7 @@ describe("the rows of a fader", () => {
 describe("rows in Signal flow and the connection matrix", () => {
   const two = fader([drive(pars, "Intensity"), drive(pars, "Red", 60)]);
 
-  // @req US-692, FR-1229
+  // @req US-888, FR-1229
   it("lists every row with its attribute and send amount", () => {
     expect(rowLines(show(), two)).toEqual(["Pars · Intensity · 100%", "Pars · Red · 60%"]);
     const matrix = matrixRows(layoutOf(two), show(), "all");
@@ -209,7 +209,7 @@ describe("rows in Signal flow and the connection matrix", () => {
     sources: [{ kind: "Control", name: "F", level: 50, sent: 30, counts: true }],
   } as unknown as FlowChannel;
 
-  // @req US-692, FR-1229
+  // @req US-888, FR-1229
   it("names the row in every fixture channel it drives", () => {
     const s = show({ layouts: [layoutOf(two)] });
     expect(at(sourceRows(s, channel), 0).via).toBe("Pars · Red · 60%");
@@ -266,7 +266,7 @@ describe("the Link panel of a fader", () => {
   };
   const body = () => document.body.textContent.replace(/\s+/g, " ");
 
-  // @req US-690, US-694, FR-1234, FR-1589
+  // @req US-887, US-694, FR-1234, FR-1589
   it("has the two lists, the rows and no behaviour switch or add list", () => {
     panel(fader([drive(pars, "White")]));
     expect(body()).toContain("Fixtures & channels");
@@ -276,7 +276,7 @@ describe("the Link panel of a fader", () => {
     expect(document.querySelector('[aria-label="Add a target"]')).toBeNull();
   });
 
-  // @req US-690, US-691, FR-1222, FR-1225, FR-1226, FR-1227
+  // @req US-887, US-691, FR-1587, FR-1225, FR-1226, FR-1227
   it("changes, duplicates and removes one row", () => {
     const { sent } = panel(fader([drive(pars, "Intensity")]));
     change("Row of Pars · Intensity", "1");

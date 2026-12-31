@@ -39,7 +39,7 @@ async fn send(socket: &mut Socket, message: Value) {
         .unwrap();
 }
 
-// @req FR-1228, FR-009
+// @req FR-1588, FR-009
 #[tokio::test(flavor = "multi_thread")]
 async fn the_position_of_a_fader_is_reported_to_every_device() {
     let mut engine = Engine::new();

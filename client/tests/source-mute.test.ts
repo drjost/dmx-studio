@@ -70,7 +70,7 @@ function live(control: Control, patch: Partial<State> = {}) {
 const badge = (within: ParentNode = document) => within.querySelector('[aria-label="muted"]');
 
 describe("mute on the Live control", () => {
-  // @req US-894, FR-1602, FR-1278
+  // @req US-894, FR-1602, FR-1590
   it.each(["Fader", "Knob"] as const)(
     "keeps a moved %s at its server position through mute and unmute while fixtures show another value",
     (kind) => {
@@ -117,7 +117,7 @@ describe("mute on the Live control", () => {
     },
   );
 
-  // @req US-894, FR-1602, FR-1278
+  // @req US-894, FR-1602, FR-1590
   it("lets a fader that was never moved follow the fixture value", () => {
     const control: Control = {
       ...fader,
@@ -139,7 +139,7 @@ describe("mute on the Live control", () => {
     expect(text(must(document.querySelector(".val")))).toBe("20%");
   });
 
-  // @req US-894, FR-1602, FR-1278
+  // @req US-894, FR-1602, FR-1590
   it("keeps a Channel value fader on the shared channel value", () => {
     const target = { type: "Channel" as const, universe: 1, channel: 1 };
     const control: Control = {
@@ -156,7 +156,7 @@ describe("mute on the Live control", () => {
     expect(text(must(document.querySelector(".val")))).toBe("35%");
   });
 
-  // @req US-705, FR-1282
+  // @req US-889, FR-1282
   it("offers a small M that mutes the control", () => {
     live(fader);
     const mute = button("Mute Front");
@@ -165,7 +165,7 @@ describe("mute on the Live control", () => {
     expect(sent).toContainEqual({ type: "SetControlMute", control: "Front", on: true });
   });
 
-  // @req US-705, FR-1282, FR-1284
+  // @req US-889, FR-1282, FR-1284
   it("shows a muted control dimmed with its badge and unmutes it", () => {
     live({ ...fader, muted: true });
     expect(document.querySelector(".muted")).not.toBeNull();
@@ -174,7 +174,7 @@ describe("mute on the Live control", () => {
     expect(sent).toContainEqual({ type: "SetControlMute", control: "Front", on: false });
   });
 
-  // @req US-874, FR-1540, FR-1432, FR-1466
+  // @req US-890, FR-1591, FR-1432, FR-1466
   it("shows an active M on sources and press controls, a greyed M on other controls, and no M on displays or labels", () => {
     const pressControl: Control = {
       name: "Go",
@@ -220,7 +220,7 @@ describe("mute on the Live control", () => {
 });
 
 describe("mute on the phone", () => {
-  // @req US-705, FR-1282, FR-1284
+  // @req US-889, FR-1282, FR-1284
   it("offers the M on a fader card of the phone and dims it while muted", () => {
     mounted = mount(PhoneControl, {
       target: document.body,
@@ -310,7 +310,7 @@ describe("mute in the Signal flow", () => {
     return found;
   };
 
-  // @req US-705, FR-1281, FR-1284
+  // @req US-889, FR-1281, FR-1284
   it("shows a muted row in its place, dimmed with a badge, and mutes from the row", () => {
     mounted = mount(SignalFlow, {
       target: document.body,
@@ -336,7 +336,7 @@ describe("mute in the Signal flow", () => {
     expect(sent).toContainEqual({ type: "SetControlMute", control: "Fader 1", on: false });
   });
 
-  // @req US-705, FR-1281, FR-1478
+  // @req US-889, FR-1281, FR-1478
   it("offers the toggle on the source rows of the phone", () => {
     mounted = mount(FlowPhoneChannel, {
       target: document.body,
@@ -386,7 +386,7 @@ describe("mute in the Signal flow", () => {
     });
   });
 
-  // @req US-705, FR-1281, FR-1284
+  // @req US-889, FR-1281, FR-1284
   it("offers the toggle in the head of each card of a control in By control", () => {
     const show = desk();
     must(show.layouts[0]?.pages[0]?.controls[0]).muted = true;
@@ -428,7 +428,7 @@ function context(patch: Partial<ScreenContext> = {}): ScreenContext {
 }
 
 describe("mute in Effects", () => {
-  // @req US-705, FR-1283, FR-1284
+  // @req US-889, FR-1283, FR-1284
   it("mutes an instance from its row and dims its row and tree entry", () => {
     mounted = mount(EffectsScreen, { target: document.body, props: { ctx: context() } });
     flushSync();
@@ -444,7 +444,7 @@ describe("mute in Effects", () => {
     expect(sent).toContainEqual({ type: "SetEffectMute", instance: "Wash chase", on: false });
   });
 
-  // @req US-705, FR-1283
+  // @req US-889, FR-1283
   it("offers the toggle on the instance rows of the phone", () => {
     mounted = mount(PhoneEffects, { target: document.body, props: { ctx: context() } });
     flushSync();

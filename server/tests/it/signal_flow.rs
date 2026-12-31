@@ -65,7 +65,7 @@ fn channel(flow: &FixtureFlow, attribute: Attribute) -> &FlowChannel {
         .expect("the channel")
 }
 
-// @req US-121, FR-374, FR-375
+// @req US-885, FR-374, FR-375
 #[test]
 fn the_intensity_of_a_fixture_lists_its_sources_and_the_highest_counts() {
     let (mut engine, ids) = rig();
@@ -99,7 +99,7 @@ fn the_intensity_of_a_fixture_lists_its_sources_and_the_highest_counts() {
     assert!(!control.counts, "overruled");
 }
 
-// @req US-121, FR-374, FR-375
+// @req US-885, FR-374, FR-375
 #[test]
 fn a_channel_without_sources_says_nothing_sends() {
     let (engine, ids) = rig();
@@ -111,7 +111,7 @@ fn a_channel_without_sources_says_nothing_sends() {
     assert!(red.sources.is_empty());
 }
 
-// @req US-121, FR-375
+// @req US-885, FR-375
 #[test]
 fn the_rule_names_set_by_hand_latest_change_and_one_source() {
     let (mut engine, ids) = rig();
@@ -139,7 +139,7 @@ fn the_rule_names_set_by_hand_latest_change_and_one_source() {
     assert_eq!(winner.level, 5.0);
 }
 
-// @req US-121, FR-376
+// @req US-885, FR-1585
 #[test]
 fn processing_and_masters_are_shown_with_their_percentages() {
     let (mut engine, ids) = rig();
@@ -195,7 +195,7 @@ fn processing_and_masters_are_shown_with_their_percentages() {
     assert_eq!(intensity.dmx, vec![0]);
 }
 
-// @req US-121, FR-377, NFR-044
+// @req US-885, FR-377, NFR-044
 #[test]
 fn a_16_bit_channel_shows_both_addresses_and_the_values_sent() {
     let (mut engine, ids) = rig();
@@ -212,7 +212,7 @@ fn a_16_bit_channel_shows_both_addresses_and_the_values_sent() {
     assert_eq!(pan.dmx, vec![128, 0]);
 }
 
-// @req US-121, NFR-044
+// @req US-885, NFR-044
 #[test]
 fn the_report_shows_exactly_the_values_of_the_frame() {
     let (mut engine, ids) = rig();
@@ -320,7 +320,7 @@ async fn next_of(socket: &mut Socket, kind: &str) -> Value {
     .unwrap()
 }
 
-// @req US-121, FR-374, FR-377
+// @req US-885, FR-374, FR-377
 #[tokio::test(flavor = "multi_thread")]
 async fn a_device_watching_a_fixture_gets_its_report_and_updates() {
     let (engine, ids) = rig();

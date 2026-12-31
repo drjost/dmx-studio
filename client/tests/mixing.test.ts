@@ -211,7 +211,7 @@ describe("signal flow", () => {
     ...over,
   });
 
-  // @req US-121, FR-375
+  // @req US-885, FR-375
   it("names the rule that decides a channel", () => {
     expect(ruleLabel("ByHand")).toBe("set by hand");
     expect(ruleLabel("Highest")).toBe("highest value");
@@ -220,7 +220,7 @@ describe("signal flow", () => {
     expect(ruleLabel("Nothing")).toBe("nothing sends");
   });
 
-  // @req US-121, FR-374
+  // @req US-885, FR-374
   it("describes a source with its group channel and level", () => {
     expect(sourceLabel(source({ group: "Front", channel: "Intensity" }))).toBe(
       "Front fader via Front › Intensity · 80%",
@@ -250,7 +250,7 @@ describe("signal flow", () => {
     expect(masterLabel({ kind: "Blackout" })).toBe("blackout");
   });
 
-  // @req US-121, FR-377
+  // @req US-885, FR-377
   it("shows the universe and both addresses of a 16-bit channel", () => {
     const pan: FlowChannel = {
       attribute: "Pan",
@@ -267,7 +267,7 @@ describe("signal flow", () => {
     expect(addressLabel(pan)).toBe("U2 · 11+12");
   });
 
-  // @req US-121, FR-374, FR-1045
+  // @req US-885, FR-374, FR-1045
   it("asks the server to watch fixtures or a source, or to stop", () => {
     expect(watchMessage({ Fixtures: { fixtures: [1] } })).toEqual({
       type: "WatchFlow",

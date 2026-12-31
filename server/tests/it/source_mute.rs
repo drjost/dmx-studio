@@ -73,7 +73,7 @@ fn front_over_scene() -> (Engine, Vec<FixtureId>) {
     (engine, ids)
 }
 
-// @req US-705, US-890, FR-1278, FR-1279, FR-1590
+// @req US-889, US-890, FR-1590, FR-1279
 #[test]
 fn a_muted_fader_leaves_the_channel_to_the_next_source_and_keeps_its_position() {
     let (mut engine, _) = front_over_scene();
@@ -86,7 +86,7 @@ fn a_muted_fader_leaves_the_channel_to_the_next_source_and_keeps_its_position() 
 
 // A level of zero would still win under Lowest wins and Last changed wins
 // and pull Add up and Average down; a muted fader takes no part at all.
-// @req US-705, US-890, FR-1278, FR-1590
+// @req US-889, US-890, FR-1590
 #[test]
 fn a_muted_fader_drops_out_of_the_mix_under_every_rule() {
     let rules = [
@@ -110,7 +110,7 @@ fn a_muted_fader_drops_out_of_the_mix_under_every_rule() {
     }
 }
 
-// @req US-705, FR-1279, FR-1280
+// @req US-889, FR-1279, FR-1280
 #[test]
 fn a_muted_fader_follows_its_moves_and_counts_again_at_once_when_unmuted() {
     let (mut engine, _) = front_over_scene();
@@ -126,7 +126,7 @@ fn a_muted_fader_follows_its_moves_and_counts_again_at_once_when_unmuted() {
     assert_eq!(dmx(&engine), 128);
 }
 
-// @req US-705, FR-1278, FR-1284
+// @req US-889, FR-1590, FR-1284
 #[test]
 fn the_flow_lists_a_muted_source_in_its_place_as_muted() {
     let (mut engine, ids) = front_over_scene();
@@ -159,7 +159,7 @@ fn the_flow_lists_a_muted_source_in_its_place_as_muted() {
     assert_eq!(muted.sent, 80.0);
 }
 
-// @req US-705, FR-1278
+// @req US-889, FR-1590
 #[test]
 fn a_muted_source_is_left_out_of_the_saved_levels() {
     let (mut engine, ids) = front_over_scene();
@@ -185,7 +185,7 @@ fn instance(engine: &mut Engine) {
         .unwrap();
 }
 
-// @req US-705, FR-1278, FR-1279, FR-1280
+// @req US-889, FR-1590, FR-1279, FR-1280
 #[test]
 fn a_muted_instance_adds_nothing_and_keeps_running() {
     let (mut engine, _) = rig();
@@ -201,7 +201,7 @@ fn a_muted_instance_adds_nothing_and_keeps_running() {
     assert_eq!(dmx(&engine), 255);
 }
 
-// @req US-705, FR-1283
+// @req US-889, FR-1283
 #[test]
 fn editing_a_muted_instance_keeps_its_mute() {
     let (mut engine, _) = rig();
@@ -216,7 +216,7 @@ fn editing_a_muted_instance_keeps_its_mute() {
     assert!(engine.effects().instances[0].muted);
 }
 
-// @req US-705, FR-1278
+// @req US-889, FR-1590
 #[test]
 fn a_muted_control_feeds_no_input_of_an_instance() {
     let (mut engine, _) = rig();
@@ -240,7 +240,7 @@ fn a_muted_control_feeds_no_input_of_an_instance() {
     assert_eq!(dmx(&engine), 255);
 }
 
-// @req US-705, FR-1285
+// @req US-889, FR-1285
 #[test]
 fn a_renamed_fader_stays_muted() {
     let (mut engine, _) = rig();
@@ -254,7 +254,7 @@ fn a_renamed_fader_stays_muted() {
     assert!(engine.layouts()[0].pages[0].controls[0].muted);
 }
 
-// @req US-705, FR-1278
+// @req US-889, FR-1590
 #[test]
 fn buttons_can_mute_but_unknown_names_displays_and_labels_cannot() {
     let (mut engine, _) = rig();
@@ -314,7 +314,7 @@ fn speed_and_size_rows_alone_do_not_make_a_fader_a_muteable_source() {
     }
 }
 
-// @req US-705, FR-1278, FR-1541
+// @req US-889, FR-1590, FR-1541
 #[test]
 fn a_channel_value_counts_until_every_fader_of_it_is_muted() {
     let (mut engine, _) = rig();
@@ -369,7 +369,7 @@ fn a_muted_fader_keeps_its_position_but_its_intensity_source_stops() {
     assert_eq!(engine.control_level("Front"), Some(40.0));
 }
 
-// @req US-874, FR-1542
+// @req US-890, FR-1542
 #[test]
 fn saving_a_scene_omits_a_muted_faders_values_but_keeps_its_position() {
     let (mut engine, ids) = rig();
@@ -393,7 +393,7 @@ fn saving_a_scene_omits_a_muted_faders_values_but_keeps_its_position() {
     );
 }
 
-// @req US-705, FR-1278
+// @req US-889, FR-1590
 #[test]
 fn a_muted_fader_of_a_dmx_channel_without_a_fixture_leaves_it_at_zero() {
     let mut engine = Engine::new();
