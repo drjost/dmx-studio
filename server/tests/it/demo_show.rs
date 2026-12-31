@@ -1545,9 +1545,11 @@ mod demo_venue {
     }
 
     /// Switches from "Dark", whose output is `dark_on`, to "Lit", whose output
-    /// is on, with a switch fade of 3 s. Returns the dimmer bytes of the first
-    /// packets the node of "Lit" gets. Both nodes are private and on loopback.
-    async fn first_levels_of_lit(name: &str, dark_on: bool) -> Vec<u8> {
+    /// is on, with a switch fade of 3 s, after activating Freeze if `freeze`.
+    /// Returns the dimmer bytes of the first packets the node of "Lit" gets
+    /// and whether Freeze is then active. Both nodes are private and on
+    /// loopback.
+    async fn first_levels_of_lit(name: &str, dark_on: bool, freeze: bool) -> (Vec<u8>, bool) {
         let (dark_node, dark_target) = common::node();
         let (lit_node, lit_target) = common::node();
         let path = temp_path(name).with_extension("db");
@@ -1583,22 +1585,23 @@ mod demo_venue {
             false => assert!(sent.is_none(), "Dark is off"),
         }
 
-        send(
-            &mut device,
-            json!({ "type": "SwitchProject", "name": "Lit" }),
-        )
-        .await;
+        if freeze {
+            send(&mut device, json!({ "type": "SetFreeze", "active": true })).await;
+            state_where(&mut device, |s| s["frozen"] == true).await;
+        }
+
+        let state = open(&mut device, "Lit").await;
         let levels = (0..6)
             .map(|_| common::receive_art_dmx(&lit_node).expect("Lit is sent").1[0])
             .collect();
         running.stop();
-        levels
+        (levels, state["frozen"].as_bool().expect("frozen"))
     }
 
     // @req FR-1632, FR-160, US-909
     #[tokio::test(flavor = "multi_thread")]
     async fn switching_on_by_opening_a_project_sends_only_its_light_at_once() {
-        let levels = first_levels_of_lit("demo-off-on", false).await;
+        let (levels, _) = first_levels_of_lit("demo-off-on", false, false).await;
 
         assert_eq!(levels, [LIT_LOOK; 6]);
     }
@@ -1606,12 +1609,30 @@ mod demo_venue {
     // @req FR-160, US-909
     #[tokio::test(flavor = "multi_thread")]
     async fn a_switch_with_the_output_on_before_still_fades() {
-        let levels = first_levels_of_lit("demo-on-on", true).await;
+        let (levels, _) = first_levels_of_lit("demo-on-on", true, false).await;
 
         assert!(
             levels[0] > LIT_LOOK,
             "the fade starts near the light before: {levels:?}"
         );
+    }
+
+    // @req FR-1632, FR-028, US-909
+    #[tokio::test(flavor = "multi_thread")]
+    async fn switching_on_by_opening_a_project_releases_freeze() {
+        let (levels, frozen) = first_levels_of_lit("demo-off-on-freeze", false, true).await;
+
+        assert_eq!(levels, [LIT_LOOK; 6]);
+        assert!(!frozen, "Freeze is released");
+    }
+
+    // @req FR-1632, FR-028, US-909
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_switch_with_the_output_on_before_keeps_freeze() {
+        let (levels, frozen) = first_levels_of_lit("demo-on-on-freeze", true, true).await;
+
+        assert_eq!(levels, [DARK_LOOK; 6]);
+        assert!(frozen, "Freeze stays active");
     }
 
     /// Stops the server when the test ends, also when it fails.
