@@ -4190,5 +4190,5 @@
 |<<Q-855,Q-855>> |Does Release all also release the group faders? |answered |<<FR-1595,FR-1595>> |<<FR-1595,FR-1595>> |drjost, 2026-12-30
 |<<Q-856,Q-856>> |Does the flash warning cover effect outputs used as masters? |answered |<<FR-838,FR-838>>, <<FR-1596,FR-1596>> |<<FR-838,FR-838>> |drjost, 2026-12-31
 |<<Q-857,Q-857>> |How does a MIDI fader dim a group without the group master? |answered |<<FR-032,FR-032>>, <<FR-1588,FR-1588>>, <<FR-1596,FR-1596>> |<<FR-1588,FR-1588>> |drjost, 2026-12-31
-|<<Q-858,Q-858>> |Does the own grid size of a page go into the program before v0.1.0? |answered |<<FR-1622,FR-1622>> |<<FR-1622,FR-1622>>, <<FR-1623,FR-1623>> |drjost, 2026-12-31
+|<<Q-858,Q-858>> |Does the own grid size of a page go into the program before v0.2.0? |answered |<<FR-1622,FR-1622>> |<<FR-1622,FR-1622>>, <<FR-1623,FR-1623>> |drjost, 2026-12-31
 |===

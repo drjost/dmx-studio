@@ -16133,8 +16133,8 @@ nothing before the operator assigns one.
 * The first start opens an empty project, as today (FR-161), never the demo.
 * Precondition: the sources and licences of its 7 fixture types are checked
 and recorded before it goes into the program (NEED-083, FR-1311). Release
-v0.1.0 waits for this requirement.
+v0.2.0 waits for this requirement.
 
 Refines FR-1207 and FR-1464.
 
-Source:: drjost, 2026-12-30 (review remark 43: the demo venue as a standard project in every release; first start empty, demo on request, v0.1.0 waits)
+Source:: drjost, 2026-12-30 (review remark 43: the demo venue as a standard project in every release; first start empty, demo on request) and 2026-12-31 (part of v0.2.0)
