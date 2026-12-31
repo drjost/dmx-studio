@@ -237,15 +237,33 @@ describe("output state in a narrow top bar", () => {
   const sent = { route: {} } as State["universes"][number];
 
   // @req FR-553
-  it("shortens to the count below 1280 px so the top bar does not overlap", () => {
+  it("keeps the output count short below 1400 px so the masters fit in the top bar", () => {
     const two = state({ universes: [sent, sent] });
-    expect(outputStateShort(two, 1024)).toBe("On · 2");
-    expect(outputStateShort(two, 1279)).toBe("On · 2");
-    expect(outputStateShort(two, 1280)).toBe("Output on · 2 universes");
+    for (const width of [1024, 1279, 1280, 1311, 1359, 1360, 1366, 1385, 1399]) {
+      expect(outputStateShort(two, width)).toBe("On · 2");
+    }
+    for (const width of [1400, 1440]) {
+      expect(outputStateShort(two, width)).toBe("Output on · 2 universes");
+    }
+    expect(outputState(two)).toBe("Output on · 2 universes");
   });
 
   // @req FR-553
-  it("still says that the output is off", () => {
-    expect(outputStateShort(state({ output_enabled: false }), 1024)).toBe("Off");
+  it("keeps output off short below 1400 px and full from 1400 px", () => {
+    const off = state({ output_enabled: false });
+    for (const width of [1280, 1311, 1359, 1360, 1366, 1385, 1399]) {
+      expect(outputStateShort(off, width)).toBe("Off");
+    }
+    for (const width of [1400, 1440]) {
+      expect(outputStateShort(off, width)).toBe("Output off");
+    }
+    expect(outputState(off)).toBe("Output off");
+  });
+
+  // @req FR-502, FR-553
+  it("keeps side panels beside the workspace from 1280 px", () => {
+    for (const width of [1280, 1311, 1359, 1360, 1440]) {
+      expect(panelMode(width)).toBe("side");
+    }
   });
 });
