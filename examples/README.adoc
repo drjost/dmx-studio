@@ -50,6 +50,8 @@ are needed.
   changed copy of the file is imported as any project file; files of an older
   format are refused.)
 . Assign the universes to your outputs in Connections; the file keeps none.
+  After a restart of the server without an assigned output, universe 1 goes to
+  the broadcast address once the output is on, as in any project.
 . The demo venue opens with the DMX output off, so nothing is sent. Turn it on
   in Settings → Output with the button "DMX output off"; "Output off" in the
   top bar opens that page. The project keeps the setting.
