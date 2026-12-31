@@ -16115,7 +16115,7 @@ Source:: drjost, 2026-12-30 (review remark 42: "double clicking faders make them
 
 [#FR-1631]
 === FR-1631: Demo venue in every release
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-31
 Traces to:: <<NEED-031>>, <<NEED-013>>
 Priority:: should

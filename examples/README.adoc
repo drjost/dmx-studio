@@ -25,11 +25,29 @@ checks that it still opens without loss.
   FR-916 is built), crossfader,
   palette row, gobo wheel).
 
+== Fixture types
+
+All 7 fixture types were invented for dmx-studio and are under its MIT licence;
+none describes a real product.
+
+[cols="1,2"]
+|===
+|Fixture type |Source
+
+|LED PAR RGBW, Wash zoom, Dimmer 16 bit |built-in types of dmx-studio
+|Spot 60, Beam 7, Par 12 & Gobo |the project's own test files in
+`server/tests/data/fixtures`
+|Strobe 2 |`server/tests/it/demo_show.rs`
+|===
+
 == Open it
 
+The program has the demo venue built in, so no file and no network connection
+are needed.
+
 . Start dmx-studio (an empty data folder is fine) and open the user interface.
-. Projects, import a project file, choose `demo-venue.dmxstudio.json`, then
-  open "Demo Venue".
+. Projects → Add demo venue, then press "Switch" at "Demo Venue". (An older
+  or changed version of the file is imported as any project file.)
 . Assign the universes to your outputs in Connections; the file keeps none.
 
 The tap tempo of Live and the Session page are part of the Live screen, not

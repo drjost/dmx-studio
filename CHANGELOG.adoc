@@ -9,6 +9,8 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
+* "Add demo venue" in Projects, on the wide layout and the phone, adds a finished example project that is built into the program; it needs no file or network connection and has no outputs assigned (US-909: FR-1631).
+
 * Releasing a channel, a fixture or all channels now also ends what faders and knobs sent live to the selected fixtures, and a master paused there acts again; the view bar of Channels counts these channels as live (US-898: FR-1612).
 
 * Masters of output channels: in Signal flow, "+ Add" under Masters connects a fader, knob, group fader or effect output that scales the result of the mix, for the whole group or one fixture. The Link panel, By control, Connections and the phone show the connections, and a muted, released or stopped input counts as 100%. A fader that also sends live to the same channel pauses as its master there, and Live faders and knobs used as masters keep their position when the server restarts (US-894, US-895: FR-1596 to FR-1603, FR-1611).

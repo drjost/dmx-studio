@@ -1,6 +1,6 @@
 [#US-909]
 = US-909: Try the demo venue
-Status:: approved
+Status:: implemented
 Traces to:: <<FR-1631>>
 
 As a lighting operator, I want to open a finished example, so that I can learn
