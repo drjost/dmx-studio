@@ -61,12 +61,22 @@ export function masterView(status: MasterStatus, previous: MasterStatus | null):
   };
 }
 
+/** The seconds left until the fallback look, `elapsedMs` after the status came. */
+export function secondsLeft(status: MasterStatus, elapsedMs: number): number | null {
+  if (status.fallback_in_ms === null) return null;
+  return Math.max(0, Math.ceil((status.fallback_in_ms - elapsedMs) / 1000));
+}
+
 /** The time left until the fallback look, `elapsedMs` after the status came. */
 // @req FR-076
 export function countdownText(status: MasterStatus, elapsedMs: number): string | null {
-  if (status.fallback_in_ms === null) return null;
-  const left = Math.max(0, Math.ceil((status.fallback_in_ms - elapsedMs) / 1000));
-  return `Master device lost: fallback look in ${left} s`;
+  const left = secondsLeft(status, elapsedMs);
+  return left === null ? null : countdownLine(left);
+}
+
+/** What says that the fallback look comes in `seconds`. */
+export function countdownLine(seconds: number): string {
+  return `Master device lost: fallback look in ${seconds} s`;
 }
 
 /** The shortest and the longest master timeout in seconds (FR-078). */
