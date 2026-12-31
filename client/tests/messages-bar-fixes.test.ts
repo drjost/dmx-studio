@@ -119,7 +119,7 @@ describe("names and tooltips", () => {
 
   /** The accessible name of the message button. */
   const named = (bar: Element) => {
-    const message = must(bar.querySelector('[role="alert"] button, [role="status"] button'));
+    const message = must(bar.querySelector("button.message"));
     const label = message.getAttribute("aria-label");
     if (label !== null) return label;
     const copy = message.cloneNode(true) as Element;
@@ -143,8 +143,7 @@ describe("names and tooltips", () => {
 });
 
 describe("symbols of the states and messages", () => {
-  const symbol = (bar: Element) =>
-    text(bar.querySelector('[role="alert"] button .symbol, [role="status"] button .symbol'));
+  const symbol = (bar: Element) => text(bar.querySelector("button.message .symbol"));
 
   // @req US-899, FR-1482, FR-1616
   it.each([

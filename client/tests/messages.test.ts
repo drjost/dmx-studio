@@ -22,6 +22,23 @@ function render(
   return must(document.querySelector('[role="region"][aria-label="Messages"]'));
 }
 
+const LIVE = '[role="status"], [role="alert"], [aria-live]';
+
+/** What a screen reader is told by live regions: their text and labels, without the hidden. */
+const announced = (selector = LIVE) =>
+  [...document.querySelectorAll(selector)]
+    .filter((live) => live.getAttribute("aria-live") !== "off")
+    .map((live) => {
+      const copy = live.cloneNode(true) as Element;
+      copy.querySelectorAll('[aria-hidden="true"], [aria-live="off"]').forEach((e) => e.remove());
+      const labels = [copy, ...copy.querySelectorAll("[aria-label]")];
+      return [text(copy), ...labels.map((e) => e.getAttribute("aria-label") ?? "")]
+        .join(" ")
+        .trim();
+    })
+    .join(" ")
+    .trim();
+
 function state(id: string, label: string, emergency = false) {
   return { id, kind: "state" as const, text: label, sign: label, emergency, at: Date.now() };
 }
@@ -48,7 +65,8 @@ describe("one message bar", () => {
     messages.confirm("State saved");
     flushSync();
     expect(text(bar)).toContain("State saved");
-    expect(bar.querySelector('[role="status"] button')).not.toBeNull();
+    expect(bar.querySelector("button.message")).not.toBeNull();
+    expect(announced('[role="status"]')).toBe("State saved");
     expect(document.querySelectorAll('[role="dialog"], .notice, .toast')).toHaveLength(0);
     vi.advanceTimersByTime(3999);
     expect(messages.current?.text).toBe("State saved");
@@ -64,7 +82,8 @@ describe("one message bar", () => {
     vi.advanceTimersByTime(60_000);
     flushSync();
     expect(text(bar)).toContain("Address is outside the universe");
-    expect(bar.querySelector('[role="alert"] button')).not.toBeNull();
+    expect(bar.querySelector("button.message")).not.toBeNull();
+    expect(announced('[role="alert"]')).toBe("Address is outside the universe");
     messages.press();
     flushSync();
     expect(text(bar)).not.toContain("Address is outside the universe");
@@ -94,10 +113,10 @@ describe("one message bar", () => {
     const full = "A very long message about a universe without a node that needs action";
     messages.hint(full, { label: "Universe settings", run });
     flushSync();
-    expect(bar.querySelector('[role="status"]')).not.toBeNull();
-    expect(must(bar.querySelector('[role="status"] button')).getAttribute("title")).toBe(full);
+    expect(announced('[role="status"]')).toBe(full);
+    expect(must(bar.querySelector("button.message")).getAttribute("title")).toBe(full);
     expect(button("Universe settings", bar)).toBeDefined();
-    expect(bar.querySelectorAll('[role="status"] button')).toHaveLength(1);
+    expect(bar.querySelectorAll("button.message")).toHaveLength(1);
     click("Universe settings", bar);
     expect(run).toHaveBeenCalledOnce();
   });
@@ -495,13 +514,13 @@ describe("pressing in the bar", () => {
     messages.hint("Older");
     messages.error("Refused");
     flushSync();
-    must(bar.querySelector<HTMLButtonElement>('[role="alert"] button')).click();
+    must(bar.querySelector<HTMLButtonElement>("button.message")).click();
     flushSync();
     expect(messages.current?.text).toBe("Older");
-    must(bar.querySelector<HTMLButtonElement>('[role="status"] button')).click();
+    must(bar.querySelector<HTMLButtonElement>("button.message")).click();
     flushSync();
     expect(messages.current).toBeNull();
-    expect(bar.querySelector('[role="alert"] button, [role="status"] button')).toBeNull();
+    expect(bar.querySelector("button.message")).toBeNull();
   });
 
   // @req US-899, FR-1613, FR-1614
@@ -708,18 +727,6 @@ describe("repeated messages", () => {
 });
 
 describe("announcing", () => {
-  /** What a screen reader is told: the live regions without what is silent in them. */
-  const announced = () =>
-    [...region().querySelectorAll('[role="status"], [role="alert"]')]
-      .filter((live) => live.getAttribute("aria-live") !== "off")
-      .map((live) => {
-        const copy = live.cloneNode(true) as Element;
-        copy.querySelectorAll('[aria-hidden="true"], [aria-live="off"]').forEach((e) => e.remove());
-        return text(copy);
-      })
-      .join(" ")
-      .trim();
-
   // @req US-899, FR-1616
   it.each([
     [
@@ -735,10 +742,36 @@ describe("announcing", () => {
     flushSync();
     const first = announced();
     expect(first).toMatch(words);
+    // Once: neither twice in the text nor again as a label.
+    expect(first).toBe(must(messages.current).text);
     messages.setStates(at(8));
     flushSync();
     expect(announced()).toBe(first);
     expect(text(region())).toContain(later);
+  });
+
+  // @req US-899, FR-1613, FR-1616
+  it.each([
+    ["an error", "alert", () => messages.error("Refused")],
+    ["an emergency state", "alert", () => messages.setStates([state("blackout", "Dark", true)])],
+    ["a hint", "status", () => messages.hint("Next")],
+    ["a confirmation", "status", () => messages.confirm("Saved")],
+    ["an ordinary state", "status", () => messages.setStates([state("freeze", "Held")])],
+  ])("announces %s once, as %s, apart from its button", (_, role, raise) => {
+    render();
+    messages.hint("Older");
+    flushSync();
+    raise();
+    flushSync();
+    const present = must(messages.current).text;
+    expect(announced(`[role="${role}"]`)).toBe(present);
+    expect(announced()).toBe(present);
+    const message = must(region().querySelector("button.message"));
+    expect(message.closest(LIVE)).toBeNull();
+    const live = [...document.querySelectorAll(`[role="${role}"]`)].find(
+      (e) => text(e) === present,
+    );
+    expect(must(live).closest(".visually-hidden")).not.toBeNull();
   });
 });
 
@@ -784,7 +817,7 @@ describe("colour and signs", () => {
     render();
     messages.setStates(states(rig(patch)));
     flushSync();
-    plain(must(region().querySelector('[role="status"] button, [role="alert"] button')), colour);
+    plain(must(region().querySelector("button.message")), colour);
     messages.press();
     flushSync();
     plain(must(region().querySelector("button:has(.symbol)")), colour);
@@ -795,7 +828,7 @@ describe("colour and signs", () => {
     render();
     messages.error("Refused");
     flushSync();
-    plain(must(region().querySelector('[role="alert"] button')), "--danger");
+    plain(must(region().querySelector("button.message")), "--danger");
   });
 
   // @req US-899, FR-1616, FR-1617

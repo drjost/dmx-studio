@@ -24,6 +24,7 @@ const SETS: Record<string, Sized[]> = {
   "no sign": [],
   "six ordinary": ordinary(28, 28, 28, 28, 28, 28),
   "a percentage": ordinary(59, 28),
+  "one ordinary": ordinary(28),
   Blackout: emergency(78),
   "Blackout and two ordinary": [...emergency(78), ...ordinary(28, 59)],
   "connection, Blackout, Output off": emergency(106, 78, 83),
@@ -76,6 +77,8 @@ describe("dividing the bar", () => {
       expect(ordinaryShown).toBe(shown.length - signs.filter((s) => s.emergency).length);
       expect(shown.length + more).toBe(signs.length);
       expect(typeof compact).toBe("boolean");
+      // "+N" never stands for one sign that is no wider than itself.
+      if (!compact && more === 1) expect(signs.at(-1)?.width).toBeGreaterThan(space.more);
       if (!phone) expect(compact).toBe(false);
       if (!withAction) expect(result.action).toBe(false);
 
@@ -129,6 +132,31 @@ describe("dividing the bar", () => {
       expect(result.message).toBeLessThanOrEqual(360 - 8 - 32 - (first + 161 - 18) - 4 * 4);
     },
   );
+
+  // The case seen: "Output off" as the message and one universe without a node.
+  // @req US-899, US-901, FR-1617
+  it.each([28, 30])("shows a single ordinary sign of %i px in place of +1", (only) => {
+    const signs = ordinary(only);
+    const result = divideBar({ width: 390, history: 60, action: 109, signs, phone: true });
+    // The message keeps its 45 %, the action is shortened.
+    expect(result).toMatchObject({ more: 0, action: true, compact: false, message: 0.45 * 390 });
+    expect(result.shown).toEqual(signs);
+  });
+
+  // @req US-899, FR-1617
+  it("shows a single ordinary sign of 28 px in place of +1 on the wide layout", () => {
+    const signs = [...emergency(113, 87, 110), ...ordinary(28)];
+    const result = divideBar({ width: 600, history: 60, action: 0, signs, phone: false });
+    expect(result).toMatchObject({ more: 0, message: 600 - 16 - 60 - 338 - 5 * 6 });
+    expect(result.shown).toEqual(signs);
+  });
+
+  // @req US-899, FR-1617
+  it("folds a single ordinary sign that is wider than +N", () => {
+    const signs = ordinary(59);
+    const result = divideBar({ width: 390, history: 60, action: 109, signs, phone: true });
+    expect(result).toMatchObject({ more: 1, compact: false });
+  });
 
   // @req US-899, FR-1617
   it("counts 30 px for +N on the phone", () => {
@@ -268,13 +296,67 @@ describe("compact message bar", () => {
     expect(text(toggle(bar))).toBe("History");
   });
 
+  // @req US-901, FR-1617, FR-1619
+  it("breaks the text of the message anywhere, only in the compact form", () => {
+    messages.setStates(emergencies());
+    const bar = render("phone", narrow);
+    const wrap = (within: Element) =>
+      getComputedStyle(must(within.querySelector("button.message .text"))).overflowWrap;
+    expect(wrap(bar)).toBe("anywhere");
+    void unmount(must(mounted));
+    document.body.innerHTML = "";
+    expect(wrap(render("phone", { ...narrow, width: 844 }))).not.toBe("anywhere");
+  });
+
+  // @req US-901, FR-1617, FR-1618
+  it.each([
+    [1, "1 more state"],
+    [2, "2 more states"],
+  ])("names the one button with %i state behind it '%s'", (count, words) => {
+    const behind = ["freeze", "preparing"].slice(0, count);
+    messages.setStates(
+      ["connection", "blackout", "output", ...behind].map((id, i) => ({
+        id,
+        kind: "state" as const,
+        text: id,
+        sign: id,
+        emergency: i < 3,
+        at: Date.now(),
+      })),
+    );
+    const one = toggle(render("phone", narrow));
+    expect(one.getAttribute("aria-label")).toBe(`History, ${words}`);
+    expect(one.getAttribute("title")).toBe(`History, ${words}`);
+  });
+
+  // @req US-899, FR-1617
+  it.each([
+    [1, "+1 more state"],
+    [2, "+2 more states"],
+  ])("names +N with %i state behind it '%s'", (count, name) => {
+    const ids = ["grandmaster", "preparing"].slice(0, count);
+    messages.setStates(
+      ids.map((id) => ({
+        id,
+        kind: "state" as const,
+        text: id,
+        sign: id,
+        emergency: false,
+        at: Date.now(),
+      })),
+    );
+    messages.hint("Next");
+    const bar = render("phone", { widths: [59, 59], width: 250, history: 60 });
+    expect(button(name, bar).textContent?.trim()).toBe(`+${count}`);
+  });
+
   // @req US-899, FR-1616
   it("puts the focus on the one button when the message or a sign is pressed by key", () => {
     messages.setStates(all());
     while (messages.current) messages.press();
     messages.hint("Next");
     const bar = render("phone", narrow);
-    const message = must(bar.querySelector<HTMLButtonElement>('[role="status"] button'));
+    const message = must(bar.querySelector<HTMLButtonElement>("button.message"));
     message.focus();
     message.click();
     flushSync();
@@ -315,15 +397,29 @@ describe("measuring the parts", () => {
     ["History", 60],
   ];
 
+  /** Every observer that still watches; `resized` calls them as a browser does. */
+  const watching = new Set<() => void>();
+  const resized = () => {
+    [...watching].forEach((read) => read());
+    flushSync();
+  };
+  /** The widths of the ordinary signs, so that a test can change them. */
+  let ordinaryWidth = 28;
+
   beforeEach(() => {
+    watching.clear();
+    ordinaryWidth = 28;
     vi.stubGlobal(
       "ResizeObserver",
       class {
         constructor(private read: () => void) {}
         observe() {
+          watching.add(this.read);
           this.read();
         }
-        disconnect() {}
+        disconnect() {
+          watching.delete(this.read);
+        }
       },
     );
     Object.defineProperty(HTMLElement.prototype, "clientWidth", {
@@ -333,7 +429,7 @@ describe("measuring the parts", () => {
     Object.defineProperty(HTMLElement.prototype, "offsetWidth", {
       configurable: true,
       get(this: HTMLElement) {
-        return widths.find(([name]) => text(this).includes(name))?.[1] ?? 28;
+        return widths.find(([name]) => text(this).includes(name))?.[1] ?? ordinaryWidth;
       },
     });
   });
@@ -363,6 +459,27 @@ describe("measuring the parts", () => {
       }
     },
   );
+
+  // @req US-899, FR-1613, FR-1617
+  it("measures the parts again when their size changes later, as with a late font", () => {
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+      configurable: true,
+      get: () => 600,
+    });
+    messages.setStates(states(rig({ frozen: true, grand_master: 60, preparing_nodes: true })));
+    messages.hint("Next");
+    const bar = render("wide");
+    const folded = () => bar.querySelectorAll('button[aria-label^="+"]').length;
+    expect(signs(bar)).toHaveLength(3);
+    expect(folded()).toBe(0);
+    ordinaryWidth = 150;
+    resized();
+    expect(folded()).toBe(1);
+    ordinaryWidth = 28;
+    resized();
+    expect(folded()).toBe(0);
+    expect(signs(bar)).toHaveLength(3);
+  });
 
   // @req US-901, FR-1617, FR-1619
   it("is compact on a measured phone bar of 360 px and still measures the usual signs", () => {
