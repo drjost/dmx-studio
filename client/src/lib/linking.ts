@@ -766,6 +766,9 @@ export interface FixtureDetail {
   control: string;
   kind: string;
   page: string;
+  /** The place of the control, as in its matrix row: two can show one name. */
+  pageIndex: number;
+  index: number;
   channels: DetailChannel[];
   note?: string;
   /** The channels the control is a master of here (FR-1601). */
@@ -805,7 +808,9 @@ function onFixture(row: MatrixRow, fixture: number) {
 export function fixtureDetail(matrix: Matrix, fixture: number): FixtureDetail[] {
   return matrix.rows.flatMap((row) => {
     const found = onFixture(row, fixture);
-    return found ? [{ control: row.name, kind: row.kind, page: row.page, ...found }] : [];
+    if (!found) return [];
+    const { name: control, kind, page, pageIndex, index } = row;
+    return [{ control, kind, page, pageIndex, index, ...found }];
   });
 }
 

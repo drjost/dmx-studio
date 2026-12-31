@@ -184,8 +184,11 @@ function sourceFinder(
 ): (input: MasterInput) => boolean {
   const fixtures = lightOf(show, target, attribute);
   const ids = new Set(fixtures.map((f) => f.id));
+  // Both addresses of a 16-bit channel.
   const addresses = new Set(
-    fixtures.map((f) => `${f.universe}.${f.address + f.channels.indexOf(attribute)}`),
+    fixtures.flatMap((f) =>
+      f.channels.flatMap((a, i) => (a === attribute ? [`${f.universe}.${f.address + i}`] : [])),
+    ),
   );
 
   const groups = new Map<string, boolean>();
@@ -295,10 +298,7 @@ function controlChoices(show: State): Omit<MasterChoice, "disabled">[] {
     .filter(({ control }) => control.kind === "Fader" || control.kind === "Knob")
     .filter(({ control }) => !seen.has(control.name) && seen.add(control.name))
     .map(({ page, control }) => {
-      const position =
-        show.control_levels?.find((c) => c.control === control.name)?.level ??
-        levelOf(control, show, []) ??
-        0;
+      const position = levelOf(control, show, []) ?? 0;
       return {
         label: named(control.name),
         detail: `Live ${control.kind.toLowerCase()} · ${page.name}`,

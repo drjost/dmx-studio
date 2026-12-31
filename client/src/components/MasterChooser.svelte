@@ -241,13 +241,18 @@
     font-size: 12px;
     color: var(--muted);
   }
+  /* Three rows and a half, so that a cut row shows that there are more. */
   .scopes {
+    flex: none;
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
+    max-height: calc(3.5 * (var(--touch) + 4px));
+    overflow: hidden auto;
   }
   .scopes button {
-    flex: 1;
+    max-width: 100%;
+    box-sizing: border-box;
     font-size: 12px;
     white-space: normal;
     overflow-wrap: anywhere;

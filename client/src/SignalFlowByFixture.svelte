@@ -460,6 +460,9 @@
       flex-wrap: wrap;
       gap: 0 6px;
     }
+    .after > :last-child::before {
+      content: "· ";
+    }
   }
   /* Beside a wide side panel: the sources on a line of their own. */
   @container flow (width < 926px) {

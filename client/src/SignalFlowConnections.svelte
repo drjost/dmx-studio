@@ -169,8 +169,8 @@
     {const shared = $derived(conflicts(matrix, chosenFixture.id, ruleOf))}
     <!-- @req FR-437, FR-438 -->
     <ul class="detail">
-      {#each fixtureDetail(matrix, chosenFixture.id) as d (d.control + d.page)}
-        {const owner = $derived(matrix.rows.find((r) => r.name === d.control && r.page === d.page))}
+      {#each fixtureDetail(matrix, chosenFixture.id) as d (rowKey(d))}
+        {const owner = $derived(matrix.rows.find((r) => rowKey(r) === rowKey(d)))}
         <li class="card">
           <div class="head">
             <span
@@ -226,7 +226,7 @@
       </ul>
     {/if}
     <ul class="detail">
-      {#each controlDetail(chosenRow, matrix) as d (d.fixture)}
+      {#each controlDetail(chosenRow, matrix) as d, i (i)}
         <li class="card">
           <div class="head">
             <span class="mark" style:background={markOf(chosenRow)}></span>
