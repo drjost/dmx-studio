@@ -1,0 +1,18 @@
+[#US-898]
+= US-898: End live sends by releasing
+Status:: draft
+Traces to:: <<FR-1612>>
+
+As a lighting operator, I want releasing to end what a fader sent live to the
+selected fixtures, so that no value and no paused master stays behind unnoticed.
+
+== Acceptance criteria
+
+* Given PAR 1 at 80% from a scene and the fader Front dim, which has no link and sent 30% to PAR 1 while it was selected, when I choose Release all, then PAR 1 shows what the scene gives again and Front dim keeps its position.
+* Given Front dim at 50% is a master of PAR 1 and paused there by its own live send, when I release PAR 1, then the master acts again.
+* Given a live send to PAR 1 and PAR 2, when I release PAR 1 in its property panel, then the live send to PAR 2 stays.
+* Given a live send to the colour and the intensity of PAR 1, when I release its Red channel in the Channels view, then only Red goes back; a 16-bit function goes back as a whole.
+* Given a fader with a link to PAR 1, when I release PAR 1 or choose Release all, then the link keeps sending.
+* Given two channels set by hand, three group faders and one channel with a live send, when I look at the view bar of Channels, then it says "2 set by hand · 3 group faders · 1 live"; after Release all each number is 0.
+* Given a button with the action "Release all channels" (FR-1054) or the phone, when I use Release all there, then it ends live sends too.
+* Given no channel set by hand and one live send, then Release all can be used.

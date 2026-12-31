@@ -28,15 +28,15 @@ use dmx_studio::projects::{self, Project};
 use dmx_studio::web::ClientMessage;
 use serde_json::{Value, json};
 
-const INTENSITY: Attribute = Attribute::Intensity;
-const RED: Attribute = Attribute::Red;
+pub(crate) const INTENSITY: Attribute = Attribute::Intensity;
+pub(crate) const RED: Attribute = Attribute::Red;
 
 /// Eight pars "PAR 1" to "PAR 8" with intensity and red in the group
 /// "Front PARs", one "Wash" of the same type with a pan in the group "Back".
 /// The scene "Look" holds the pars at 80 % intensity and red and is recalled.
 /// The Live page has the unlinked faders "Front dim" and "All stage" and the
 /// fader "Back dim" with a row on the intensity of "Back".
-fn rig() -> (Engine, Vec<FixtureId>) {
+pub(crate) fn rig() -> (Engine, Vec<FixtureId>) {
     let mut engine = Engine::new();
     let par = fixture_type("Par", &[INTENSITY, RED]);
     let wash = fixture_type("Wash", &[INTENSITY, RED, Attribute::Pan]);
@@ -97,7 +97,7 @@ fn layout(controls: Vec<Control>) -> Layout {
 }
 
 /// The running engine and what a device does with it.
-struct Desk {
+pub(crate) struct Desk {
     /// Taken when it is stopped.
     running: Option<Running>,
     handle: EngineHandle,
@@ -112,7 +112,7 @@ impl Drop for Desk {
     }
 }
 
-fn start(engine: Engine) -> Desk {
+pub(crate) fn start(engine: Engine) -> Desk {
     let running = engine::spawn(engine, Output::new().unwrap());
     let handle = running.handle();
     let runtime = tokio::runtime::Builder::new_current_thread()
@@ -129,16 +129,16 @@ fn start(engine: Engine) -> Desk {
     desk
 }
 
-fn desk() -> (Desk, Vec<FixtureId>) {
+pub(crate) fn desk() -> (Desk, Vec<FixtureId>) {
     let (engine, ids) = rig();
     (start(engine), ids)
 }
 
-fn control(name: &str) -> Value {
+pub(crate) fn control(name: &str) -> Value {
     json!({"from": "Control", "control": name})
 }
 
-fn group_fader(group: &str, channel: &str) -> Value {
+pub(crate) fn group_fader(group: &str, channel: &str) -> Value {
     json!({"from": "GroupChannel", "group": group, "channel": channel})
 }
 
@@ -146,15 +146,15 @@ fn effect_output(instance: &str) -> Value {
     json!({"from": "Output", "instance": instance, "output": "Level"})
 }
 
-fn front() -> Value {
+pub(crate) fn front() -> Value {
     json!({"type": "Group", "group": "Front PARs"})
 }
 
-fn only(id: FixtureId) -> Value {
+pub(crate) fn only(id: FixtureId) -> Value {
     json!({"type": "Fixture", "fixture": id})
 }
 
-fn control_master(name: &str, target: MasterTarget) -> Master {
+pub(crate) fn control_master(name: &str, target: MasterTarget) -> Master {
     Master {
         input: MasterInput::Control {
             control: name.into(),
@@ -170,7 +170,7 @@ fn master(input: Value, target: Value, attribute: Attribute) -> Value {
 
 impl Desk {
     /// Sends a client message and waits for the answer of the engine.
-    fn send(&self, message: Value) -> Result<(), String> {
+    pub(crate) fn send(&self, message: Value) -> Result<(), String> {
         let text = message.to_string();
         let parsed: ClientMessage =
             serde_json::from_value(message).unwrap_or_else(|e| panic!("{text}: {e}"));
@@ -183,14 +183,14 @@ impl Desk {
     }
 
     #[track_caller]
-    fn ok(&self, message: Value) {
+    pub(crate) fn ok(&self, message: Value) {
         let text = message.to_string();
         self.send(message)
             .unwrap_or_else(|e| panic!("{text} refused: {e}"));
     }
 
     #[track_caller]
-    fn add(&self, input: Value, target: Value, attribute: Attribute) {
+    pub(crate) fn add(&self, input: Value, target: Value, attribute: Attribute) {
         self.ok(json!({"type": "AddMaster", "master": master(input, target, attribute)}));
     }
 
@@ -200,11 +200,11 @@ impl Desk {
     }
 
     #[track_caller]
-    fn level(&self, control: &str, level: f32) {
+    pub(crate) fn level(&self, control: &str, level: f32) {
         self.ok(json!({"type": "SetControlLevel", "control": control, "level": level}));
     }
 
-    fn channel(&self, id: FixtureId, attribute: Attribute) -> FlowChannel {
+    pub(crate) fn channel(&self, id: FixtureId, attribute: Attribute) -> FlowChannel {
         let report = self
             .runtime
             .block_on(
@@ -226,7 +226,7 @@ impl Desk {
     }
 
     #[track_caller]
-    fn assert_out(&self, id: FixtureId, attribute: Attribute, percent: f32, what: &str) {
+    pub(crate) fn assert_out(&self, id: FixtureId, attribute: Attribute, percent: f32, what: &str) {
         let actual = self.out(id, attribute);
         let expected = Percent(percent).to_dmx();
         assert!(
@@ -237,7 +237,7 @@ impl Desk {
 
     /// Waits until the engine publishes a state that fulfils `check`.
     #[track_caller]
-    fn published(&self, what: &str, check: impl Fn(&State) -> bool) -> Arc<State> {
+    pub(crate) fn published(&self, what: &str, check: impl Fn(&State) -> bool) -> Arc<State> {
         let state = self.handle.state();
         let deadline = Instant::now() + Duration::from_secs(2);
         loop {
@@ -268,7 +268,7 @@ impl Desk {
     }
 
     /// The master entries of the flow report that come from inputs.
-    fn inputs(&self, id: FixtureId, attribute: Attribute) -> Vec<Value> {
+    pub(crate) fn inputs(&self, id: FixtureId, attribute: Attribute) -> Vec<Value> {
         let masters = serde_json::to_value(self.channel(id, attribute).masters).unwrap();
         masters
             .as_array()
@@ -281,7 +281,7 @@ impl Desk {
 
     /// Adds a group Front PARs master "Front dim" at 50 % on the intensity.
     #[track_caller]
-    fn front_dim_at_half(&self) {
+    pub(crate) fn front_dim_at_half(&self) {
         self.level("Front dim", 50.0);
         self.add(control("Front dim"), front(), INTENSITY);
     }
@@ -436,7 +436,7 @@ fn a_group_fader_is_a_master_and_counts_as_full_while_released() {
 }
 
 /// A desk with an instance "Beat" on "Back" that publishes 70 % as "Level".
-fn with_beat() -> (Desk, Vec<FixtureId>) {
+pub(crate) fn with_beat() -> (Desk, Vec<FixtureId>) {
     let (mut engine, ids) = rig();
     engine.set_effect_definition(steady("Flat", 178.5)).unwrap();
     engine
@@ -1246,7 +1246,7 @@ fn another_output_of_the_same_effect_can_master_a_channel_it_sources() {
 // Changes of the show while masters are connected.
 
 /// Where PAR 1 has its intensity in universe 1.
-const PAR_1: u16 = 1;
+pub(crate) const PAR_1: u16 = 1;
 
 fn row(target: Link, drive: RowDrive) -> LinkRow {
     LinkRow {
@@ -1289,7 +1289,7 @@ fn single_group(engine: &mut Engine, name: &str, address: u16) {
 }
 
 impl Desk {
-    fn now(&self) -> Arc<State> {
+    pub(crate) fn now(&self) -> Arc<State> {
         self.handle.state().borrow().clone()
     }
 
@@ -1319,7 +1319,7 @@ impl Desk {
 
     /// The published output frame, not the flow report.
     #[track_caller]
-    fn assert_frame(&self, address: u16, expected: u8, what: &str) {
+    pub(crate) fn assert_frame(&self, address: u16, expected: u8, what: &str) {
         // A report is answered after the commands before it.
         self.channel(FixtureId(1), INTENSITY);
         std::thread::sleep(Duration::from_millis(100));

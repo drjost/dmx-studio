@@ -15373,6 +15373,27 @@ Replaces:: FR-343 (when implemented)
 
 Source:: drjost, 2026-12-30 (chat: group faders are sources like Live faders, only masters multiply; ADR-0185).
 
+[#FR-1612]
+=== FR-1612: End a live send by releasing
+Status:: approved
+Approved by:: drjost, 2026-12-31
+Process:: extended
+Traces to:: <<NEED-020>>, <<NEED-035>>
+Priority:: should
+
+When the operator releases a channel, a fixture or all channels (FR-341,
+FR-342, FR-1595), the system shall also end the values that faders and knobs
+sent live to the selected fixtures on those channels. A master that was
+paused there acts again.
+
+The fader keeps its position. Values from links, scenes, effects and group
+faders stay as they are; "Release all" still releases group faders too.
+
+The view bar counts these channels too, such as "2 set by hand · 3 group
+faders · 1 live".
+
+Source:: drjost, 2026-12-31 (chat: answer to the review of the masters, a live send to a selection never ended; wording approved)
+
 == Masters as inputs of an output channel
 
 [#FR-1596]
