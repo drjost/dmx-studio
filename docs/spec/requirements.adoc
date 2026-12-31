@@ -16143,7 +16143,7 @@ Source:: drjost, 2026-12-30 (review remark 43: the demo venue as a standard proj
 
 [#FR-1632]
 === FR-1632: Every project remembers its output switch
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-31
 Traces to:: <<NEED-013>>, <<NEED-031>>
 Priority:: should
