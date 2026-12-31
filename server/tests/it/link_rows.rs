@@ -14,6 +14,7 @@ use dmx_studio::layouts::{
     ROWS, RowDrive, RowOutput, TargetSend,
 };
 use dmx_studio::projects::{self, FORMAT_VERSION, ProjectError};
+use dmx_studio::web::ClientMessage;
 
 const PAR: [Attribute; 4] = [
     Attribute::Intensity,
@@ -298,16 +299,42 @@ fn each_row_has_its_send_amount_and_an_own_fixture_row_wins_over_its_group() {
     assert_eq!(dmx(&engine, 2), 51);
 }
 
-// @req US-690, FR-1222, FR-1228
+// @req US-690, FR-1587, FR-1588
 #[test]
-fn a_group_master_row_scales_the_group_instead_of_driving_channels() {
+fn a_group_intensity_row_drives_fixture_channels_as_a_source() {
     let (mut engine, _) = rig();
-    with(&mut engine, vec![row(front(), RowDrive::GroupMaster)]);
+    with(&mut engine, vec![attribute(front(), Attribute::Intensity)]);
 
     engine.set_control_level("F", 25.0);
 
-    assert_eq!(engine.groups()[0].master, 25.0);
-    assert_eq!(dmx(&engine, 1), 0);
+    assert_eq!(dmx(&engine, 1), 64);
+    assert_eq!(dmx(&engine, 5), 64);
+}
+
+// @req US-887, FR-1587, FR-1588
+#[test]
+fn a_new_group_row_starts_at_intensity_and_sends_to_its_fixtures() {
+    let (mut engine, _) = rig();
+    with(&mut engine, vec![]);
+    engine.add_row("Desk", "F", front()).unwrap();
+    assert_eq!(rows_of(&engine)[0].drive, RowDrive::Attribute { attribute: Attribute::Intensity });
+    engine.set_control_level("F", 50.0);
+    assert_eq!([dmx(&engine, 1), dmx(&engine, 5), dmx(&engine, 9)], [128, 128, 128]);
+}
+
+// @req US-896, FR-1604
+#[test]
+fn retired_set_group_master_message_is_unknown_json() {
+    let message = serde_json::json!({"type":"SetGroupMaster","group":"Front","level":50});
+    assert!(serde_json::from_value::<ClientMessage>(message).is_err());
+}
+
+// @req US-887, FR-1587
+#[test]
+fn retired_group_master_row_drive_is_unknown_json() {
+    let row = serde_json::json!({"target":{"type":"Group","name":"Front"},
+        "drive":{"to":"GroupMaster"}});
+    assert!(serde_json::from_value::<LinkRow>(row).is_err());
 }
 
 // @req US-695, FR-1230
@@ -477,12 +504,12 @@ fn a_speed_row_maps_the_travel_to_0_to_200_percent() {
 // @req US-698, FR-1246
 #[test]
 fn a_show_file_of_format_3_is_refused() {
-    assert_eq!(FORMAT_VERSION, 4);
+    assert_eq!(FORMAT_VERSION, 5);
     let old = br#"{"format": "dmx-studio-project", "version": 3, "name": "Old"}"#;
 
     let error = projects::from_file(old).unwrap_err();
 
-    assert_eq!(error, ProjectError::OlderVersion { file: 3, server: 4 });
+    assert_eq!(error, ProjectError::OlderVersion { file: 3, server: 5 });
 }
 
 // @req US-690, FR-1220, FR-1227

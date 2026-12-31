@@ -498,7 +498,7 @@ fn a_fading_intensity_blends_under_the_default_rule_without_a_jump() {
     }
 }
 
-// @req US-639, FR-1042
+// @req US-639, FR-1042, FR-1586
 #[test]
 fn masters_act_after_the_mix_and_are_no_rows() {
     let (mut engine, ids) = rig();

@@ -158,7 +158,6 @@ fn processing_and_masters_are_shown_with_their_percentages() {
         },
         true,
     );
-    engine.set_group_master("Front", Percent(70.0)).unwrap();
     engine.set_grand_master(Percent(90.0));
     engine.set_blackout(true);
 
@@ -178,10 +177,10 @@ fn processing_and_masters_are_shown_with_their_percentages() {
     assert_eq!(control.level, 90.0);
     assert!(control.counts, "higher than the scene");
     assert!(intensity.masters.contains(&FlowMaster::Muted));
-    assert!(intensity.masters.contains(&FlowMaster::GroupMaster {
-        group: "Front".into(),
-        percent: 70.0,
-    }));
+    // @req US-885, FR-1585
+    let order: Vec<_> = serde_json::to_value(&intensity.masters).unwrap()
+        .as_array().unwrap().iter().map(|m| m["kind"].as_str().unwrap().to_owned()).collect();
+    assert_eq!(order, ["Muted", "GrandMaster", "Blackout"]);
     assert!(
         intensity
             .masters

@@ -361,12 +361,12 @@ fn opening_a_show_recalls_its_default_scene_at_once() {
 // @req US-656, FR-1142
 #[test]
 fn a_show_file_of_the_format_before_scene_parts_is_refused() {
-    assert_eq!(FORMAT_VERSION, 4);
+    assert_eq!(FORMAT_VERSION, 5);
     let old = br#"{"format": "dmx-studio-project", "version": 2, "name": "Old"}"#;
 
     let error = projects::from_file(old).unwrap_err();
 
-    assert_eq!(error, ProjectError::OlderVersion { file: 2, server: 4 });
+    assert_eq!(error, ProjectError::OlderVersion { file: 2, server: 5 });
 }
 
 // @req US-656, FR-1144

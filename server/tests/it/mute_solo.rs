@@ -1,5 +1,4 @@
 // Mute, solo and the group master (US-116, US-117, US-118; ADR-0060).
-
 use crate::common;
 
 use std::sync::Arc;
@@ -265,39 +264,4 @@ fn scenes_do_not_store_mute_and_solo() {
         .unwrap()
         .level;
     assert_eq!(level, 80.0);
-}
-
-// @req US-118, FR-541
-#[test]
-fn the_group_master_scales_the_intensity_of_its_group_after_the_mix() {
-    let (mut engine, _) = rig();
-
-    engine.set_group_master("Back", Percent(50.0)).unwrap();
-
-    assert_eq!(output(&engine, 5), dmx(40.0), "Par 3");
-    assert_eq!(output(&engine, 6), dmx(30.0), "red of Par 3 unchanged");
-    assert_eq!(output(&engine, 9), dmx(40.0), "red of the batten halved");
-    assert_eq!(output(&engine, 1), dmx(80.0), "Front unchanged");
-    assert_eq!(
-        engine
-            .groups()
-            .iter()
-            .find(|g| g.name == "Back")
-            .unwrap()
-            .master,
-        50.0
-    );
-    assert!(engine.set_group_master("Nowhere", Percent(50.0)).is_err());
-}
-
-// @req US-118, FR-541
-#[test]
-fn the_group_master_and_the_grand_master_multiply() {
-    let (mut engine, _) = rig();
-
-    engine.set_group_master("Front", Percent(50.0)).unwrap();
-    engine.set_grand_master(Percent(50.0));
-
-    assert_eq!(output(&engine, 1), dmx(20.0));
-    assert_eq!(output(&engine, 5), dmx(40.0));
 }

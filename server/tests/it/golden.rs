@@ -15,8 +15,8 @@ use std::time::{Duration, Instant};
 use common::effects::{drives, group, on_group, sawtooth};
 use common::fixture_type;
 use dmx_studio::engine::{
-    Attribute, ChannelRule, Engine, FixtureId, FlashTarget, Frame, MuteTarget, Percent, Processing,
-    ResponseCurve,
+    Attribute, ChannelRule, Engine, FixtureId, FlashTarget, Frame, Master, MasterInput,
+    MasterTarget, MuteTarget, Percent, Processing, ResponseCurve,
 };
 use dmx_studio::projects;
 use flate2::Compression;
@@ -104,7 +104,7 @@ fn play(
     out
 }
 
-// @req US-670
+// @req US-670, US-896, FR-1604
 #[test]
 fn the_demo_show_gives_the_recorded_frames() {
     let bytes = std::fs::read(data("demo-venue.dmxstudio.json")).unwrap();
@@ -137,7 +137,7 @@ fn the_demo_show_gives_the_recorded_frames() {
         700 => e.recall_scene("Party", now).unwrap(),
         800 => e.set_speed_master(150.0, now),
         880 => e.set_grand_master(Percent(70.0)),
-        920 => e.set_group_master("Movers", Percent(40.0)).unwrap(),
+        920 => e.set_control_level("Movers", 40.0),
         960 => e.set_mute(
             MuteTarget::Group {
                 name: "Back bars".into(),
@@ -237,6 +237,12 @@ fn rig(base: Instant) -> (Engine, Vec<FixtureId>) {
         instance.fade_ms = 400;
         engine.set_effect_instance(instance).unwrap();
     }
+    engine.create_group_channel("G1", "Dim").unwrap();
+    engine.add_master(Master {
+        input: MasterInput::GroupChannel { group: "G1".into(), channel: "Dim".into() },
+        target: MasterTarget::Group { group: "G1".into() },
+        attribute: Attribute::Intensity,
+    }).unwrap();
     let rules = [
         ChannelRule::Top,
         ChannelRule::Latest,
@@ -287,7 +293,7 @@ fn a_rig_with_effects_groups_and_mix_rules_gives_the_recorded_frames() {
             .unwrap(),
         220 => e.set(&ids, Attribute::Blue, Percent(90.0)),
         260 => e.recall_scene("Look", now).unwrap(),
-        300 => e.set_group_master("G1", Percent(50.0)).unwrap(),
+        300 => e.set_group_channel_by_hand("G1", "Dim", Percent(50.0), now).unwrap(),
         340 => e.set_speed_master(40.0, now),
         380 => e.release_group_channel("G3", "Blue").unwrap(),
         420 => e.release_effect("I2", now).unwrap(),

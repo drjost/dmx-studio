@@ -73,7 +73,7 @@ fn front_over_scene() -> (Engine, Vec<FixtureId>) {
     (engine, ids)
 }
 
-// @req US-705, FR-1278, FR-1279
+// @req US-705, US-890, FR-1278, FR-1279, FR-1590
 #[test]
 fn a_muted_fader_leaves_the_channel_to_the_next_source_and_keeps_its_position() {
     let (mut engine, _) = front_over_scene();
@@ -86,7 +86,7 @@ fn a_muted_fader_leaves_the_channel_to_the_next_source_and_keeps_its_position() 
 
 // A level of zero would still win under Lowest wins and Last changed wins
 // and pull Add up and Average down; a muted fader takes no part at all.
-// @req US-705, FR-1278
+// @req US-705, US-890, FR-1278, FR-1590
 #[test]
 fn a_muted_fader_drops_out_of_the_mix_under_every_rule() {
     let rules = [
@@ -275,26 +275,32 @@ fn buttons_can_mute_but_unknown_names_displays_and_labels_cannot() {
     assert!(engine.set_effect_mute("Nothing", true).is_err());
 }
 
-// @req US-874, FR-1540
+// @req US-890, FR-1591
 #[test]
 fn a_fader_without_source_rows_cannot_be_muted() {
     let (mut engine, _) = rig();
-    let master = LinkRow::new(
-        Link::Group {
-            name: "Front".into(),
-        },
-        RowDrive::GroupMaster,
-    );
-    desk(
-        &mut engine,
-        vec![fader("Empty", 1, vec![]), fader("Master", 2, vec![master])],
-    );
+    desk(&mut engine, vec![fader("Empty", 1, vec![])]);
 
-    for name in ["Empty", "Master"] {
+    for name in ["Empty"] {
         assert_eq!(
             engine.set_control_mute(name, true).unwrap_err().0,
             format!("there is no control '{name}' to mute")
         );
+    }
+}
+
+// @req US-890, FR-1591
+#[test]
+fn speed_and_size_rows_alone_do_not_make_a_fader_a_muteable_source() {
+    let (mut engine, _) = rig();
+    instance(&mut engine);
+    let effect = Link::Effect { name: "Beat".into() };
+    desk(&mut engine, vec![
+        fader("Speed", 1, vec![LinkRow::new(effect.clone(), RowDrive::Speed)]),
+        fader("Size", 2, vec![LinkRow::new(effect, RowDrive::Size)]),
+    ]);
+    for name in ["Speed", "Size"] {
+        assert!(engine.set_control_mute(name, true).is_err(), "{name} is no source");
     }
 }
 
@@ -327,20 +333,20 @@ fn a_channel_value_counts_until_every_fader_of_it_is_muted() {
     assert_eq!(dmx(&engine), 0);
 }
 
-// @req US-874, FR-1540
+// @req US-890, FR-1590, FR-1591
 #[test]
-fn a_muted_fader_still_sets_its_group_master_row() {
+fn a_muted_fader_keeps_its_position_but_its_intensity_source_stops() {
     let (mut engine, ids) = rig();
     engine.set(&ids, Attribute::Intensity, Percent(50.0));
     let master = LinkRow::new(
         Link::Group {
             name: "Front".into(),
         },
-        RowDrive::GroupMaster,
+        RowDrive::Attribute { attribute: Attribute::Intensity },
     );
     desk(
         &mut engine,
-        vec![fader("Front", 1, vec![intensity(), master])],
+        vec![fader("Front", 1, vec![master])],
     );
     engine.set_control_level("Front", 40.0);
 
@@ -348,8 +354,8 @@ fn a_muted_fader_still_sets_its_group_master_row() {
 
     assert_eq!(
         dmx(&engine),
-        51,
-        "the scene at 50% passes the 40% group master"
+        128,
+        "the scene at 50% counts after the muted source is removed"
     );
     assert_eq!(engine.control_level("Front"), Some(40.0));
 }

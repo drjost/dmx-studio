@@ -94,6 +94,52 @@ fn the_example_show_opens_without_loss() {
     assert_eq!(store.load(&name).unwrap(), Project { name, ..project });
 }
 
+// @req US-896, FR-1588, FR-1604
+#[test]
+fn the_updated_demo_uses_connected_masters_and_keeps_its_opening_light() {
+    let bytes = std::fs::read(example_path()).unwrap();
+    let file: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(file["version"], 5);
+    let project = projects::from_file(&bytes).expect("format 5 demo opens");
+    let connections: Vec<_> = file["masters"].as_array().unwrap().iter()
+        .map(|m| (m["input"]["control"].as_str().unwrap(), m["target"]["group"].as_str().unwrap()))
+        .collect();
+    assert_eq!(connections, [
+        ("Front PARs", "Front PARs"), ("Back bars", "Back bars"),
+        ("Movers", "Movers"), ("Stage wash", "Stage wash"),
+        ("Wash and PARs", "Stage wash"), ("Wash and PARs", "Front PARs"),
+    ]);
+    let levels = &file["scenes"][0]["controls"];
+    assert_eq!(levels["Stage wash"], 85.0);
+    assert_eq!(levels["Wash and PARs"], 100.0);
+    let base = std::time::Instant::now();
+    let mut engine = Engine::new();
+    engine.load_project(&project, base, Duration::ZERO).unwrap();
+    engine.tick(base);
+    let frame = engine.frame_at(base);
+    // Recorded from format 4 before changing the demo. Addresses are one-based.
+    const OPENING: &[(u16, usize, u8)] = &[
+        (1, 1, 112), (1, 41, 77), (1, 65, 130), (1, 67, 130),
+        (2, 5, 38), (2, 31, 38),
+    ];
+    for &(universe, channel, expected) in OPENING {
+        assert_eq!(frame.universe(universe)[channel - 1], expected,
+            "universe {universe}, channel {channel}");
+    }
+}
+
+// @req US-895, FR-1591, FR-1602
+#[test]
+fn muting_a_demo_master_fader_releases_its_dimming() {
+    let project = projects::from_file(&std::fs::read(example_path()).unwrap()).unwrap();
+    let base = std::time::Instant::now();
+    let mut engine = Engine::new();
+    engine.load_project(&project, base, Duration::ZERO).unwrap();
+    engine.set_control_mute("Stage wash", true).unwrap();
+    engine.tick(base);
+    assert_eq!(engine.frame_at(base).universe(1)[64], 153);
+}
+
 // --- Building the example through the real server ---
 
 const STROBE_FILE: &str = r#"{
@@ -470,11 +516,6 @@ fn output_rows(group_name: &str, pairs: &[(&str, &str)]) -> Vec<Value> {
         .collect()
 }
 
-/// The row of a fader that is the group master of `group_name`.
-fn master(group_name: &str) -> Value {
-    row(group(group_name), "GroupMaster")
-}
-
 async fn build(d: &mut Device) {
     // --- Patch: 24 fixtures on 2 universes ---
     let par = json!({ "manufacturer": "Generic", "name": "LED PAR RGBW", "version": null, "changed": false });
@@ -612,8 +653,6 @@ async fn build(d: &mut Device) {
         "processing": { "limit": 100, "curve": "SCurve", "strength": 40, "smooth_ms": 150 } }),
     )
     .await;
-    d.send(json!({ "type": "SetGroupMaster", "group": "Stage wash", "level": 85 }))
-        .await;
 
     // --- Palettes ---
     d.send(json!({ "type": "NewPalette" })).await;
@@ -809,33 +848,33 @@ async fn build(d: &mut Device) {
             "Front PARs",
             "Fader",
             (1, 1, 1, 3),
-            json!({ "label": "Front PARs", "caption": "Intensity", "colour": "Amber", "rows": [master("Front PARs")] }),
+            json!({ "label": "Front PARs", "caption": "Intensity" , "colour": "Amber" }),
         ),
         ctl(
             "Back bars",
             "Fader",
             (2, 1, 1, 3),
-            json!({ "label": "Back bars", "caption": "Intensity", "colour": "Blue", "rows": [master("Back bars")],
+            json!({ "label": "Back bars", "caption": "Intensity", "colour": "Blue",
             "shape": { "low": 0, "high": 100, "curve": "SCurve", "strength": 50, "fan": 0 } }),
         ),
         ctl(
             "Movers",
             "Fader",
             (3, 1, 1, 3),
-            json!({ "label": "Movers", "caption": "Intensity", "colour": "Purple", "rows": [master("Movers")] }),
+            json!({ "label": "Movers", "caption": "Intensity", "colour": "Purple" }),
         ),
         ctl(
             "Stage wash",
             "Fader",
             (4, 1, 1, 3),
-            json!({ "label": "Wash", "caption": "Intensity", "colour": "Teal", "rows": [master("Stage wash")] }),
+            json!({ "label": "Wash", "caption": "Intensity", "colour": "Teal" }),
         ),
         ctl(
             "Wash and PARs",
             "Fader",
             (5, 1, 1, 3),
             json!({ "label": "Wash + PARs", "caption": "Wash and PARs intensity", "colour": "Pink",
-            "rows": [master("Stage wash"), { "target": group("Front PARs"), "drive": { "to": "GroupMaster" }, "send": 50 }],
+            "rows": [],
             "shape": { "low": 10, "high": 90, "invert": false, "curve": "Square", "strength": 40, "fan": 0 } }),
         ),
         ctl(
@@ -1025,6 +1064,24 @@ async fn build(d: &mut Device) {
     ] } }),
     )
     .await;
+
+    for (control, groups) in [
+        ("Front PARs", &["Front PARs"][..]),
+        ("Back bars", &["Back bars"][..]),
+        ("Movers", &["Movers"][..]),
+        ("Stage wash", &["Stage wash"][..]),
+        ("Wash and PARs", &["Stage wash", "Front PARs"][..]),
+    ] {
+        for group in groups {
+            d.send(json!({ "type": "AddMaster", "master": {
+                "input": { "from": "Control", "control": control },
+                "target": { "type": "Group", "group": group },
+                "attribute": "Intensity"
+            } })).await;
+        }
+    }
+    d.send(json!({ "type": "SetControlLevel", "control": "Stage wash", "level": 85 })).await;
+    d.send(json!({ "type": "SetControlLevel", "control": "Wash and PARs", "level": 100 })).await;
 
     // --- Crossfader and the state the show opens in ---
     d.send(json!({ "type": "SetNextScene", "crossfader": 1, "scene": "Party" }))

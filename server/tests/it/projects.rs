@@ -35,7 +35,7 @@ fn mode(name: &str, channels: &[Attribute]) -> Mode {
     }
 }
 
-/// The project of `tests/data/projects/v4-gala.dmxstudio.json`.
+/// The project of `tests/data/projects/v5-gala.dmxstudio.json`.
 fn gala() -> Project {
     use Attribute::{Blue, Green, Intensity, Red};
     let dimmer = FixtureType {
@@ -365,7 +365,7 @@ fn an_older_file_written_again_reads_without_a_message() {
 // @req US-071, FR-153
 #[test]
 fn the_sample_file_reads_as_the_gala_project() {
-    let project = projects::from_file(&data("v4-gala.dmxstudio.json")).expect("import");
+    let project = projects::from_file(&data("v5-gala.dmxstudio.json")).expect("import");
 
     assert_eq!(project, gala());
 }
@@ -392,7 +392,7 @@ fn every_sample_file_of_the_current_format_version_imports() {
 // @req US-072, FR-157
 #[test]
 fn a_file_of_a_newer_version_is_refused_naming_both_versions() {
-    let mut file: Value = serde_json::from_slice(&data("v4-gala.dmxstudio.json")).unwrap();
+    let mut file: Value = serde_json::from_slice(&data("v5-gala.dmxstudio.json")).unwrap();
     file["version"] = json!(FORMAT_VERSION + 1);
 
     let error = projects::from_file(file.to_string().as_bytes()).unwrap_err();
@@ -415,7 +415,7 @@ fn a_file_of_a_newer_version_is_refused_naming_both_versions() {
 // @req US-072, FR-1075
 #[test]
 fn a_file_of_an_older_version_is_refused_naming_both_versions() {
-    let mut file: Value = serde_json::from_slice(&data("v4-gala.dmxstudio.json")).unwrap();
+    let mut file: Value = serde_json::from_slice(&data("v5-gala.dmxstudio.json")).unwrap();
     file["version"] = json!(1);
 
     let error = projects::from_file(file.to_string().as_bytes()).unwrap_err();
@@ -433,6 +433,36 @@ fn a_file_of_an_older_version_is_refused_naming_both_versions() {
         message.contains(&format!("version {FORMAT_VERSION}")),
         "{message}"
     );
+}
+
+// @req US-896, FR-1604
+#[test]
+fn format_four_is_refused_for_format_five_and_keeps_the_open_show() {
+    let mut engine = Engine::new();
+    let before = gala();
+    engine.open_project(&before, Instant::now(), Duration::ZERO).unwrap();
+    let open_scenes = engine.scenes().to_vec();
+    let mut old = exported(&before);
+    old["version"] = json!(4);
+    old["name"] = json!("Old show");
+
+    let result = projects::from_file(old.to_string().as_bytes());
+    if let Ok(candidate) = &result {
+        engine.open_project(candidate, Instant::now(), Duration::ZERO).unwrap();
+    }
+    let error = result.unwrap_err();
+    assert_eq!(error, ProjectError::OlderVersion { file: 4, server: 5 });
+    let message = error.to_string();
+    assert!(message.contains("version 4"), "{message}");
+    assert!(message.contains("version 5"), "{message}");
+    assert_eq!(engine.scenes(), open_scenes.as_slice());
+}
+
+// @req US-896, FR-1604
+#[test]
+fn new_show_exports_as_format_five() {
+    assert_eq!(FORMAT_VERSION, 5);
+    assert_eq!(exported(&gala())["version"], 5);
 }
 
 // @req FR-1075
@@ -483,7 +513,7 @@ fn a_stored_project_of_an_older_version_is_refused_and_left_unchanged() {
 // @req US-072, FR-158
 #[test]
 fn a_damaged_file_is_refused() {
-    let mut bytes = data("v4-gala.dmxstudio.json");
+    let mut bytes = data("v5-gala.dmxstudio.json");
     bytes.truncate(bytes.len() / 2);
 
     let error = projects::from_file(&bytes).unwrap_err();
@@ -508,7 +538,7 @@ fn a_json_file_that_is_no_project_file_is_refused() {
 // @req US-072, FR-158, NFR-025
 #[test]
 fn a_file_with_unknown_fields_is_refused_instead_of_dropping_them() {
-    let mut file: Value = serde_json::from_slice(&data("v4-gala.dmxstudio.json")).unwrap();
+    let mut file: Value = serde_json::from_slice(&data("v5-gala.dmxstudio.json")).unwrap();
     file["fixtures"][0]["colour_temperature"] = json!(3200);
 
     let error = projects::from_file(file.to_string().as_bytes()).unwrap_err();
@@ -543,7 +573,7 @@ fn an_upload_is_stored_in_the_project_folder_under_its_project_name() {
     let folder = Folder::new(temp_dir("upload"));
 
     let entry = folder
-        .store_upload(&data("v4-gala.dmxstudio.json"))
+        .store_upload(&data("v5-gala.dmxstudio.json"))
         .expect("stored");
 
     assert_eq!(entry.file_name, "Gala.dmxstudio.json");
@@ -562,7 +592,7 @@ fn an_upload_with_a_path_as_project_name_stays_inside_the_folder() {
         "/etc/escape",
         "C:\\escape",
     ] {
-        let mut file: Value = serde_json::from_slice(&data("v4-gala.dmxstudio.json")).unwrap();
+        let mut file: Value = serde_json::from_slice(&data("v5-gala.dmxstudio.json")).unwrap();
         file["name"] = json!(name);
 
         let entry = folder
@@ -606,7 +636,7 @@ fn a_file_copied_into_the_folder_is_listed_without_a_restart() {
 
     std::fs::write(
         folder.root().join("Gala.dmxstudio.json"),
-        data("v4-gala.dmxstudio.json"),
+        data("v5-gala.dmxstudio.json"),
     )
     .unwrap();
 
@@ -625,7 +655,7 @@ fn a_file_of_the_folder_is_read_as_a_project() {
     let folder = Folder::new(temp_dir("read"));
     std::fs::write(
         folder.root().join("Gala.dmxstudio.json"),
-        data("v4-gala.dmxstudio.json"),
+        data("v5-gala.dmxstudio.json"),
     )
     .unwrap();
 

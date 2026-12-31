@@ -15157,7 +15157,8 @@ Source:: drjost, 2026-12-30 (chat: group faders are sources like Live faders, on
 
 [#FR-1585]
 === FR-1585: Signal flow: group faders, processing and masters
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-044>>, <<NEED-045>>, <<NEED-006>>
 Priority:: should
@@ -15175,7 +15176,8 @@ Source:: drjost, 2026-12-30 (chat: group faders are sources like Live faders, on
 
 [#FR-1586]
 === FR-1586: Effects that read the mixed value and masters act after the mix
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-078>>, <<NEED-070>>, <<NEED-006>>
 Priority:: should
@@ -15190,7 +15192,8 @@ Source:: Group fader decision, 2026-12-30. Proposed successor to FR-1042 (ADR-01
 
 [#FR-1587]
 === FR-1587: Choose the attribute on the row
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-082>>, <<NEED-018>>
 Priority:: must
@@ -15207,7 +15210,8 @@ Source:: Group fader decision, 2026-12-30. Proposed successor to FR-1222 (ADR-01
 
 [#FR-1588]
 === FR-1588: Each row is a source of the channels it drives
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-082>>, <<NEED-001>>, <<NEED-078>>
 Priority:: must
@@ -15238,7 +15242,8 @@ Source:: Group fader decision, 2026-12-30. Proposed successor to FR-1237 (ADR-01
 
 [#FR-1590]
 === FR-1590: A muted source contributes nothing
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-045>>, <<NEED-044>>
 Priority:: should
@@ -15263,7 +15268,8 @@ Source:: Group fader decision, 2026-12-30. Proposed successor to FR-1278 (ADR-01
 
 [#FR-1591]
 === FR-1591: The Live controls that are sources for now
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-045>>, <<NEED-044>>
 Priority:: should
@@ -15533,7 +15539,8 @@ Source:: drjost, 2026-12-31 (chat: "keep the fader position", answer to the revi
 
 [#FR-1604]
 === FR-1604: Refuse show files with group masters
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-031>>
 Priority:: should
