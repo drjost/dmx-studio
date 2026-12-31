@@ -24,7 +24,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Removed
 
-* BREAKING: the group master in the Group mixer, the Link panel, Signal flow and the protocol. Connect a fader, knob, group fader or effect output as a master in Signal flow instead (US-885 to US-892, US-895: FR-1585 to FR-1592; replaces FR-541, FR-376, FR-1042, FR-1222, FR-1228, FR-1237, FR-1278, FR-1530, FR-1540).
+* BREAKING: the group master in the Group mixer, the Link panel, Signal flow and the protocol. Connect a fader, knob, group fader or effect output as a master in Signal flow instead (US-885 to US-892, US-895: FR-1585, FR-1586, FR-1587, FR-1588, FR-1589, FR-1590, FR-1591, FR-1592; replaces FR-541, FR-376, FR-1042, FR-1222, FR-1228, FR-1237, FR-1278, FR-1530, FR-1540).
 
 === Fixed
 
