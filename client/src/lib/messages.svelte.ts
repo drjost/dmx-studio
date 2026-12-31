@@ -82,6 +82,8 @@ class Messages {
   #open = $state(false);
   #order = 0;
   #written = 0;
+  /** A repeat that is not in the storage yet. */
+  #unwritten = false;
   #timer: ReturnType<typeof setTimeout> | undefined;
   /** Set by the shell, for the buttons of the states. */
   navigate: (view: View, section?: string) => void = () => {};
@@ -177,7 +179,16 @@ class Messages {
 
   #keep(log: Message[], repeat = false): void {
     this.#log = log.slice(0, HISTORY_MAX);
+    this.#unwritten = true;
     if (repeat && Date.now() - this.#written < REPEAT_WRITE_MS) return;
+    this.write();
+  }
+
+  /** Writes what the storage of the tab does not hold yet. */
+  // @req FR-1618
+  write(): void {
+    if (!this.#unwritten) return;
+    this.#unwritten = false;
     this.#written = Date.now();
     try {
       window.sessionStorage.setItem(
@@ -264,6 +275,7 @@ class Messages {
     this.#open = false;
     this.#order = 0;
     this.#written = 0;
+    this.#unwritten = false;
     this.navigate = () => {};
     try {
       window.sessionStorage.removeItem(STORAGE_KEY);
@@ -274,6 +286,10 @@ class Messages {
 }
 
 export const messages = new Messages();
+// Some tests load this module without a page.
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", () => messages.write());
+}
 
 /** The sign, the names and the button of each state of the show. */
 // @req FR-1616
@@ -387,7 +403,7 @@ export function states(
  * behind "+N", which takes `more`. Signs of emergency states are always shown.
  */
 // @req FR-1617, FR-1619
-export function fitSigns<S extends { emergency: boolean }>(
+function fitSigns<S extends { emergency: boolean }>(
   signs: S[],
   widths: number[],
   room: number,
@@ -408,17 +424,19 @@ export function fitSigns<S extends { emergency: boolean }>(
 
 /** The widths the bar takes for itself, as in its style. */
 const SPACE = {
-  wide: { padding: 16, gap: 6, action: 36 },
-  phone: { padding: 8, gap: 4, action: 22 },
+  wide: { padding: 16, gap: 6, action: 36, more: 34 },
+  phone: { padding: 8, gap: 4, action: 22, more: 30 },
 };
-/** The width of "+N". */
-const MORE_WIDTH = 28;
+/** In the compact form: the one button for the history, and what each sign saves. */
+const COMPACT = { history: 32, sign: 6 };
 
 /**
  * Divides a bar of `width` between the message, the action button (`action`,
  * 0 without one), the signs and "History". The message keeps its part; for it
  * the ordinary signs go behind "+N" first, then the action button shrinks,
- * and it goes when even that is too little. `idle` says there is no message.
+ * and it goes when even that is too little. On the phone the last step is
+ * `compact`: "+N" and "History" are one button and the signs, whose usual widths
+ * are given, have less padding. `idle` says there is no message.
  */
 // @req FR-1613, FR-1617, FR-1619
 export function divideBar<S extends { emergency: boolean; width: number }>(bar: {
@@ -428,9 +446,9 @@ export function divideBar<S extends { emergency: boolean; width: number }>(bar: 
   signs: S[];
   phone: boolean;
   idle?: boolean;
-}): { shown: S[]; more: number; action: boolean; message: number } {
+}): { shown: S[]; more: number; action: boolean; compact: boolean; message: number } {
   const { width, history, signs, phone } = bar;
-  const { padding, gap, action: shortest } = SPACE[phone ? "phone" : "wide"];
+  const { padding, gap, action: shortest, more } = SPACE[phone ? "phone" : "wide"];
   const part = bar.idle ? 0 : phone ? Math.max(140, width * 0.45) : Math.min(260, width * 0.35);
   // What the message, the action and the signs share.
   const room = width - padding - history - gap;
@@ -440,18 +458,28 @@ export function divideBar<S extends { emergency: boolean; width: number }>(bar: 
       signs,
       signs.map((s) => taken(s.width)),
       room - part - taken(action),
-      taken(MORE_WIDTH),
+      taken(more),
     );
     const rest =
       room -
       fitted.shown.reduce((sum, s) => sum + taken(s.width), 0) -
-      (fitted.more > 0 ? taken(MORE_WIDTH) : 0);
+      (fitted.more > 0 ? taken(more) : 0);
     const least = Math.min(action, shortest);
     const button = Math.min(action, Math.max(least, rest - part - gap));
-    return { ...fitted, action: action > 0, message: Math.max(0, rest - taken(button)) };
+    return { ...fitted, action: action > 0, message: rest - taken(button) };
   };
-  const divided = divide(bar.action);
-  return divided.action && divided.message < part ? divide(0) : divided;
+  let divided = divide(bar.action);
+  if (divided.action && divided.message < part) divided = divide(0);
+  const compact = phone && divided.message < part;
+  if (compact) {
+    // Only emergency signs are left here; "+N" becomes part of the one button.
+    divided.message +=
+      history -
+      COMPACT.history +
+      divided.shown.length * COMPACT.sign +
+      (divided.more > 0 ? taken(more) : 0);
+  }
+  return { ...divided, compact, message: Math.max(0, divided.message) };
 }
 
 /** Says on this device what a save or recall of the state slot in `sent` did. */

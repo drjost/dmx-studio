@@ -4,21 +4,15 @@
   // still hold, and the history.
   import { untrack } from "svelte";
   import { measured } from "../lib/measure";
-  import {
-    divideBar,
-    fitSigns,
-    messages,
-    type Message,
-    type StateMessage,
-  } from "../lib/messages.svelte";
+  import { divideBar, messages, type Message, type StateMessage } from "../lib/messages.svelte";
 
   let {
     layout,
     measure,
   }: {
     layout: "wide" | "phone";
-    /** For tests: the widths of the signs and the room for them. */
-    measure?: { widths: number[]; room: number; action?: number } | undefined;
+    /** For tests: the widths of the signs, the bar, "History" and the action. */
+    measure?: { widths: number[]; width: number; history?: number; action?: number } | undefined;
   } = $props();
 
   const current = $derived(messages.current);
@@ -34,31 +28,52 @@
   let width = $state(0);
   let historyButton: HTMLButtonElement | undefined = $state();
   let sizes: HTMLElement | undefined = $state();
-  /** The widths of the signs, then that of the action button. */
-  let widths: number[] = $state([]);
+  /** The usual widths of the signs, of "History" and of the action button. */
+  let natural: { widths: number[]; history: number; action: number } = $state.raw({
+    widths: [],
+    history: 0,
+    action: 0,
+  });
 
+  function readSizes() {
+    const [history = 0, ...rest] = [...(sizes?.children ?? [])].map(
+      (e) => (e as HTMLElement).offsetWidth,
+    );
+    natural = { widths: rest, history, action: rest[messages.signs.length] ?? 0 };
+  }
   $effect(() => {
     void signs;
     void width;
     void current?.action?.label;
-    widths = [...(sizes?.children ?? [])].map((e) => (e as HTMLElement).offsetWidth);
+    readSizes();
   });
+  // Also when the font arrives after the first measuring.
+  const part = measured(() => untrack(readSizes));
 
   // @req FR-1617, FR-1619
   const divided = $derived.by(() => {
-    const whole = { action: true, message: 0 };
-    if (measure) return { ...whole, ...fitSigns(signs, measure.widths, measure.room) };
-    if (width === 0) return { ...whole, shown: signs, more: 0 };
+    const parts = measure ?? { width, ...natural };
+    if (parts.width === 0) {
+      return { shown: signs, more: 0, action: true, compact: false, message: 0 };
+    }
     const result = divideBar({
-      width,
-      history: historyButton?.offsetWidth ?? 0,
-      action: current?.action ? (widths[signs.length] ?? 0) : 0,
-      signs: signs.map((s, i) => ({ state: s, emergency: s.emergency, width: widths[i] ?? 0 })),
+      width: parts.width,
+      history: parts.history ?? 0,
+      action: current?.action ? (parts.action ?? 0) : 0,
+      signs: signs.map((s, i) => ({
+        state: s,
+        emergency: s.emergency,
+        width: parts.widths[i] ?? 0,
+      })),
       phone: layout === "phone",
       idle: !current,
     });
     return { ...result, shown: result.shown.map((s) => s.state) };
   });
+  /** "+N" and "History" as one button (FR-1617). */
+  const compactName = $derived(
+    divided.more > 0 ? `History, ${divided.more} more states` : "History",
+  );
   const hidden = $derived(layout === "phone" && !current && signs.length === 0);
 
   // A number that counts is announced only when its message appears.
@@ -79,20 +94,21 @@
     if (id === "freeze") return "accent";
     return id === "connection" || id === "output" ? "danger" : "warn";
   }
+  /** U+FE0E: drawn as text, not as an emoji. */
   const SYMBOLS = {
-    ok: "✓",
-    info: "ⓘ",
+    ok: "✓\uFE0E",
+    info: "ⓘ\uFE0E",
     danger: "!",
-    blackout: "●",
-    accent: "❄",
-    warn: "⚠",
+    blackout: "●\uFE0E",
+    accent: "❄\uFE0E",
+    warn: "⚠\uFE0E",
   };
   /** States that share a colour and yet are told apart by their symbol alone. */
   const OWN: Record<string, string> = {
     grandmaster: "◐",
     preparing: "⟳",
     flashing: "↯",
-    refused: "✕",
+    refused: "⊘",
   };
   const symbol = (m: Message) => OWN[m.id ?? ""] ?? SYMBOLS[tone(m)];
 
@@ -122,11 +138,12 @@
     if (path.some((e) => e instanceof Element && e.hasAttribute("data-history"))) return;
     messages.openHistory(false);
   }
-  // Before every other listener: Escape closes only the history.
+  // The bar is there before any dialog, so its listener comes first: Escape
+  // closes only the history, also with a question open behind it.
   function escape(event: KeyboardEvent) {
     if (event.key !== "Escape" || !messages.historyOpen) return;
     event.preventDefault();
-    event.stopPropagation();
+    event.stopImmediatePropagation();
     messages.openHistory(false);
     if (!hidden) historyButton?.focus();
   }
@@ -168,7 +185,7 @@
 
   <!-- @req FR-1613, FR-1619 -->
   <div
-    class={["msgbar", layout]}
+    class={["msgbar", layout, { compact: divided.compact }]}
     role="region"
     aria-label="Messages"
     {hidden}
@@ -191,6 +208,7 @@
             { emergency: urgent && current.kind === "state" },
           ]}
           title={current.text}
+          aria-label={spoken ? current.text : undefined}
           onclick={press}
         >
           <span class="symbol" aria-hidden="true">{symbol(current)}</span>
@@ -219,14 +237,14 @@
       <button
         type="button"
         class={["sign", `tone-${tone(state)}`]}
-        title={state.sign}
+        title={state.emergency ? state.text : state.sign}
         aria-label={state.sign}
         onclick={(event) => pressSign(event, state.id)}
       >
         {@render signText(state)}
       </button>
     {/each}
-    {#if divided.more > 0}
+    {#if divided.more > 0 && !divided.compact}
       <button
         type="button"
         class="sign"
@@ -240,18 +258,27 @@
       type="button"
       class="toggle"
       aria-expanded={open}
+      aria-label={divided.compact ? compactName : undefined}
+      title={divided.compact ? compactName : undefined}
       bind:this={historyButton}
       onclick={() => messages.openHistory(!open)}
     >
-      History
+      {#if !divided.compact}
+        History
+      {:else if divided.more > 0}
+        +{divided.more}
+      {:else}
+        {"☰\uFE0E"}
+      {/if}
     </button>
     {#if width > 0 && !measure}
       <div class="sizes" aria-hidden="true" bind:this={sizes}>
+        <span {@attach part}>History</span>
         {#each signs as state (state.id)}
-          <span class="sign">{@render signText(state)}</span>
+          <span class="sign" {@attach part}>{@render signText(state)}</span>
         {/each}
         {#if current?.action}
-          <span class="action">{current.action.label}</span>
+          <span class="action" {@attach part}>{current.action.label}</span>
         {/if}
       </div>
     {/if}
@@ -336,6 +363,15 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* The last step of a very narrow phone bar. @req FR-1617 */
+  .msgbar.phone.compact > .sign,
+  .msgbar.phone.compact .message {
+    padding: 0 3px;
+  }
+  .msgbar.compact .toggle {
+    width: 32px;
+    padding: 0;
+  }
   .msgbar.phone .message {
     height: 40px;
     line-height: 1.25;
@@ -351,7 +387,7 @@
     border-color: var(--accent);
     background: var(--accent-bg);
   }
-  /* Only the symbol carries the colour of its meaning. @req FR-1482, FR-1613 */
+  /* Only the symbol carries the colour of its meaning. @req FR-1482, FR-1484, FR-1613 */
   .symbol {
     flex-shrink: 0;
   }
@@ -363,7 +399,6 @@
   .symbol.tone-info {
     color: var(--info);
   }
-  /* An error, a lost connection and output off. @req FR-1484 */
   .tone-danger .symbol,
   .symbol.tone-danger {
     color: var(--danger);
@@ -392,18 +427,16 @@
     pointer-events: none;
     display: flex;
   }
-  .sizes > span {
+  /* Above `.msgbar .action`, which may shrink; the phone's padding is above both. */
+  .msgbar .sizes > span {
     flex-shrink: 0;
+    box-sizing: border-box;
     display: inline-flex;
     gap: 6px;
     padding: 0 8px;
     border: 1px solid transparent;
     font-weight: 600;
     white-space: nowrap;
-  }
-  .msgbar.phone .sizes .sign {
-    min-width: 28px;
-    padding: 0 6px;
   }
   .history {
     position: absolute;
