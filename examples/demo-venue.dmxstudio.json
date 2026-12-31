@@ -2,6 +2,7 @@
   "format": "dmx-studio-project",
   "version": 5,
   "name": "Demo Venue",
+  "output_enabled": false,
   "fixture_types": [
     {
       "manufacturer": "Generic",

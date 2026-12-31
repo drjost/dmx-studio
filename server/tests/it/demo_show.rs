@@ -185,6 +185,16 @@ fn sample(name: &str) -> Vec<u8> {
     .expect("sample fixture file")
 }
 
+/// The project's own fixture files the example imports its types from.
+fn own_files() -> [(&'static str, Vec<u8>); 4] {
+    [
+        ("spot-60.json", sample("spot-60.json")),
+        ("beam-7.xml", sample("beam-7.xml")),
+        ("strobe-2.json", STROBE_FILE.as_bytes().to_vec()),
+        ("par-12.qxf", sample("par-12.qxf")),
+    ]
+}
+
 fn post(addr: SocketAddr, path: &str, body: &[u8]) -> (u16, String) {
     let mut stream = TcpStream::connect(addr).expect("connect");
     stream
@@ -327,13 +337,21 @@ impl Device {
     }
 }
 
+// @req FR-1631, FR-1632, US-909
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "builds examples/demo-venue.dmxstudio.json; run with DMX_DEMO_OUT=<file>"]
 async fn build_the_example_show() {
     let out = std::env::var("DMX_DEMO_OUT").expect("DMX_DEMO_OUT names the file to write");
     let store = ProjectStore::open(&temp_path("demo-build").with_extension("db")).unwrap();
     let folder = Folder::new(temp_dir("demo-build-folder"));
-    let running = engine::spawn(Engine::new(), Output::new().unwrap());
+    // Nothing may reach the network while building: the output is off, and
+    // bound to loopback because opening the new project switches it on.
+    let mut output = Output::new().unwrap();
+    output
+        .set_local_address(Some(std::net::Ipv4Addr::LOCALHOST))
+        .unwrap();
+    output.set_enabled(false);
+    let running = engine::spawn(Engine::new(), output);
     let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/client");
     let web = WebServer::start_with_projects(
         "127.0.0.1:0".parse().unwrap(),
@@ -344,12 +362,7 @@ async fn build_the_example_show() {
     )
     .expect("server starts");
     let addr = web.local_addr();
-    for (name, body) in [
-        ("spot-60.json", sample("spot-60.json")),
-        ("beam-7.xml", sample("beam-7.xml")),
-        ("strobe-2.json", STROBE_FILE.as_bytes().to_vec()),
-        ("par-12.qxf", sample("par-12.qxf")),
-    ] {
+    for (name, body) in own_files() {
         let (status, body) = post(addr, &format!("/api/library/files/{name}"), &body);
         assert_eq!(status, 201, "{name}: {body}");
     }
@@ -358,12 +371,23 @@ async fn build_the_example_show() {
         .await;
     d.send(json!({ "type": "SwitchProject", "name": "Demo Venue" }))
         .await;
+    // The example is delivered with the DMX output switched off (FR-1632).
+    d.send(json!({ "type": "SetOutputEnabled", "enabled": false }))
+        .await;
+    for _ in 0..50 {
+        if d.state["output_enabled"] == false {
+            break;
+        }
+        d.settle().await;
+    }
+    assert_eq!(d.state["output_enabled"], false);
     if std::env::var("DMX_DEMO_SCOUT").is_ok() {
         d.send(json!({ "type": "SearchLibrary", "text": "" })).await;
         return;
     }
     build(&mut d).await;
     let bytes = get(addr, "/api/projects/Demo%20Venue/file");
+    assert!(!projects::from_file(&bytes).unwrap().output_enabled);
     std::fs::write(out, bytes).unwrap();
 }
 
@@ -676,8 +700,8 @@ async fn build(d: &mut Device) {
     .await;
 
     // --- Palettes ---
-    d.send(json!({ "type": "NewPalette" })).await;
-    d.send(json!({ "type": "RenamePalette", "from": "Palette 1", "to": "Venue" }))
+    // A new project has the palette "Standard" (FR-1414); the venue takes it over.
+    d.send(json!({ "type": "RenamePalette", "from": "Standard", "to": "Venue" }))
         .await;
     let venue = [
         ("Warm", rgb(100.0, 58.0, 18.0)),
@@ -688,6 +712,11 @@ async fn build(d: &mut Device) {
         ("Lime", rgb(55.0, 100.0, 0.0)),
     ];
     // The show keeps its six default names before these.
+    // The venue gives colours only to its own names.
+    for colour in dmx_studio::engine::DEFAULT_COLOUR_NAMES {
+        d.send(json!({ "type": "RemovePaletteColour", "palette": "Venue", "colour": colour }))
+            .await;
+    }
     for (n, (name, value)) in venue.into_iter().enumerate() {
         d.send(json!({ "type": "AddColourName", "palette": "Venue" }))
             .await;
@@ -1127,4 +1156,627 @@ async fn build(d: &mut Device) {
             .await;
     }
     d.settle().await;
+}
+
+/// "Add demo venue" (FR-1631): the example is built into the program and added
+/// as a new project on request.
+mod demo_venue {
+    use std::collections::BTreeMap;
+    use std::net::{Ipv4Addr, TcpListener};
+    use std::process::{Child, Command, Stdio};
+    use std::time::Instant;
+
+    use super::*;
+    use dmx_studio::engine::{Fixture, FixtureId, FixtureType, Percent, SceneValue, Source};
+    use dmx_studio::network::NetworkSettings;
+    use dmx_studio::output::RouteSetting;
+    use dmx_studio::startup::{self, Start};
+    use dmx_studio::{import, library};
+
+    const NAME: &str = "Demo Venue";
+
+    /// The delivered file, read by the test, under `name`.
+    fn delivered(name: &str) -> Project {
+        let bytes = std::fs::read(example_path()).expect("the example show exists");
+        Project {
+            name: name.into(),
+            ..projects::from_file(&bytes).expect("the example show reads")
+        }
+    }
+
+    struct Desk {
+        web: WebServer,
+        running: engine::Running,
+        store: PathBuf,
+    }
+
+    impl Desk {
+        /// A second handle on the show file of the server.
+        fn store(&self) -> ProjectStore {
+            ProjectStore::open(&self.store).unwrap()
+        }
+    }
+
+    /// A server whose open project "Rehearsal" has one lit fixture, with the
+    /// grand master at 60 %. It has no output assigned, so it sends nothing.
+    fn desk(name: &str) -> Desk {
+        let path = temp_path(name).with_extension("db");
+        let mut store = ProjectStore::open(&path).unwrap();
+        store.create("Rehearsal").unwrap();
+        store.set_active("Rehearsal").unwrap();
+        let Start { mut engine, .. } = startup::restore(&store).unwrap();
+        let par = common::fixture_type("Par", &[Attribute::Intensity]);
+        let id = engine.add_fixture("Front", &par, "Standard", 1, 1).unwrap();
+        engine.set(&[id], Attribute::Intensity, Percent(80.0));
+        engine.set_grand_master(Percent(60.0));
+        let running = engine::spawn(engine, Output::new().unwrap());
+        let web = WebServer::start_with_projects(
+            "127.0.0.1:0".parse().unwrap(),
+            Assets::Dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/client")),
+            running.handle(),
+            store,
+            Folder::new(temp_dir(&format!("{name}-folder"))),
+        )
+        .expect("server starts");
+        Desk {
+            web,
+            running,
+            store: path,
+        }
+    }
+
+    async fn connect(addr: SocketAddr) -> Socket {
+        let mut request = format!("ws://{addr}/ws").into_client_request().unwrap();
+        request
+            .headers_mut()
+            .insert("Origin", format!("http://{addr}").parse().unwrap());
+        tokio_tungstenite::connect_async(request).await.unwrap().0
+    }
+
+    async fn send(socket: &mut Socket, message: Value) {
+        socket
+            .send(Message::Text(message.to_string().into()))
+            .await
+            .unwrap();
+    }
+
+    /// The next message for which `wanted` holds; an error of the server fails
+    /// the test with its text.
+    async fn until(socket: &mut Socket, what: &str, wanted: impl Fn(&Value) -> bool) -> Value {
+        tokio::time::timeout(Duration::from_secs(5), async {
+            loop {
+                if let Message::Text(text) = socket.next().await.unwrap().unwrap() {
+                    let value: Value = serde_json::from_str(&text).unwrap();
+                    assert_ne!(value["type"], "Error", "{what}: {}", value["message"]);
+                    if wanted(&value) {
+                        return value;
+                    }
+                }
+            }
+        })
+        .await
+        .unwrap_or_else(|_| panic!("{what}: nothing in time"))
+    }
+
+    async fn state_where(socket: &mut Socket, ok: impl Fn(&Value) -> bool) -> Value {
+        until(socket, "state", |v| v["type"] == "State" && ok(&v["state"])).await["state"].clone()
+    }
+
+    /// Waits for a project list that has the stored project `name`.
+    async fn listed(socket: &mut Socket, name: &str) -> Value {
+        until(socket, &format!("list with {name}"), |v| {
+            v["type"] == "Projects"
+                && v["projects"].as_array().is_some_and(|rows| {
+                    rows.iter()
+                        .any(|r| r["name"] == name && r["stored"] == true)
+                })
+        })
+        .await
+    }
+
+    /// Adds the demo venue and waits until it is listed as `name`.
+    async fn add_demo(socket: &mut Socket, name: &str) -> Value {
+        send(socket, json!({ "type": "AddDemoProject" })).await;
+        listed(socket, name).await
+    }
+
+    // @req FR-1631, US-909
+    #[tokio::test(flavor = "multi_thread")]
+    async fn adding_the_demo_venue_leaves_the_open_show_as_it_is() {
+        let desk = desk("demo-add");
+        let mut device = connect(desk.web.local_addr()).await;
+        let before = state_where(&mut device, |s| s["grand_master"] == 60.0).await;
+
+        let list = add_demo(&mut device, NAME).await;
+
+        assert_eq!(list["active"], "Rehearsal");
+        // A message that changes no light, handled after the one before.
+        let id = before["fixtures"][0]["id"].clone();
+        send(
+            &mut device,
+            json!({ "type": "SaveGroup", "name": "Marker", "fixtures": [id] }),
+        )
+        .await;
+        let after = state_where(&mut device, |s| {
+            s["groups"]
+                .as_array()
+                .is_some_and(|g| g.iter().any(|g| g["name"] == "Marker"))
+        })
+        .await;
+        for key in ["project", "grand_master", "fixtures", "universes"] {
+            assert_eq!(after[key], before[key], "{key}");
+        }
+        desk.running.stop();
+    }
+
+    // @req FR-1631, US-909
+    #[tokio::test(flavor = "multi_thread")]
+    async fn further_copies_are_numbered_and_changed_copies_stay() {
+        let desk = desk("demo-copies");
+        let mut device = connect(desk.web.local_addr()).await;
+
+        add_demo(&mut device, NAME).await;
+        assert_eq!(desk.store().load(NAME).unwrap(), delivered(NAME));
+
+        // The operator changes the first copy.
+        send(
+            &mut device,
+            json!({ "type": "SwitchProject", "name": NAME }),
+        )
+        .await;
+        let state = state_where(&mut device, |s| s["project"] == NAME).await;
+        let id = state["fixtures"][0]["id"].clone();
+        send(
+            &mut device,
+            json!({ "type": "SaveGroup", "name": "Mine", "fixtures": [id] }),
+        )
+        .await;
+        state_where(&mut device, |s| {
+            s["groups"]
+                .as_array()
+                .is_some_and(|g| g.iter().any(|g| g["name"] == "Mine"))
+        })
+        .await;
+        send(
+            &mut device,
+            json!({ "type": "SwitchProject", "name": "Rehearsal" }),
+        )
+        .await;
+        state_where(&mut device, |s| s["project"] == "Rehearsal").await;
+        let changed = desk.store().load(NAME).unwrap();
+        assert!(changed.groups.iter().any(|g| g.name == "Mine"));
+
+        add_demo(&mut device, "Demo Venue 2").await;
+        add_demo(&mut device, "Demo Venue 3").await;
+
+        let store = desk.store();
+        assert_eq!(store.load(NAME).unwrap(), changed, "the changed copy");
+        for name in ["Demo Venue 2", "Demo Venue 3"] {
+            assert_eq!(store.load(name).unwrap(), delivered(name), "{name}");
+        }
+
+        // A renamed copy stays; the free name is used again.
+        send(
+            &mut device,
+            json!({ "type": "RenameProject", "from": NAME, "to": "My venue" }),
+        )
+        .await;
+        listed(&mut device, "My venue").await;
+        add_demo(&mut device, NAME).await;
+
+        assert_eq!(
+            store.load("My venue").unwrap(),
+            Project {
+                name: "My venue".into(),
+                ..changed
+            }
+        );
+        assert_eq!(store.load(NAME).unwrap(), delivered(NAME));
+        desk.running.stop();
+    }
+
+    // @req FR-1631, US-909
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_device_that_is_not_the_master_device_may_add_it_as_it_may_create() {
+        let desk = desk("demo-rights");
+        let mut laptop = connect(desk.web.local_addr()).await;
+        send(
+            &mut laptop,
+            json!({ "type": "Hello", "device_id": "laptop" }),
+        )
+        .await;
+        until(&mut laptop, "the master device", |v| {
+            v["type"] == "Master" && v["master"] == true
+        })
+        .await;
+        let mut phone = connect(desk.web.local_addr()).await;
+        send(&mut phone, json!({ "type": "Hello", "device_id": "phone" })).await;
+        until(&mut phone, "not the master device", |v| {
+            v["type"] == "Master" && v["master"] == false
+        })
+        .await;
+
+        send(
+            &mut phone,
+            json!({ "type": "CreateProject", "name": "Tour" }),
+        )
+        .await;
+        listed(&mut phone, "Tour").await;
+        add_demo(&mut phone, NAME).await;
+        desk.running.stop();
+    }
+
+    /// Opens the stored project `name` and returns the first state that shows it.
+    async fn open(socket: &mut Socket, name: &str) -> Value {
+        send(socket, json!({ "type": "SwitchProject", "name": name })).await;
+        state_where(socket, |s| s["project"] == name).await
+    }
+
+    /// Switches the DMX output of the open project on or off.
+    async fn switch_output(socket: &mut Socket, on: bool) {
+        send(socket, json!({ "type": "SetOutputEnabled", "enabled": on })).await;
+        state_where(socket, |s| s["output_enabled"] == on).await;
+    }
+
+    // @req FR-1632, US-909
+    #[tokio::test(flavor = "multi_thread")]
+    async fn the_demo_venue_opens_with_the_output_off_and_sends_nothing() {
+        let desk = desk("demo-off");
+        let mut device = connect(desk.web.local_addr()).await;
+        let (node, target) = common::node();
+        add_demo(&mut device, NAME).await;
+
+        let state = open(&mut device, NAME).await;
+        assert_eq!(state["output_enabled"], false, "the delivered demo");
+
+        // With an output assigned there is somewhere to send to.
+        send(
+            &mut device,
+            json!({ "type": "Assign", "universe": 1, "route": {
+                "protocol": "ArtNet", "target": target.to_string(), "port_address": 0 } }),
+        )
+        .await;
+        let state = state_where(&mut device, |s| {
+            s["universes"]
+                .as_array()
+                .is_some_and(|u| u.iter().any(|u| !u["route"].is_null()))
+        })
+        .await;
+        assert_eq!(state["output_enabled"], false);
+        assert!(
+            common::receive_art_dmx(&node).is_none(),
+            "assigned while off"
+        );
+
+        // Opening it again, from a project whose output is on, sends nothing.
+        open(&mut device, "Rehearsal").await;
+        let state = open(&mut device, NAME).await;
+        assert_eq!(state["output_enabled"], false);
+        assert!(common::receive_art_dmx(&node).is_none(), "opened while off");
+        desk.running.stop();
+    }
+
+    // Only the switch is checked: without assigned outputs the restored output
+    // has the default route, a broadcast, so it is never run here.
+    // @req FR-1632, US-909
+    #[test]
+    fn after_a_restart_with_the_demo_venue_open_the_output_is_still_off() {
+        let path = temp_path("demo-restart").with_extension("db");
+        let mut store = ProjectStore::open(&path).unwrap();
+        store.add_demo().unwrap();
+        store.set_active(NAME).unwrap();
+
+        let start = startup::restore(&store).unwrap();
+
+        assert!(!start.output.is_enabled());
+    }
+
+    // @req FR-1632, US-909
+    #[tokio::test(flavor = "multi_thread")]
+    async fn each_project_opens_with_the_output_as_it_was_left() {
+        let desk = desk("demo-switches");
+        let mut device = connect(desk.web.local_addr()).await;
+        switch_output(&mut device, false).await;
+        send(
+            &mut device,
+            json!({ "type": "CreateProject", "name": "Tour" }),
+        )
+        .await;
+        listed(&mut device, "Tour").await;
+        add_demo(&mut device, NAME).await;
+
+        let new = open(&mut device, "Tour").await;
+        assert_eq!(new["output_enabled"], true, "a new project");
+        let demo = open(&mut device, NAME).await;
+        assert_eq!(demo["output_enabled"], false, "the delivered demo");
+        switch_output(&mut device, true).await;
+
+        let off = open(&mut device, "Rehearsal").await;
+        assert_eq!(off["output_enabled"], false, "left off");
+        let on = open(&mut device, NAME).await;
+        assert_eq!(on["output_enabled"], true, "left on");
+
+        // The switch of the project that is active after a restart counts.
+        open(&mut device, "Rehearsal").await;
+        desk.running.stop();
+        let mut store = ProjectStore::open(&desk.store).unwrap();
+        assert!(!startup::restore(&store).unwrap().output.is_enabled());
+        store.set_active(NAME).unwrap();
+        assert!(startup::restore(&store).unwrap().output.is_enabled());
+    }
+
+    /// The dimmer byte of "Dark" (80 %) and of "Lit" (20 %).
+    const DARK_LOOK: u8 = 204;
+    const LIT_LOOK: u8 = 51;
+
+    /// A project with one dimmer at `level` that sends universe 1 to `node`.
+    fn dimmed(name: &str, level: f32, on: bool, node: SocketAddr) -> Project {
+        let par = common::fixture_type("Par", &[Attribute::Intensity]);
+        Project {
+            name: name.into(),
+            fixtures: vec![Fixture {
+                id: FixtureId(1),
+                name: "Front".into(),
+                type_name: par.name.clone(),
+                mode: "Standard".into(),
+                universe: 1,
+                address: 1,
+                channels: vec![Attribute::Intensity],
+                invert_pan: false,
+                invert_tilt: false,
+                swap: false,
+            }],
+            fixture_types: vec![par],
+            levels: vec![SceneValue {
+                fixture: FixtureId(1),
+                attribute: Attribute::Intensity,
+                level,
+            }],
+            outputs: BTreeMap::from([(
+                1,
+                RouteSetting::ArtNet {
+                    target: node.to_string(),
+                    port_address: 0,
+                },
+            )]),
+            output_enabled: on,
+            ..Project::default()
+        }
+    }
+
+    /// Switches from "Dark", whose output is `dark_on`, to "Lit", whose output
+    /// is `lit_on`, with a switch fade of 3 s, after activating Freeze if
+    /// `freeze`. An output that is off is then switched on. Returns the dimmer
+    /// bytes of the first packets the node of "Lit" gets and whether Freeze is
+    /// active when "Lit" is open. Both nodes are private and on loopback.
+    async fn first_levels_of_lit(
+        name: &str,
+        dark_on: bool,
+        lit_on: bool,
+        freeze: bool,
+    ) -> (Vec<u8>, bool) {
+        let (dark_node, dark_target) = common::node();
+        let (lit_node, lit_target) = common::node();
+        let path = temp_path(name).with_extension("db");
+        let mut store = ProjectStore::open(&path).unwrap();
+        for project in [
+            dimmed("Dark", 80.0, dark_on, dark_target),
+            dimmed("Lit", 20.0, lit_on, lit_target),
+        ] {
+            store
+                .import(project, projects::Outputs::FromFile, None)
+                .unwrap();
+        }
+        store.set_switch_fade(Duration::from_secs(3)).unwrap();
+        store.set_active("Dark").unwrap();
+        let Start {
+            engine, mut output, ..
+        } = startup::restore(&store).unwrap();
+        output.set_local_address(Some(Ipv4Addr::LOCALHOST)).unwrap();
+        let running = engine::spawn(engine, output);
+        let web = WebServer::start_with_projects(
+            "127.0.0.1:0".parse().unwrap(),
+            Assets::Dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/client")),
+            running.handle(),
+            store,
+            Folder::new(temp_dir(&format!("{name}-folder"))),
+        )
+        .expect("server starts");
+        let mut device = connect(web.local_addr()).await;
+        state_where(&mut device, |s| s["project"] == "Dark").await;
+        let sent = common::receive_art_dmx(&dark_node);
+        match dark_on {
+            true => assert_eq!(sent.expect("Dark is sent").1[0], DARK_LOOK),
+            false => assert!(sent.is_none(), "Dark is off"),
+        }
+
+        if freeze {
+            send(&mut device, json!({ "type": "SetFreeze", "active": true })).await;
+            state_where(&mut device, |s| s["frozen"] == true).await;
+        }
+
+        let state = open(&mut device, "Lit").await;
+        if !lit_on {
+            assert!(common::receive_art_dmx(&lit_node).is_none(), "Lit is off");
+            switch_output(&mut device, true).await;
+        }
+        let levels = (0..6)
+            .map(|_| common::receive_art_dmx(&lit_node).expect("Lit is sent").1[0])
+            .collect();
+        running.stop();
+        (levels, state["frozen"].as_bool().expect("frozen"))
+    }
+
+    // @req FR-1632, FR-160, US-909
+    #[tokio::test(flavor = "multi_thread")]
+    async fn switching_on_by_opening_a_project_sends_only_its_light_at_once() {
+        let (levels, _) = first_levels_of_lit("demo-off-on", false, true, false).await;
+
+        assert_eq!(levels, [LIT_LOOK; 6]);
+    }
+
+    // @req FR-160, US-909
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_switch_with_the_output_on_before_still_fades() {
+        let (levels, _) = first_levels_of_lit("demo-on-on", true, true, false).await;
+
+        assert!(
+            levels[0] > LIT_LOOK,
+            "the fade starts near the light before: {levels:?}"
+        );
+    }
+
+    // @req FR-1632, FR-028, US-909
+    #[tokio::test(flavor = "multi_thread")]
+    async fn switching_on_by_opening_a_project_releases_freeze() {
+        let (levels, frozen) = first_levels_of_lit("demo-off-on-freeze", false, true, true).await;
+
+        assert_eq!(levels, [LIT_LOOK; 6]);
+        assert!(!frozen, "Freeze is released");
+    }
+
+    // @req FR-1632, FR-028, US-909
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_switch_with_the_output_on_before_keeps_freeze() {
+        let (levels, frozen) = first_levels_of_lit("demo-on-on-freeze", true, true, true).await;
+
+        assert_eq!(levels, [DARK_LOOK; 6]);
+        assert!(frozen, "Freeze stays active");
+    }
+
+    // @req FR-1632, FR-028, US-909
+    #[tokio::test(flavor = "multi_thread")]
+    async fn opening_a_project_that_is_off_while_the_output_is_off_releases_freeze() {
+        let (levels, frozen) = first_levels_of_lit("demo-off-off-freeze", false, false, true).await;
+
+        assert!(!frozen, "Freeze is released");
+        assert_eq!(levels, [LIT_LOOK; 6]);
+    }
+
+    /// Stops the server when the test ends, also when it fails.
+    struct Program(Child);
+
+    impl Drop for Program {
+        fn drop(&mut self) {
+            let _ = self.0.kill();
+            let _ = self.0.wait();
+        }
+    }
+
+    // The program itself, started in an empty folder with an empty data folder,
+    // so that the demo can only come out of the program.
+    // @req FR-1631, US-909
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_fresh_program_starts_empty_and_holds_the_demo_venue_itself() {
+        let folder = temp_dir("demo-fresh");
+        let show_file = folder.join("show.db");
+        let port = TcpListener::bind("127.0.0.1:0")
+            .unwrap()
+            .local_addr()
+            .unwrap()
+            .port();
+        // DMX leaves only through the loopback interface.
+        let mut store = ProjectStore::open(&show_file).unwrap();
+        store
+            .set_network(&NetworkSettings {
+                web_port: port,
+                output_address: Some("127.0.0.1".into()),
+            })
+            .unwrap();
+        store
+            .set_host_name(&format!("dmx-studio-demo-{}", std::process::id()))
+            .unwrap();
+        drop(store);
+        let client = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/client");
+        let _program = Program(
+            Command::new(env!("CARGO_BIN_EXE_dmx-studio"))
+                .arg("--show")
+                .arg(&show_file)
+                .current_dir(&folder)
+                .env("DMX_STUDIO_CLIENT", &client)
+                .env_remove("DISPLAY")
+                .env_remove("WAYLAND_DISPLAY")
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .spawn()
+                .unwrap(),
+        );
+        let addr = SocketAddr::from(([127, 0, 0, 1], port));
+        let end = Instant::now() + Duration::from_secs(20);
+        while TcpStream::connect(addr).is_err() {
+            assert!(Instant::now() < end, "no server on port {port}");
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+        let mut device = connect(addr).await;
+
+        // The first start opens an empty project, never the demo (FR-161).
+        let first = state_where(&mut device, |_| true).await;
+        assert_ne!(first["project"], NAME);
+        assert_eq!(first["fixtures"], json!([]));
+        send(&mut device, json!({ "type": "ListProjects" })).await;
+        let list = until(&mut device, "the project list", |v| v["type"] == "Projects").await;
+        assert!(
+            list["projects"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|r| r["name"] != NAME),
+            "{list}"
+        );
+
+        add_demo(&mut device, NAME).await;
+        send(
+            &mut device,
+            json!({ "type": "SwitchProject", "name": NAME }),
+        )
+        .await;
+        let state = state_where(&mut device, |s| s["project"] == NAME).await;
+
+        assert_eq!(state["fixtures"].as_array().unwrap().len(), 24);
+        let names = |list: &Value| -> Vec<String> {
+            list.as_array()
+                .into_iter()
+                .flatten()
+                .map(|item| item["name"].as_str().unwrap().into())
+                .collect()
+        };
+        assert_eq!(names(&state["layouts"][0]["pages"]), ["Main", "Effects"]);
+        assert_eq!(
+            names(&state["effects"]["instances"]),
+            ["PAR chase", "Colour wave", "Mover circle", "Wash pulse"]
+        );
+        assert_eq!(
+            names(&state["effects"]["definitions"]).len(),
+            delivered(NAME).effects.definitions.len()
+        );
+        let universes = state["universes"].as_array().unwrap();
+        assert!(!universes.is_empty());
+        for universe in universes {
+            assert!(universe["route"].is_null(), "{}", universe["route"]);
+        }
+    }
+
+    // What the program ships is dmx-studio's own (NEED-083, FR-1311). This one
+    // holds already and keeps foreign fixture data out of the file.
+    // @req FR-1631, US-909
+    #[test]
+    fn every_fixture_type_of_the_demo_venue_is_own_work() {
+        // What each type must be: as built in, or as the import of the
+        // project's own file gives it.
+        let mut own: Vec<FixtureType> = library::builtin()
+            .into_iter()
+            .filter(
+                |t| matches!(&t.source, Source::Builtin { library, .. } if library == "dmx-studio"),
+            )
+            .collect();
+        own.extend(own_files().map(|(file, bytes)| import::read(file, &bytes).expect(file)));
+
+        for fixture_type in delivered(NAME).fixture_types {
+            assert!(
+                own.contains(&fixture_type),
+                "not dmx-studio's own: {fixture_type:?}"
+            );
+        }
+    }
 }

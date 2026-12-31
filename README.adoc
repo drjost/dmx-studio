@@ -120,7 +120,9 @@ Project files are exchanged in the folder `projects` next to the show file.
 === Example show
 
 `examples/demo-venue.dmxstudio.json` is a small venue rig with fixtures,
-groups, effects, scenes and control pages. See
+groups, effects, scenes and control pages. It is built into the program:
+Projects → Add demo venue. It opens with the DMX output off: turn it on in
+Settings → Output ("Output off" in the top bar leads there). See
 link:examples/README.adoc[examples/README.adoc] for what it contains and how
 to open it.
 

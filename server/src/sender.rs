@@ -48,6 +48,12 @@ impl Slot {
         self.ready.notify_one();
     }
 
+    /// Removes a frame that waits to be sent; the changes stay.
+    // @req FR-1632
+    fn drop_frame(&self) {
+        self.lock().frame = None;
+    }
+
     fn put_change(&self, change: Change) {
         self.lock().changes.push(change);
         self.ready.notify_one();
@@ -112,6 +118,13 @@ impl Sender {
         self.slot.put_frame(frame);
     }
 
+    /// Drops a frame the thread has not taken yet, so that a change of the
+    /// targets that follows cannot send it.
+    // @req FR-1632
+    pub(crate) fn drop_frame(&self) {
+        self.slot.drop_frame();
+    }
+
     pub(crate) fn change(&self, change: Change) {
         self.slot.put_change(change);
     }
@@ -159,5 +172,19 @@ mod tests {
 
         assert!(Arc::ptr_eq(&waiting.frame.unwrap(), &second));
         assert!(slot.lock().frame.is_none());
+    }
+
+    // @req FR-1632
+    #[test]
+    fn a_dropped_frame_is_not_sent_and_the_changes_stay() {
+        let slot = Slot::default();
+        slot.put_change(Change::Enabled(true));
+        slot.put_frame(Arc::new(Frame::default()));
+
+        slot.drop_frame();
+
+        let waiting = slot.take();
+        assert!(waiting.frame.is_none());
+        assert!(matches!(waiting.changes[..], [Change::Enabled(true)]));
     }
 }

@@ -11,10 +11,10 @@ use std::time::{Duration, Instant};
 use common::{node, receive_art_dmx, temp_path};
 use dmx_studio::engine::FixtureType;
 use dmx_studio::engine::{
-    self, Attribute, Fixture, FixtureId, Mode, Percent, Scene, SceneTiming, SceneValue,
+    self, Attribute, Command, Fixture, FixtureId, Mode, Percent, Scene, SceneTiming, SceneValue,
 };
 use dmx_studio::output::RouteSetting;
-use dmx_studio::projects::{Outputs, Project};
+use dmx_studio::projects::{self, Outputs, Project};
 use dmx_studio::startup;
 use dmx_studio::store::ProjectStore;
 
@@ -118,6 +118,81 @@ fn store_active(path: &Path, project: Project) {
     let mut store = ProjectStore::open(path).unwrap();
     let name = store.import(project, Outputs::FromFile, None).unwrap();
     store.set_active(&name).unwrap();
+}
+
+/// Restarts the server on the show file at `path`, switches the DMX output and
+/// keeps the state, as the server does while it runs.
+async fn restart_and_switch(path: &Path, on: bool) {
+    let mut store = ProjectStore::open(path).unwrap();
+    let start = startup::restore(&store).unwrap();
+    let running = engine::spawn(start.engine, start.output);
+    let handle = running.handle();
+    handle
+        .execute(Command::SetOutputEnabled { enabled: on })
+        .await
+        .unwrap();
+    let mut states = handle.state();
+    let state = tokio::time::timeout(
+        Duration::from_secs(5),
+        states.wait_for(|s| s.output_enabled == on),
+    )
+    .await
+    .expect("the switched state")
+    .unwrap()
+    .clone();
+    store.save_state(&state).unwrap();
+    running.stop();
+}
+
+/// Whether the output is on after a restart on the show file at `path`.
+fn on_after_restart(path: &Path) -> bool {
+    let store = ProjectStore::open(path).unwrap();
+    startup::restore(&store).unwrap().output.is_enabled()
+}
+
+/// "Gala" with its only output on a private node, so that nothing leaves the
+/// computer while its output is on.
+fn private_gala(target: SocketAddr) -> Project {
+    Project {
+        outputs: BTreeMap::from([(1, art_net(target, 0))]),
+        ..gala(None)
+    }
+}
+
+// @req FR-1632, US-909
+#[tokio::test(flavor = "multi_thread")]
+async fn the_output_switch_is_saved_with_the_open_project_and_survives_a_restart() {
+    let (_socket, target) = node();
+    let path = show_file();
+    store_active(&path, private_gala(target));
+
+    restart_and_switch(&path, false).await;
+    assert!(!on_after_restart(&path), "switched off");
+    let stored = ProjectStore::open(&path).unwrap().load("Gala").unwrap();
+    let file: serde_json::Value =
+        serde_json::from_slice(&projects::to_file(&stored).unwrap()).unwrap();
+    assert_eq!(file["output_enabled"], false, "exported with the project");
+
+    restart_and_switch(&path, true).await;
+    assert!(on_after_restart(&path), "switched on again");
+}
+
+// @req FR-1632, US-909
+#[tokio::test(flavor = "multi_thread")]
+async fn a_project_delivered_off_stays_on_after_it_was_switched_on() {
+    let (_socket, target) = node();
+    let mut file: serde_json::Value =
+        serde_json::from_slice(&projects::to_file(&private_gala(target)).unwrap()).unwrap();
+    file["output_enabled"] = false.into();
+    let delivered = projects::from_file(&serde_json::to_vec(&file).unwrap())
+        .expect("a file with the output off");
+    let path = show_file();
+    store_active(&path, delivered);
+    assert!(!on_after_restart(&path), "as delivered");
+
+    restart_and_switch(&path, true).await;
+
+    assert!(on_after_restart(&path));
 }
 
 /// Makes the last values of the project `name` unreadable, as a damaged

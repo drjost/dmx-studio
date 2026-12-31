@@ -5595,12 +5595,29 @@ impl Worker {
                 channels,
             } => self.engine.set_channel_order(&fixture_type, channels),
             Command::LoadProject { project, fade } => {
+                // Nobody saw the light of the project before on stage while
+                // the output was off, so there is nothing to fade from.
+                // @req FR-1632
+                let fade = if self.enabled { fade } else { Duration::ZERO };
                 // @req FR-1127
                 self.engine.open_project(&project, Instant::now(), fade)?;
+                // Freeze would hold that unseen light; a refused project has
+                // left above and changes nothing.
+                // @req FR-1632, FR-028
+                if !self.enabled {
+                    self.engine.set_freeze(false, Instant::now());
+                }
+                // A frame of the project before must not go to the new targets.
+                // @req FR-1632
+                self.sender.drop_frame();
                 let assigned: Vec<u16> = self.routes.keys().copied().collect();
                 for universe in assigned {
                     self.unassign(universe);
                 }
+                // With no route assigned, so that nothing goes to the old or
+                // the new targets against the switch.
+                // @req FR-1632
+                self.set_enabled(project.output_enabled);
                 for (&universe, setting) in &project.outputs {
                     match Route::try_from(setting.clone()) {
                         Ok(route) => self.assign(universe, route),
@@ -5624,8 +5641,7 @@ impl Worker {
             }
             // @req FR-136
             Command::SetOutputEnabled { enabled } => {
-                self.enabled = enabled;
-                self.sender.change(Change::Enabled(enabled));
+                self.set_enabled(enabled);
                 Ok(())
             }
             // @req FR-133
@@ -5999,6 +6015,12 @@ impl Worker {
     fn assign(&mut self, universe: u16, route: Route) {
         self.routes.insert(universe, route.clone());
         self.sender.change(Change::Assign(universe, route));
+    }
+
+    /// Switches the DMX output on or off (FR-136).
+    fn set_enabled(&mut self, enabled: bool) {
+        self.enabled = enabled;
+        self.sender.change(Change::Enabled(enabled));
     }
 
     fn unassign(&mut self, universe: u16) {
