@@ -13353,7 +13353,7 @@ use none of the words of the column "Not for this" for that thing.
 |effect library |library (alone, outside Effects) |Definitions stored on the server for every project; "From library" and "Store in library" inside Effects (Q-771).
 |group |– |Named set of fixtures.
 |group channel |group attribute; "Group ch." only as a narrow column head with a tooltip |A channel of a group that passes its value on to the fixtures.
-|master |group master (removed, <<FR-1585>>) |A fader, knob, group fader or effect output connected in Signal flow that scales the result of the mix (<<FR-1596>>).
+|master |group master (removed, FR-1585) |A fader, knob, group fader or effect output connected in Signal flow that scales the result of the mix (FR-1596).
 |grand master |GM, except in the phone masters bar with the aria-label "Grand master" |The master of the whole rig.
 |channel |raw channel, except for a channel without an attribute |One DMX channel of a fixture; "Channel" is the target type, "Channel value" its row.
 |Intensity |Dimmer, except where a fixture file names its own channel so (FR-1474) |The attribute.
