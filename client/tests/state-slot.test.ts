@@ -10,7 +10,7 @@ import { ACTION_KINDS } from "../src/lib/buttonactions";
 import { operateButton, pressMessages } from "../src/lib/controls";
 import { statusView } from "../src/lib/displays";
 import { midiFunctions, MidiRouter } from "../src/lib/midi";
-import { onNotice } from "../src/lib/notice";
+import { messages } from "../src/lib/messages.svelte";
 import { actionName } from "../src/lib/pages";
 import { scenesToggle } from "../src/lib/scenes";
 import type { Action } from "../src/protocol/Action";
@@ -36,17 +36,18 @@ const act = (...press: Action[]): Control => ({
 let mounted: ReturnType<typeof mount> | undefined;
 let sent: ClientMessage[] = [];
 const send = (m: ClientMessage) => void sent.push(m);
-const notices: string[] = [];
-const stop = onNotice((n) => notices.push(n));
+const notices = () =>
+  [messages.current, ...messages.history.earlier]
+    .map((notice) => notice?.text)
+    .filter((label): label is string => label !== undefined);
 
 afterEach(async () => {
   if (mounted) await unmount(mounted);
   mounted = undefined;
   sent = [];
-  notices.length = 0;
+  messages.reset();
   document.body.innerHTML = "";
 });
-void stop;
 
 function render<P extends Record<string, unknown>>(
   component: Parameters<typeof mount<P, Record<string, unknown>>>[0],
@@ -84,7 +85,7 @@ describe("the actions Save state, Recall state and No scene", () => {
     operateButton(act({ type: "RecallState" }), rig(), [], true, send);
     operateButton(act({ type: "SaveState" }), rig(), [], true, send);
     operateButton(act({ type: "RecallState" }), rig({ state_saved: true }), [], true, send);
-    expect(notices).toEqual(["No state saved", "State saved", "State recalled"]);
+    expect(notices()).toEqual(["State recalled", "State saved", "No state saved"]);
   });
 
   // @req US-802, US-805, FR-1412, FR-1421
@@ -108,7 +109,7 @@ describe("the actions Save state, Recall state and No scene", () => {
       router.receive("d", [0x80, number, 0]);
     }
     expect(sent.map((m) => m.type)).toEqual(["SaveState", "RecallState", "LeaveScene"]);
-    expect(notices).toEqual(["State saved", "No state saved"]);
+    expect(notices()).toEqual(["No state saved", "State saved"]);
   });
 });
 

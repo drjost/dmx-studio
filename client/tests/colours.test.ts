@@ -75,9 +75,8 @@ describe("one colour per meaning", () => {
 
   // @req US-831, FR-1484
   it("shows lost connection and output off in danger and Locate in attention", () => {
-    const app = sources["../src/App.svelte"] ?? "";
-    expect(app).toMatch(/\.notice\.outdated[\s\S]{0,120}var\(--danger/);
-    expect(app).toMatch(/\.notice\.output[\s\S]{0,120}var\(--danger/);
+    const bar = sources["../src/components/MessageBar.svelte"] ?? "";
+    expect(bar).toMatch(/(?:error|emergency)[\s\S]{0,200}var\(--danger/);
     expect(sources["../src/Locate.svelte"]).toContain("var(--warn-bg)");
     expect(sources["../src/lib/flowboard.ts"]).toMatch(/"Locate"[^}]*var\(--warn\)/);
   });

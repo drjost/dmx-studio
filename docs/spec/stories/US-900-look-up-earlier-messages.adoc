@@ -1,6 +1,6 @@
 [#US-900]
 = US-900: Look up earlier messages
-Status:: draft
+Status:: approved
 Traces to:: <<FR-1618>>
 
 As a lighting operator, I want to look up earlier messages, so that I can read
