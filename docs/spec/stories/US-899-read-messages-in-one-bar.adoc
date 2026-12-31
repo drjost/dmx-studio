@@ -1,6 +1,6 @@
 [#US-899]
 = US-899: Read messages in one bar
-Status:: approved
+Status:: implemented
 Traces to:: <<FR-1613>>, <<FR-1614>>, <<FR-1615>>, <<FR-1616>>, <<FR-1617>>
 
 As a lighting operator, I want all messages in one small bar at the bottom, so

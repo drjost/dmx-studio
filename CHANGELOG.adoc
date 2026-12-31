@@ -9,6 +9,10 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
+* One message bar at the bottom of every screen shows all hints, confirmations, errors and states, with at most one button, and no bands, toasts or message windows are left; a message is pressed away, confirmations leave after 4 seconds, and a state stays as a sign until it ends, emergency states always with their name (US-899: FR-1613, FR-1614, FR-1615, FR-1616, FR-1617).
+* "History" in the message bar lists the states that still hold and up to 100 earlier messages of the browser tab with their times (US-900: FR-1618).
+* On the phone the message bar stands above the masters bar, also while a sheet is open, takes no room while there is nothing to say, and More offers "Messages" (US-901: FR-1619).
+
 * Releasing a channel, a fixture or all channels now also ends what faders and knobs sent live to the selected fixtures, and a master paused there acts again; the view bar of Channels counts these channels as live (US-898: FR-1612).
 
 * Masters of output channels: in Signal flow, "+ Add" under Masters connects a fader, knob, group fader or effect output that scales the result of the mix, for the whole group or one fixture. The Link panel, By control, Connections and the phone show the connections, and a muted, released or stopped input counts as 100%. A fader that also sends live to the same channel pauses as its master there, and Live faders and knobs used as masters keep their position when the server restarts (US-894, US-895: FR-1596 to FR-1603, FR-1611).
@@ -18,6 +22,9 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 * A fixture library file `fixture-library.json.gz` next to the program or in the data folder adds its fixture types to the library at start; the console says which file was loaded or why none (FR-1580, FR-1581).
 
 === Changed
+
+* "State saved", "State recalled" and "No state saved" show for 4 seconds in the message bar in place of 2 seconds (FR-1615; replaces FR-1409).
+* The notice of universes without a node shows on every screen, not only after adding fixtures in Setup, and the warnings of refused and flashing effects moved from Effects into the message bar (FR-1616).
 
 * BREAKING: show files have format 5. Files of an older format, including those of 0.1.0, are refused with a message that names both formats; the open show stays as it is. There is no conversion (US-896: FR-1604).
 * A Level fader on a group is a source for the Intensity of its fixtures and shows its own position (US-888: FR-1588; replaces FR-1228).

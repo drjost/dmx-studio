@@ -13096,7 +13096,7 @@ Source:: drjost, 2026-12-28 (review remark 7; answers to Q-707 and Q-709); Q-707
 
 [#FR-1409]
 === FR-1409: Short notice on save and on an empty slot
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-081>>
 Priority:: could
@@ -15727,7 +15727,7 @@ has not decided himself; the approval of a requirement accepts it.
 
 [#FR-1613]
 === FR-1613: One message bar for all messages
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-31
 Traces to:: <<NEED-002>>, <<NEED-006>>
 Priority:: should
@@ -15753,7 +15753,7 @@ Source:: drjost, 2026-12-30 (one small bar at the bottom for all notices) and 20
 
 [#FR-1614]
 === FR-1614: Click a message away
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-31
 Traces to:: <<NEED-002>>
 Priority:: should
@@ -15768,7 +15768,7 @@ Source:: drjost, 2026-12-30 (dismissable notices are gone once clicked away); AD
 
 [#FR-1615]
 === FR-1615: Confirmations leave by themselves
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-31
 Traces to:: <<NEED-002>>, <<NEED-081>>
 Priority:: should
@@ -15789,7 +15789,7 @@ Source:: prototype docs/prototypes/message-bar; ADR-0187
 
 [#FR-1616]
 === FR-1616: States stay as a message or a sign
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-31
 Traces to:: <<NEED-006>>, <<NEED-023>>, <<NEED-024>>, <<NEED-035>>
 Priority:: must
@@ -15824,7 +15824,7 @@ Source:: drjost, 2026-12-30 (states stay until they end and shrink to a small si
 
 [#FR-1617]
 === FR-1617: Emergency states are never hidden
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-31
 Traces to:: <<NEED-006>>, <<NEED-023>>
 Priority:: must
@@ -15845,7 +15845,7 @@ Source:: decision 2026-12-30 on the message bar, with the driver of ADR-0063 tha
 
 [#FR-1618]
 === FR-1618: History of the messages
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-31
 Traces to:: <<NEED-002>>, <<NEED-044>>
 Priority:: should
@@ -15865,7 +15865,7 @@ Source:: drjost, 2026-12-30 ("include a history, so we ca use the bar for all ki
 
 [#FR-1619]
 === FR-1619: Message bar on the phone
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-31
 Traces to:: <<NEED-002>>, <<NEED-006>>
 Priority:: should
