@@ -2,9 +2,10 @@
 
 use crate::common;
 
-use std::time::Duration;
+use std::net::UdpSocket;
+use std::time::{Duration, Instant};
 
-use common::{drain, node, receive_art_dmx, receive_sacn};
+use common::{drain, node, parse_art_dmx, receive_art_dmx, receive_sacn};
 use dmx_studio::engine::{self, Engine, Running};
 use dmx_studio::output::Output;
 use dmx_studio::web::{Assets, WebServer};
@@ -112,41 +113,85 @@ async fn a_universe_assigned_to_art_net_is_sent_to_the_target() {
     running.stop();
 }
 
+/// Whether an ArtDmx packet of `port_address` waits at the non-blocking
+/// `socket`; takes every waiting packet.
+fn art_dmx_waits(socket: &UdpSocket, port_address: u16) -> bool {
+    let mut buffer = [0u8; 1024];
+    let mut found = false;
+    while let Ok((length, _)) = socket.recv_from(&mut buffer) {
+        found |= parse_art_dmx(&buffer[..length]).is_some_and(|(p, _)| p == port_address);
+    }
+    found
+}
+
 // @req US-021, FR-044
 #[tokio::test(flavor = "multi_thread")]
 async fn a_universe_changed_to_sacn_is_no_longer_sent_as_art_net() {
+    // Numbers no other test uses: a server of another test can still send to
+    // a port that was freed and given to a node of this one.
+    const PORT_ADDRESS: u16 = 0x2b17;
+    const SACN_UNIVERSE: u16 = 4711;
+    // Many times the 25 ms between two frames.
+    const SILENCE: Duration = Duration::from_millis(500);
+    const SILENT_FRAMES: u32 = 20;
+
     let (server, running) = start();
     let (art_net_node, art_net_target) = node();
     let (sacn_node, sacn_target) = node();
+    art_net_node.set_nonblocking(true).unwrap();
     let mut device = connect(&server).await;
     add_full_dimmer(&mut device, 2).await;
     send(
         &mut device,
         json!({"type": "Assign", "universe": 2,
-               "route": {"protocol": "ArtNet", "target": art_net_target.to_string(), "port_address": 1}}),
+               "route": {"protocol": "ArtNet", "target": art_net_target.to_string(),
+                         "port_address": PORT_ADDRESS}}),
     )
     .await;
     state_where(&mut device, |s| route_of(s, 2)["protocol"] == "ArtNet").await;
+    let end = Instant::now() + Duration::from_secs(10);
+    while !art_dmx_waits(&art_net_node, PORT_ADDRESS) {
+        assert!(Instant::now() < end, "Art-Net before the change");
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
 
     send(
         &mut device,
         json!({"type": "Assign", "universe": 2,
-               "route": {"protocol": "Sacn", "universe": 2, "priority": 100,
+               "route": {"protocol": "Sacn", "universe": SACN_UNIVERSE, "priority": 100,
                          "target": sacn_target.to_string()}}),
     )
     .await;
     state_where(&mut device, |s| route_of(s, 2)["protocol"] == "Sacn").await;
 
-    let (sacn, art_net) = tokio::task::spawn_blocking(move || {
-        std::thread::sleep(Duration::from_millis(100));
-        drain(&art_net_node);
-        (receive_sacn(&sacn_node), receive_art_dmx(&art_net_node))
+    // Frames on their way may still arrive. From then on the server has to
+    // send sACN for a while without any Art-Net in between.
+    tokio::task::spawn_blocking(move || {
+        let end = Instant::now() + Duration::from_secs(10);
+        let mut since = Instant::now();
+        let mut frames = 0;
+        drain(&sacn_node);
+        while frames < SILENT_FRAMES || since.elapsed() < SILENCE {
+            assert!(
+                Instant::now() < end,
+                "Art-Net still sent or no sACN after the change: {frames} quiet frames"
+            );
+            let sacn = receive_sacn(&sacn_node);
+            if art_dmx_waits(&art_net_node, PORT_ADDRESS) {
+                // Old frames of sACN must not count for the next silence.
+                drain(&sacn_node);
+                since = Instant::now();
+                frames = 0;
+            } else if let Some((universe, priority, data)) = sacn
+                && universe == SACN_UNIVERSE
+            {
+                assert_eq!((priority, data[0]), (100, 255));
+                frames += 1;
+            }
+        }
     })
     .await
     .unwrap();
-    let (universe, priority, data) = sacn.expect("sACN after the change");
-    assert_eq!((universe, priority, data[0]), (2, 100, 255));
-    assert!(art_net.is_none(), "no Art-Net after the change");
     running.stop();
 }
 
