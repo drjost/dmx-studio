@@ -97,7 +97,7 @@ fn a_channel_set_by_hand_is_not_changed_by_an_effect() {
     }
 }
 
-// @req US-119, FR-535, FR-371
+// @req US-119, FR-535, FR-371, FR-1612
 #[test]
 fn a_value_set_by_hand_on_one_fixture_wins_over_scenes_and_controls() {
     let (mut engine, ids) = rig();
@@ -111,7 +111,9 @@ fn a_value_set_by_hand_on_one_fixture_wins_over_scenes_and_controls() {
     assert_eq!(output(&engine, 6), dmx(50.0), "latest change elsewhere");
     assert_eq!(engine.by_hand(), vec![(ids[0], Attribute::Red)]);
     engine.release_by_hand(&ids[..1]);
-    assert_eq!(output(&engine, 2), dmx(50.0));
+    // "Red fader" has no link, so the release ends its live send here too.
+    assert_eq!(output(&engine, 2), dmx(80.0), "the look counts");
+    assert_eq!(output(&engine, 6), dmx(50.0), "the send stays elsewhere");
     assert!(engine.by_hand().is_empty());
 }
 

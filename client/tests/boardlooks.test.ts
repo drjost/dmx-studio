@@ -250,15 +250,20 @@ describe("Channels toolbar count (prototype board Channels)", () => {
 });
 
 describe("Channels toolbar text and legend (US-345)", () => {
-  // @req FR-640, US-893, FR-1595
+  // @req FR-640, US-893, FR-1595, US-898, FR-1612
   it("words the count beside the hand-set and group fader counts, also with none", () => {
-    const words = channelsCountText as (shown: number, hand: number, groups: number) => string;
-    expect(words(115, 2, 3)).toBe("115 faders shown · 2 set by hand · 3 group faders");
-    expect(words(115, 1, 1)).toBe("115 faders shown · 1 set by hand · 1 group fader");
-    expect(words(40, 0, 0)).toBe("40 faders shown · 0 set by hand · 0 group faders");
+    const words = channelsCountText as (
+      shown: number,
+      hand: number,
+      groups: number,
+      live?: number,
+    ) => string;
+    expect(words(115, 2, 3, 1)).toBe("115 faders shown · 2 set by hand · 3 group faders · 1 live");
+    expect(words(115, 1, 1, 2)).toBe("115 faders shown · 1 set by hand · 1 group fader · 2 live");
+    expect(words(40, 0, 0)).toBe("40 faders shown · 0 set by hand · 0 group faders · 0 live");
   });
 
-  // @req FR-640, US-893, FR-1595
+  // @req FR-640, US-893, FR-1595, US-898, FR-1612
   it("counts only channels set by hand and drops one on release", () => {
     const show = (set: number[]) =>
       ({

@@ -172,7 +172,7 @@ describe("Release all with group faders", () => {
   // @req US-893, FR-1595
   it("counts both in the view bar, releases both and counts none after", () => {
     const { sent, props } = open(twoByHand());
-    expect(status()).toContain("2 set by hand · 3 group faders");
+    expect(status()).toContain("2 set by hand · 3 group faders · 0 live");
 
     click("Release all", bar());
 
@@ -182,13 +182,13 @@ describe("Release all with group faders", () => {
     }
     props.ctx.show = rig();
     flushSync();
-    expect(status()).toContain("0 set by hand · 0 group faders");
+    expect(status()).toContain("0 set by hand · 0 group faders · 0 live");
   });
 
   // @req US-893, FR-1595
   it("is offered while only group faders send, which do not count as set by hand", () => {
     const { sent } = open(rig({ group_hand: [sending("Red"), sending("Green")] }));
-    expect(status()).toContain("0 set by hand · 2 group faders");
+    expect(status()).toContain("0 set by hand · 2 group faders · 0 live");
     expect(button("Release all", bar()).disabled).toBe(false);
 
     click("Release all", bar());
@@ -201,7 +201,7 @@ describe("one group fader", () => {
   // @req US-893, FR-1595
   it("is counted in the singular in the view bar", () => {
     open(rig({ group_hand: [sending("Red")] }));
-    expect(status()).toMatch(/0 set by hand · 1 group fader$/);
+    expect(status()).toMatch(/0 set by hand · 1 group fader · 0 live$/);
   });
 });
 

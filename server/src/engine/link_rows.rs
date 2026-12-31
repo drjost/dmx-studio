@@ -416,6 +416,25 @@ impl Engine {
         driven
     }
 
+    /// The fixture channels whose entries in `controls` the rows of the control
+    /// `name` write now, over all its placements: its link rows with the
+    /// colours a mixer derives, and the cells of a colour grid with targets.
+    /// Every other entry of the control is a live send. Rows on group channels,
+    /// DMX channels and channel values keep their values elsewhere.
+    // @req FR-1612, FR-710, FR-1162
+    pub(super) fn written_by_rows(&self, name: &str) -> HashSet<(FixtureId, Attribute)> {
+        let mut written = HashSet::new();
+        for control in self.all_controls().filter(|c| c.name == name) {
+            written.extend(self.driven(&control.rows).channels);
+            if control.kind == ControlKind::ColourGrid {
+                self.grid_rows(control, &control.targets, &mut |key, _| {
+                    written.insert(key);
+                });
+            }
+        }
+        written
+    }
+
     /// Ends what the control `name` sends where only its rows `old` reached.
     // @req FR-1226
     fn release_rows(&mut self, name: &str, old: &[LinkRow], new: &[LinkRow]) {

@@ -595,3 +595,5 @@ include::US-895-work-masters-from-live.adoc[leveloffset=+1]
 include::US-896-refuse-shows-with-group-masters.adoc[leveloffset=+1]
 
 include::US-897-dim-fixtures-without-intensity.adoc[leveloffset=+1]
+
+include::US-898-end-live-sends.adoc[leveloffset=+1]

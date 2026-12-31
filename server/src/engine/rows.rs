@@ -453,7 +453,7 @@ impl Engine {
     /// The rows of a colour grid on the channels of its groups and fixtures
     /// that a press sends to.
     // @req FR-1162
-    fn grid_rows(
+    pub(super) fn grid_rows(
         &self,
         control: &Control,
         targets: &[Link],
