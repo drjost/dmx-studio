@@ -1867,11 +1867,15 @@ impl Engine {
             .map(|((_, _, source), o)| (source.as_str(), o.value))
     }
 
-    /// Returns a channel to the value that the fixtures give it.
-    // @req FR-067
+    /// Returns a channel to the value that the fixtures give it, without the
+    /// live sends to that fixture channel.
+    // @req FR-067, FR-1612
     pub fn release_channel(&mut self, universe: u16, channel: u16) -> Result<(), EngineError> {
         check_channel(universe, channel)?;
         self.overrides.remove(&(universe, channel));
+        if let Some(released) = self.fixture_channel(universe, channel) {
+            self.end_live_sends(|key| key == released);
+        }
         Ok(())
     }
 
@@ -4918,6 +4922,11 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<HandSet>>")]
     pub by_hand: Vec<HandSet>,
+    /// The fixture channels that a fader or knob sends to live, without a
+    /// link row (FR-1612).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<HandSet>>")]
+    pub live: Vec<HandSet>,
     /// The sending group faders (FR-1584).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<GroupHandSet>>")]
@@ -6113,6 +6122,12 @@ impl Worker {
             by_hand: self
                 .engine
                 .by_hand()
+                .into_iter()
+                .map(|(fixture, attribute)| HandSet { fixture, attribute })
+                .collect(),
+            live: self
+                .engine
+                .live_channels()
                 .into_iter()
                 .map(|(fixture, attribute)| HandSet { fixture, attribute })
                 .collect(),

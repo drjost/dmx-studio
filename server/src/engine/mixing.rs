@@ -4,7 +4,7 @@
 
 use std::borrow::Cow;
 use std::cmp::Ordering;
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -1554,10 +1554,72 @@ impl Engine {
         }
     }
 
-    /// Releases every channel of the given fixtures that is set by hand.
-    // @req FR-339
+    /// Releases every channel of the given fixtures that is set by hand, and
+    /// ends the live sends to them.
+    // @req FR-339, FR-1612
     pub fn release_by_hand(&mut self, fixtures: &[FixtureId]) {
         self.hand.retain(|(f, _), _| !fixtures.contains(f));
+        self.end_live_sends(|(f, _)| fixtures.contains(&f));
+    }
+
+    /// The entries of `controls`, by control and channel, that no link row of
+    /// their control reaches now: what faders and knobs sent live to the
+    /// selected fixtures.
+    // @req FR-1612
+    fn live_sends(&self) -> Vec<(&str, (FixtureId, Attribute))> {
+        if self.controls.is_empty() {
+            return Vec::new();
+        }
+        let mut linked: HashMap<&str, HashSet<(FixtureId, Attribute)>> = HashMap::new();
+        for control in self.all_controls() {
+            if self.controls.contains_key(&control.name) {
+                let keys = linked.entry(&control.name).or_default();
+                self.link_rows(control, &mut |key, _| {
+                    keys.insert(key);
+                });
+            }
+        }
+        let mut found = Vec::new();
+        for (name, values) in &self.controls {
+            let linked = linked.get(name.as_str());
+            found.extend(
+                values
+                    .keys()
+                    .filter(|key| !linked.is_some_and(|l| l.contains(key)))
+                    .map(|&key| (name.as_str(), key)),
+            );
+        }
+        found
+    }
+
+    /// Ends the live sends to the fixture channels that `released` names.
+    // @req FR-1612
+    pub(super) fn end_live_sends(&mut self, released: impl Fn((FixtureId, Attribute)) -> bool) {
+        let gone: Vec<(String, (FixtureId, Attribute))> = self
+            .live_sends()
+            .into_iter()
+            .filter(|&(_, key)| released(key))
+            .map(|(name, key)| (name.to_string(), key))
+            .collect();
+        for (name, key) in &gone {
+            if let Some(values) = self.controls.get_mut(name) {
+                values.remove(key);
+            }
+        }
+        if !gone.is_empty() {
+            self.sent_keys += 1;
+        }
+    }
+
+    /// The fixture channels with a live send, each once, by fixture and
+    /// attribute.
+    // @req FR-1612
+    pub fn live_channels(&self) -> Vec<(FixtureId, Attribute)> {
+        let mut found: Vec<(FixtureId, Attribute)> =
+            self.live_sends().into_iter().map(|(_, key)| key).collect();
+        found.sort();
+        found.dedup();
+        found
     }
 
     /// The fixture channels set by hand, by fixture and attribute.
