@@ -209,7 +209,7 @@
   const kept = $derived(rememberedLevel(control, show));
   // @req FR-1506: the position set here is held until the server confirms it.
   const positions = createHold();
-  // @req FR-1278, FR-1602: a control with rows keeps its own position through mute and mixing.
+  // @req FR-1590, FR-1602: a control with rows keeps its own position through mute and mixing.
   const reported = () => levelOf(control, show, selection);
   const level = $derived(positions.show("level", reported() ?? moved ?? 0));
   const knob = $derived(dial(level, travelOf(control)));
@@ -488,7 +488,7 @@
       ? description(control, show)
       : { text: `out ${Math.round(mark)}%`, own: true },
   );
-  // @req FR-1432, FR-1466, FR-1540, FR-1282
+  // @req FR-1432, FR-1466, FR-1591, FR-1282
   const mute = $derived(
     !editing && hasMute(control)
       ? {
@@ -658,7 +658,7 @@
         />
       </div>
     {:else if control.kind === "Fader"}
-      <!-- @req FR-1228, FR-1460 -->
+      <!-- @req FR-1588, FR-1460 -->
       <div class="track">
         <input
           class="fader-vertical"
@@ -675,7 +675,7 @@
         />
       </div>
     {:else if control.kind === "Knob"}
-      <!-- @req FR-1237, FR-1287 -->
+      <!-- @req FR-1589, FR-1287 -->
       <div class="dial">
         <svg viewBox="0 0 48 48" aria-hidden="true">
           <circle

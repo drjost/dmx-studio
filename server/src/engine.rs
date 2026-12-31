@@ -1843,7 +1843,7 @@ impl Engine {
 
     /// The control whose latest value a raw channel has, and that value.
     fn control_on_channel(&self, universe: u16, channel: u16) -> Option<(&str, u8)> {
-        // @req FR-1278
+        // @req FR-1590
         let muted = self.source_mute();
         self.channel_controls
             .range((universe, channel, String::new())..)
@@ -2046,7 +2046,7 @@ impl Engine {
         self.leave_groups(&fixtures);
         self.groups.push(Group::new(&name, fixtures));
         self.settle_effects();
-        // @req FR-1228
+        // @req FR-1588
         self.rebind_rows();
         Ok(())
     }
@@ -2163,7 +2163,7 @@ impl Engine {
         self.leave_groups(&fixtures);
         self.groups[index].fixtures = fixtures;
         self.settle_effects();
-        // @req FR-1228
+        // @req FR-1588
         self.rebind_rows();
         // @req FR-1584: the rows of group faders follow the fixtures.
         self.settle_rows();
@@ -2228,7 +2228,7 @@ impl Engine {
         // @req FR-441
         self.forget_column(name);
         self.forget_rows(|row| row.group.as_deref() == Some(name));
-        // @req FR-1228
+        // @req FR-1588
         self.rebind_rows();
         Ok(())
     }
@@ -2705,7 +2705,7 @@ impl Engine {
     /// and red, green, blue and white of the fixtures without intensity;
     /// with zero, this darkens the fixture. A channel with a fine channel is
     /// scaled as one 16-bit value (ADR-0044).
-    // @req FR-026, FR-200, FR-201, FR-366, FR-367, FR-541
+    // @req FR-026, FR-200, FR-201, FR-366, FR-367, FR-1597
     fn dim(&self, frame: &mut Frame, factor: impl Fn(FixtureId) -> f32) {
         for fixture in &self.fixtures {
             let factor = factor(fixture.id);
@@ -5668,7 +5668,7 @@ impl Worker {
             }
             // @req FR-039
             Command::SetLayout { layout } => self.engine.set_layout(layout),
-            // @req FR-1221, FR-1222, FR-1225, FR-1226, FR-1239
+            // @req FR-1221, FR-1587, FR-1225, FR-1226, FR-1239
             Command::AddRow {
                 layout,
                 control,
@@ -5744,7 +5744,7 @@ impl Worker {
                 self.engine.set_grand_master(level);
                 Ok(())
             }
-            // @req FR-1228, FR-009
+            // @req FR-1588, FR-009
             Command::SetControlLevel { control, level } => {
                 self.engine.set_control_level(&control, level);
                 Ok(())

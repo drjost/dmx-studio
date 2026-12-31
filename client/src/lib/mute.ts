@@ -68,7 +68,7 @@ export interface SourceMute {
  * neither a source nor a master and has no press mute. A mute that is on can
  * always be switched off.
  */
-// @req FR-396, FR-1281, FR-1278, FR-1466, FR-1540, FR-1602
+// @req FR-396, FR-1281, FR-1590, FR-1466, FR-1591, FR-1602
 export function muteOfControl(show: State, name: string): SourceMute | undefined {
   const found = show.layouts
     .flatMap((l) => l.pages)

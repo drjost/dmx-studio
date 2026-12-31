@@ -362,7 +362,7 @@ impl Engine {
                 self.grid_rows(control, targets, add);
                 continue;
             }
-            // @req FR-1228
+            // @req FR-1588
             self.link_rows(control, add);
             let flash = match control.behaviour {
                 Some(behaviour) => behaviour == Behaviour::Flash,
@@ -410,7 +410,7 @@ impl Engine {
 
     /// The fixture channels that the link rows of a control drive, whether
     /// it was moved or not.
-    // @req FR-1228
+    // @req FR-1588
     pub(super) fn link_rows(
         &self,
         control: &Control,

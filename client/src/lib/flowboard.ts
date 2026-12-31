@@ -174,7 +174,7 @@ export interface ChainChip {
  * The chips of the processing column: limit, curve, smooth of the group
  * channel; for "By control" the group channel first (`direct` without one).
  */
-// @req FR-376
+// @req FR-1585
 export function flowChain(
   channel: FlowChannel,
   withGroupChannel: boolean,

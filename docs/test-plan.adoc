@@ -534,7 +534,7 @@ Expected:: Each universe is sent 40 times per second with no gap longer than
 
 [#TC-096]
 === TC-096: Signal flow and mute and solo on a phone
-Traces to:: <<FR-370>>, <<FR-374>>, <<FR-375>>, <<FR-376>>, <<FR-377>>, <<FR-378>>, <<NFR-044>>, <<US-116>>, <<US-121>>, <<US-122>>
+Traces to:: <<FR-370>>, <<FR-374>>, <<FR-375>>, <<FR-1585>>, <<FR-377>>, <<FR-378>>, <<NFR-044>>, <<US-116>>, <<US-885>>, <<US-122>>
 
 Steps:: Patch two pars in the group "Front" and a moving head with 16-bit pan,
 connected through an Art-Net node. Recall a scene at 80 % and move a control
@@ -542,7 +542,7 @@ linked to "Front" to 30 %. On a phone open Signal flow, pick a par, then
 "By control" and pick the control; mute "Front"; solo the moving head.
 Expected:: The intensity of the par lists the scene and the control with
 their levels, "highest value", the scene as counting and the control as
-overruled, the group master and grand master in percent, and the DMX value
+overruled, a connected master and the grand master in percent, and the DMX value
 the node receives. "By control" lists both pars with their addresses. Muted
 and not soloed fixtures are marked in the list and give no light.
 
@@ -743,7 +743,7 @@ periods, whatever happens on universe 3.
 
 [#TC-132]
 === TC-132: A group fader reaches its fixtures and shows in Signal flow
-Traces to:: <<FR-1228>>, <<FR-1229>>, <<FR-1221>>, <<US-692>>
+Traces to:: <<FR-1588>>, <<FR-1229>>, <<FR-1221>>, <<US-888>>
 
 Steps:: Open the example show in the preview build. On an empty Live cell
 make a fader and drop the group Bühne MITTE on it. With no scene recalled

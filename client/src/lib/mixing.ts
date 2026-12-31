@@ -155,7 +155,7 @@ const curveNames: Record<Processing["curve"], string> = {
 };
 
 /** Limit, curve and smooth as one processing step; empty if nothing is set. */
-// @req FR-543, FR-376
+// @req FR-543, FR-1585
 export function processingLabel(processing: Processing): string {
   const parts: string[] = [];
   if (processing.limit < 100) parts.push(`Limit ${processing.limit}%`);
@@ -216,7 +216,7 @@ export function masterInputName(
 }
 
 /** The words for a master that changes a channel. */
-// @req FR-376, FR-1601
+// @req FR-1585, FR-1601
 export function masterLabel(master: FlowMaster, show?: State): string {
   switch (master.kind) {
     case "Input": {

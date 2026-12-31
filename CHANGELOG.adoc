@@ -15,6 +15,15 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 * A fixture library file `fixture-library.json.gz` next to the program or in the data folder adds its fixture types to the library at start; the console says which file was loaded or why none (FR-1580, FR-1581).
 
+=== Changed
+
+* BREAKING: show files have format 5. Files of an older format, including those of 0.1.0, are refused with a message that names both formats; the open show stays as it is. There is no conversion (US-896: FR-1604).
+* A Level fader on a group is a source for the Intensity of its fixtures and shows its own position (US-888: FR-1588; replaces FR-1228).
+
+=== Removed
+
+* BREAKING: the group master in the Group mixer, the Link panel, Signal flow and the protocol. Connect a fader, knob, group fader or effect output as a master in Signal flow instead (US-885 to US-892, US-895: FR-1585 to FR-1592; replaces FR-541, FR-376, FR-1042, FR-1222, FR-1228, FR-1237, FR-1278, FR-1530, FR-1540).
+
 === Fixed
 
 * A muted fader or knob on a control page keeps its position instead of jumping to the value of the lights (FR-1278, FR-1602).

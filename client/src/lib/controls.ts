@@ -31,9 +31,9 @@ import { clampTempo, createShowTap, tapTempoMessage } from "./tempo";
 import type { Action } from "../protocol/Action";
 
 /** The behaviour of a control: the one set, else the one its kind and first target suggest. */
-// @req FR-393, FR-399, FR-1228
+// @req FR-393, FR-399, FR-1588
 export function behaviourOf(control: Control): Behaviour {
-  // @req FR-1237: on a fader or knob the rows say what it does.
+  // @req FR-1589: on a fader or knob the rows say what it does.
   if (drivenByRows(control)) return rowBehaviour(control);
   // @req FR-721: Channel value needs a fader linked to one channel.
   if (control.behaviour === "ChannelValue") {
@@ -725,7 +725,7 @@ export function travelOf(control: Control): number {
  * channels take the level as 0 to 255. Speed and Size send only their
  * position, which the server applies to the effect instances (FR-916).
  */
-// @req FR-1228, FR-1237, FR-410, FR-412, FR-1223
+// @req FR-1588, FR-1589, FR-410, FR-412, FR-1223
 export function levelMessages(
   control: Control,
   show: State,
@@ -733,7 +733,7 @@ export function levelMessages(
   level: number,
 ): ClientMessage[] {
   // The server drives the link rows from the position (FR-1228).
-  // @req FR-1228
+  // @req FR-1588
   if (drivenByRows(control)) return [];
   const behaviour = behaviourOf(control);
   const targets = targetsOf(control);
@@ -843,13 +843,13 @@ function hasNewFixtureTargets(control: Control): boolean {
 }
 
 /** The message that makes the server keep the position of a fader or knob for every device (FR-401, FR-009). */
-// @req FR-1228, FR-009
+// @req FR-1588, FR-009
 export function positionMessage(control: Control, level: number): ClientMessage {
   return { type: "SetControlLevel", control: control.name, level };
 }
 
 /** The last position of a fader or knob that any device moved, if the server has it. */
-// @req FR-1228, FR-009
+// @req FR-1588, FR-009
 export function rememberedLevel(control: Control, show: State): number | undefined {
   // The faders of a channel share its value, not their own positions (FR-722).
   if (behaviourOf(control) === "ChannelValue") return undefined;
@@ -928,7 +928,7 @@ const ATTRIBUTE_ORDER: Attribute[] = [
 ];
 
 /** The attributes a knob offers (FR-402); hue waits for the attribute model (Q-303). */
-// @req FR-1237, FR-708, FR-709
+// @req FR-1589, FR-708, FR-709
 const KNOB_ATTRIBUTES: Attribute[] = ["Zoom", "Focus", "Iris", "GoboRotation", "PrismRotation"];
 
 /**
@@ -936,7 +936,7 @@ const KNOB_ATTRIBUTES: Attribute[] = ["Zoom", "Focus", "Iris", "GoboRotation", "
  * fixtures has, each with the count "3 of 4 fixtures". A row offers every
  * attribute (`all`), raw channels included, on knobs as on faders.
  */
-// @req FR-1222
+// @req FR-1587
 export function attributeChoices(
   control: Control,
   show: State,

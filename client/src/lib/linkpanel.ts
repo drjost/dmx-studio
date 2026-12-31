@@ -143,7 +143,7 @@ const only = (control: Control, target: Link): Control => ({
 });
 
 /** The attributes the target has, each marked "3 of 4" where not all have it. */
-// @req FR-1222
+// @req FR-1587
 function attributeOptions(show: State, control: Control, target: Link): Choice[] {
   return attributeChoices(only(control, target), show, [], true).map(({ attribute, text }) => {
     const [count, , total] = text.split(" ");
@@ -204,7 +204,7 @@ function options(show: State, control: Control, row: LinkRow): Choice[] {
  * has (Q-630) stands in the list all the same. A channel row offers Value,
  * and Channel value on a fader whose single row it is.
  */
-// @req FR-1222, FR-1230, FR-1231
+// @req FR-1587, FR-1230, FR-1231
 export function rowChoices(show: State, control: Control, row: LinkRow): Choice[] {
   if (row.drive.to === "Value" || row.drive.to === "ChannelValue") {
     const single = control.kind === "Fader" && control.rows?.length === 1;

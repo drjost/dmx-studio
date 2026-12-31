@@ -164,7 +164,7 @@ export function midiMessages(
   const control = controlFor(target, event, link.input);
   if (control.kind === "Fader") {
     const level = levelOf(event.value);
-    // @req FR-1228
+    // @req FR-1588
     if (drivenByRows(control)) return [positionMessage(control, level)];
     return levelMessages(control, show, selection, level);
   }

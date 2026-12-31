@@ -72,7 +72,7 @@ export function idleText(kind: Control["kind"]): string {
 }
 
 /** The value a fader shows: the attribute in front for the behaviour Attribute (FR-401). */
-// @req FR-1228, FR-1238
+// @req FR-1588, FR-1238
 export function valueText(
   control: Control,
   level: number,
@@ -89,7 +89,7 @@ export function valueText(
 }
 
 /** The dial of a knob: the length of the arc (of 89.5, the 270 degrees of the dial) and the end of its needle. */
-// @req FR-1237
+// @req FR-1589
 export function dial(level: number, travel = 100): { arc: string; x: number; y: number } {
   const value = Math.max(0, Math.min(100, (level / travel) * 100));
   const angle = ((225 - value * 2.7) * Math.PI) / 180;
@@ -155,7 +155,7 @@ export function chipLook(
 }
 
 /** The help line under a behaviour in the Link panel (FR-399, FR-401, FR-402). */
-// @req FR-399, FR-1228, FR-1237
+// @req FR-399, FR-1588, FR-1589
 export const BEHAVIOUR_HELP: Record<Behaviour, string> = {
   Go: "Recall the scene, start the effect.",
   Toggle: "Press to switch on, press again to switch off.",
@@ -440,7 +440,7 @@ export const hasMute = (control: Control): boolean =>
   control.kind !== "Label" && !isDisplay(control);
 
 /** Whether that "M" mutes a press control, a source or a master. */
-// @req FR-1432, FR-1466, FR-1540, FR-1282, FR-1602
+// @req FR-1432, FR-1466, FR-1591, FR-1282, FR-1602
 export const canMute = (control: Control, show: State): boolean =>
   hasMute(control) &&
   (control.muted === true ||

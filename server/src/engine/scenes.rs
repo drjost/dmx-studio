@@ -394,8 +394,8 @@ impl Engine {
 
     /// Remembers the position `level` of the fader or knob `control`, which
     /// the operator moved: a fade of it ends there (FR-1122).
-    // @req FR-1228, FR-009, FR-916, FR-1122
-    // @req FR-1228
+    // @req FR-1588, FR-009, FR-916, FR-1122
+    // @req FR-1588
     pub fn set_control_level(&mut self, control: &str, level: f32) {
         self.scene_state.glides.remove(control);
         self.scene_state.recalled.remove(control);

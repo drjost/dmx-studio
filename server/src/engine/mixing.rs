@@ -689,7 +689,7 @@ impl<'a> ChannelMix<'a> {
     /// channel.
     // @req FR-339, FR-371, FR-1035, FR-1036, FR-1041, FR-1584
     fn decide(&mut self) {
-        // @req FR-1278
+        // @req FR-1590
         if self.sources.iter().any(|c| c.muted) {
             let (muted, sources) = std::mem::take(&mut self.sources)
                 .into_iter()
@@ -772,7 +772,7 @@ impl<'a> ChannelMix<'a> {
 
     /// Keeps what a muted instance would have put after the mix, for the
     /// report.
-    // @req FR-1278, FR-1284
+    // @req FR-1590, FR-1284
     pub(super) fn hold_muted(&mut self, name: &'a str, order: u64, result: f32) {
         self.muted.push(Contribution {
             kind: SourceKind::Effect,
@@ -1755,7 +1755,7 @@ impl Engine {
                 },
             );
         }
-        // @req FR-1278
+        // @req FR-1590
         let muted = self.source_mute();
         for (source, values) in &self.controls {
             let mute = muted.control(source);
@@ -1857,7 +1857,7 @@ impl Engine {
 
     /// The contributions of the sources to every channel of `fixture`, mixed
     /// by the rule of each channel (ADR-0060, steps 1 to 3; ADR-0124).
-    // @req FR-371, FR-1037, FR-1038, FR-1042
+    // @req FR-371, FR-1037, FR-1038, FR-1586
     fn mix_sources<'a>(
         &'a self,
         fixture: &Fixture,
@@ -1998,7 +1998,7 @@ impl Engine {
 
     /// The report of the fixture channels that `query` asks for at `now`
     /// (FR-374 to FR-378); its DMX values are those of the frame.
-    // @req FR-374, FR-375, FR-376, FR-377, FR-1023, FR-1140, NFR-044
+    // @req FR-374, FR-375, FR-1585, FR-377, FR-1023, FR-1140, NFR-044
     pub fn flow(&self, query: &FlowQuery, now: Instant) -> FlowReport {
         let frame = self.frame_at(now);
         if self.frozen.is_some() {
