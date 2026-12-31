@@ -12,7 +12,7 @@ import type { Found } from "../protocol/Found";
 import type { ModeSummary } from "../protocol/ModeSummary";
 import type { State } from "../protocol/State";
 import { CHANNELS } from "./addresses";
-import { groupUsers } from "./groups";
+import { deleteGroupQuestion } from "./groups";
 import { shownName } from "./controlname";
 import { GROUP_COLOURS, groupColour } from "./groupcolours";
 
@@ -201,17 +201,14 @@ export function renameGroupMessage(from: string, to: string): ClientMessage | nu
  * Deleting a group: the question to confirm when something uses it (FR-056),
  * otherwise the message. Its fixtures then show under "No group".
  */
-// @req FR-532
+// @req FR-532, FR-1603
 export function deleteGroupMessages(
   show: State,
   group: string,
   confirmed: boolean,
 ): { question: string | null; messages: ClientMessage[] } {
-  const users = groupUsers(group, show.layouts, show.effects?.instances ?? []);
-  const question =
-    users.length === 0
-      ? null
-      : `Group “${group}” is used by ${users.join(", ")}. Delete it anyway?`;
+  const instances = show.effects?.instances ?? [];
+  const question = deleteGroupQuestion(group, show.layouts, instances, show.masters);
   if (question !== null && !confirmed) return { question, messages: [] };
   return { question, messages: [{ type: "DeleteGroup", name: group, confirmed: true }] };
 }

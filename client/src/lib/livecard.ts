@@ -18,19 +18,6 @@ import { fedSwitches } from "./effects";
 import { actionName, colourOf, targetName, targetsOf, type DrawerTab } from "./pages";
 import { hasActions } from "./actions";
 import { isMaster, isSource } from "./mute";
-import { controlMasterTargets } from "./masters";
-
-// @req FR-1596, FR-1602
-function masterTargets(control: Control, show?: State): string[] {
-  return show
-    ? controlMasterTargets(show, control.name).map((target) =>
-        target.type === "Group"
-          ? target.group
-          : (show.fixtures.find((fixture) => fixture.id === target.fixture)?.name ??
-            `#${target.fixture}`),
-      )
-    : [];
-}
 
 /** The inputs of effect instances that read the position of a control ("Glow · Speed"). */
 // @req FR-989
@@ -56,7 +43,9 @@ export function isLinked(control: Control, show?: State): boolean {
     targetsOf(control).length > 0 ||
     hasActions(control) ||
     fedInputs(control, show).length > 0 ||
-    masterTargets(control, show).length > 0
+    (show?.masters ?? []).some(
+      (m) => m.input.from === "Control" && m.input.control === control.name,
+    )
   );
 }
 
@@ -77,8 +66,6 @@ export function subText(control: Control, show?: State): string {
   if (scene && show?.current_scene !== scene.name) return sceneSummary(scene);
   const named = [...targets.map((t) => targetName(t, show)), ...fed].join(" + ");
   if (named) return named;
-  const masters = masterTargets(control, show);
-  if (masters.length > 0) return `Master: ${masters.join(" + ")}`;
   // A button whose actions name nothing, such as "Tap tempo".
   return hasActions(control) ? "Actions" : idleText(control.kind);
 }

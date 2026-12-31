@@ -80,18 +80,6 @@ export function masterRows(
   });
 }
 
-/** Distinct targets for which a Live control is a connected master. */
-// @req FR-1596, FR-1602
-export function controlMasterTargets(show: State, control: string): MasterTarget[] {
-  const found = new Map<string, MasterTarget>();
-  for (const { input, target } of show.masters ?? []) {
-    if (input.from !== "Control" || input.control !== control) continue;
-    const key = target.type === "Group" ? `Group:${target.group}` : `Fixture:${target.fixture}`;
-    found.set(key, target);
-  }
-  return [...found.values()];
-}
-
 /** On each fixture the channels that a control is a master of, in words. */
 // @req FR-1601
 export function masterFixtures(show: State, control: string): Map<number, string[]> {
