@@ -5595,8 +5595,15 @@ impl Worker {
                 channels,
             } => self.engine.set_channel_order(&fixture_type, channels),
             Command::LoadProject { project, fade } => {
+                // Nobody saw the light of the project before on stage while
+                // the output was off, so there is nothing to fade from.
+                // @req FR-1632
+                let fade = if self.enabled { fade } else { Duration::ZERO };
                 // @req FR-1127
                 self.engine.open_project(&project, Instant::now(), fade)?;
+                // A frame of the project before must not go to the new targets.
+                // @req FR-1632
+                self.sender.drop_frame();
                 let assigned: Vec<u16> = self.routes.keys().copied().collect();
                 for universe in assigned {
                     self.unassign(universe);
