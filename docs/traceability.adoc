@@ -887,7 +887,8 @@
 `+server/src/engine/mixing.rs+`
 |<<FR-341,FR-341>> |Release one channel |implemented |<<NEED-020,NEED-020>> |<<US-147,US-147>> |– |`+client/tests/boardlooks.test.ts+` +
 `+client/tests/channelsview.test.ts+` +
-`+client/tests/release-live.test.ts+` |`+client/src/lib/channelsview.ts+` +
+`+client/tests/release-live.test.ts+` +
+`+server/tests/it/release_live.rs+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-342,FR-342>> |Release one fixture |implemented |<<NEED-020,NEED-020>> |<<US-147,US-147>> |– |`+client/tests/channelsview.test.ts+` +
@@ -3511,6 +3512,7 @@
 `+server/src/store.rs+`
 |<<FR-1612,FR-1612>> |End a live send by releasing |implemented |<<NEED-020,NEED-020>>, <<NEED-035,NEED-035>> |<<US-898,US-898>> |– |`+client/tests/boardlooks.test.ts+` +
 `+client/tests/release-live.test.ts+` +
+`+server/tests/it/mixing.rs+` +
 `+server/tests/it/release_live.rs+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+` +

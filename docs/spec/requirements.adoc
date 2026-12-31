@@ -3211,6 +3211,7 @@ Source:: Q-247
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
+Refined by:: FR-1612 (releasing also ends live sends)
 
 When the operator releases a channel that is set by hand in the Channels view, the system shall
 output the value that scenes, animations, effects, controls and group channels give it again, and
@@ -3223,6 +3224,7 @@ Source:: prototype board Channels
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
+Refined by:: FR-1612 (releasing also ends live sends)
 
 When the operator releases a fixture in its property panel in the Channels view, the system shall
 release every channel of that fixture that is set by hand.
@@ -15361,6 +15363,7 @@ Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-020>>, <<NEED-001>>
 Priority:: should
+Refined by:: FR-1612 (releasing also ends live sends)
 
 When the operator chooses "Release all" in the Channels view, the system
 shall release every fixture and DMX channel set by hand and every group

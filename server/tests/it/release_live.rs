@@ -266,6 +266,21 @@ fn a_release_ends_a_hand_value_and_a_live_send_on_one_channel() {
     desk.assert_out(ids[1], INTENSITY, 80.0, "both are gone on PAR 2");
 }
 
+// @req FR-341, FR-1612
+#[test]
+fn a_linked_fader_under_a_hand_value_counts_again_after_the_release() {
+    let (desk, ids) = desk();
+    let wash = ids[8];
+    desk.level("Back dim", 50.0);
+    desk.ok(json!({"type": "SetByHand", "fixtures": [wash],
+        "attribute": INTENSITY, "level": 20.0}));
+    desk.assert_out(wash, INTENSITY, 20.0, "by hand wins");
+
+    release(&desk, &[wash]);
+
+    desk.assert_out(wash, INTENSITY, 50.0, "the linked fader again");
+}
+
 // @req US-898, FR-1612
 #[test]
 fn the_state_lists_each_live_channel_once() {
