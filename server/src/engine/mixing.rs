@@ -1554,10 +1554,48 @@ impl Engine {
         }
     }
 
-    /// Releases every channel of the given fixtures that is set by hand.
-    // @req FR-339
+    /// Releases every channel of the given fixtures that is set by hand, and
+    /// ends the live sends to them.
+    // @req FR-339, FR-1612
     pub fn release_by_hand(&mut self, fixtures: &[FixtureId]) {
         self.hand.retain(|(f, _), _| !fixtures.contains(f));
+        self.end_live_sends(|(f, _)| fixtures.contains(&f));
+    }
+
+    /// Ends the live sends to the fixture channels that `released` names: the
+    /// entries of `controls` that no row of their control writes.
+    // @req FR-1612
+    pub(super) fn end_live_sends(&mut self, released: impl Fn((FixtureId, Attribute)) -> bool) {
+        // Only the rows of controls that send to a released channel are
+        // resolved: "Release all" sends one command per channel.
+        let names: Vec<String> = self
+            .controls
+            .iter()
+            .filter(|(_, values)| values.keys().any(|&key| released(key)))
+            .map(|(name, _)| name.clone())
+            .collect();
+        for name in names {
+            let written = self.written_by_rows(&name);
+            if let Some(values) = self.controls.get_mut(&name) {
+                let before = values.len();
+                values.retain(|key, _| written.contains(key) || !released(*key));
+                if values.len() != before {
+                    self.sent_keys += 1;
+                }
+            }
+        }
+    }
+
+    /// The fixture channels with a live send, each once, by fixture and
+    /// attribute.
+    // @req FR-1612
+    pub fn live_channels(&self) -> Vec<(FixtureId, Attribute)> {
+        let mut found = BTreeSet::new();
+        for (name, values) in self.controls.iter().filter(|(_, v)| !v.is_empty()) {
+            let written = self.written_by_rows(name);
+            found.extend(values.keys().filter(|key| !written.contains(key)));
+        }
+        found.into_iter().collect()
     }
 
     /// The fixture channels set by hand, by fixture and attribute.

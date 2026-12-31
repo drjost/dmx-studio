@@ -9,6 +9,8 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
+* Releasing a channel, a fixture or all channels now also ends what faders and knobs sent live to the selected fixtures, and a master paused there acts again; the view bar of Channels counts these channels as live (US-898: FR-1612).
+
 * Masters of output channels: in Signal flow, "+ Add" under Masters connects a fader, knob, group fader or effect output that scales the result of the mix, for the whole group or one fixture. The Link panel, By control, Connections and the phone show the connections, and a muted, released or stopped input counts as 100%. A fader that also sends live to the same channel pauses as its master there, and Live faders and knobs used as masters keep their position when the server restarts (US-894, US-895: FR-1596 to FR-1603, FR-1611).
 
 * BREAKING: group channel faders are ordered mix sources with their own rows, not values set by hand: with Highest wins a group fader no longer pulls a scene down. Release keeps their order, scenes save and recall their levels, and Release all clears them alongside values set by hand. Shows saved with group faders in scenes cannot be opened by 0.1.0 (US-884, US-893: FR-1584, FR-1593, FR-1594, FR-1595; replaces FR-379 and FR-343).
@@ -17,6 +19,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Fixed
 
+* Release on a channel in Channels and on the phone also ends a value set in the property panel (FR-341, FR-535).
 * A muted fader or knob on a control page keeps its position instead of jumping to the value of the lights (FR-1278, FR-1602).
 * Blackout in the top bar remains visible in windows from 1280 px wide, including on the master device with its crown icon (FR-553).
 * The question before deleting a group names every control that uses it, also through a group channel, a link row, a "Set channel" action, a display or a level meter (FR-056, FR-532, FR-396).

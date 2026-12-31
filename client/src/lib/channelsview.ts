@@ -318,14 +318,22 @@ export function isByHand(show: State, universe: number, fader: Fader): boolean {
   );
 }
 
+/** Whether a fader or knob sends live to the channel of a fader. */
+// @req FR-1612
+export function isLive(show: State, fader: Fader): boolean {
+  return (show.live ?? []).some(
+    (l) => fader.fixtures.includes(l.fixture) && l.attribute === fader.attribute,
+  );
+}
+
 /** Releases a fader: both channels of a 16-bit fader. */
 // @req FR-341
 export function releaseMessages(universe: number, fader: Fader): ClientMessage[] {
   return fader.addresses.map((channel) => ({ type: "ReleaseChannel", universe, channel }));
 }
 
-/** Releases every channel of a fixture that is set by hand (Q-297). */
-// @req FR-342
+/** Releases every channel of a fixture that is set by hand or live (Q-297). */
+// @req FR-342, FR-1612
 export function releaseFixtureMessages(show: State, id: number): ClientMessage[] {
   const f = show.fixtures.find((x) => x.id === id);
   if (!f) return [];
@@ -334,7 +342,7 @@ export function releaseFixtureMessages(show: State, id: number): ClientMessage[]
     .filter((c) => c >= f.address && c < f.address + f.channels.length)
     .sort((a, b) => a - b)
     .map((channel) => ({ type: "ReleaseChannel", universe: f.universe, channel }));
-  if ((show.by_hand ?? []).some((h) => h.fixture === id)) {
+  if ([...(show.by_hand ?? []), ...(show.live ?? [])].some((h) => h.fixture === id)) {
     messages.push({ type: "ReleaseByHand", fixtures: [id] });
   }
   return messages;
@@ -347,8 +355,8 @@ export function handCount(show: State): number {
   return dmx + (show.by_hand ?? []).length;
 }
 
-/** Releases everything set by hand and every sending group fader. */
-// @req FR-1595
+/** Releases everything set by hand or live and every sending group fader. */
+// @req FR-1595, FR-1612
 export function releaseAllMessages(show: State): ClientMessage[] {
   const messages: ClientMessage[] = [];
   for (const u of [...show.universes].sort((a, b) => a.universe - b.universe)) {
@@ -356,7 +364,8 @@ export function releaseAllMessages(show: State): ClientMessage[] {
       messages.push({ type: "ReleaseChannel", universe: u.universe, channel });
     }
   }
-  const fixtures = [...new Set((show.by_hand ?? []).map((h) => h.fixture))];
+  const held = [...(show.by_hand ?? []), ...(show.live ?? [])];
+  const fixtures = [...new Set(held.map((h) => h.fixture))];
   if (fixtures.length > 0) messages.push({ type: "ReleaseByHand", fixtures });
   for (const h of show.group_hand ?? []) {
     messages.push({ type: "ReleaseGroupChannel", group: h.group, channel: h.channel });
@@ -571,9 +580,14 @@ export function fadersShownCount(
 }
 
 /** The count in the toolbar of the Channels view (FR-640). */
-// @req FR-640
-export function channelsCountText(fadersShown: number, handSet: number, groupFaders = 0): string {
-  return `${fadersShown} faders shown · ${handSet} set by hand · ${groupFaders} group fader${groupFaders === 1 ? "" : "s"}`;
+// @req FR-640, FR-1612
+export function channelsCountText(
+  fadersShown: number,
+  handSet: number,
+  groupFaders = 0,
+  live = 0,
+): string {
+  return `${fadersShown} faders shown · ${handSet} set by hand · ${groupFaders} group fader${groupFaders === 1 ? "" : "s"} · ${live} live`;
 }
 
 /** The legend of the Channels view: the mark of a hand-set channel and the "16" mark (FR-640). */

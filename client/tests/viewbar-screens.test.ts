@@ -291,7 +291,9 @@ describe("the view bar of Channels", () => {
     expect(names("tabs")).toEqual(["Universe 1", "Universe 2"]);
     expect(names("filters")).toEqual(["Used only", "All 512", "Both", "Groups", "Fixtures"]);
     // @req US-893, FR-1595
-    expect(text(zone("status"))).toMatch(/^\d+ faders shown · 2 set by hand · 0 group faders$/);
+    expect(text(zone("status"))).toMatch(
+      /^\d+ faders shown · 2 set by hand · 0 group faders · 0 live$/,
+    );
     expect(names("actions")).toEqual(["Group mixer", "Release all"]);
     const before = sent.length;
     click("Release all", bar());

@@ -26,7 +26,7 @@
 |<<NEED-017,NEED-017>> |Run the server without a screen |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-046,FR-046>>, <<FR-049,FR-049>>, <<FR-050,FR-050>>, <<FR-138,FR-138>>, <<FR-1180,FR-1180>>, <<FR-1182,FR-1182>>, <<FR-1183,FR-1183>>, <<FR-1189,FR-1189>>, <<FR-1191,FR-1191>>, <<FR-1318,FR-1318>>, <<FR-1319,FR-1319>>, <<FR-1500,FR-1500>>, <<FR-1504,FR-1504>>, <<FR-1505,FR-1505>>, <<FR-1507,FR-1507>>, <<FR-1550,FR-1550>>, <<FR-1551,FR-1551>>, <<FR-1576,FR-1576>>, <<FR-1578,FR-1578>>, <<NFR-102,NFR-102>>, <<NFR-103,NFR-103>>, <<NFR-106,NFR-106>>, <<NFR-130,NFR-130>>, <<NFR-133,NFR-133>>, <<NFR-140,NFR-140>> (+2 obsolete)
 |<<NEED-018,NEED-018>> |Work with groups of fixtures |<<STK-001,STK-001>> |<<FR-051,FR-051>>, <<FR-052,FR-052>>, <<FR-054,FR-054>>, <<FR-055,FR-055>>, <<FR-056,FR-056>>, <<FR-226,FR-226>>, <<FR-310,FR-310>>, <<FR-312,FR-312>>, <<FR-313,FR-313>>, <<FR-314,FR-314>>, <<FR-315,FR-315>>, <<FR-316,FR-316>>, <<FR-317,FR-317>>, <<FR-318,FR-318>>, <<FR-319,FR-319>>, <<FR-344,FR-344>>, <<FR-345,FR-345>>, <<FR-350,FR-350>>, <<FR-351,FR-351>>, <<FR-352,FR-352>>, <<FR-353,FR-353>>, <<FR-354,FR-354>>, <<FR-355,FR-355>>, <<FR-356,FR-356>>, <<FR-357,FR-357>>, <<FR-358,FR-358>>, <<FR-359,FR-359>>, <<FR-360,FR-360>>, <<FR-361,FR-361>>, <<FR-362,FR-362>>, <<FR-363,FR-363>>, <<FR-364,FR-364>>, <<FR-365,FR-365>>, <<FR-366,FR-366>>, <<FR-367,FR-367>>, <<FR-390,FR-390>>, <<FR-410,FR-410>>, <<FR-412,FR-412>>, <<FR-419,FR-419>>, <<FR-422,FR-422>>, <<FR-423,FR-423>>, <<FR-426,FR-426>>, <<FR-427,FR-427>>, <<FR-428,FR-428>>, <<FR-429,FR-429>>, <<FR-430,FR-430>>, <<FR-432,FR-432>>, <<FR-433,FR-433>>, <<FR-441,FR-441>>, <<FR-508,FR-508>>, <<FR-510,FR-510>>, <<FR-513,FR-513>>, <<FR-531,FR-531>>, <<FR-532,FR-532>>, <<FR-533,FR-533>>, <<FR-541,FR-541>>, <<FR-543,FR-543>>, <<FR-714,FR-714>>, <<FR-721,FR-721>>, <<FR-725,FR-725>>, <<FR-726,FR-726>>, <<FR-916,FR-916>>, <<FR-960,FR-960>>, <<FR-964,FR-964>>, <<FR-966,FR-966>>, <<FR-976,FR-976>>, <<FR-978,FR-978>>, <<FR-987,FR-987>>, <<FR-996,FR-996>>, <<FR-1092,FR-1092>>, <<FR-1220,FR-1220>>, <<FR-1221,FR-1221>>, <<FR-1222,FR-1222>>, <<FR-1223,FR-1223>>, <<FR-1224,FR-1224>>, <<FR-1227,FR-1227>>, <<FR-1230,FR-1230>>, <<FR-1236,FR-1236>>, <<FR-1264,FR-1264>>, <<FR-1265,FR-1265>>, <<FR-1266,FR-1266>>, <<FR-1301,FR-1301>>, <<FR-1405,FR-1405>>, <<FR-1406,FR-1406>>, <<FR-1584,FR-1584>>, <<FR-1587,FR-1587>>, <<FR-1593,FR-1593>>, <<FR-1594,FR-1594>>, <<FR-1596,FR-1596>>, <<FR-1598,FR-1598>>, <<FR-1599,FR-1599>>, <<FR-1603,FR-1603>>, <<FR-1605,FR-1605>>, <<FR-1607,FR-1607>>, <<FR-1609,FR-1609>>, <<FR-1610,FR-1610>>, <<NFR-045,NFR-045>>, <<NFR-048,NFR-048>> (+22 obsolete)
 |<<NEED-019,NEED-019>> |Define colour palettes |<<STK-001,STK-001>> |<<FR-058,FR-058>>, <<FR-226,FR-226>>, <<FR-390,FR-390>>, <<FR-930,FR-930>>, <<FR-932,FR-932>>, <<FR-936,FR-936>>, <<FR-937,FR-937>>, <<FR-939,FR-939>>, <<FR-940,FR-940>>, <<FR-942,FR-942>>, <<FR-943,FR-943>>, <<FR-944,FR-944>>, <<FR-945,FR-945>>, <<FR-946,FR-946>>, <<FR-947,FR-947>>, <<FR-948,FR-948>>, <<FR-951,FR-951>>, <<FR-952,FR-952>>, <<FR-953,FR-953>>, <<FR-954,FR-954>>, <<FR-1160,FR-1160>>, <<FR-1161,FR-1161>>, <<FR-1162,FR-1162>>, <<FR-1163,FR-1163>>, <<FR-1164,FR-1164>>, <<FR-1165,FR-1165>>, <<FR-1166,FR-1166>>, <<FR-1167,FR-1167>>, <<FR-1414,FR-1414>>, <<FR-1449,FR-1449>>, <<FR-1477,FR-1477>> (+10 obsolete)
-|<<NEED-020,NEED-020>> |Check and set single channels |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-065,FR-065>>, <<FR-067,FR-067>>, <<FR-326,FR-326>>, <<FR-330,FR-330>>, <<FR-331,FR-331>>, <<FR-332,FR-332>>, <<FR-333,FR-333>>, <<FR-334,FR-334>>, <<FR-335,FR-335>>, <<FR-336,FR-336>>, <<FR-337,FR-337>>, <<FR-338,FR-338>>, <<FR-339,FR-339>>, <<FR-341,FR-341>>, <<FR-342,FR-342>>, <<FR-344,FR-344>>, <<FR-345,FR-345>>, <<FR-346,FR-346>>, <<FR-347,FR-347>>, <<FR-348,FR-348>>, <<FR-349,FR-349>>, <<FR-371,FR-371>>, <<FR-374,FR-374>>, <<FR-377,FR-377>>, <<FR-410,FR-410>>, <<FR-420,FR-420>>, <<FR-421,FR-421>>, <<FR-427,FR-427>>, <<FR-428,FR-428>>, <<FR-437,FR-437>>, <<FR-535,FR-535>>, <<FR-536,FR-536>>, <<FR-640,FR-640>>, <<FR-660,FR-660>>, <<FR-721,FR-721>>, <<FR-722,FR-722>>, <<FR-724,FR-724>>, <<FR-1016,FR-1016>>, <<FR-1021,FR-1021>>, <<FR-1032,FR-1032>>, <<FR-1046,FR-1046>>, <<FR-1055,FR-1055>>, <<FR-1056,FR-1056>>, <<FR-1095,FR-1095>>, <<FR-1096,FR-1096>>, <<FR-1104,FR-1104>>, <<FR-1141,FR-1141>>, <<FR-1148,FR-1148>>, <<FR-1184,FR-1184>>, <<FR-1186,FR-1186>>, <<FR-1187,FR-1187>>, <<FR-1190,FR-1190>>, <<FR-1230,FR-1230>>, <<FR-1400,FR-1400>>, <<FR-1403,FR-1403>>, <<FR-1404,FR-1404>>, <<FR-1405,FR-1405>>, <<FR-1406,FR-1406>>, <<FR-1469,FR-1469>>, <<FR-1474,FR-1474>>, <<FR-1560,FR-1560>>, <<FR-1584,FR-1584>>, <<FR-1593,FR-1593>>, <<FR-1595,FR-1595>>, <<FR-1608,FR-1608>>, <<NFR-042,NFR-042>>, <<NFR-043,NFR-043>>, <<NFR-044,NFR-044>>, <<NFR-104,NFR-104>>, <<NFR-105,NFR-105>> (+8 obsolete)
+|<<NEED-020,NEED-020>> |Check and set single channels |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-065,FR-065>>, <<FR-067,FR-067>>, <<FR-326,FR-326>>, <<FR-330,FR-330>>, <<FR-331,FR-331>>, <<FR-332,FR-332>>, <<FR-333,FR-333>>, <<FR-334,FR-334>>, <<FR-335,FR-335>>, <<FR-336,FR-336>>, <<FR-337,FR-337>>, <<FR-338,FR-338>>, <<FR-339,FR-339>>, <<FR-341,FR-341>>, <<FR-342,FR-342>>, <<FR-344,FR-344>>, <<FR-345,FR-345>>, <<FR-346,FR-346>>, <<FR-347,FR-347>>, <<FR-348,FR-348>>, <<FR-349,FR-349>>, <<FR-371,FR-371>>, <<FR-374,FR-374>>, <<FR-377,FR-377>>, <<FR-410,FR-410>>, <<FR-420,FR-420>>, <<FR-421,FR-421>>, <<FR-427,FR-427>>, <<FR-428,FR-428>>, <<FR-437,FR-437>>, <<FR-535,FR-535>>, <<FR-536,FR-536>>, <<FR-640,FR-640>>, <<FR-660,FR-660>>, <<FR-721,FR-721>>, <<FR-722,FR-722>>, <<FR-724,FR-724>>, <<FR-1016,FR-1016>>, <<FR-1021,FR-1021>>, <<FR-1032,FR-1032>>, <<FR-1046,FR-1046>>, <<FR-1055,FR-1055>>, <<FR-1056,FR-1056>>, <<FR-1095,FR-1095>>, <<FR-1096,FR-1096>>, <<FR-1104,FR-1104>>, <<FR-1141,FR-1141>>, <<FR-1148,FR-1148>>, <<FR-1184,FR-1184>>, <<FR-1186,FR-1186>>, <<FR-1187,FR-1187>>, <<FR-1190,FR-1190>>, <<FR-1230,FR-1230>>, <<FR-1400,FR-1400>>, <<FR-1403,FR-1403>>, <<FR-1404,FR-1404>>, <<FR-1405,FR-1405>>, <<FR-1406,FR-1406>>, <<FR-1469,FR-1469>>, <<FR-1474,FR-1474>>, <<FR-1560,FR-1560>>, <<FR-1584,FR-1584>>, <<FR-1593,FR-1593>>, <<FR-1595,FR-1595>>, <<FR-1608,FR-1608>>, <<FR-1612,FR-1612>>, <<NFR-042,NFR-042>>, <<NFR-043,NFR-043>>, <<NFR-044,NFR-044>>, <<NFR-104,NFR-104>>, <<NFR-105,NFR-105>> (+8 obsolete)
 |<<NEED-021,NEED-021>> |Let other software use the lights |<<STK-003,STK-003>> |–
 |<<NEED-022,NEED-022>> |Connect a device without typing the address |<<STK-001,STK-001>> |–
 |<<NEED-023,NEED-023>> |Keep people able to see when control fails |<<STK-001,STK-001>> |<<FR-069,FR-069>>, <<FR-070,FR-070>>, <<FR-071,FR-071>>, <<FR-072,FR-072>>, <<FR-073,FR-073>>, <<FR-074,FR-074>>, <<FR-075,FR-075>>, <<FR-076,FR-076>>, <<FR-077,FR-077>>, <<FR-078,FR-078>>, <<FR-079,FR-079>>, <<FR-080,FR-080>>, <<FR-081,FR-081>>, <<FR-082,FR-082>>, <<FR-083,FR-083>>, <<FR-084,FR-084>>, <<FR-092,FR-092>>, <<FR-093,FR-093>>, <<FR-1136,FR-1136>>, <<FR-1144,FR-1144>>, <<FR-1416,FR-1416>>, <<FR-1417,FR-1417>>, <<FR-1484,FR-1484>>, <<NFR-005,NFR-005>>, <<NFR-013,NFR-013>>
@@ -35,7 +35,7 @@
 |<<NEED-031,NEED-031>> |Keep several projects on one server |<<STK-001,STK-001>> |<<FR-152,FR-152>>, <<FR-155,FR-155>>, <<FR-159,FR-159>>, <<FR-160,FR-160>>, <<FR-161,FR-161>>, <<FR-162,FR-162>>, <<FR-163,FR-163>>, <<FR-165,FR-165>>, <<FR-526,FR-526>>, <<FR-536,FR-536>>, <<FR-1102,FR-1102>>, <<FR-1201,FR-1201>>, <<FR-1205,FR-1205>>, <<FR-1206,FR-1206>>, <<FR-1207,FR-1207>>, <<FR-1475,FR-1475>>, <<FR-1604,FR-1604>>, <<NFR-028,NFR-028>>
 |<<NEED-032,NEED-032>> |Choose common fixtures from a built-in library |<<STK-001,STK-001>> |–
 |<<NEED-033,NEED-033>> |Describe or correct a fixture in the user interface |<<STK-001,STK-001>> |<<FR-177,FR-177>>, <<FR-178,FR-178>>, <<FR-179,FR-179>>, <<FR-180,FR-180>>, <<FR-181,FR-181>>, <<FR-182,FR-182>>, <<FR-183,FR-183>>, <<FR-184,FR-184>>, <<FR-227,FR-227>>
-|<<NEED-035,NEED-035>> |Dim the whole rig at once |<<STK-001,STK-001>> |<<FR-200,FR-200>>, <<FR-201,FR-201>>, <<FR-202,FR-202>>, <<FR-203,FR-203>>, <<FR-204,FR-204>>, <<FR-205,FR-205>>, <<FR-380,FR-380>>, <<FR-503,FR-503>>, <<FR-541,FR-541>>, <<FR-553,FR-553>>, <<FR-1066,FR-1066>>, <<FR-1596,FR-1596>>, <<FR-1597,FR-1597>>, <<FR-1598,FR-1598>>, <<FR-1600,FR-1600>>, <<FR-1602,FR-1602>>, <<FR-1603,FR-1603>>, <<FR-1605,FR-1605>>, <<FR-1606,FR-1606>>, <<FR-1611,FR-1611>>
+|<<NEED-035,NEED-035>> |Dim the whole rig at once |<<STK-001,STK-001>> |<<FR-200,FR-200>>, <<FR-201,FR-201>>, <<FR-202,FR-202>>, <<FR-203,FR-203>>, <<FR-204,FR-204>>, <<FR-205,FR-205>>, <<FR-380,FR-380>>, <<FR-503,FR-503>>, <<FR-541,FR-541>>, <<FR-553,FR-553>>, <<FR-1066,FR-1066>>, <<FR-1596,FR-1596>>, <<FR-1597,FR-1597>>, <<FR-1598,FR-1598>>, <<FR-1600,FR-1600>>, <<FR-1602,FR-1602>>, <<FR-1603,FR-1603>>, <<FR-1605,FR-1605>>, <<FR-1606,FR-1606>>, <<FR-1611,FR-1611>>, <<FR-1612,FR-1612>>
 |<<NEED-036,NEED-036>> |Give a short accent with the light |<<STK-001,STK-001>> |<<FR-206,FR-206>>, <<FR-207,FR-207>>, <<FR-208,FR-208>>, <<FR-209,FR-209>>, <<FR-210,FR-210>>, <<FR-211,FR-211>>, <<FR-212,FR-212>>, <<FR-213,FR-213>>, <<FR-399,FR-399>>, <<FR-421,FR-421>>, <<FR-1052,FR-1052>>, <<FR-1144,FR-1144>>
 |<<NEED-037,NEED-037>> |Find which physical light a fixture is |<<STK-001,STK-001>> |<<FR-214,FR-214>>, <<FR-215,FR-215>>, <<FR-216,FR-216>>, <<FR-217,FR-217>>, <<FR-218,FR-218>>, <<FR-349,FR-349>>, <<FR-377,FR-377>>, <<FR-508,FR-508>>, <<FR-538,FR-538>>, <<FR-727,FR-727>>
 |<<NEED-038,NEED-038>> |Change several fixtures in one step |<<STK-001,STK-001>> |<<FR-219,FR-219>>, <<FR-220,FR-220>>, <<FR-221,FR-221>>, <<FR-222,FR-222>>, <<FR-306,FR-306>>, <<FR-315,FR-315>>, <<FR-316,FR-316>>, <<FR-325,FR-325>>, <<FR-327,FR-327>>, <<FR-328,FR-328>>, <<FR-329,FR-329>>, <<FR-429,FR-429>>, <<FR-431,FR-431>>, <<FR-513,FR-513>>, <<FR-529,FR-529>>, <<FR-530,FR-530>>, <<FR-712,FR-712>> (+2 obsolete)
@@ -886,10 +886,14 @@
 `+server/src/engine.rs+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-341,FR-341>> |Release one channel |implemented |<<NEED-020,NEED-020>> |<<US-147,US-147>> |– |`+client/tests/boardlooks.test.ts+` +
-`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
+`+client/tests/channelsview.test.ts+` +
+`+client/tests/release-live.test.ts+` +
+`+server/tests/it/release_live.rs+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/phone/PhoneChannels.svelte+` +
-`+client/src/screens/ChannelsScreen.svelte+`
-|<<FR-342,FR-342>> |Release one fixture |implemented |<<NEED-020,NEED-020>> |<<US-147,US-147>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/FixtureProperties.svelte+` +
+`+client/src/screens/ChannelsScreen.svelte+` +
+`+server/src/engine.rs+`
+|<<FR-342,FR-342>> |Release one fixture |implemented |<<NEED-020,NEED-020>> |<<US-147,US-147>> |– |`+client/tests/channelsview.test.ts+` +
+`+client/tests/release-live.test.ts+` |`+client/src/FixtureProperties.svelte+` +
 `+client/src/lib/channelsview.ts+`
 |<<FR-343,FR-343>> |Release all channels |obsolete |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |– |<<ADR-0185,ADR-0185>> |– |–
 |<<FR-344,FR-344>> |Choose groups, fixtures or both in the Channels view |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-148,US-148>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
@@ -1511,7 +1515,8 @@
 `+server/src/engine.rs+`
 |<<FR-535,FR-535>> |Property panel values count as set by hand |implemented |<<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+client/tests/channelsview.test.ts+` +
 `+client/tests/mixing.test.ts+` +
-`+server/tests/it/mixing.rs+` |`+client/src/FixtureProperties.svelte+` +
+`+server/tests/it/mixing.rs+` +
+`+server/tests/it/release_live.rs+` |`+client/src/FixtureProperties.svelte+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
@@ -1629,7 +1634,8 @@
 `+server/src/engine.rs+` +
 `+server/src/import.rs+`
 |<<FR-710,FR-710>> |Colour controls mix amber, lime, UV and CMY |implemented |<<NEED-057,NEED-057>> |<<US-372,US-372>> |– |`+client/tests/attributes.test.ts+` +
-`+server/tests/it/fixture_attributes.rs+` |`+client/src/lib/controls.ts+` +
+`+server/tests/it/fixture_attributes.rs+` +
+`+server/tests/it/release_live.rs+` |`+client/src/lib/controls.ts+` +
 `+client/src/lib/linking.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/link_rows.rs+`
@@ -2403,7 +2409,8 @@
 `+client/src/lib/controls.ts+`
 |<<FR-1054,FR-1054>> |The links and behaviours of today as actions |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` +
 `+client/tests/button-editor.test.ts+` +
-`+client/tests/groupfaders.test.ts+` |`+client/src/lib/actions.ts+` +
+`+client/tests/groupfaders.test.ts+` +
+`+client/tests/release-live.test.ts+` |`+client/src/lib/actions.ts+` +
 `+client/src/lib/buttonactions.ts+` +
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/linking.ts+` +
@@ -2454,7 +2461,8 @@
 |<<FR-1068,FR-1068>> |Lit state of a button with several actions |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/button-editor.test.ts+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+`
 |<<FR-1069,FR-1069>> |MIDI buttons run the action lists of a Live button |implemented |<<NEED-012,NEED-012>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |<<ADR-0125,ADR-0125>> |`+client/tests/actions.test.ts+` +
-`+client/tests/groupfaders.test.ts+` |`+client/src/lib/midi.ts+`
+`+client/tests/groupfaders.test.ts+` +
+`+client/tests/release-live.test.ts+` |`+client/src/lib/midi.ts+`
 |<<FR-1070,FR-1070>> |Edit the action list of a button in edit mode |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-642,US-642>> |– |`+client/tests/button-editor.test.ts+` |`+client/src/components/ButtonActions.svelte+` +
 `+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/actions.ts+` +
@@ -2670,7 +2678,9 @@
 `+server/tests/it/colour_grid.rs+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/colourgrid.ts+`
 |<<FR-1162,FR-1162>> |A colour grid is a connected source |implemented |<<NEED-001,NEED-001>>, <<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-660,US-660>> |– |`+client/tests/colourgrid.test.ts+` +
-`+server/tests/it/colour_grid.rs+` |`+server/src/engine/rows.rs+`
+`+server/tests/it/colour_grid.rs+` +
+`+server/tests/it/release_live.rs+` |`+server/src/engine/link_rows.rs+` +
+`+server/src/engine/rows.rs+`
 |<<FR-1163,FR-1163>> |Colour of the cells and the lit cell |implemented |<<NEED-001,NEED-001>>, <<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-660,US-660>> |– |`+client/tests/colourgrid.test.ts+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/colourgrid.ts+`
 |<<FR-1164,FR-1164>> |Lay the cells out as a matrix |implemented |<<NEED-001,NEED-001>>, <<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-660,US-660>> |– |`+client/tests/colourgrid.test.ts+` |`+client/src/components/ColourGrid.svelte+` +
@@ -3424,6 +3434,7 @@
 `+client/tests/boardlooks.test.ts+` +
 `+client/tests/channelsview.test.ts+` +
 `+client/tests/groupfaders.test.ts+` +
+`+client/tests/release-live.test.ts+` +
 `+client/tests/viewbar-screens.test.ts+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/lib/controls.ts+` +
 `+client/src/phone/PhoneChannels.svelte+` +
@@ -3504,6 +3515,15 @@
 |<<FR-1611,FR-1611>> |Keep master faders over a restart |implemented |<<NEED-011,NEED-011>>, <<NEED-035,NEED-035>> |<<US-895,US-895>> |– |`+server/tests/it/masters_restart.rs+` |`+server/src/engine/masters.rs+` +
 `+server/src/startup.rs+` +
 `+server/src/store.rs+`
+|<<FR-1612,FR-1612>> |End a live send by releasing |implemented |<<NEED-020,NEED-020>>, <<NEED-035,NEED-035>> |<<US-898,US-898>> |– |`+client/tests/boardlooks.test.ts+` +
+`+client/tests/release-live.test.ts+` +
+`+server/tests/it/mixing.rs+` +
+`+server/tests/it/release_live.rs+` |`+client/src/lib/channelsview.ts+` +
+`+client/src/phone/PhoneChannels.svelte+` +
+`+client/src/screens/ChannelsScreen.svelte+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/link_rows.rs+` +
+`+server/src/engine/mixing.rs+`
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/it/large_patch.rs+` +
 `+server/tests/it/masters_timing.rs+` +

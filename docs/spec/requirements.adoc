@@ -3211,6 +3211,7 @@ Source:: Q-247
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
+Refined by:: FR-1612 (releasing also ends live sends)
 
 When the operator releases a channel that is set by hand in the Channels view, the system shall
 output the value that scenes, animations, effects, controls and group channels give it again, and
@@ -3223,6 +3224,7 @@ Source:: prototype board Channels
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
+Refined by:: FR-1612 (releasing also ends live sends)
 
 When the operator releases a fixture in its property panel in the Channels view, the system shall
 release every channel of that fixture that is set by hand.
@@ -15361,6 +15363,7 @@ Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-020>>, <<NEED-001>>
 Priority:: should
+Refined by:: FR-1612 (releasing also ends live sends)
 
 When the operator chooses "Release all" in the Channels view, the system
 shall release every fixture and DMX channel set by hand and every group
@@ -15372,6 +15375,27 @@ Beside the count of faders shown, the view bar names both numbers, such as
 Replaces:: FR-343 (when implemented)
 
 Source:: drjost, 2026-12-30 (chat: group faders are sources like Live faders, only masters multiply; ADR-0185).
+
+[#FR-1612]
+=== FR-1612: End a live send by releasing
+Status:: implemented
+Approved by:: drjost, 2026-12-31
+Process:: extended
+Traces to:: <<NEED-020>>, <<NEED-035>>
+Priority:: should
+
+When the operator releases a channel, a fixture or all channels (FR-341,
+FR-342, FR-1595), the system shall also end the values that faders and knobs
+sent live to the selected fixtures on those channels. A master that was
+paused there acts again.
+
+The fader keeps its position. Values from links, scenes, effects and group
+faders stay as they are; "Release all" still releases group faders too.
+
+The view bar counts these channels too, such as "2 set by hand · 3 group
+faders · 1 live".
+
+Source:: drjost, 2026-12-31 (chat: answer to the review of the masters, a live send to a selection never ended; wording approved)
 
 == Masters as inputs of an output channel
 

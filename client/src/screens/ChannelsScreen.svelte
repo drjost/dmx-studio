@@ -38,6 +38,7 @@
     dmxText,
     handCount,
     isByHand,
+    isLive,
     parseFilter,
     percent,
     pickColourMessages,
@@ -131,6 +132,7 @@
           fraction: faderFraction(values, fader),
           look: channelLook(fader.attribute, fader.name ?? null),
           hand: isByHand(ctx.show, universe, fader),
+          sendsLive: isLive(ctx.show, fader),
         })),
       });
       if (band.kind !== "free" || band.faders.length <= 16) {
@@ -152,6 +154,7 @@
   );
   const handSet = $derived(handCount(ctx.show));
   const groupFaders = $derived(ctx.show.group_hand?.length ?? 0);
+  const live = $derived(ctx.show.live?.length ?? 0);
   const fadersShown = $derived(
     fadersShownCount(
       view,
@@ -252,7 +255,7 @@
 
 {#snippet count()}
   <!-- @req FR-1595, FR-640 -->
-  <span aria-live="polite">{channelsCountText(fadersShown, handSet, groupFaders)}</span>
+  <span aria-live="polite">{channelsCountText(fadersShown, handSet, groupFaders, live)}</span>
 {/snippet}
 
 {#snippet legend()}
@@ -291,7 +294,7 @@
         { label: "Group mixer", run: () => (mixer = true) },
         {
           label: "Release all",
-          disabled: handSet + groupFaders === 0,
+          disabled: handSet + groupFaders + live === 0,
           run: () => sendAll(releaseAllMessages(ctx.show)),
         },
       ]}
@@ -513,7 +516,7 @@
                   </div>
                 {/if}
                 <div class="chans">
-                  {#each block.faders as { fader, value: live, fraction, look, hand } (fader.addresses.join("/"))}
+                  {#each block.faders as { fader, value: live, fraction, look, hand, sendsLive } (fader.addresses.join("/"))}
                     {const value = $derived(hold.show(faderKey(fader), live))}
                     {const paint = $derived(channelPaint(look, fraction))}
                     {const source = $derived(channelSource(report, fader, hand, ctx.show))}
@@ -580,8 +583,8 @@
                       >
                         {source.text}
                       </button>
-                      {#if hand}
-                        <!-- @req FR-341, NFR-043 -->
+                      {#if hand || sendsLive}
+                        <!-- @req FR-341, FR-1612, NFR-043 -->
                         <button
                           type="button"
                           class="release"

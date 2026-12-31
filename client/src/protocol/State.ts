@@ -198,6 +198,11 @@ group_channels?: Array<GroupChannels>,
  */
 by_hand?: Array<HandSet>, 
 /**
+ * The fixture channels that a fader or knob sends to live, without a
+ * link row (FR-1612).
+ */
+live?: Array<HandSet>, 
+/**
  * The sending group faders (FR-1584).
  */
 group_hand?: Array<GroupHandSet>, 

@@ -107,6 +107,7 @@ mod project_switch;
 mod projects;
 mod raw_channels;
 mod raw_group_channel_names;
+mod release_live;
 mod sacn;
 mod scene_devices;
 mod scene_fade_shape;

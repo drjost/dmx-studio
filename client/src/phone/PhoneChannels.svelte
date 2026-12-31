@@ -14,6 +14,7 @@
     filterBands,
     handCount,
     isByHand,
+    isLive,
     parseFilter,
     percent,
     dmxText,
@@ -88,6 +89,7 @@
               kind,
               value: faderValue(values, fader),
               hand: isByHand(ctx.show, universe, fader),
+              sendsLive: isLive(ctx.show, fader),
               colour: functionColour(fader.attribute, kind.light),
             };
           }),
@@ -149,8 +151,8 @@
     aria-label="Filter fixtures"
     bind:value={filterText}
   />
-  {#if handSet + (ctx.show.group_hand?.length ?? 0) > 0}
-    <!-- @req FR-1595 -->
+  {#if handSet + (ctx.show.group_hand?.length ?? 0) + (ctx.show.live?.length ?? 0) > 0}
+    <!-- @req FR-1595, FR-1612 -->
     <button type="button" class="release" onclick={() => sendAll(releaseAllMessages(ctx.show))}>
       Release all
     </button>
@@ -194,7 +196,7 @@
         </span>
       {/if}
     </div>
-    {#each rows as { fader, kind, value: live, hand, colour: fn } (fader.addresses.join("/"))}
+    {#each rows as { fader, kind, value: live, hand, sendsLive, colour: fn } (fader.addresses.join("/"))}
       {const value = $derived(hold.show(faderKey(universe, fader), live))}
       <div class="row">
         <span class="mono addr">{fader.addresses[0]}</span>
@@ -216,16 +218,16 @@
           <span class="pctvalue">{percent(value, fader.max)}%</span>
           <small>{dmxText(value, fader.max)}</small>
         </span>
-        {#if hand}
-          <!-- @req FR-341 -->
+        {#if hand || sendsLive}
+          <!-- @req FR-341, FR-1612 -->
           <button
             type="button"
             class="handbtn"
-            title="Set by hand · Release"
+            title={hand ? "Set by hand · Release" : "Sent live · Release"}
             aria-label={`Release ${kind.name} ${fader.addresses.join("+")}`}
             onclick={() => sendAll(releaseMessages(universe, fader))}
           >
-            HAND
+            {hand ? "HAND" : "LIVE"}
           </button>
         {:else}
           <!-- @req FR-338, FR-347 -->
