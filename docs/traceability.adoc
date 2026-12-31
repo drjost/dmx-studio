@@ -177,7 +177,8 @@
 `+server/src/engine.rs+`
 |<<FR-028,FR-028>> |Freeze |implemented |<<NEED-006,NEED-006>> |<<US-008,US-008>> |<<ADR-0040,ADR-0040>> |`+client/tests/look.test.ts+` +
 `+client/tests/shell.test.ts+` +
-`+server/tests/it/blackout.rs+` |`+client/src/App.svelte+` +
+`+server/tests/it/blackout.rs+` +
+`+server/tests/it/demo_show.rs+` |`+client/src/App.svelte+` +
 `+client/src/Masters.svelte+` +
 `+client/src/lib/shell.ts+` +
 `+server/src/engine.rs+`
