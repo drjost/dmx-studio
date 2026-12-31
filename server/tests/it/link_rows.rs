@@ -317,9 +317,17 @@ fn a_new_group_row_starts_at_intensity_and_sends_to_its_fixtures() {
     let (mut engine, _) = rig();
     with(&mut engine, vec![]);
     engine.add_row("Desk", "F", front()).unwrap();
-    assert_eq!(rows_of(&engine)[0].drive, RowDrive::Attribute { attribute: Attribute::Intensity });
+    assert_eq!(
+        rows_of(&engine)[0].drive,
+        RowDrive::Attribute {
+            attribute: Attribute::Intensity
+        }
+    );
     engine.set_control_level("F", 50.0);
-    assert_eq!([dmx(&engine, 1), dmx(&engine, 5), dmx(&engine, 9)], [128, 128, 128]);
+    assert_eq!(
+        [dmx(&engine, 1), dmx(&engine, 5), dmx(&engine, 9)],
+        [128, 128, 128]
+    );
 }
 
 // @req US-896, FR-1604

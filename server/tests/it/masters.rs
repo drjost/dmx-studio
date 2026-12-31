@@ -336,7 +336,12 @@ fn two_masters_and_the_grand_master_multiply_in_series() {
     assert_eq!(kinds, ["Input", "Input", "GrandMaster"]);
     desk.ok(json!({"type": "SetMute", "target": {"kind": "Fixture", "id": ids[0]}, "on": true}));
     let muted: Vec<Value> = serde_json::to_value(desk.channel(ids[0], INTENSITY).masters)
-        .unwrap().as_array().unwrap().iter().map(|m| m["kind"].clone()).collect();
+        .unwrap()
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|m| m["kind"].clone())
+        .collect();
     assert_eq!(muted, ["Muted", "Input", "Input", "GrandMaster"]);
 }
 

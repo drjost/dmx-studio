@@ -101,30 +101,51 @@ fn the_updated_demo_uses_connected_masters_and_keeps_its_opening_light() {
     let file: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(file["version"], 5);
     let project = projects::from_file(&bytes).expect("format 5 demo opens");
-    let connections: Vec<_> = file["masters"].as_array().unwrap().iter()
-        .map(|m| (m["input"]["control"].as_str().unwrap(), m["target"]["group"].as_str().unwrap()))
+    let connections: Vec<_> = file["masters"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|m| {
+            (
+                m["input"]["control"].as_str().unwrap(),
+                m["target"]["group"].as_str().unwrap(),
+            )
+        })
         .collect();
-    assert_eq!(connections, [
-        ("Front PARs", "Front PARs"), ("Back bars", "Back bars"),
-        ("Movers", "Movers"), ("Stage wash", "Stage wash"),
-        ("Wash and PARs", "Stage wash"), ("Wash and PARs", "Front PARs"),
-    ]);
+    assert_eq!(
+        connections,
+        [
+            ("Front PARs", "Front PARs"),
+            ("Back bars", "Back bars"),
+            ("Movers", "Movers"),
+            ("Stage wash", "Stage wash"),
+            ("Wash and PARs", "Stage wash"),
+            ("Wash and PARs", "Front PARs"),
+        ]
+    );
     let levels = &file["scenes"][0]["controls"];
     assert_eq!(levels["Stage wash"], 85.0);
     assert_eq!(levels["Wash and PARs"], 100.0);
     let base = std::time::Instant::now();
     let mut engine = Engine::new();
-    engine.load_project(&project, base, Duration::ZERO).unwrap();
+    engine.open_project(&project, base, Duration::ZERO).unwrap();
     engine.tick(base);
     let frame = engine.frame_at(base);
     // Recorded from format 4 before changing the demo. Addresses are one-based.
     const OPENING: &[(u16, usize, u8)] = &[
-        (1, 1, 112), (1, 41, 77), (1, 65, 130), (1, 67, 130),
-        (2, 5, 38), (2, 31, 38),
+        (1, 1, 112),
+        (1, 41, 77),
+        (1, 65, 130),
+        (1, 67, 130),
+        (2, 5, 38),
+        (2, 31, 38),
     ];
     for &(universe, channel, expected) in OPENING {
-        assert_eq!(frame.universe(universe)[channel - 1], expected,
-            "universe {universe}, channel {channel}");
+        assert_eq!(
+            frame.universe(universe)[channel - 1],
+            expected,
+            "universe {universe}, channel {channel}"
+        );
     }
 }
 
@@ -134,7 +155,7 @@ fn muting_a_demo_master_fader_releases_its_dimming() {
     let project = projects::from_file(&std::fs::read(example_path()).unwrap()).unwrap();
     let base = std::time::Instant::now();
     let mut engine = Engine::new();
-    engine.load_project(&project, base, Duration::ZERO).unwrap();
+    engine.open_project(&project, base, Duration::ZERO).unwrap();
     engine.set_control_mute("Stage wash", true).unwrap();
     engine.tick(base);
     assert_eq!(engine.frame_at(base).universe(1)[64], 153);
@@ -1077,11 +1098,14 @@ async fn build(d: &mut Device) {
                 "input": { "from": "Control", "control": control },
                 "target": { "type": "Group", "group": group },
                 "attribute": "Intensity"
-            } })).await;
+            } }))
+            .await;
         }
     }
-    d.send(json!({ "type": "SetControlLevel", "control": "Stage wash", "level": 85 })).await;
-    d.send(json!({ "type": "SetControlLevel", "control": "Wash and PARs", "level": 100 })).await;
+    d.send(json!({ "type": "SetControlLevel", "control": "Stage wash", "level": 85 }))
+        .await;
+    d.send(json!({ "type": "SetControlLevel", "control": "Wash and PARs", "level": 100 }))
+        .await;
 
     // --- Crossfader and the state the show opens in ---
     d.send(json!({ "type": "SetNextScene", "crossfader": 1, "scene": "Party" }))

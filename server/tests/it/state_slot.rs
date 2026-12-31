@@ -19,7 +19,9 @@ fn fader(name: &str, x: u8, group: &str) -> Control {
     let mut control = Control::new(name, ControlKind::Fader, x, 1, 1, 3);
     control.rows = vec![LinkRow::new(
         Link::Group { name: group.into() },
-        RowDrive::Attribute { attribute: Attribute::Intensity },
+        RowDrive::Attribute {
+            attribute: Attribute::Intensity,
+        },
     )];
     control
 }
@@ -100,7 +102,11 @@ fn a_recall_brings_faders_and_light_back_at_once() {
 
     assert_eq!(engine.control_level("Front"), Some(30.0));
     assert_eq!(engine.control_level("Haze"), Some(70.0));
-    assert_eq!(engine.frame_at(now).universe(1)[0], 77, "recalled intensity source");
+    assert_eq!(
+        engine.frame_at(now).universe(1)[0],
+        77,
+        "recalled intensity source"
+    );
     assert!(engine.recalled_controls().contains(&"Front".to_string()));
 }
 

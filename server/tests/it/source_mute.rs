@@ -294,13 +294,25 @@ fn a_fader_without_source_rows_cannot_be_muted() {
 fn speed_and_size_rows_alone_do_not_make_a_fader_a_muteable_source() {
     let (mut engine, _) = rig();
     instance(&mut engine);
-    let effect = Link::Effect { name: "Beat".into() };
-    desk(&mut engine, vec![
-        fader("Speed", 1, vec![LinkRow::new(effect.clone(), RowDrive::Speed)]),
-        fader("Size", 2, vec![LinkRow::new(effect, RowDrive::Size)]),
-    ]);
+    let effect = Link::Effect {
+        name: "Beat".into(),
+    };
+    desk(
+        &mut engine,
+        vec![
+            fader(
+                "Speed",
+                1,
+                vec![LinkRow::new(effect.clone(), RowDrive::Speed)],
+            ),
+            fader("Size", 2, vec![LinkRow::new(effect, RowDrive::Size)]),
+        ],
+    );
     for name in ["Speed", "Size"] {
-        assert!(engine.set_control_mute(name, true).is_err(), "{name} is no source");
+        assert!(
+            engine.set_control_mute(name, true).is_err(),
+            "{name} is no source"
+        );
     }
 }
 
@@ -342,12 +354,11 @@ fn a_muted_fader_keeps_its_position_but_its_intensity_source_stops() {
         Link::Group {
             name: "Front".into(),
         },
-        RowDrive::Attribute { attribute: Attribute::Intensity },
+        RowDrive::Attribute {
+            attribute: Attribute::Intensity,
+        },
     );
-    desk(
-        &mut engine,
-        vec![fader("Front", 1, vec![master])],
-    );
+    desk(&mut engine, vec![fader("Front", 1, vec![master])]);
     engine.set_control_level("Front", 40.0);
 
     engine.set_control_mute("Front", true).unwrap();

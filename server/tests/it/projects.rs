@@ -440,7 +440,9 @@ fn a_file_of_an_older_version_is_refused_naming_both_versions() {
 fn format_four_is_refused_for_format_five_and_keeps_the_open_show() {
     let mut engine = Engine::new();
     let before = gala();
-    engine.open_project(&before, Instant::now(), Duration::ZERO).unwrap();
+    engine
+        .open_project(&before, Instant::now(), Duration::ZERO)
+        .unwrap();
     let open_scenes = engine.scenes().to_vec();
     let mut old = exported(&before);
     old["version"] = json!(4);
@@ -448,7 +450,9 @@ fn format_four_is_refused_for_format_five_and_keeps_the_open_show() {
 
     let result = projects::from_file(old.to_string().as_bytes());
     if let Ok(candidate) = &result {
-        engine.open_project(candidate, Instant::now(), Duration::ZERO).unwrap();
+        engine
+            .open_project(candidate, Instant::now(), Duration::ZERO)
+            .unwrap();
     }
     let error = result.unwrap_err();
     assert_eq!(error, ProjectError::OlderVersion { file: 4, server: 5 });

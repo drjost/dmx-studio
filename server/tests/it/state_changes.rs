@@ -606,7 +606,9 @@ async fn devices_end_at_the_server_state_after_random_commands() {
         let group = groups[random.below(groups.len())].clone();
         let message = match random.below(8) {
             0 => master(level as f64),
-            1 => json!({"type": "SetGroupChannelByHand", "group": group, "channel": "Intensity", "level": level}),
+            1 => {
+                json!({"type": "SetGroupChannelByHand", "group": group, "channel": "Intensity", "level": level})
+            }
             2 => json!({"type": "SaveGroup", "name": format!("G{}", i % 7), "fixtures": [1, 2]}),
             3 => json!({"type": "DeleteGroup", "name": format!("G{}", i % 7), "confirmed": true}),
             4 => json!({"type": "RenameGroup", "from": format!("G{}", i % 7),

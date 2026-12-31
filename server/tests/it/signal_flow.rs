@@ -178,8 +178,13 @@ fn processing_and_masters_are_shown_with_their_percentages() {
     assert!(control.counts, "higher than the scene");
     assert!(intensity.masters.contains(&FlowMaster::Muted));
     // @req US-885, FR-1585
-    let order: Vec<_> = serde_json::to_value(&intensity.masters).unwrap()
-        .as_array().unwrap().iter().map(|m| m["kind"].as_str().unwrap().to_owned()).collect();
+    let order: Vec<_> = serde_json::to_value(&intensity.masters)
+        .unwrap()
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|m| m["kind"].as_str().unwrap().to_owned())
+        .collect();
     assert_eq!(order, ["Muted", "GrandMaster", "Blackout"]);
     assert!(
         intensity

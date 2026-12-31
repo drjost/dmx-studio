@@ -111,7 +111,7 @@ fn the_demo_show_gives_the_recorded_frames() {
     let project = projects::from_file(&bytes).unwrap();
     let base = Instant::now();
     let mut engine = Engine::new();
-    engine.load_project(&project, base, Duration::ZERO).unwrap();
+    engine.open_project(&project, base, Duration::ZERO).unwrap();
     engine.set_show_tempo(120.0, true, base);
     let members = |engine: &Engine, name: &str| -> Vec<FixtureId> {
         engine
@@ -238,11 +238,16 @@ fn rig(base: Instant) -> (Engine, Vec<FixtureId>) {
         engine.set_effect_instance(instance).unwrap();
     }
     engine.create_group_channel("G1", "Dim").unwrap();
-    engine.add_master(Master {
-        input: MasterInput::GroupChannel { group: "G1".into(), channel: "Dim".into() },
-        target: MasterTarget::Group { group: "G1".into() },
-        attribute: Attribute::Intensity,
-    }).unwrap();
+    engine
+        .add_master(Master {
+            input: MasterInput::GroupChannel {
+                group: "G1".into(),
+                channel: "Dim".into(),
+            },
+            target: MasterTarget::Group { group: "G1".into() },
+            attribute: Attribute::Intensity,
+        })
+        .unwrap();
     let rules = [
         ChannelRule::Top,
         ChannelRule::Latest,
@@ -293,7 +298,9 @@ fn a_rig_with_effects_groups_and_mix_rules_gives_the_recorded_frames() {
             .unwrap(),
         220 => e.set(&ids, Attribute::Blue, Percent(90.0)),
         260 => e.recall_scene("Look", now).unwrap(),
-        300 => e.set_group_channel_by_hand("G1", "Dim", Percent(50.0), now).unwrap(),
+        300 => e
+            .set_group_channel_by_hand("G1", "Dim", Percent(50.0), now)
+            .unwrap(),
         340 => e.set_speed_master(40.0, now),
         380 => e.release_group_channel("G3", "Blue").unwrap(),
         420 => e.release_effect("I2", now).unwrap(),
