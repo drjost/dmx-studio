@@ -3,6 +3,7 @@
   // channels of every fixture as rows with a slider, the value and either HAND
   // (set by hand, tap to release) or Why (opens the sheet with the sources).
   import type { ClientMessage } from "../protocol/ClientMessage";
+  import { fullOnDouble } from "../lib/doubletap";
   import {
     bands,
     channelKind,
@@ -211,6 +212,7 @@
           aria-label={`${band.fixtures[0]?.name ?? "Channel"} ${kind.name}`}
           style:accent-color={hand ? "var(--warn-text)" : fn}
           style:--fader-fill={hand ? "var(--warn-text)" : fn}
+          {@attach fullOnDouble()}
           oninput={(e) => move(universe, fader, e)}
         />
         <!-- @req FR-1404, FR-1560 -->

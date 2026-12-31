@@ -3606,7 +3606,7 @@ Source:: Q-226, prototype boards Setup (group header "M") and Flow (fixture "M")
 
 [#FR-367]
 === FR-367: Solo groups and fixtures
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-045>>, <<NEED-018>>
 
@@ -3615,6 +3615,8 @@ intensity, or zero on the colour channels of a fixture without an intensity
 channel, on every fixture that is neither soloed itself nor in a soloed group.
 
 Source:: Q-226, prototype boards Setup (group header "S") and Flow (fixture "S"), Q-248
+
+Replaced by:: <<FR-1609>>
 
 [#FR-368]
 === FR-368: Mute wins over solo
@@ -15667,7 +15669,7 @@ Source:: drjost, 2026-12-30 (chat: Intensity for fixtures without it, as a secon
 
 [#FR-1609]
 === FR-1609: A soloed group without fixtures has no effect
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-31
 Process:: minimal
 Traces to:: <<NEED-045>>, <<NEED-018>>
@@ -15680,13 +15682,13 @@ without an intensity channel, on every fixture that is not soloed.
 A soloed group without fixtures has no effect on the output. Today it leaves
 every light dark.
 
-Replaces:: FR-367 (when implemented)
+Replaces:: FR-367
 
 Source:: drjost, 2026-12-30 (found in the review of the empty group fix)
 
 [#FR-1610]
 === FR-1610: Fixtures dropped on New group stay selected
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-31
 Process:: minimal
 Traces to:: <<NEED-018>>
@@ -16094,7 +16096,7 @@ Source:: drjost, 2026-12-29 (review remark 40) and 2026-12-31 ("prototype is fin
 
 [#FR-1630]
 === FR-1630: Double-click a fader to set it to 100 %
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-31
 Traces to:: <<NEED-015>>, <<NEED-035>>, <<NEED-002>>
 Priority:: should

@@ -9,6 +9,8 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
+* A double-click or double-tap on a fader sets it to 100 %; a speed or size fader goes to its normal value (US-908: FR-1630).
+
 * Releasing a channel, a fixture or all channels now also ends what faders and knobs sent live to the selected fixtures, and a master paused there acts again; the view bar of Channels counts these channels as live (US-898: FR-1612).
 
 * Masters of output channels: in Signal flow, "+ Add" under Masters connects a fader, knob, group fader or effect output that scales the result of the mix, for the whole group or one fixture. The Link panel, By control, Connections and the phone show the connections, and a muted, released or stopped input counts as 100%. A fader that also sends live to the same channel pauses as its master there, and Live faders and knobs used as masters keep their position when the server restarts (US-894, US-895: FR-1596 to FR-1603, FR-1611).
@@ -28,6 +30,10 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 * BREAKING: the group master in the Group mixer, the Link panel, Signal flow and the protocol. Connect a fader, knob, group fader or effect output as a master in Signal flow instead. A master scales one attribute, so groups without Intensity need one per colour, and it takes no send amount or curve (US-885, US-886, US-887, US-888, US-889, US-890, US-891, US-892, US-895: FR-1585, FR-1586, FR-1587, FR-1588, FR-1589, FR-1590, FR-1591, FR-1592; replaces FR-541, FR-376, FR-1042, FR-1222, FR-1228, FR-1237, FR-1278, FR-1530, FR-1540).
 
 === Fixed
+
+* A soloed group without fixtures no longer leaves every light dark (FR-1609; replaces FR-367).
+
+* Fixtures dropped on "New group" stay selected, also a row that was not selected before (FR-1610).
 
 * A fader or knob that is only connected as a master can be moved on Live and on the phone (US-895: FR-1596, FR-1602).
 * Deleting a group that a master scales names the connected controls and effects and asks first (US-024, US-894: FR-056, FR-1603).
