@@ -11892,7 +11892,7 @@ Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>
 Priority:: should
 
-While a fixture is muted or kept dark by a solo (FR-366, FR-367), the system
+While a fixture is muted or kept dark by a solo (FR-366, FR-1609), the system
 shall output zero intensity on it whatever the mute of its sources, so that
 unmuting a source does not light a muted fixture.
 
