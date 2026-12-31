@@ -63,7 +63,7 @@ describe("group mixer without a group multiplier", () => {
       on: true,
     });
     const channels = [...document.querySelectorAll<HTMLButtonElement>("button")].find((b) =>
-      b.textContent?.includes("1channel"),
+      b.textContent?.includes("1 channel"),
     );
     expect(channels).toBeDefined();
     channels?.click();

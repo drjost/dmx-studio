@@ -165,7 +165,7 @@ describe("send amounts", () => {
     expect(m[0]).toMatchObject({ type: "SetGroup", group: "Pars", level: 40 });
     const level = setSend(control("Fader", [front], { behaviour: "Level" }), front, 25);
     expect(levelMessages(level, show(), [], 80)).toEqual([
-      { type: "SetGroup", group: "Pars", attribute: "Intensity", level: 20, source: "Fader" },
+      { type: "SetGroup", group: "Pars", attribute: "Intensity", level: 20, source: "C" },
     ]);
   });
 
