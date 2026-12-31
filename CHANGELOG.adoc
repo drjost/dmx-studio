@@ -9,6 +9,8 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
+* Masters of output channels: in Signal flow, "+ Add" under Masters connects a fader, knob, group fader or effect output that scales the result of the mix, for the whole group or one fixture. The Link panel, By control, Connections and the phone show the connections, and a muted, released or stopped input counts as 100% (US-894, US-895: FR-1596 to FR-1603).
+
 * BREAKING: group channel faders are ordered mix sources with their own rows, not values set by hand: with Highest wins a group fader no longer pulls a scene down. Release keeps their order, scenes save and recall their levels, and Release all clears them alongside values set by hand. Shows saved with group faders in scenes cannot be opened by 0.1.0 (US-884, US-893: FR-1584, FR-1593, FR-1594, FR-1595; replaces FR-379 and FR-343).
 
 * A fixture library file `fixture-library.json.gz` next to the program or in the data folder adds its fixture types to the library at start; the console says which file was loaded or why none (FR-1580, FR-1581).

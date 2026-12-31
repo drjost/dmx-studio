@@ -274,11 +274,11 @@ Use the watched report to combine routed after-mix targets with current
 activity by instance and target, independently of priority rows. Count
 those connections for visibility. Display them without reorder actions.
 
-Group faders implemented; connected masters proposed (<<ADR-0185>>,
-<<US-884>>, <<US-893>> to <<US-896>>). Sources are mixed. The existing group
-master (<<FR-541>>) still multiplies the output; connected masters and the
-change of show format remain future work. The diagram shows that proposed
-later step:
+Group faders and connected masters (<<ADR-0185>>, <<US-884>>, <<US-893>> to
+<<US-896>>). Sources are mixed, masters multiply the result. Both are
+implemented; the group master (<<FR-541>>) still multiplies beside the
+connected masters, and its removal with the change of show format remains
+future work. The diagram shows the state after that:
 
 [source,mermaid]
 ----
@@ -303,19 +303,25 @@ fixture keeps counting over the group fader, also while it fades, until either
 is moved again. Where the highest value wins, the higher of the two counts.
 * A master is a connection, not an object: input, channel attribute, and a
 group or fixture (<<FR-1596>>, <<FR-1599>>, <<FR-1603>>). It is kept beside the
-link rows with the mode "multiply". Its input always
-counts with its current value, 100% where it has none, so also while it is muted; "not sending"
-exists only for sources (<<FR-1602>>, <<FR-1590>>, <<FR-1591>>).
+link rows. Its input always counts with its current value, and as 100% where
+it has none: muted, released or not running. "Not sending" exists only for
+sources (<<FR-1602>>, <<FR-1590>>, <<FR-1591>>).
+* An input is never source and master of one channel. A direct link that would
+make it both is refused. Where a group, a route or a loaded show leads to it,
+the source counts and the master rests on that channel (<<FR-1596>>).
 * The masters step multiplies the mixed value by the inputs connected to that
-channel, in place of the group multiplier, then by the grand master
-(<<FR-1597>>, <<FR-1586>>). Which inputs act on which channel is worked out when
-connections, groups or the patch change, not per frame. Only light channels
-take masters (<<FR-1598>>).
+channel, the group master and the grand master, and rounds once
+(<<FR-1597>>). Only light channels take masters (<<FR-1598>>).
+* `engine/masters` keeps one plan of which inputs act on which channel. The
+lists it depends on count their changes; the plan is renewed after a command
+or tick that changed one of them, never per frame, and a frame only reads
+values by position.
 * Signal flow reports group faders as rows and masters by input, and is the
-place to add and remove them (<<FR-1585>>, <<FR-1600>>). The Link panel lists
-them (<<FR-1601>>) and loses the choice Group master (<<FR-1587>>, <<FR-1589>>,
-<<FR-1592>>).
-* The show format goes up by one and older files are refused (<<FR-1604>>).
+place to add and remove them (<<FR-1600>>). The Link panel lists them
+(<<FR-1601>>).
+* Proposed: the group master goes (<<FR-1585>>, <<FR-1586>>), the Link panel
+loses the choice Group master (<<FR-1587>>, <<FR-1589>>, <<FR-1592>>), the show
+format goes up by one and older files are refused (<<FR-1604>>).
 
 Proposed virtual Intensity, second step (<<ADR-0186>>, <<US-897>>). A fixture
 with additive colours and no Intensity gets a fixture channel Intensity

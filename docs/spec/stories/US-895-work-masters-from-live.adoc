@@ -1,7 +1,7 @@
 [#US-895]
 = US-895: Work masters from Live and trust what they do
 Status:: draft
-Traces to:: <<FR-1601>>, <<FR-1602>>, <<FR-1603>>, <<FR-1585>>
+Traces to:: <<FR-1601>>, <<FR-1602>>, <<FR-1603>>, <<FR-1611>>, <<FR-1585>>
 
 As a lighting operator, I want master faders to behave like my other Live
 faders, so that I see and understand what dims a light.
@@ -13,4 +13,5 @@ faders, so that I see and understand what dims a light.
 * Given an effect output at 70% as a master, when I stop the effect, then the channel gives 100% of its mix; the same holds for a group fader when I release it.
 * Given a master at 50%, when I mute its fader, then it counts as 100% and the light goes back to the mixed value; when I unmute it, then it dims to 50% again.
 * Given a fixture that joins the group, then it is dimmed too; given a deleted fader or group, then its master connections are gone.
+* Given a master fader at 60%, when the server stops, also after a power cut, and starts again with the same show, then the fader stands at 60% and the lights are as bright as before.
 * Given an expanded Intensity channel, when a master is below 100%, then its value is marked in the colour of a lowered master.
