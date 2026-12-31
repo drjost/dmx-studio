@@ -5,7 +5,6 @@
 use std::collections::{BTreeMap, HashSet};
 use std::time::Instant;
 
-use super::channel_value::{CHANNEL_VALUE, ValueChannel};
 use super::mixing::ALL_ATTRIBUTES;
 use super::{Attribute, Engine, EngineError, FixtureId, Percent, Rgb, colour_extras, shaped_level};
 use crate::effects::{EffectConnection, LaneType};
@@ -444,57 +443,6 @@ impl Engine {
         }
     }
 
-    /// Releases the shared value when a renamed master's ChannelValue row moves.
-    // @req FR-1603, FR-1596
-    pub(super) fn release_channel_value_rows(
-        &mut self,
-        old: &[LinkRow],
-        renamed: &str,
-        new: &RowsByControl,
-    ) -> bool {
-        let mut moved = false;
-        for row in old {
-            if row.drive != RowDrive::ChannelValue
-                || new
-                    .get(renamed)
-                    .into_iter()
-                    .flatten()
-                    .any(|next| next.drive == RowDrive::ChannelValue && next.target == row.target)
-            {
-                continue;
-            }
-            moved = true;
-            if new
-                .values()
-                .flatten()
-                .any(|next| next.drive == RowDrive::ChannelValue && next.target == row.target)
-            {
-                continue;
-            }
-            if let Some(key) = ValueChannel::of(&row.target) {
-                self.channel_values.remove(&key);
-            }
-            match &row.target {
-                Link::GroupChannel { group, channel } => {
-                    self.retain_sends(|send| {
-                        send.source != CHANNEL_VALUE
-                            || send.group != *group
-                            || send.channel != *channel
-                    });
-                }
-                &Link::Channel { universe, channel } => {
-                    self.sent_keys += u64::from(
-                        self.channel_controls
-                            .remove(&(universe, channel, CHANNEL_VALUE.into()))
-                            .is_some(),
-                    );
-                }
-                _ => {}
-            }
-        }
-        moved
-    }
-
     /// Brings what the rows send in line with the groups after a group
     /// changed or went: a fixture that left the group of a row is released,
     /// one that joined it gets the position of the fader or knob.
@@ -710,7 +658,7 @@ impl Engine {
         self.relink();
     }
 
-    fn controls_mut(&mut self) -> impl Iterator<Item = &mut Control> {
+    pub(super) fn controls_mut(&mut self) -> impl Iterator<Item = &mut Control> {
         self.layouts
             .iter_mut()
             .flat_map(|l| &mut l.pages)

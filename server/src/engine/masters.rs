@@ -6,7 +6,6 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use super::link_rows::RowsByControl;
 use super::mixing::FlowMaster;
 use super::{
     Attribute, ControlLevel, Engine, EngineError, Fixture, FixtureId, Frame, RowKind, State,
@@ -341,11 +340,12 @@ impl Engine {
             .then(|| (from.to_string(), to.to_string()))
     }
 
-    /// Keeps the connections and the position of a renamed master fader.
+    /// Renames a master fader in the stored layouts and in everything that is
+    /// kept by its name: connections, sends, row orders and position.
     // @req FR-1603
-    pub(super) fn rename_master_control(&mut self, from: &str, to: &str, old: &mut RowsByControl) {
-        if let Some(rows) = old.remove(from) {
-            old.entry(to.to_string()).or_default().extend(rows);
+    pub(super) fn rename_master_control(&mut self, from: &str, to: &str) {
+        for control in self.controls_mut().filter(|c| c.name == from) {
+            control.name = to.to_string();
         }
         for instance in &mut self.effects.show.instances {
             for connection in instance.inputs.values_mut() {

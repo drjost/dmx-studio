@@ -2819,7 +2819,6 @@ impl Engine {
         layouts::convert(&mut layout);
         layouts::check(&layout)?;
         self.keep_control_mutes(&mut layout);
-        let mut old = self.rows_by_control();
         self.add_new_parts(&mut layout);
         // @req FR-1522
         self.add_effect_feeds(&mut layout);
@@ -2832,33 +2831,17 @@ impl Engine {
             };
             self.check_control_rows(name, control)?;
         }
-        if let Some((from, to)) = &renamed {
-            self.rename_master_control(from, to, &mut old);
+        if let Some((from, to)) = renamed {
+            self.rename_master_control(&from, &to);
         }
+        // After the rename, so that only a change of the rows is left.
+        let old = self.rows_by_control();
         match self.layouts.iter_mut().find(|l| l.name == layout.name) {
             Some(existing) => *existing = layout,
             None => self.layouts.push(layout),
         }
-        let moved_channel_value = if let Some((_, to)) = &renamed {
-            let new = self.rows_by_control();
-            self.release_channel_value_rows(old.get(to).map(Vec::as_slice).unwrap_or(&[]), to, &new)
-        } else {
-            false
-        };
         // @req FR-1232
         self.apply_rows(&old);
-        if moved_channel_value && let Some((_, to)) = &renamed {
-            let control = self
-                .layouts
-                .iter()
-                .flat_map(|layout| &layout.pages)
-                .flat_map(|page| &page.controls)
-                .find(|control| control.name == *to)
-                .cloned();
-            if let (Some(control), Some(level)) = (control, self.control_level(to)) {
-                self.drive_rows(&control, level, true, Instant::now());
-            }
-        }
         // @req FR-1126
         self.sync_default();
         // @req FR-1034
@@ -5265,13 +5248,11 @@ impl Worker {
         self.update_watchdog();
         loop {
             let mut changed = false;
-            let mut layout_replies = Vec::new();
             loop {
                 match inbox.try_recv() {
                     Ok(Message::Command(command, reply)) => {
                         // A batch that failed in part has changed something.
                         let batch = matches!(command, Command::Batch(_));
-                        let layout = matches!(command, Command::SetLayout { .. });
                         let result = self.apply(command);
                         if result.is_ok() || batch {
                             // @req FR-904
@@ -5283,11 +5264,7 @@ impl Worker {
                             self.update_watchdog();
                         }
                         if let Some(reply) = reply {
-                            if layout && result.is_ok() {
-                                layout_replies.push(reply);
-                            } else {
-                                let _ = reply.send(result);
-                            }
+                            let _ = reply.send(result);
                         }
                     }
                     Ok(Message::Stop) | Err(mpsc::TryRecvError::Disconnected) => return,
@@ -5317,10 +5294,6 @@ impl Worker {
             }
             if changed && let Some(publish) = &self.state {
                 publish.send_replace(Arc::new(self.state()));
-            }
-            // Layout callers can inspect its effect inputs in the published state.
-            for reply in layout_replies {
-                let _ = reply.send(Ok(()));
             }
             let now = Instant::now();
             next = next_frame_at(next, now, self.settings.frame_period());
