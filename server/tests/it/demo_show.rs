@@ -185,6 +185,16 @@ fn sample(name: &str) -> Vec<u8> {
     .expect("sample fixture file")
 }
 
+/// The project's own fixture files the example imports its types from.
+fn own_files() -> [(&'static str, Vec<u8>); 4] {
+    [
+        ("spot-60.json", sample("spot-60.json")),
+        ("beam-7.xml", sample("beam-7.xml")),
+        ("strobe-2.json", STROBE_FILE.as_bytes().to_vec()),
+        ("par-12.qxf", sample("par-12.qxf")),
+    ]
+}
+
 fn post(addr: SocketAddr, path: &str, body: &[u8]) -> (u16, String) {
     let mut stream = TcpStream::connect(addr).expect("connect");
     stream
@@ -327,13 +337,21 @@ impl Device {
     }
 }
 
+// @req FR-1631, FR-1632, US-909
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "builds examples/demo-venue.dmxstudio.json; run with DMX_DEMO_OUT=<file>"]
 async fn build_the_example_show() {
     let out = std::env::var("DMX_DEMO_OUT").expect("DMX_DEMO_OUT names the file to write");
     let store = ProjectStore::open(&temp_path("demo-build").with_extension("db")).unwrap();
     let folder = Folder::new(temp_dir("demo-build-folder"));
-    let running = engine::spawn(Engine::new(), Output::new().unwrap());
+    // Nothing may reach the network while building: the output is off, and
+    // bound to loopback because opening the new project switches it on.
+    let mut output = Output::new().unwrap();
+    output
+        .set_local_address(Some(std::net::Ipv4Addr::LOCALHOST))
+        .unwrap();
+    output.set_enabled(false);
+    let running = engine::spawn(Engine::new(), output);
     let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/client");
     let web = WebServer::start_with_projects(
         "127.0.0.1:0".parse().unwrap(),
@@ -344,12 +362,7 @@ async fn build_the_example_show() {
     )
     .expect("server starts");
     let addr = web.local_addr();
-    for (name, body) in [
-        ("spot-60.json", sample("spot-60.json")),
-        ("beam-7.xml", sample("beam-7.xml")),
-        ("strobe-2.json", STROBE_FILE.as_bytes().to_vec()),
-        ("par-12.qxf", sample("par-12.qxf")),
-    ] {
+    for (name, body) in own_files() {
         let (status, body) = post(addr, &format!("/api/library/files/{name}"), &body);
         assert_eq!(status, 201, "{name}: {body}");
     }
@@ -358,12 +371,23 @@ async fn build_the_example_show() {
         .await;
     d.send(json!({ "type": "SwitchProject", "name": "Demo Venue" }))
         .await;
+    // The example is delivered with the DMX output switched off (FR-1632).
+    d.send(json!({ "type": "SetOutputEnabled", "enabled": false }))
+        .await;
+    for _ in 0..50 {
+        if d.state["output_enabled"] == false {
+            break;
+        }
+        d.settle().await;
+    }
+    assert_eq!(d.state["output_enabled"], false);
     if std::env::var("DMX_DEMO_SCOUT").is_ok() {
         d.send(json!({ "type": "SearchLibrary", "text": "" })).await;
         return;
     }
     build(&mut d).await;
     let bytes = get(addr, "/api/projects/Demo%20Venue/file");
+    assert!(!projects::from_file(&bytes).unwrap().output_enabled);
     std::fs::write(out, bytes).unwrap();
 }
 
@@ -676,8 +700,8 @@ async fn build(d: &mut Device) {
     .await;
 
     // --- Palettes ---
-    d.send(json!({ "type": "NewPalette" })).await;
-    d.send(json!({ "type": "RenamePalette", "from": "Palette 1", "to": "Venue" }))
+    // A new project has the palette "Standard" (FR-1414); the venue takes it over.
+    d.send(json!({ "type": "RenamePalette", "from": "Standard", "to": "Venue" }))
         .await;
     let venue = [
         ("Warm", rgb(100.0, 58.0, 18.0)),
@@ -688,6 +712,11 @@ async fn build(d: &mut Device) {
         ("Lime", rgb(55.0, 100.0, 0.0)),
     ];
     // The show keeps its six default names before these.
+    // The venue gives colours only to its own names.
+    for colour in dmx_studio::engine::DEFAULT_COLOUR_NAMES {
+        d.send(json!({ "type": "RemovePaletteColour", "palette": "Venue", "colour": colour }))
+            .await;
+    }
     for (n, (name, value)) in venue.into_iter().enumerate() {
         d.send(json!({ "type": "AddColourName", "palette": "Venue" }))
             .await;
@@ -1137,9 +1166,10 @@ mod demo_venue {
     use std::time::Instant;
 
     use super::*;
-    use dmx_studio::engine::{Percent, Source};
+    use dmx_studio::engine::{FixtureType, Percent, Source};
     use dmx_studio::network::NetworkSettings;
     use dmx_studio::startup::{self, Start};
+    use dmx_studio::{import, library};
 
     const NAME: &str = "Demo Venue";
 
@@ -1582,18 +1612,20 @@ mod demo_venue {
     // @req FR-1631, US-909
     #[test]
     fn every_fixture_type_of_the_demo_venue_is_own_work() {
-        const OWN_FILES: [&str; 4] = ["spot-60.json", "beam-7.xml", "par-12.qxf", "strobe-2.json"];
+        // What each type must be: as built in, or as the import of the
+        // project's own file gives it.
+        let mut own: Vec<FixtureType> = library::builtin()
+            .into_iter()
+            .filter(
+                |t| matches!(&t.source, Source::Builtin { library, .. } if library == "dmx-studio"),
+            )
+            .collect();
+        own.extend(own_files().map(|(file, bytes)| import::read(file, &bytes).expect(file)));
 
         for fixture_type in delivered(NAME).fixture_types {
-            let own = match &fixture_type.source {
-                Source::Builtin { library, .. } => library == "dmx-studio",
-                Source::Imported { file } => OWN_FILES.contains(&file.as_str()),
-                _ => false,
-            };
             assert!(
-                own,
-                "not dmx-studio's own: {} ({:?})",
-                fixture_type.name, fixture_type.source
+                own.contains(&fixture_type),
+                "not dmx-studio's own: {fixture_type:?}"
             );
         }
     }
