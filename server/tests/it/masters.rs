@@ -1520,12 +1520,13 @@ fn a_fader_elsewhere_instead_of_a_master_inherits_nothing() {
     assert_replacement_inherits_nothing(fader("Haze", 5));
 }
 
-// @req US-895, FR-1603
+// @req US-895, FR-1603, FR-1596
 #[test]
 fn a_renamed_control_keeps_its_level_and_master() {
     let desk = paged_desk(vec![vec![fader("Front dim", 1)], vec![fader("Haze", 1)]]);
     desk.level("Haze", 90.0);
     desk.front_dim_at_half();
+    desk.assert_frame(PAR_1, 102, "before renaming a master without a live send");
     let mut changed = desk.layout_now();
     changed.pages[0].controls[0].name = "Dimmer".into();
 
@@ -1535,6 +1536,90 @@ fn a_renamed_control_keeps_its_level_and_master() {
     assert_eq!(desk.shown_level("Dimmer"), Some(50.0), "Dimmer");
     assert_eq!(desk.shown_level("Haze"), Some(90.0), "Haze");
     desk.assert_frame(PAR_1, 102, "80 % at 50 %");
+}
+
+/// Renames the master in its existing layout position, as a device does.
+#[track_caller]
+fn rename_front_dim(desk: &Desk) {
+    let mut changed = desk.layout_now();
+    changed.pages[0].controls[0].name = "Dimmer".into();
+    desk.set_layout(changed);
+    desk.assert_masters(&[master(control("Dimmer"), only(FixtureId(1)), INTENSITY)]);
+    assert_eq!(desk.shown_level("Dimmer"), Some(90.0));
+}
+
+// @req US-895, FR-1603, FR-1596
+#[test]
+fn renaming_a_master_keeps_its_fixture_selection_send() {
+    let (desk, ids) = pair_desk();
+    desk.level("Front dim", 90.0);
+    desk.ok(json!({"type": "Set", "fixtures": [ids[0], ids[1]],
+        "attribute": INTENSITY, "level": 90.0, "source": "Front dim"}));
+    desk.assert_frame(PAR_1, 230, "selection before rename");
+    desk.assert_frame(PAR_1 + 2, 230, "other selection fixture before rename");
+
+    rename_front_dim(&desk);
+
+    desk.assert_frame(PAR_1, 230, "selection after rename");
+    desk.assert_frame(PAR_1 + 2, 230, "other selection fixture after rename");
+    desk.level("Dimmer", 85.0);
+    desk.ok(json!({"type": "Set", "fixtures": [ids[0], ids[1]],
+        "attribute": INTENSITY, "level": 85.0, "source": "Dimmer"}));
+    desk.assert_frame(PAR_1, Percent(85.0).to_dmx(), "only renamed selection send");
+    desk.assert_frame(PAR_1 + 2, Percent(85.0).to_dmx(), "other selection fixture");
+}
+
+// @req US-895, FR-1603, FR-1596
+#[test]
+fn renaming_a_master_keeps_its_group_channel_send() {
+    let (desk, _) = pair_desk();
+    desk.level("Front dim", 90.0);
+    desk.ok(
+        json!({"type": "SetGroup", "group": "Pair", "attribute": INTENSITY,
+        "level": 90.0, "source": "Front dim"}),
+    );
+    desk.assert_frame(PAR_1, 230, "group send before rename");
+    desk.assert_frame(PAR_1 + 2, 230, "other group fixture before rename");
+
+    rename_front_dim(&desk);
+
+    desk.assert_frame(PAR_1, 230, "group send after rename");
+    desk.assert_frame(PAR_1 + 2, 230, "other group fixture after rename");
+    desk.level("Dimmer", 85.0);
+    desk.ok(
+        json!({"type": "SetGroup", "group": "Pair", "attribute": INTENSITY,
+        "level": 85.0, "source": "Dimmer"}),
+    );
+    desk.assert_frame(PAR_1, Percent(85.0).to_dmx(), "only renamed group send");
+    desk.assert_frame(PAR_1 + 2, Percent(85.0).to_dmx(), "other group fixture");
+}
+
+// @req US-895, FR-1603, FR-1596
+#[test]
+fn renaming_a_master_keeps_its_raw_channel_send() {
+    let (desk, _) = pair_desk();
+    desk.level("Front dim", 90.0);
+    for channel in [PAR_1, PAR_1 + 2] {
+        desk.ok(
+            json!({"type": "SetChannel", "universe": 1, "channel": channel,
+            "value": Percent(90.0).to_dmx(), "source": "Front dim"}),
+        );
+        desk.assert_frame(channel, Percent(90.0).to_dmx(), "raw send before rename");
+    }
+
+    rename_front_dim(&desk);
+
+    for channel in [PAR_1, PAR_1 + 2] {
+        desk.assert_frame(channel, Percent(90.0).to_dmx(), "raw send after rename");
+    }
+    desk.level("Dimmer", 85.0);
+    for channel in [PAR_1, PAR_1 + 2] {
+        desk.ok(
+            json!({"type": "SetChannel", "universe": 1, "channel": channel,
+            "value": Percent(85.0).to_dmx(), "source": "Dimmer"}),
+        );
+        desk.assert_frame(channel, Percent(85.0).to_dmx(), "only renamed raw send");
+    }
 }
 
 /// `message` would make a master a source of its own channel: it is refused,
