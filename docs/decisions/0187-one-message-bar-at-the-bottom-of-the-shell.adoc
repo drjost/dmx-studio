@@ -1,8 +1,8 @@
 [#ADR-0187]
 = ADR-0187: One message bar at the bottom of the shell for every message
-:status: proposed
+:status: accepted
 :date: 2026-12-31
-:decision-makers: drjost (direction 2026-12-30, prototype 2026-12-31), written by agent
+:decision-makers: drjost (direction 2026-12-30, prototype and approval 2026-12-31), written by agent
 
 Status:: {status}
 Traces to:: <<FR-1613>>, <<FR-1614>>, <<FR-1615>>, <<FR-1616>>, <<FR-1617>>, <<FR-1618>>, <<FR-1619>>, <<ADR-0063>>, <<ADR-0126>>
