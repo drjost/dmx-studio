@@ -19,12 +19,14 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use rusqlite::{Connection, OptionalExtension, params};
+use serde::{Deserialize, Serialize};
 use tokio::sync::watch;
 
 use crate::discovery::SavedNodes;
 use crate::effects::EffectDefinition;
 use crate::engine::{
-    FixtureKey, FixtureType, MuteSolo, Percent, Scene, SceneTiming, SceneValue, Source, State,
+    ControlLevel, FixtureKey, FixtureType, MuteSolo, Percent, Scene, SceneTiming, SceneValue,
+    Source, State,
 };
 use crate::hotspot::{self, HotspotSettings};
 use crate::library;
@@ -49,10 +51,19 @@ const HOTSPOT_PASSWORD: &str = "hotspot_password";
 const OUTPUT: &str = "output";
 const GRAND_MASTER: &str = "grand_master";
 const MUTE_SOLO: &str = "mute_solo";
+const MASTER_POSITIONS: &str = "master_positions";
 const MASTER_DEVICE: &str = "master_device";
 const NODES: &str = "nodes";
 const NETWORK: &str = "network";
 const HOST_NAME: &str = "host_name";
+
+/// Where the master faders and knobs of a project stand (FR-1611). The name
+/// tells the positions of a project that was open before from its own.
+#[derive(Debug, Default, PartialEq, Serialize, Deserialize)]
+struct MasterPositions {
+    project: String,
+    controls: Vec<ControlLevel>,
+}
 
 /// What the active project of a show file holds of the show.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -435,6 +446,7 @@ impl ProjectStore {
             return Err(ProjectError::NameExists { name: to });
         }
         project.name = to.clone();
+        let mut positions = self.kept_master_positions();
         let transaction = self.connection.transaction().map_err(db)?;
         transaction
             .execute(
@@ -448,6 +460,18 @@ impl ProjectStore {
                 params![to, ACTIVE, from],
             )
             .map_err(db)?;
+        // @req FR-1611
+        if positions.project == from {
+            positions.project = to;
+            let value =
+                serde_json::to_string(&positions).map_err(|e| ProjectError::Io(e.to_string()))?;
+            transaction
+                .execute(
+                    "UPDATE settings SET value = ?1 WHERE key = ?2",
+                    params![value, MASTER_POSITIONS],
+                )
+                .map_err(db)?;
+        }
         transaction.commit().map_err(db)
     }
 
@@ -527,6 +551,11 @@ impl ProjectStore {
         let Some(name) = state.project.clone().or_else(|| self.active()) else {
             return Ok(());
         };
+        // @req FR-1611
+        self.keep_master_positions(MasterPositions {
+            project: name.clone(),
+            controls: state.master_positions(),
+        })?;
         let data = encode(&Project::from_state(&name, state))?;
         let stored: Option<String> = self
             .connection
@@ -826,6 +855,36 @@ impl ProjectStore {
             .unwrap_or_default()
     }
 
+    /// Where the master faders and knobs of the project `name` stood when the
+    /// server stopped; none if none were kept for it.
+    // @req FR-1611
+    pub fn master_positions(&self, name: &str) -> Vec<ControlLevel> {
+        let kept = self.kept_master_positions();
+        if kept.project == name {
+            kept.controls
+        } else {
+            Vec::new()
+        }
+    }
+
+    fn kept_master_positions(&self) -> MasterPositions {
+        self.setting(MASTER_POSITIONS)
+            .and_then(|value| serde_json::from_str(&value).ok())
+            .unwrap_or_default()
+    }
+
+    /// Writes `positions` if they changed.
+    fn keep_master_positions(&self, positions: MasterPositions) -> Result<(), ProjectError> {
+        let kept = self.kept_master_positions();
+        let none = kept.controls.is_empty() && positions.controls.is_empty();
+        if none || kept == positions {
+            return Ok(());
+        }
+        let value =
+            serde_json::to_string(&positions).map_err(|e| ProjectError::Io(e.to_string()))?;
+        self.set_setting(MASTER_POSITIONS, &value)
+    }
+
     /// The device ID of the master device, kept over a restart.
     // @req FR-079
     pub fn master_device(&self) -> Option<String> {
@@ -903,5 +962,48 @@ impl ProjectStore {
             .filter(|level| level.is_finite())
             .map_or(100.0, |level| level.clamp(0.0, 100.0));
         Percent(level)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // @req FR-1611
+    #[test]
+    fn master_positions_belong_to_a_project_and_follow_its_new_name() {
+        let path =
+            std::env::temp_dir().join(format!("dmx-studio-positions-{}.db", std::process::id()));
+        let mut store = ProjectStore::open(&path).unwrap();
+        let at = |project: &str, level: f32| MasterPositions {
+            project: project.into(),
+            controls: vec![ControlLevel {
+                control: "Dim".into(),
+                level,
+            }],
+        };
+        let changes = |store: &ProjectStore| store.connection.total_changes();
+        let start = changes(&store);
+        store
+            .keep_master_positions(MasterPositions::default())
+            .unwrap();
+        assert_eq!(changes(&store), start, "nothing to keep");
+
+        store
+            .keep_master_positions(at(FIRST_PROJECT, 60.0))
+            .unwrap();
+        let written = changes(&store);
+        store
+            .keep_master_positions(at(FIRST_PROJECT, 60.0))
+            .unwrap();
+        assert_eq!(changes(&store), written, "nothing changed");
+        assert!(store.master_positions("Other").is_empty());
+
+        store.rename(FIRST_PROJECT, "Tour").unwrap();
+
+        assert_eq!(store.master_positions("Tour"), at("Tour", 60.0).controls);
+        assert!(store.master_positions(FIRST_PROJECT).is_empty());
+        drop(store);
+        let _ = std::fs::remove_file(&path);
     }
 }

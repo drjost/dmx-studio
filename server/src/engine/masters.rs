@@ -1,15 +1,18 @@
 //! Connected inputs that multiply a fixture channel after its mix.
 
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use super::mixing::FlowMaster;
-use super::{Attribute, Engine, EngineError, Fixture, FixtureId, Frame};
+use super::{
+    Attribute, ControlLevel, Engine, EngineError, Fixture, FixtureId, Frame, State, ValueChannel,
+    check_channel,
+};
 use crate::effects::EffectInstance;
-use crate::layouts::{Control, Layout};
+use crate::layouts::{Control, Layout, Link, RowDrive};
 use crate::shared::{KeyMap, KeySet};
 
 /// A Live control, group fader or effect output used as a master.
@@ -144,7 +147,87 @@ fn takes_master(attribute: Attribute) -> bool {
     )
 }
 
+/// The channel whose shared value the fader `control` shows instead of a
+/// position of its own (FR-722).
+fn shared_value(control: &Control) -> Option<&Link> {
+    let row = control.rows.first()?;
+    (row.drive == RowDrive::ChannelValue).then_some(&row.target)
+}
+
+impl State {
+    /// Where the Live faders and knobs that are masters stand, by name; those
+    /// that were never moved are left out.
+    // @req FR-1611
+    pub fn master_positions(&self) -> Vec<ControlLevel> {
+        let names: BTreeSet<&str> = self
+            .masters
+            .iter()
+            .filter_map(|m| match &m.input {
+                MasterInput::Control { control } => Some(control.as_str()),
+                _ => None,
+            })
+            .collect();
+        let position = |name: &str| {
+            let control = self
+                .layouts
+                .iter()
+                .flat_map(|l| &l.pages)
+                .flat_map(|p| &p.controls)
+                .find(|c| c.name == name)?;
+            match shared_value(control) {
+                Some(target) => {
+                    let value = self.channel_values.iter().find(|v| v.target == *target)?;
+                    Some(value.level)
+                }
+                None => {
+                    let own = self.control_levels.iter().find(|l| l.control == name)?;
+                    Some(own.level)
+                }
+            }
+        };
+        names
+            .into_iter()
+            .filter_map(|name| {
+                Some(ControlLevel {
+                    control: name.to_string(),
+                    level: position(name)?,
+                })
+            })
+            .collect()
+    }
+}
+
 impl Engine {
+    /// Puts the Live faders and knobs that are still masters where they stood
+    /// before a restart. Like the rest of the start this moves nothing: what
+    /// they send besides comes from the saved levels.
+    // @req FR-1611
+    pub fn restore_master_positions(&mut self, kept: &[ControlLevel]) {
+        for ControlLevel { control, level } in kept {
+            if !level.is_finite() || !self.is_master_control(control) {
+                continue;
+            }
+            let Some(found) = self.all_controls().find(|c| c.name == *control) else {
+                continue;
+            };
+            let Some(target) = shared_value(found) else {
+                let level = level.clamp(0.0, 200.0);
+                self.control_levels.insert(control.clone(), level);
+                continue;
+            };
+            let Some(channel) = ValueChannel::of(target) else {
+                continue;
+            };
+            if let ValueChannel::Dmx { universe, channel } = channel
+                && check_channel(universe, channel).is_err()
+            {
+                continue;
+            }
+            let level = level.clamp(0.0, 100.0);
+            self.channel_values.insert(channel, level);
+        }
+    }
+
     pub fn masters(&self) -> &[Master] {
         &self.masters
     }
@@ -1030,6 +1113,37 @@ mod tests {
         assert!(!Arc::ptr_eq(&sending, &released), "the release");
         engine.release_channel_from("Dim", 1, 1).unwrap();
         assert!(Arc::ptr_eq(&released, &plan(&engine)), "nothing to release");
+    }
+
+    // @req FR-1611, FR-722
+    #[test]
+    fn a_master_of_a_shared_channel_value_is_restored_without_sending_it() {
+        let own = Link::GroupChannel {
+            group: "One".into(),
+            channel: "Intensity".into(),
+        };
+        let shared = row(own.clone(), RowDrive::ChannelValue, 100.0);
+        let (mut engine, _) = show(vec![fader("Value", 1, vec![shared])]);
+        engine
+            .add_master(on_group(control("Value"), "Two"))
+            .unwrap();
+        let now = Instant::now();
+        let mut stopped = engine.clone();
+        stopped.set_channel_value(&own, 40.0, now).unwrap();
+        let state = State {
+            masters: stopped.masters().to_vec(),
+            layouts: stopped.layouts.to_vec(),
+            control_levels: stopped.control_levels(),
+            channel_values: stopped.channel_values(now),
+            ..State::default()
+        };
+        let kept = state.master_positions();
+        assert_eq!(kept.len(), 1);
+
+        engine.restore_master_positions(&kept);
+
+        assert_eq!(engine.frame().universe(1)[..2], [255, 102]);
+        assert!(engine.controls.is_empty() && engine.sends.is_empty());
     }
 
     // @req FR-1603

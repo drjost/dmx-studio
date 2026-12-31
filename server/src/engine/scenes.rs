@@ -316,18 +316,9 @@ impl Engine {
             // 100 % speed stands at the middle (Q-634).
             RowDrive::Speed => 50.0,
             RowDrive::Size => 100.0,
-            RowDrive::ChannelValue => match &row.target {
-                Link::GroupChannel { group, channel } => Some(ValueChannel::Group {
-                    group: group.clone(),
-                    channel: channel.clone(),
-                }),
-                &Link::Channel { universe, channel } => {
-                    Some(ValueChannel::Dmx { universe, channel })
-                }
-                _ => None,
-            }
-            .and_then(|key| self.channel_values.get(&key).copied())
-            .unwrap_or(0.0),
+            RowDrive::ChannelValue => ValueChannel::of(&row.target)
+                .and_then(|key| self.channel_values.get(&key).copied())
+                .unwrap_or(0.0),
             RowDrive::GroupMaster => match &row.target {
                 Link::Group { name } => self
                     .groups

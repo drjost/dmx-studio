@@ -21,6 +21,20 @@ pub(super) enum ValueChannel {
     Dmx { universe: u16, channel: u16 },
 }
 
+impl ValueChannel {
+    /// The channel that `target` names, if it is one.
+    pub(super) fn of(target: &Link) -> Option<Self> {
+        match target {
+            Link::GroupChannel { group, channel } => Some(ValueChannel::Group {
+                group: group.clone(),
+                channel: channel.clone(),
+            }),
+            &Link::Channel { universe, channel } => Some(ValueChannel::Dmx { universe, channel }),
+            _ => None,
+        }
+    }
+}
+
 /// The value of one channel as devices show it.
 #[derive(Clone, Debug, PartialEq, Serialize, TS)]
 #[ts(export)]
