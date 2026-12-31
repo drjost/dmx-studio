@@ -890,7 +890,8 @@
 `+client/tests/release-live.test.ts+` +
 `+server/tests/it/release_live.rs+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/phone/PhoneChannels.svelte+` +
-`+client/src/screens/ChannelsScreen.svelte+`
+`+client/src/screens/ChannelsScreen.svelte+` +
+`+server/src/engine.rs+`
 |<<FR-342,FR-342>> |Release one fixture |implemented |<<NEED-020,NEED-020>> |<<US-147,US-147>> |– |`+client/tests/channelsview.test.ts+` +
 `+client/tests/release-live.test.ts+` |`+client/src/FixtureProperties.svelte+` +
 `+client/src/lib/channelsview.ts+`
@@ -2678,7 +2679,8 @@
 `+client/src/lib/colourgrid.ts+`
 |<<FR-1162,FR-1162>> |A colour grid is a connected source |implemented |<<NEED-001,NEED-001>>, <<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-660,US-660>> |– |`+client/tests/colourgrid.test.ts+` +
 `+server/tests/it/colour_grid.rs+` +
-`+server/tests/it/release_live.rs+` |`+server/src/engine/rows.rs+`
+`+server/tests/it/release_live.rs+` |`+server/src/engine/link_rows.rs+` +
+`+server/src/engine/rows.rs+`
 |<<FR-1163,FR-1163>> |Colour of the cells and the lit cell |implemented |<<NEED-001,NEED-001>>, <<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-660,US-660>> |– |`+client/tests/colourgrid.test.ts+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/colourgrid.ts+`
 |<<FR-1164,FR-1164>> |Lay the cells out as a matrix |implemented |<<NEED-001,NEED-001>>, <<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-660,US-660>> |– |`+client/tests/colourgrid.test.ts+` |`+client/src/components/ColourGrid.svelte+` +
@@ -3520,6 +3522,7 @@
 `+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine.rs+` +
+`+server/src/engine/link_rows.rs+` +
 `+server/src/engine/mixing.rs+`
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/it/large_patch.rs+` +

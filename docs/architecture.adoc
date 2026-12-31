@@ -309,8 +309,9 @@ sources (<<FR-1602>>, <<FR-1590>>, <<FR-1591>>).
 * An input is never source and master of one channel. A direct link that would
 make it both is refused. Where a group, a route, a live send or a loaded show leads to it,
 the source counts and the master rests on that channel (<<FR-1596>>). A live
-send to selected fixtures, an entry of `controls` that no link row reaches,
-ends when its channel, its fixture or everything is released; the state lists
+send to selected fixtures is an entry of `controls` that no row of its control
+writes there now: neither a link row on fixture channels, with the colours a
+mixer derives, nor a colour grid with targets. It ends when its channel, its fixture or everything is released; the state lists
 these channels in `live` (<<FR-1612>>).
 * The masters step multiplies the mixed value by the inputs connected to that
 channel, the group master and the grand master, and rounds once
