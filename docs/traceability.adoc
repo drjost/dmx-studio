@@ -566,7 +566,8 @@
 `+server/tests/it/projects.rs+` |`+server/src/projects.rs+`
 |<<FR-159,FR-159>> |Confirm a project switch |implemented |<<NEED-031,NEED-031>> |<<US-073,US-073>> |– |`+client/tests/projects.test.ts+` |`+client/src/Projects.svelte+` +
 `+client/src/lib/projects.ts+`
-|<<FR-160,FR-160>> |Switch to another project |implemented |<<NEED-031,NEED-031>> |<<US-073,US-073>> |– |`+server/tests/it/project_files.rs+` +
+|<<FR-160,FR-160>> |Switch to another project |implemented |<<NEED-031,NEED-031>> |<<US-073,US-073>> |– |`+server/tests/it/demo_show.rs+` +
+`+server/tests/it/project_files.rs+` +
 `+server/tests/it/project_store.rs+` +
 `+server/tests/it/project_switch.rs+` |`+client/src/Projects.svelte+` +
 `+server/src/engine.rs+` +
@@ -3571,6 +3572,7 @@
 `+server/tests/it/projects.rs+` +
 `+server/tests/it/startup.rs+` |`+server/src/engine.rs+` +
 `+server/src/projects.rs+` +
+`+server/src/sender.rs+` +
 `+server/src/startup.rs+`
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/it/large_patch.rs+` +
