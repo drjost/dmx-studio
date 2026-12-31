@@ -1641,7 +1641,7 @@ impl Engine {
     }
 
     /// Solos or ends the solo of a group or a fixture (FR-367).
-    // @req FR-367, FR-369
+    // @req FR-1609, FR-369
     pub fn set_solo(&mut self, target: MuteTarget, on: bool) {
         toggle(&mut self.mute_solo.soloed, target, on);
     }
@@ -1704,12 +1704,22 @@ impl Engine {
         };
         let muted = hits(&self.mute_solo.muted);
         let soloed = hits(&self.mute_solo.soloed);
-        let not_soloed = !self.mute_solo.soloed.is_empty() && !soloed;
+        // A soloed group without fixtures is no solo (FR-1609).
+        let soloing = || {
+            self.mute_solo.soloed.iter().any(|t| match t {
+                MuteTarget::Fixture { .. } => true,
+                MuteTarget::Group { name } => self
+                    .groups
+                    .iter()
+                    .any(|g| &g.name == name && !g.fixtures.is_empty()),
+            })
+        };
+        let not_soloed = !soloed && soloing();
         (muted, not_soloed, soloed)
     }
 
     /// The share of light each fixture keeps after mute, solo and the grand master.
-    // @req FR-366, FR-367, FR-368, FR-200
+    // @req FR-366, FR-1609, FR-368, FR-200
     // @req FR-1286: after the mix, whatever the mute of the sources.
     pub(super) fn master_factor(&self, fixture: FixtureId) -> f32 {
         let (muted, not_soloed, _) = self.darkness(fixture);
