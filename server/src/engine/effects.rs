@@ -2170,7 +2170,7 @@ impl Engine {
                     // @req FR-1602
                     if !instance.muted && !running.stopping {
                         self.record_lanes(bound.instance, |lane| {
-                            (lane == slot).then(|| memory.share(k, slot))
+                            (lane == slot).then(|| memory.share(k, slot)).flatten()
                         });
                     }
                     if let Some(mix) = &mut mix {
@@ -2257,16 +2257,19 @@ impl Memory {
     }
 
     /// The value of the lane `slot` of the entry `k`, 0 to 1.
-    fn share(&self, k: usize, slot: usize) -> f32 {
-        let value = self.values[k * self.plan.slots() + slot];
-        self.plan.kind(slot).normalise(value)
+    fn share(&self, k: usize, slot: usize) -> Option<f32> {
+        if slot >= self.plan.slots() {
+            return None;
+        }
+        let value = *self.values.get(k * self.plan.slots() + slot)?;
+        Some(self.plan.kind(slot).normalise(value))
     }
 
     /// The highest value of the lane `slot` over the entries that `counts`.
     fn highest(&self, slot: usize, counts: impl Fn(usize) -> bool) -> Option<f32> {
         (0..self.n)
             .filter(|&k| counts(k))
-            .map(|k| self.share(k, slot))
+            .filter_map(|k| self.share(k, slot))
             .reduce(f32::max)
     }
 

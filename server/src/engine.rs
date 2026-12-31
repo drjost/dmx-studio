@@ -1037,6 +1037,9 @@ pub struct Engine {
     /// Raw channels that named controls drive (FR-420, FR-421), by universe,
     /// channel and control; a value set by hand wins over them (FR-371).
     channel_controls: BTreeMap<(u16, u16, String), Override>,
+    /// Goes up when a control starts or ends to send to a channel or a group
+    /// channel, but not with the values it sends (FR-1596).
+    sent_keys: u64,
     fades: KeyMap<(FixtureId, Attribute), Fade>,
     scenes: Shared<Vec<Scene>>,
     /// Recalled levels on their way, the current scene's baseline (ADR-0127).
@@ -1826,6 +1829,9 @@ impl Engine {
                 Override { value, order },
             )
             .is_none();
+        if first {
+            self.sent_keys += 1;
+        }
         // @req FR-1034
         if first && let Some(key) = self.fixture_channel(universe, channel) {
             self.join_row(key, RowKind::Control, source, None);
@@ -1842,8 +1848,10 @@ impl Engine {
         channel: u16,
     ) -> Result<(), EngineError> {
         check_channel(universe, channel)?;
-        self.channel_controls
-            .remove(&(universe, channel, source.to_string()));
+        let key = (universe, channel, source.to_string());
+        if self.channel_controls.remove(&key).is_some() {
+            self.sent_keys += 1;
+        }
         Ok(())
     }
 
@@ -3191,6 +3199,7 @@ impl Engine {
         self.hand.clear();
         self.overrides.clear();
         self.channel_controls.clear();
+        self.sent_keys += 1;
         // @req FR-540
         self.mute_solo = MuteSolo::default();
         self.fades.clear();
@@ -5407,12 +5416,9 @@ impl Worker {
                 channel,
                 value,
                 source: Some(source),
-            } => {
-                let key = self.engine.fixture_channel(universe, channel);
-                self.engine.check_control_sends(&source, key)?;
-                self.engine
-                    .set_channel_from(&source, universe, channel, value)
-            }
+            } => self
+                .engine
+                .set_channel_from(&source, universe, channel, value),
             Command::ReleaseChannel {
                 universe,
                 channel,
@@ -5492,8 +5498,6 @@ impl Worker {
                 attribute,
                 level,
             } => {
-                let keys = fixtures.iter().map(|&id| (id, attribute));
-                self.engine.check_control_sends(&source, keys)?;
                 self.engine.set_from(&source, &fixtures, attribute, level);
                 Ok(())
             }
@@ -5502,12 +5506,9 @@ impl Worker {
                 group,
                 channel,
                 level,
-            } => {
-                let keys = self.engine.routed_keys(&group, &channel);
-                self.engine.check_control_sends(&source, keys)?;
-                self.engine
-                    .send_group_channel(&source, &group, &channel, level, Instant::now())
-            }
+            } => self
+                .engine
+                .send_group_channel(&source, &group, &channel, level, Instant::now()),
             Command::SetByHand {
                 fixtures,
                 attribute,

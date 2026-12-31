@@ -1259,8 +1259,7 @@ impl Engine {
         }
         let index = self.group_index(group)?;
         self.groups[index].channels.retain(|c| c.name != channel);
-        self.sends
-            .retain(|s| !(s.group == group && s.channel == channel));
+        self.retain_sends(|s| !(s.group == group && s.channel == channel));
         self.forget_value_group(group, Some(channel));
         self.forget_fader_parts(|g, c| g == group && c == channel);
         // @req FR-998
@@ -1404,6 +1403,15 @@ impl Engine {
             .collect()
     }
 
+    /// Ends the sends to group channels that `keep` does not keep.
+    pub(super) fn retain_sends(&mut self, keep: impl FnMut(&GroupSend) -> bool) {
+        let before = self.sends.len();
+        self.sends.retain(keep);
+        if self.sends.len() != before {
+            self.sent_keys += 1;
+        }
+    }
+
     pub(super) fn send(
         &mut self,
         source: &str,
@@ -1431,6 +1439,10 @@ impl Engine {
         let position = self.sends.iter().position(|s| {
             s.fader == fader && s.source == source && s.group == group && s.channel == channel
         });
+        // A group fader is a source of its channel whether it sends or not.
+        if position.is_none() && !fader {
+            self.sent_keys += 1;
+        }
         // @req FR-1034, FR-1584
         if position.is_none() {
             let kind = if fader {
@@ -1580,6 +1592,9 @@ impl Engine {
                 }
             }
         }
+        if !joined.is_empty() {
+            self.sent_keys += 1;
+        }
         for key in joined {
             self.join_row(key, RowKind::Control, source, None);
         }
@@ -1642,7 +1657,7 @@ impl Engine {
 
     /// Forgets the sends and the mute and solo of a deleted group.
     pub(super) fn forget_group_uses(&mut self, name: &str) {
-        self.sends.retain(|s| s.group != name);
+        self.retain_sends(|s| s.group != name);
         self.forget_fader_parts(|group, _| group == name);
         let other = |t: &MuteTarget| !matches!(t, MuteTarget::Group { name: n } if n == name);
         self.mute_solo.muted.retain(other);

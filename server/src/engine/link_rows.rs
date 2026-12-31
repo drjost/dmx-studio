@@ -425,15 +425,21 @@ impl Engine {
         let old = self.driven(old);
         let new = self.driven(new);
         if let Some(values) = self.controls.get_mut(name) {
+            let before = values.len();
             values.retain(|key, _| !old.channels.contains(key) || new.channels.contains(key));
+            if values.len() != before {
+                self.sent_keys += 1;
+            }
         }
-        self.sends.retain(|s| {
+        self.retain_sends(|s| {
             let key = (s.group.clone(), s.channel.clone());
             s.fader || s.source != name || !old.groups.contains(&key) || new.groups.contains(&key)
         });
         for &(universe, channel) in old.dmx.difference(&new.dmx) {
-            self.channel_controls
-                .remove(&(universe, channel, name.to_string()));
+            let key = (universe, channel, name.to_string());
+            if self.channel_controls.remove(&key).is_some() {
+                self.sent_keys += 1;
+            }
         }
     }
 
@@ -446,7 +452,11 @@ impl Engine {
         for (name, rows) in &by_control {
             let driven = self.driven(rows);
             if let Some(values) = self.controls.get_mut(name) {
+                let before = values.len();
                 values.retain(|key, _| driven.channels.contains(key));
+                if values.len() != before {
+                    self.sent_keys += 1;
+                }
             }
         }
         let controls: Vec<Control> = self

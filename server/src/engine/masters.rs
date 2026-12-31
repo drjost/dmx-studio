@@ -402,21 +402,6 @@ impl Engine {
             .any(|m| matches!(&m.input, MasterInput::Control { control } if control == name))
     }
 
-    /// Refuses values that the control `source` is to send to `keys` where it
-    /// is a master.
-    // @req FR-1596
-    pub(super) fn check_control_sends(
-        &self,
-        source: &str,
-        keys: impl IntoIterator<Item = Key>,
-    ) -> Result<(), EngineError> {
-        if !self.is_master_control(source) {
-            return Ok(());
-        }
-        let control = source.to_string();
-        self.check_new_sources(&MasterInput::Control { control }, keys)
-    }
-
     /// Refuses the link rows of `control` where it, still known as `name`, is
     /// a master.
     // @req FR-1596
@@ -430,7 +415,8 @@ impl Engine {
         }
         let mut keys = Vec::new();
         self.link_rows(control, &mut |key, _| keys.push(key));
-        self.check_control_sends(name, keys)
+        let control = name.to_string();
+        self.check_new_sources(&MasterInput::Control { control }, keys)
     }
 
     /// Refuses the targets and channels of `instance` where one of its
@@ -458,8 +444,7 @@ impl Engine {
 
     // ---- keeping up with the show -------------------------------------------
 
-    /// What the plan is resolved from. The count stands for the raw channels
-    /// that controls drive: it changes with the first value and the release.
+    /// What the plan is resolved from.
     fn master_structure(&self) -> [u64; 7] {
         [
             self.masters.generation(),
@@ -468,7 +453,7 @@ impl Engine {
             self.fixtures.generation(),
             self.details.generation(),
             self.effects.show.generation(),
-            self.channel_controls.len() as u64,
+            self.sent_keys,
         ]
     }
 
@@ -873,34 +858,6 @@ mod tests {
         }
     }
 
-    // @req FR-1596
-    #[test]
-    fn a_master_control_cannot_send_to_its_channel_without_a_row() {
-        let (mut engine, ids) = show(vec![fader("Dim", 1, Vec::new())]);
-        engine.add_master(on_group(control("Dim"), "One")).unwrap();
-
-        assert!(
-            engine
-                .check_control_sends("Dim", [(ids[0], INTENSITY)])
-                .is_err()
-        );
-        assert!(
-            engine
-                .check_control_sends("Dim", engine.routed_keys("One", "Intensity"))
-                .is_err()
-        );
-        assert!(
-            engine
-                .check_control_sends("Dim", [(ids[1], INTENSITY)])
-                .is_ok()
-        );
-        assert!(
-            engine
-                .check_control_sends("Other", [(ids[0], INTENSITY)])
-                .is_ok()
-        );
-    }
-
     // @req FR-1602
     #[test]
     fn a_running_effect_without_targets_publishes_what_its_master_uses() {
@@ -1037,6 +994,42 @@ mod tests {
         engine.save_group("Both", &ids).unwrap();
         engine.settle_masters();
         assert!(!same(&engine));
+    }
+
+    // @req FR-1596, FR-1599
+    #[test]
+    fn a_live_send_is_resolved_when_it_starts_and_ends_not_when_it_moves() {
+        let (mut engine, ids) = show(vec![fader("Dim", 1, Vec::new())]);
+        engine.add_master(on_group(control("Dim"), "Two")).unwrap();
+        engine.set_control_level("Dim", 50.0);
+        let now = Instant::now();
+        let plan = |engine: &Engine| {
+            engine.update_masters();
+            engine.master_state.borrow().plan.clone()
+        };
+        let sweep = |engine: &mut Engine, level: f32| {
+            let value = Percent(level);
+            engine.set_from("Dim", &ids[..1], INTENSITY, value);
+            engine
+                .send_group_channel("Dim", "One", "Intensity", value, now)
+                .unwrap();
+            let raw = value.to_dmx();
+            engine.set_channel_from("Dim", 1, 1, raw).unwrap();
+        };
+
+        let before = plan(&engine);
+        sweep(&mut engine, 10.0);
+        let sending = plan(&engine);
+        assert!(!Arc::ptr_eq(&before, &sending), "the first values");
+        for level in [20.0, 30.0, 40.0] {
+            sweep(&mut engine, level);
+            assert!(Arc::ptr_eq(&sending, &plan(&engine)), "at {level} %");
+        }
+        engine.release_channel_from("Dim", 1, 1).unwrap();
+        let released = plan(&engine);
+        assert!(!Arc::ptr_eq(&sending, &released), "the release");
+        engine.release_channel_from("Dim", 1, 1).unwrap();
+        assert!(Arc::ptr_eq(&released, &plan(&engine)), "nothing to release");
     }
 
     // @req FR-1603
