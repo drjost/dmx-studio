@@ -3555,7 +3555,8 @@
 |<<FR-1628,FR-1628>> |New definition without asking for a name |draft |<<NEED-070,NEED-070>> |<<US-906,US-906>> |– |– |–
 |<<FR-1629,FR-1629>> |Step library as a panel |draft |<<NEED-052,NEED-052>>, <<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-907,US-907>> |– |– |–
 |<<FR-1630,FR-1630>> |Double-click a fader to set it to 100 % |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>>, <<NEED-035,NEED-035>> |<<US-908,US-908>> |– |– |–
-|<<FR-1631,FR-1631>> |Demo venue in every release |draft |<<NEED-013,NEED-013>>, <<NEED-031,NEED-031>> |<<US-909,US-909>> |– |– |–
+|<<FR-1631,FR-1631>> |Demo venue in every release |approved |<<NEED-013,NEED-013>>, <<NEED-031,NEED-031>> |<<US-909,US-909>> |– |`+client/tests/demo-venue.test.ts+` +
+`+server/tests/it/demo_show.rs+` |–
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/it/large_patch.rs+` +
 `+server/tests/it/masters_timing.rs+` +
