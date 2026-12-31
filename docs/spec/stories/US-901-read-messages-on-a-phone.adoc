@@ -1,6 +1,6 @@
 [#US-901]
 = US-901: Read messages on a phone
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1619>>
 
 As a lighting operator, I want to see messages above the masters bar of the

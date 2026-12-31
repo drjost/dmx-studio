@@ -13098,7 +13098,7 @@ Source:: drjost, 2026-12-28 (review remark 7; answers to Q-707 and Q-709); Q-707
 
 [#FR-1409]
 === FR-1409: Short notice on save and on an empty slot
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-081>>
 Priority:: could
@@ -13107,6 +13107,8 @@ When the operator saves or recalls the state slot, the system shall show for
 2 seconds on the device that did it the notice "State saved" or "State
 recalled", and when the slot holds nothing, show "No state saved" and
 change nothing.
+
+Replaced by:: FR-1615
 
 Source:: drjost, 2026-12-28 (review remark 7; answer to Q-708); Q-708
 
@@ -15730,7 +15732,8 @@ has not decided himself; the approval of a requirement accepts it.
 
 [#FR-1613]
 === FR-1613: One message bar for all messages
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-31
 Traces to:: <<NEED-002>>, <<NEED-006>>
 Priority:: should
 
@@ -15755,7 +15758,8 @@ Source:: drjost, 2026-12-30 (one small bar at the bottom for all notices) and 20
 
 [#FR-1614]
 === FR-1614: Click a message away
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-31
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -15769,7 +15773,8 @@ Source:: drjost, 2026-12-30 (dismissable notices are gone once clicked away); AD
 
 [#FR-1615]
 === FR-1615: Confirmations leave by themselves
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-31
 Traces to:: <<NEED-002>>, <<NEED-081>>
 Priority:: should
 
@@ -15789,7 +15794,8 @@ Source:: prototype docs/prototypes/message-bar; ADR-0187
 
 [#FR-1616]
 === FR-1616: States stay as a message or a sign
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-31
 Traces to:: <<NEED-006>>, <<NEED-023>>, <<NEED-024>>, <<NEED-035>>
 Priority:: must
 
@@ -15817,13 +15823,15 @@ when pressed.
 
 A state shows its message when it begins, when what it names grows (one more
 universe without a node), and when the app is opened. When it ends, message
-and sign go. The signs stand at the right, before "History".
+and sign go. While an error is in the bar, a state that is no emergency starts
+as a sign and the error stays until it is pressed (drjost, 2026-12-31). The signs stand at the right, before "History".
 
 Source:: drjost, 2026-12-30 (states stay until they end and shrink to a small sign); prototype docs/prototypes/message-bar; ADR-0187
 
 [#FR-1617]
 === FR-1617: Emergency states are never hidden
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-31
 Traces to:: <<NEED-006>>, <<NEED-023>>
 Priority:: must
 
@@ -15838,12 +15846,21 @@ Proposals:
 returns when that one is gone, unless the operator had pressed it away.
 * When the signs do not fit, the other signs give way to "+N", which opens
 History; the signs of emergency states never do.
+* When the message is still too narrow after that, its button gives way too, and
+then "+N" and "History", which both open the history, become one small button
+and the signs move closer together. From a width of 360 CSS pixels the symbol
+and the beginning of the message always stay readable and nothing is cut off at
+the edge (drjost, 2026-12-31).
+* Only when four or more signs of emergency states still do not fit then, their
+names end in "…"; the symbol always stays and the tooltip shows the whole text
+(drjost, 2026-12-31).
 
 Source:: decision 2026-12-30 on the message bar, with the driver of ADR-0063 that blackout, output off and a lost connection show on every screen; ADR-0187
 
 [#FR-1618]
 === FR-1618: History of the messages
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-31
 Traces to:: <<NEED-002>>, <<NEED-044>>
 Priority:: should
 
@@ -15855,6 +15872,8 @@ time.
 * A press outside the window, on "History" again or the Escape key closes it;
 it has no close button.
 * A state that ended is listed with the time it began.
+* A message that comes again with the same text moves to the top with its new
+time instead of being listed twice.
 * Proposal: each device keeps its own history of up to 100 messages until its
 browser tab is closed; loading the page again keeps it.
 
@@ -15862,7 +15881,8 @@ Source:: drjost, 2026-12-30 ("include a history, so we ca use the bar for all ki
 
 [#FR-1619]
 === FR-1619: Message bar on the phone
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-31
 Traces to:: <<NEED-002>>, <<NEED-006>>
 Priority:: should
 

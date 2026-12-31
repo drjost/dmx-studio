@@ -139,7 +139,7 @@ export interface Notice {
   text: string;
 }
 
-/** The notices under the top bar, most urgent first. */
+/** The states of the show for the message bar, most urgent first. */
 // @req FR-026, FR-028, FR-136, FR-203, FR-225
 export function notices(state: State): Notice[] {
   const list: Notice[] = [];

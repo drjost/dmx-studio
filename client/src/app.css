@@ -651,7 +651,7 @@ main section {
   bottom: var(--sheet-bottom, 0);
   margin: 0 auto;
   max-width: 480px;
-  max-height: 85vh;
+  max-height: min(85vh, calc(100dvh - var(--sheet-bottom, 0px) - 20px));
   overflow-y: auto;
   box-sizing: border-box;
   padding: var(--pad) var(--pad) 16px;
@@ -667,7 +667,7 @@ main section {
   top: var(--sheet-top, 0);
   left: auto;
   right: 0;
-  bottom: 0;
+  bottom: var(--sheet-bottom, 0);
   width: min(380px, 90vw);
   max-width: none;
   max-height: none;
@@ -692,7 +692,7 @@ main section {
   flex: 0 0 380px;
   align-self: flex-start;
   max-width: none;
-  max-height: calc(100dvh - 120px);
+  max-height: calc(100dvh - 120px - var(--msg-h, 0px));
   margin: 0;
   border: 1px solid var(--line);
   border-radius: 10px;

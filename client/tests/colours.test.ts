@@ -1,14 +1,20 @@
 /// <reference types="vite/client" />
 // One colour per meaning, each from one CSS variable (US-831).
+import { flushSync, mount, unmount } from "svelte";
 import { describe, expect, it } from "vitest";
+import MessageBar from "../src/components/MessageBar.svelte";
 import { channelSource, SOURCE_COLOURS as CHANNEL_COLOURS } from "../src/lib/channelsboard";
 import { kindColour } from "../src/lib/flowboard";
 import { GROUP_COLOURS } from "../src/lib/groupcolours";
 import { CHIP_COLOURS } from "../src/lib/linking";
 import { chipLook } from "../src/lib/livecard";
+import { messages, states } from "../src/lib/messages.svelte";
 import { colourOf, COLOURS } from "../src/lib/pages";
 import type { ChannelsReport } from "../src/protocol/ChannelsReport";
 import type { Link } from "../src/protocol/Link";
+import type { State } from "../src/protocol/State";
+import { must } from "./fixtures/dom";
+import { show } from "./fixtures/show";
 
 const sources = import.meta.glob("../src/**/*.{svelte,ts,css}", {
   query: "?raw",
@@ -74,12 +80,43 @@ describe("one colour per meaning", () => {
   });
 
   // @req US-831, FR-1484
-  it("shows lost connection and output off in danger and Locate in attention", () => {
-    const app = sources["../src/App.svelte"] ?? "";
-    expect(app).toMatch(/\.notice\.outdated[\s\S]{0,120}var\(--danger/);
-    expect(app).toMatch(/\.notice\.output[\s\S]{0,120}var\(--danger/);
+  it("shows Locate in attention", () => {
     expect(sources["../src/Locate.svelte"]).toContain("var(--warn-bg)");
     expect(sources["../src/lib/flowboard.ts"]).toMatch(/"Locate"[^}]*var\(--warn\)/);
+  });
+
+  const quiet = (patch: Partial<State>) => show({ fixtures: [], universes: [], ...patch });
+
+  // @req US-831, FR-1482, FR-1484
+  it.each([
+    ["a lost connection", () => states(quiet({}), "outdated"), "--danger"],
+    ["output off", () => states(quiet({ output_enabled: false })), "--danger"],
+    ["an error", undefined, "--danger"],
+    ["Blackout", () => states(quiet({ blackout: true })), "--blackout"],
+    ["Freeze", () => states(quiet({ frozen: true })), "--accent-bright"],
+    ["a warning", () => states(quiet({ flashing_effects: ["Strobe"] })), "--warn-text"],
+  ] as const)("colours the symbol of %s in the message bar", async (_, found, name) => {
+    const names = ["--danger", "--blackout", "--accent-bright", "--warn-text"];
+    const root = document.documentElement;
+    names.forEach((n, i) => root.style.setProperty(n, `rgb(${i + 1}, 2, 3)`));
+    const expected = `rgb(${names.indexOf(name) + 1}, 2, 3)`;
+    messages.reset();
+    const bar = mount(MessageBar, { target: document.body, props: { layout: "wide" } });
+    if (found) messages.setStates(found());
+    else messages.error("Refused");
+    flushSync();
+    const colour = (selector: string) =>
+      getComputedStyle(must(document.querySelector(`${selector} .symbol`))).color;
+    expect(colour(".msgbar .message")).toBe(expected);
+    if (found) {
+      messages.press();
+      flushSync();
+      expect(colour(".msgbar > button.sign")).toBe(expected);
+    }
+    await unmount(bar);
+    messages.reset();
+    root.removeAttribute("style");
+    document.body.innerHTML = "";
   });
 
   // @req US-831, NFR-120

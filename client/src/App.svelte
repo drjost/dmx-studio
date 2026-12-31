@@ -2,9 +2,11 @@
   // The shell (ADR-0063): the wide layout from 1024 px with the screens in the
   // top bar, the phone layout below with tabs, masters bar and More. Screens
   // are registered in `screens/index.ts`; their names live in `lib/shell.ts`.
-  import { onDestroy, setContext } from "svelte";
+  import { setContext } from "svelte";
   import MasterMark from "./components/MasterMark.svelte";
-  import { NOTICE_MS, onNotice } from "./lib/notice";
+  import MessageBar from "./components/MessageBar.svelte";
+  import { measured } from "./lib/measure";
+  import { messages, states } from "./lib/messages.svelte";
   import type { State } from "./protocol/State";
   import type { FixtureType } from "./protocol/FixtureType";
   import type { Found } from "./protocol/Found";
@@ -13,10 +15,10 @@
   import Locate from "./Locate.svelte";
   import {
     ScreenKeeper,
-    countdownText,
     deviceId,
     masterView,
     randomDeviceId,
+    secondsLeft,
     type MasterStatus,
     type WakeLock,
   } from "./lib/master";
@@ -50,7 +52,6 @@
     frame,
     layoutFor,
     moreTarget,
-    notices,
     outputState,
     outputStateShort,
     panelMode,
@@ -61,17 +62,6 @@
   } from "./lib/shell";
 
   let show: State | undefined = $state();
-  let error = $state("");
-  // @req FR-1409
-  let toast = $state("");
-  let toastTimer: ReturnType<typeof setTimeout> | undefined;
-  onDestroy(
-    onNotice((text) => {
-      toast = text;
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => (toast = ""), NOTICE_MS);
-    }),
-  );
   let status = $state<Status>("connecting");
   let projects: ProjectList | undefined = $state();
   let flowReport: FlowReport | undefined = $state();
@@ -91,6 +81,8 @@
   // The master role of this device (US-031, ADR-0051).
   let master: MasterStatus | undefined = $state();
   let previousMaster: MasterStatus | null = $state(null);
+  /** Withdraws the hint about the lost master role. */
+  let withdrawLost: (() => void) | undefined;
   // The node list and the network settings of the server (US-034, US-022).
   let nodes: NodeList | undefined = $state();
   // @req FR-1507
@@ -116,7 +108,10 @@
     serverUrl(window.location),
     {
       state: (s) => (show = s),
-      error: (e) => (error = e),
+      // @req FR-1613
+      error: (e) => {
+        if (e) messages.error(e);
+      },
       status: (s) => {
         status = s;
         // @req FR-1468, FR-011
@@ -149,6 +144,10 @@
         master = m;
         masterAt = Date.now();
         now = masterAt;
+        // @req FR-074
+        const lost = masterView(m, previousMaster).notice;
+        if (lost) withdrawLost = messages.hint(lost);
+        else if (m.master) withdrawLost?.();
       },
       library: (answer) => {
         if (answer.type === "LibraryList") found = answer.found;
@@ -160,9 +159,16 @@
   );
 
   // @req FR-076
-  const countdown = $derived(master ? countdownText(master, now - masterAt) : null);
-  // @req FR-074
-  const lostRole = $derived(master ? masterView(master, previousMaster).notice : null);
+  const fallbackSeconds = $derived(master ? secondsLeft(master, now - masterAt) : null);
+  // @req FR-1616
+  $effect(() => {
+    messages.setStates(show ? states(show, status, fallbackSeconds, nodes) : []);
+  });
+  // @req FR-225
+  const loadNotes = $derived(show?.load_messages?.join(" ") ?? "");
+  $effect(() => {
+    if (loadNotes) return messages.hint(loadNotes);
+  });
   $effect(() => {
     if (master?.fallback_in_ms === null || master === undefined) return;
     const timer = setInterval(() => (now = Date.now()), 250);
@@ -237,6 +243,8 @@
   let showMenu = $state(false);
   /** The height of the masters bar on the phone, for the sheets above it (FR-503). */
   let mastersHeight = $state(0);
+  /** The height of the message bar, above which panels and sheets end (FR-1613). */
+  let messagesHeight = $state(0);
   let section: string | undefined = $state();
   /** Counts the calls of `open`, so that the same section can be chosen again (FR-526). */
   let navigation = $state(0);
@@ -319,6 +327,8 @@
     }
   }
 
+  messages.navigate = open;
+
   // @req FR-500
   function chooseTab(tab: PhoneTab) {
     phoneItem = undefined;
@@ -344,6 +354,7 @@
 <div
   class={["shell", `layout-${placed.layout}`, `tabs-${placed.tabs}`, `masters-${placed.masters}`]}
   style:--masters-h={placed.masters === "bar" && mastersHeight ? `${mastersHeight}px` : undefined}
+  style:--msg-h={`${messagesHeight}px`}
 >
   <!-- @req FR-011, FR-026, FR-028, FR-501, FR-526, FR-553 -->
   <header class="top">
@@ -469,43 +480,11 @@
   </header>
 
   {#if show}
-    {#each notices(show) as notice (notice.kind)}
-      <p class={["notice", notice.kind]} role="status">{notice.text}</p>
-    {/each}
     <Locate {show} {send} />
-  {/if}
-
-  {#if toast}
-    <!-- @req FR-1409 -->
-    <p class="toast" role="status">{toast}</p>
-  {/if}
-
-  {#if countdown}
-    <!-- @req FR-076 -->
-    <p class="notice countdown" role="alert">{countdown}</p>
-  {/if}
-  {#if lostRole}
-    <!-- @req FR-074 -->
-    <p class="notice lost" role="status">
-      {lostRole}
-      <button type="button" class="dismiss" onclick={() => (previousMaster = null)}>Dismiss</button>
-    </p>
-  {/if}
-
-  {#if status === "outdated"}
-    <p class="notice outdated" role="status">
-      Connection to the server lost. The values shown may be outdated; reconnecting…
-    </p>
   {/if}
 
   <div class="body">
     <main class={{ forced: forcedWide, flush, phoned }}>
-      {#if error}
-        <p class="error" role="alert">
-          {error}
-          <button type="button" class="dismiss" onclick={() => (error = "")}>Dismiss</button>
-        </p>
-      {/if}
       {#if !ctx}
         <p class="empty">Connecting to the server…</p>
       {:else}
@@ -523,6 +502,11 @@
         </div>
       {/if}
     </main>
+
+    <!-- @req FR-1613, FR-1619: above the masters bar on the phone, never covered. -->
+    <div class="messages" {@attach measured((slot) => (messagesHeight = slot.offsetHeight))}>
+      <MessageBar {layout} />
+    </div>
 
     {#if layout === "phone"}
       {#if show}
@@ -584,11 +568,13 @@
   /* Drawers and their backdrop start below the top bar (board Tablet). */
   .shell.layout-wide {
     --sheet-top: var(--top-h);
+    --sheet-bottom: var(--msg-h, 0px);
   }
   .shell.layout-phone.tabs-bottom {
-    --sheet-bottom: calc(var(--masters-h) + var(--bar-h));
+    --sheet-bottom: calc(var(--masters-h) + var(--bar-h) + var(--msg-h, 0px));
   }
   .shell.layout-phone.tabs-rail {
+    --sheet-bottom: var(--msg-h, 0px);
     --sheet-left: var(--rail-w);
     /* The masters strip: 96 px, its padding and its line (Masters.svelte). */
     --sheet-right: calc(96px + 2 * var(--gap) + 1px);
@@ -810,54 +796,6 @@
       gap: 8px;
     }
   }
-  .toast {
-    position: fixed;
-    left: 50%;
-    bottom: calc(var(--bar-h) + 16px);
-    z-index: 100;
-    transform: translateX(-50%);
-    margin: 0;
-    padding: 6px 14px;
-    background: var(--line-strong);
-    border-radius: 6px;
-    pointer-events: none;
-  }
-  .notice {
-    flex-shrink: 0;
-    margin: 0;
-    padding: 8px var(--pad);
-    font-size: var(--fs-small);
-    font-weight: 600;
-  }
-  .notice.fallback,
-  .notice.countdown {
-    background: var(--warn);
-    color: var(--warn-ink);
-  }
-  .notice.preparing,
-  .notice.lost,
-  .notice.grandmaster {
-    background: var(--warn-bg);
-    color: var(--warn-text);
-  }
-  .notice.blackout {
-    background: var(--blackout-on);
-    color: var(--white);
-  }
-  /* @req FR-1484 */
-  .notice.output {
-    background: var(--danger-bg);
-    color: var(--danger);
-  }
-  .notice.freeze {
-    background: var(--accent-bg);
-    color: var(--accent-bright);
-  }
-  .notice.outdated {
-    background: var(--danger-bg);
-    color: var(--danger);
-  }
-
   .body {
     flex: 1;
     min-height: 0;
@@ -868,19 +806,29 @@
   .tabs-rail .body {
     display: grid;
     grid-template-columns: var(--rail-w) minmax(0, 1fr) auto;
-    grid-template-rows: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
   }
   .tabs-rail .body > main {
     grid-column: 2;
     grid-row: 1;
   }
+  .tabs-rail .body > .messages {
+    grid-column: 2;
+    grid-row: 2;
+  }
   .tabs-rail .body > :global(.masters) {
     grid-column: 3;
-    grid-row: 1;
+    grid-row: 1 / 3;
   }
   .tabs-rail .body > nav {
     grid-column: 1;
-    grid-row: 1;
+    grid-row: 1 / 3;
+  }
+  /* Above every overlay, also a modal one: nothing covers the messages. */
+  .messages {
+    position: relative;
+    z-index: 220;
+    flex-shrink: 0;
   }
   main {
     flex: 1;
@@ -977,9 +925,6 @@
   /* The active tab is amber in the board, like the master values. */
   .phonetabs button[aria-current="page"] {
     color: var(--accent-text);
-  }
-  .error {
-    margin-bottom: var(--pad);
   }
   .phonetempo {
     display: flex;

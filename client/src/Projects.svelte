@@ -8,6 +8,7 @@
   import type { ProjectRow } from "./protocol/ProjectRow";
   import type { ProjectList } from "./lib/connection";
   import PhoneSheet from "./phone/PhoneSheet.svelte";
+  import { messages } from "./lib/messages.svelte";
   import {
     addDemoMessage,
     addToLibraryMessage,
@@ -118,6 +119,8 @@
     const file = row.file;
     const run = () => {
       send(importProjectMessage(file, outputs, clash));
+      if (clash === null) messages.confirm(`Project “${row.name}” added.`);
+      else if (clash === "Copy") messages.confirm(`Project “${row.name}” added as a copy.`);
       closeSheet();
     };
     if (!replacesActive) return run();
@@ -134,8 +137,34 @@
     event.preventDefault();
     if (!newName.trim()) return;
     send(createProjectMessage(newName));
+    // @req FR-1615
+    messages.confirm(`Project “${newName.trim()}” added.`);
     newName = "";
   }
+
+  /** The stored projects when "Add demo venue" was pressed, until the list changes. */
+  let beforeDemo: string[] | undefined;
+  const stored = () => rows.filter((r) => r.stored).map((r) => r.name);
+
+  // @req FR-1631, US-909
+  function addDemo() {
+    // Without a list nothing tells which project is new.
+    beforeDemo = projects ? stored() : undefined;
+    send(addDemoMessage());
+  }
+
+  // The server names the copy: the next list that differs tells it.
+  // @req FR-1615, FR-1631
+  $effect(() => {
+    const names = stored();
+    const before = beforeDemo;
+    if (!before) return;
+    const added = names.filter((n) => !before.includes(n));
+    if (added.length === 0 && before.every((n) => names.includes(n))) return;
+    beforeDemo = undefined;
+    const demo = added.find((n) => n.startsWith("Demo Venue"));
+    if (demo) messages.confirm(`Project “${demo}” added.`);
+  });
 
   // @req FR-161
   function rename(name: string) {
@@ -277,8 +306,7 @@
       <label>New project <input bind:value={newName} placeholder="name" /></label>
       <button type="submit" disabled={!newName.trim()}>Create</button>
     </form>
-    <!-- @req FR-1631, US-909 -->
-    <button type="button" onclick={() => send(addDemoMessage())}>Add demo venue</button>
+    <button type="button" onclick={addDemo}>Add demo venue</button>
     <form onsubmit={setFade}>
       <label>
         Switch fade (s)

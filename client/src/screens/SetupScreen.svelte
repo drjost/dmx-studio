@@ -33,13 +33,13 @@
     placementSummary,
     queuePreview,
     queueTotals,
-    universesWithoutOutput,
     type MoveTarget,
     type Placement,
     type Queued,
   } from "../lib/setup";
   import { moveMessages } from "../lib/setup";
   import { groupMoveMessages, movedItems, onLongPress } from "../lib/touch";
+  import { messages } from "../lib/messages.svelte";
   import Panel from "./Panel.svelte";
   import type { ScreenContext } from "./context";
   import AddressView from "./setup/AddressView.svelte";
@@ -103,9 +103,6 @@
   const preview = $derived(queuePreview(plan));
   /** The fixtures just sent to the server, to select once they arrive (FR-305). */
   let arriving: { placement: Placement; known: Set<number> } | undefined = $state();
-  /** Universes without a node that the last added fixtures use (FR-528). */
-  let unrouted: number[] = $state([]);
-
   // @req FR-305, FR-309
   function addQueue() {
     if (!plan || plan.error) return;
@@ -113,10 +110,9 @@
     queue = [];
   }
 
-  // @req FR-305, FR-528
+  // @req FR-305
   function send(placement: Placement, message = addMessage(placement)) {
     arriving = { placement, known: new Set(ctx.show.fixtures.map((f) => f.id)) };
-    unrouted = universesWithoutOutput(ctx.show, placement, ctx.nodes);
     ctx.send(message);
   }
 
@@ -125,10 +121,10 @@
   function duplicate(ids: number[]) {
     const copies = placeDuplicates(ctx.show, ids);
     if (copies.error) {
-      dropError = copies.error;
+      // @req FR-1613
+      messages.error(copies.error);
       return;
     }
-    dropError = "";
     send(copies, duplicateMessage(copies));
   }
 
@@ -147,13 +143,11 @@
       into !== null && typeof into === "object" ? newGroupName(ctx.show) : (into ?? null);
     const placement = placeQueue(ctx.show, [entry], [], group);
     if (placement.error) {
-      dropError = placement.error;
+      messages.error(placement.error);
       return;
     }
-    dropError = "";
     send(placement);
   }
-  let dropError = $state("");
 
   // @req FR-305
   // Selects exactly the added fixtures once the server shows them.
@@ -486,23 +480,6 @@
         </aside>
       {/if}
       <div class="centre">
-        {#if unrouted.length > 0}
-          <!-- @req FR-528 -->
-          <div class="callout notice" role="status">
-            <span>
-              {unrouted.length === 1 ? "Universe" : "Universes"}
-              {unrouted.join(", ")}
-              {unrouted.length === 1 ? "has" : "have"} no node: the added fixtures get no light there.
-            </span>
-            <button type="button" onclick={() => ctx.open("Settings", "Universes")}>
-              Universe settings
-            </button>
-            <button type="button" onclick={() => (unrouted = [])}>Dismiss</button>
-          </div>
-        {/if}
-        {#if dropError}
-          <p class="error" role="alert">{dropError}</p>
-        {/if}
         {#if moving}
           <!-- @req FR-513 -->
           <div class="moving banner" role="status">
@@ -662,24 +639,6 @@
       </button>
     {/if}
   </div>
-
-  {#if unrouted.length > 0}
-    <!-- @req FR-528 -->
-    <div class="callout notice" role="status">
-      <span>
-        {unrouted.length === 1 ? "Universe" : "Universes"}
-        {unrouted.join(", ")}
-        {unrouted.length === 1 ? "has" : "have"} no node: the added fixtures get no light there.
-      </span>
-      <button type="button" onclick={() => ctx.open("Settings", "Universes")}>
-        Universe settings
-      </button>
-      <button type="button" onclick={() => (unrouted = [])}>Dismiss</button>
-    </div>
-  {/if}
-  {#if dropError}
-    <p class="error" role="alert">{dropError}</p>
-  {/if}
 
   <div class={["workspace", { phone }]}>
     {#if !phone}
@@ -841,15 +800,6 @@
     color: var(--accent);
     background: var(--accent-bg);
   }
-  .notice {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--gap);
-  }
-  .notice span {
-    flex: 1;
-  }
   .workspace {
     display: flex;
     gap: var(--pad);
@@ -859,7 +809,7 @@
     flex: 0 0 280px;
     position: sticky;
     top: 0;
-    max-height: calc(100dvh - 140px);
+    max-height: calc(100dvh - 140px - var(--msg-h, 0px));
     overflow-y: auto;
     display: flex;
     flex-direction: column;

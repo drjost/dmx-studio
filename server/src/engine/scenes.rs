@@ -1601,7 +1601,7 @@ impl Engine {
     /// Sets every part to what the state slot holds, at once or over the
     /// "Fade time"; the current scene stays. Nothing changes while the slot
     /// is empty.
-    // @req FR-1408, FR-1409
+    // @req FR-1408, FR-1615
     pub fn recall_state(&mut self, now: Instant) {
         let Some(slot) = self.scene_state.slot.clone() else {
             return;

@@ -5,6 +5,7 @@
   import Dialog from "./Dialog.svelte";
   import { untrack } from "svelte";
   import { freeName } from "../lib/effects";
+  import { messages } from "../lib/messages.svelte";
   import { moveFolded } from "../lib/stepfold";
   import type { ScreenContext } from "../screens/context";
   import type { NodeAction } from "./EffectsTree.svelte";
@@ -39,7 +40,6 @@
   // A definition renamed on the server takes the choice and the test sliders
   // with it; a deleted one is told.
   // @req FR-999
-  let told = $state("");
   // What was moved before this screen was opened is old news.
   let handled = untrack(() => ctx.effectMoved);
   $effect.pre(() => {
@@ -50,11 +50,8 @@
       const { from, to } = change;
       // @req FR-1002
       moveFolded(localStorage, from, to);
-      if (to === null) told = `“${from}” was deleted.`;
-      else {
-        if (tested[from]) tested = { ...tested, [to]: tested[from] };
-        told = "";
-      }
+      if (to === null) messages.confirm(`“${from}” was deleted.`);
+      else if (tested[from]) tested = { ...tested, [to]: tested[from] };
       moved(from, to);
     });
   });
@@ -62,7 +59,7 @@
   // ---- the shared library (FR-821)
   let browsing = $state(false);
   function store(name: string) {
-    told = `“${name}” is stored in the library.`;
+    messages.confirm(`“${name}” is stored in the library.`);
     ctx.send({ type: "SaveEffectToLibrary", name });
   }
   // @req FR-1295
@@ -73,9 +70,13 @@
   function copy(from: string) {
     const to = freeName(names, from);
     ctx.send({ type: "CopyEffectFromLibrary", name: from, to });
+    added(to);
     select(to);
     browsing = false;
   }
+
+  // @req FR-1615
+  const added = (definition: string) => messages.confirm(`Definition “${definition}” added.`);
 
   // @req FR-845
   let discard: string | undefined = $state();
@@ -122,6 +123,7 @@
       if (action === "New") ctx.send({ type: "NewEffectDefinition", name: to });
       else if (action === "Copy") ctx.send({ type: "CopyEffectDefinition", from, to });
       else ctx.send({ type: "RenameEffectDefinition", from, to });
+      if (action !== "Rename") added(to);
       // A rename of another effect keeps what is shown.
       if (action !== "Rename" || from === shown) select(to);
     }
@@ -129,19 +131,10 @@
   }
 </script>
 
-{#if told}
-  <p class="told" role="status">{told}</p>
-{/if}
-
 {#if shown !== undefined}
   <!-- @req FR-1297 -->
   <div class="scroll">
     <div class="effects">
-      <!-- @req NFR-072 -->
-      {#each ctx.show.refused_effects ?? [] as message, i (i)}
-        <p class="warning" role="alert">⚠ {message}</p>
-      {/each}
-
       {#if definition}
         {#key definition.name}
           {const values = $derived(tested[definition.name] ?? {})}
@@ -254,17 +247,6 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-  }
-  .told {
-    margin: 0;
-    padding: 6px 16px 0;
-    font-size: 13px;
-    color: var(--muted);
-  }
-  .warning {
-    margin: 0;
-    font-size: 13px;
-    color: var(--warn-text);
   }
   .empty {
     max-width: 60ch;

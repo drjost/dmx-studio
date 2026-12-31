@@ -54,7 +54,7 @@
 |<<NEED-077,NEED-077>> |Switch the whole colour look with one master palette |<<STK-001,STK-001>> |<<FR-930,FR-930>>, <<FR-931,FR-931>>, <<FR-932,FR-932>>, <<FR-933,FR-933>>, <<FR-934,FR-934>>, <<FR-935,FR-935>>, <<FR-936,FR-936>>, <<FR-937,FR-937>>, <<FR-938,FR-938>>, <<FR-939,FR-939>>, <<FR-940,FR-940>>, <<FR-941,FR-941>>, <<FR-942,FR-942>>, <<FR-943,FR-943>>, <<FR-944,FR-944>>, <<FR-945,FR-945>>, <<FR-946,FR-946>>, <<FR-947,FR-947>>, <<FR-948,FR-948>>, <<FR-949,FR-949>>, <<FR-950,FR-950>>, <<FR-951,FR-951>>, <<FR-952,FR-952>>, <<FR-953,FR-953>>, <<FR-954,FR-954>>, <<FR-1067,FR-1067>>, <<FR-1123,FR-1123>>, <<FR-1414,FR-1414>>, <<FR-1477,FR-1477>>, <<NFR-091,NFR-091>> (+1 obsolete)
 |<<NEED-078,NEED-078>> |Decide which source wins on a channel by a priority order and a mix rule |<<STK-001,STK-001>> |<<FR-1016,FR-1016>>, <<FR-1017,FR-1017>>, <<FR-1023,FR-1023>>, <<FR-1033,FR-1033>>, <<FR-1034,FR-1034>>, <<FR-1035,FR-1035>>, <<FR-1036,FR-1036>>, <<FR-1037,FR-1037>>, <<FR-1038,FR-1038>>, <<FR-1039,FR-1039>>, <<FR-1040,FR-1040>>, <<FR-1041,FR-1041>>, <<FR-1043,FR-1043>>, <<FR-1044,FR-1044>>, <<FR-1098,FR-1098>>, <<FR-1140,FR-1140>>, <<FR-1480,FR-1480>>, <<FR-1584,FR-1584>>, <<FR-1586,FR-1586>>, <<FR-1588,FR-1588>>, <<NFR-092,NFR-092>> (+2 obsolete)
 |<<NEED-079,NEED-079>> |Run several actions from one button, on press and on release |<<STK-001,STK-001>> |<<FR-1050,FR-1050>>, <<FR-1051,FR-1051>>, <<FR-1052,FR-1052>>, <<FR-1053,FR-1053>>, <<FR-1054,FR-1054>>, <<FR-1055,FR-1055>>, <<FR-1056,FR-1056>>, <<FR-1057,FR-1057>>, <<FR-1058,FR-1058>>, <<FR-1059,FR-1059>>, <<FR-1060,FR-1060>>, <<FR-1061,FR-1061>>, <<FR-1062,FR-1062>>, <<FR-1063,FR-1063>>, <<FR-1064,FR-1064>>, <<FR-1065,FR-1065>>, <<FR-1066,FR-1066>>, <<FR-1067,FR-1067>>, <<FR-1068,FR-1068>>, <<FR-1069,FR-1069>>, <<FR-1070,FR-1070>>, <<FR-1072,FR-1072>>, <<FR-1073,FR-1073>>, <<FR-1074,FR-1074>>, <<FR-1075,FR-1075>>, <<FR-1271,FR-1271>>, <<FR-1407,FR-1407>>, <<FR-1411,FR-1411>>, <<FR-1451,FR-1451>>, <<FR-1456,FR-1456>>, <<FR-1509,FR-1509>> (+2 obsolete)
-|<<NEED-081,NEED-081>> |Keep the whole state of the desk as scenes and recall it from Live |<<STK-001,STK-001>> |<<FR-1120,FR-1120>>, <<FR-1121,FR-1121>>, <<FR-1122,FR-1122>>, <<FR-1123,FR-1123>>, <<FR-1124,FR-1124>>, <<FR-1125,FR-1125>>, <<FR-1126,FR-1126>>, <<FR-1127,FR-1127>>, <<FR-1128,FR-1128>>, <<FR-1129,FR-1129>>, <<FR-1130,FR-1130>>, <<FR-1131,FR-1131>>, <<FR-1132,FR-1132>>, <<FR-1133,FR-1133>>, <<FR-1134,FR-1134>>, <<FR-1135,FR-1135>>, <<FR-1136,FR-1136>>, <<FR-1137,FR-1137>>, <<FR-1138,FR-1138>>, <<FR-1139,FR-1139>>, <<FR-1140,FR-1140>>, <<FR-1141,FR-1141>>, <<FR-1142,FR-1142>>, <<FR-1144,FR-1144>>, <<FR-1145,FR-1145>>, <<FR-1146,FR-1146>>, <<FR-1147,FR-1147>>, <<FR-1148,FR-1148>>, <<FR-1407,FR-1407>>, <<FR-1408,FR-1408>>, <<FR-1409,FR-1409>>, <<FR-1410,FR-1410>>, <<FR-1411,FR-1411>>, <<FR-1412,FR-1412>>, <<FR-1419,FR-1419>>, <<FR-1420,FR-1420>>, <<FR-1421,FR-1421>>, <<FR-1467,FR-1467>>, <<FR-1509,FR-1509>>, <<FR-1520,FR-1520>>, <<FR-1521,FR-1521>>, <<FR-1542,FR-1542>>, <<FR-1594,FR-1594>>, <<FR-1615,FR-1615>> (+4 obsolete)
+|<<NEED-081,NEED-081>> |Keep the whole state of the desk as scenes and recall it from Live |<<STK-001,STK-001>> |<<FR-1120,FR-1120>>, <<FR-1121,FR-1121>>, <<FR-1122,FR-1122>>, <<FR-1123,FR-1123>>, <<FR-1124,FR-1124>>, <<FR-1125,FR-1125>>, <<FR-1126,FR-1126>>, <<FR-1127,FR-1127>>, <<FR-1128,FR-1128>>, <<FR-1129,FR-1129>>, <<FR-1130,FR-1130>>, <<FR-1131,FR-1131>>, <<FR-1132,FR-1132>>, <<FR-1133,FR-1133>>, <<FR-1134,FR-1134>>, <<FR-1135,FR-1135>>, <<FR-1136,FR-1136>>, <<FR-1137,FR-1137>>, <<FR-1138,FR-1138>>, <<FR-1139,FR-1139>>, <<FR-1140,FR-1140>>, <<FR-1141,FR-1141>>, <<FR-1142,FR-1142>>, <<FR-1144,FR-1144>>, <<FR-1145,FR-1145>>, <<FR-1146,FR-1146>>, <<FR-1147,FR-1147>>, <<FR-1148,FR-1148>>, <<FR-1407,FR-1407>>, <<FR-1408,FR-1408>>, <<FR-1410,FR-1410>>, <<FR-1411,FR-1411>>, <<FR-1412,FR-1412>>, <<FR-1419,FR-1419>>, <<FR-1420,FR-1420>>, <<FR-1421,FR-1421>>, <<FR-1467,FR-1467>>, <<FR-1509,FR-1509>>, <<FR-1520,FR-1520>>, <<FR-1521,FR-1521>>, <<FR-1542,FR-1542>>, <<FR-1594,FR-1594>>, <<FR-1615,FR-1615>> (+5 obsolete)
 |<<NEED-082,NEED-082>> |Say for each target what a Live control drives on it |<<STK-001,STK-001>> |<<FR-1220,FR-1220>>, <<FR-1221,FR-1221>>, <<FR-1223,FR-1223>>, <<FR-1224,FR-1224>>, <<FR-1225,FR-1225>>, <<FR-1226,FR-1226>>, <<FR-1227,FR-1227>>, <<FR-1229,FR-1229>>, <<FR-1230,FR-1230>>, <<FR-1231,FR-1231>>, <<FR-1232,FR-1232>>, <<FR-1234,FR-1234>>, <<FR-1235,FR-1235>>, <<FR-1236,FR-1236>>, <<FR-1238,FR-1238>>, <<FR-1239,FR-1239>>, <<FR-1240,FR-1240>>, <<FR-1241,FR-1241>>, <<FR-1242,FR-1242>>, <<FR-1243,FR-1243>>, <<FR-1244,FR-1244>>, <<FR-1245,FR-1245>>, <<FR-1246,FR-1246>>, <<FR-1438,FR-1438>>, <<FR-1441,FR-1441>>, <<FR-1520,FR-1520>>, <<FR-1521,FR-1521>>, <<FR-1522,FR-1522>>, <<FR-1523,FR-1523>>, <<FR-1587,FR-1587>>, <<FR-1588,FR-1588>>, <<FR-1589,FR-1589>>, <<FR-1592,FR-1592>>, <<FR-1601,FR-1601>>, <<FR-1607,FR-1607>> (+5 obsolete)
 |<<NEED-083,NEED-083>> |Pass dmx-studio on within the licences of everything it contains |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-1303,FR-1303>>, <<FR-1304,FR-1304>>, <<FR-1305,FR-1305>>, <<FR-1306,FR-1306>>, <<FR-1307,FR-1307>>, <<FR-1308,FR-1308>>, <<FR-1309,FR-1309>>, <<FR-1310,FR-1310>>, <<FR-1311,FR-1311>>, <<FR-1312,FR-1312>>, <<FR-1313,FR-1313>>, <<FR-1314,FR-1314>>, <<FR-1315,FR-1315>>, <<FR-1316,FR-1316>>, <<FR-1317,FR-1317>>, <<FR-1574,FR-1574>>, <<FR-1575,FR-1575>>, <<FR-1580,FR-1580>>
 |<<NEED-084,NEED-084>> |Choose fixtures from one library of own types and imported files |<<STK-001,STK-001>> |<<FR-171,FR-171>>, <<FR-172,FR-172>>, <<FR-173,FR-173>>, <<FR-174,FR-174>>, <<FR-175,FR-175>>, <<FR-176,FR-176>>, <<FR-300,FR-300>>, <<FR-301,FR-301>>, <<FR-302,FR-302>>, <<FR-305,FR-305>>, <<FR-1310,FR-1310>>, <<FR-1580,FR-1580>>, <<FR-1581,FR-1581>>, <<NFR-030,NFR-030>>, <<NFR-031,NFR-031>> (+1 obsolete)
@@ -113,6 +113,7 @@
 |<<FR-011,FR-011>> |Show a lost connection |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |– |`+client/tests/connection.test.ts+` +
 `+client/tests/valuewatch.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/lib/connection.ts+` +
+`+client/src/lib/messages.svelte.ts+` +
 `+client/src/lib/valuewatch.ts+`
 |<<FR-012,FR-012>> |Save a scene |obsolete |<<NEED-003,NEED-003>> |– |<<ADR-0013,ADR-0013>>, <<ADR-0026,ADR-0026>> |– |–
 |<<FR-013,FR-013>> |Recall a scene |implemented |<<NEED-003,NEED-003>> |<<US-007,US-007>>, <<US-044,US-044>> |– |`+client/tests/scenes.test.ts+` +
@@ -368,6 +369,7 @@
 `+server/tests/it/master_loss.rs+` |`+client/src/App.svelte+` +
 `+client/src/lib/connection.ts+` +
 `+client/src/lib/master.ts+` +
+`+client/src/lib/messages.svelte.ts+` +
 `+server/src/web.rs+`
 |<<FR-077,FR-077>> |Keep the fallback look after a lost connection |implemented |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |<<TC-056,TC-056>> +
 `+server/tests/it/master_loss.rs+` |`+client/src/lib/shell.ts+` +
@@ -446,6 +448,7 @@
 `+server/tests/it/discovery.rs+` |`+client/src/App.svelte+` +
 `+client/src/Settings.svelte+` +
 `+client/src/lib/connection.ts+` +
+`+client/src/lib/messages.svelte.ts+` +
 `+client/src/lib/nodes.ts+` +
 `+client/src/lib/setup.ts+` +
 `+server/src/discovery.rs+` +
@@ -726,7 +729,8 @@
 |<<FR-224,FR-224>> |Number the names of a selection |obsolete |<<NEED-038,NEED-038>> |<<US-095,US-095>> |– |– |–
 |<<FR-225,FR-225>> |Save moving-head settings in project files |implemented |<<NEED-014,NEED-014>>, <<NEED-030,NEED-030>> |<<US-009,US-009>>, <<US-010,US-010>> |– |`+client/tests/shell.test.ts+` +
 `+server/tests/it/moving_head_files.rs+` +
-`+server/tests/it/projects.rs+` |`+client/src/lib/shell.ts+` +
+`+server/tests/it/projects.rs+` |`+client/src/App.svelte+` +
+`+client/src/lib/shell.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/projects.rs+` +
 `+server/src/web.rs+`
@@ -1479,8 +1483,8 @@
 `+client/src/screens/SettingsScreen.svelte+`
 |<<FR-527,FR-527>> |Stage plan as the third view of Setup |implemented |<<NEED-040,NEED-040>> |<<US-143,US-143>> |<<ADR-0063,ADR-0063>> |<<TC-102,TC-102>> +
 `+client/tests/setup-navigation.test.ts+` |`+client/src/screens/SetupScreen.svelte+`
-|<<FR-528,FR-528>> |Warn when added fixtures go to a universe without a node |implemented |<<NEED-024,NEED-024>>, <<NEED-040,NEED-040>> |<<US-132,US-132>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
-`+client/src/screens/SetupScreen.svelte+` +
+|<<FR-528,FR-528>> |Warn when added fixtures go to a universe without a node |implemented |<<NEED-024,NEED-024>>, <<NEED-040,NEED-040>> |<<US-132,US-132>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/messages.svelte.ts+` +
+`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/AddressView.svelte+`
 |<<FR-529,FR-529>> |Give a selection consecutive addresses in address order |implemented |<<NEED-038,NEED-038>>, <<NEED-040,NEED-040>> |<<US-141,US-141>> |– |`+client/tests/patch.test.ts+` +
 `+server/tests/it/fixture_edit.rs+` +
@@ -1848,8 +1852,8 @@
 `+client/tests/effects-warnings.test.ts+` +
 `+server/tests/it/effects_warnings.rs+` |`+client/src/effects/DefinitionEditor.svelte+` +
 `+client/src/lib/effects.ts+` +
+`+client/src/lib/messages.svelte.ts+` +
 `+client/src/phone/PhoneEffects.svelte+` +
-`+client/src/screens/EffectsScreen.svelte+` +
 `+server/src/effects/flash.rs+` +
 `+server/src/effects/preview.rs+` +
 `+server/src/engine/effects.rs+`
@@ -3036,11 +3040,7 @@
 |<<FR-1408,FR-1408>> |Recall the state slot |implemented |<<NEED-012,NEED-012>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |`+server/tests/it/scene_outputs.rs+` +
 `+server/tests/it/state_slot.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
-|<<FR-1409,FR-1409>> |Short notice on save and on an empty slot |implemented |<<NEED-081,NEED-081>> |<<US-802,US-802>> |– |`+client/tests/state-slot.test.ts+` +
-`+server/tests/it/state_slot.rs+` |`+client/src/App.svelte+` +
-`+client/src/lib/midi.ts+` +
-`+client/src/lib/notice.ts+` +
-`+server/src/engine/scenes.rs+`
+|<<FR-1409,FR-1409>> |Short notice on save and on an empty slot |obsolete |<<NEED-081,NEED-081>> |– |– |– |–
 |<<FR-1410,FR-1410>> |State slot keys |draft |<<NEED-002,NEED-002>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |– |–
 |<<FR-1411,FR-1411>> |State slot actions for buttons |implemented |<<NEED-079,NEED-079>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |`+client/tests/state-slot.test.ts+` |`+client/src/lib/buttonactions.ts+` +
 `+client/src/lib/controls.ts+` +
@@ -3208,15 +3208,18 @@
 |<<FR-1480,FR-1480>> |The Connections warning names the mix rule of the channel |implemented |<<NEED-048,NEED-048>>, <<NEED-078,NEED-078>> |<<US-830,US-830>> |– |`+client/tests/signalflow-connections.test.ts+` +
 `+client/tests/ui-terms.test.ts+` |`+client/src/lib/linking.ts+`
 |<<FR-1481,FR-1481>> |A universe without a node points to Universe settings |implemented |<<NEED-002,NEED-002>>, <<NEED-024,NEED-024>> |<<US-830,US-830>> |– |`+client/tests/phone-settings.test.ts+` +
-`+client/tests/ui-terms.test.ts+` |`+client/src/screens/SettingsScreen.svelte+` +
+`+client/tests/ui-terms.test.ts+` |`+client/src/lib/messages.svelte.ts+` +
+`+client/src/screens/SettingsScreen.svelte+` +
 `+client/src/screens/setup/AddressView.svelte+`
 |<<FR-1482,FR-1482>> |One colour per meaning |implemented |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |`+client/tests/colours.test.ts+` +
+`+client/tests/messages-bar-fixes.test.ts+` +
 `+client/tests/phone.test.ts+` |`+client/src/Masters.svelte+` +
-`+client/src/app.css+`
+`+client/src/app.css+` +
+`+client/src/components/MessageBar.svelte+`
 |<<FR-1483,FR-1483>> |Source kinds in the colours of the Signal flow legend everywhere |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |`+client/tests/colours.test.ts+` +
 `+client/tests/groupfaders.test.ts+` |`+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/pages.ts+`
-|<<FR-1484,FR-1484>> |Status colours agree |implemented |<<NEED-023,NEED-023>>, <<NEED-056,NEED-056>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |`+client/tests/colours.test.ts+` |`+client/src/App.svelte+`
+|<<FR-1484,FR-1484>> |Status colours agree |implemented |<<NEED-023,NEED-023>>, <<NEED-056,NEED-056>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |`+client/tests/colours.test.ts+` |`+client/src/components/MessageBar.svelte+`
 |<<FR-1485,FR-1485>> |Delete asks in the page |implemented |<<NEED-002,NEED-002>> |<<US-830,US-830>> |– |`+client/tests/effect-delete-confirm.test.ts+` +
 `+client/tests/ui-terms.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/Palettes.svelte+` +
@@ -3545,13 +3548,54 @@
 `+server/src/engine.rs+` +
 `+server/src/engine/link_rows.rs+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-1613,FR-1613>> |One message bar for all messages |draft |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |– |–
-|<<FR-1614,FR-1614>> |Click a message away |draft |<<NEED-002,NEED-002>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |– |–
-|<<FR-1615,FR-1615>> |Confirmations leave by themselves |draft |<<NEED-002,NEED-002>>, <<NEED-081,NEED-081>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |– |–
-|<<FR-1616,FR-1616>> |States stay as a message or a sign |draft |<<NEED-006,NEED-006>>, <<NEED-023,NEED-023>>, <<NEED-024,NEED-024>>, <<NEED-035,NEED-035>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |– |–
-|<<FR-1617,FR-1617>> |Emergency states are never hidden |draft |<<NEED-006,NEED-006>>, <<NEED-023,NEED-023>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |– |–
-|<<FR-1618,FR-1618>> |History of the messages |draft |<<NEED-002,NEED-002>>, <<NEED-044,NEED-044>> |<<US-900,US-900>> |<<ADR-0187,ADR-0187>> |– |–
-|<<FR-1619,FR-1619>> |Message bar on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>> |<<US-901,US-901>> |<<ADR-0187,ADR-0187>> |– |–
+|<<FR-1613,FR-1613>> |One message bar for all messages |implemented |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-narrow.test.ts+` +
+`+client/tests/messages-screens.test.ts+` +
+`+client/tests/messages.test.ts+` |`+client/src/App.svelte+` +
+`+client/src/ControlPages.svelte+` +
+`+client/src/components/MessageBar.svelte+` +
+`+client/src/effects/InstanceList.svelte+` +
+`+client/src/effects/InstancePopup.svelte+` +
+`+client/src/lib/messages.svelte.ts+` +
+`+client/src/phone/PhoneSetup.svelte+` +
+`+client/src/screens/SetupScreen.svelte+` +
+`+client/src/screens/setup/LibraryTree.svelte+`
+|<<FR-1614,FR-1614>> |Click a message away |implemented |<<NEED-002,NEED-002>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-screens.test.ts+` +
+`+client/tests/messages.test.ts+` |`+client/src/components/MessageBar.svelte+` +
+`+client/src/lib/messages.svelte.ts+`
+|<<FR-1615,FR-1615>> |Confirmations leave by themselves |implemented |<<NEED-002,NEED-002>>, <<NEED-081,NEED-081>> |<<US-802,US-802>>, <<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/demo-venue.test.ts+` +
+`+client/tests/messages-screens.test.ts+` +
+`+client/tests/messages.test.ts+` +
+`+client/tests/state-slot.test.ts+` +
+`+server/tests/it/state_slot.rs+` |`+client/src/ControlPages.svelte+` +
+`+client/src/Projects.svelte+` +
+`+client/src/effects/DefinitionEditor.svelte+` +
+`+client/src/effects/Definitions.svelte+` +
+`+client/src/lib/messages.svelte.ts+` +
+`+client/src/lib/midi.ts+` +
+`+server/src/engine/scenes.rs+`
+|<<FR-1616,FR-1616>> |States stay as a message or a sign |implemented |<<NEED-006,NEED-006>>, <<NEED-023,NEED-023>>, <<NEED-024,NEED-024>>, <<NEED-035,NEED-035>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/effects-warnings.test.ts+` +
+`+client/tests/messages-bar-fixes.test.ts+` +
+`+client/tests/messages-narrow.test.ts+` +
+`+client/tests/messages-screens.test.ts+` +
+`+client/tests/messages.test.ts+` +
+`+client/tests/ui-terms.test.ts+` |`+client/src/App.svelte+` +
+`+client/src/components/MessageBar.svelte+` +
+`+client/src/lib/messages.svelte.ts+`
+|<<FR-1617,FR-1617>> |Emergency states are never hidden |implemented |<<NEED-006,NEED-006>>, <<NEED-023,NEED-023>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-bar-fixes.test.ts+` +
+`+client/tests/messages-narrow.test.ts+` +
+`+client/tests/messages.test.ts+` |`+client/src/components/MessageBar.svelte+` +
+`+client/src/lib/messages.svelte.ts+`
+|<<FR-1618,FR-1618>> |History of the messages |implemented |<<NEED-002,NEED-002>>, <<NEED-044,NEED-044>> |<<US-900,US-900>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-bar-fixes.test.ts+` +
+`+client/tests/messages-narrow.test.ts+` +
+`+client/tests/messages-screens.test.ts+` +
+`+client/tests/messages.test.ts+` |`+client/src/components/MessageBar.svelte+` +
+`+client/src/lib/messages.svelte.ts+`
+|<<FR-1619,FR-1619>> |Message bar on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>> |<<US-901,US-901>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-narrow.test.ts+` +
+`+client/tests/messages-screens.test.ts+` +
+`+client/tests/messages.test.ts+` |`+client/src/App.svelte+` +
+`+client/src/components/MessageBar.svelte+` +
+`+client/src/lib/messages.svelte.ts+` +
+`+client/src/phone/PhoneMore.svelte+`
 |<<FR-1620,FR-1620>> |Controls library beside the page |draft |<<NEED-015,NEED-015>> |<<US-902,US-902>> |– |– |–
 |<<FR-1621,FR-1621>> |Master column only outside the edit mode |draft |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>>, <<NEED-015,NEED-015>>, <<NEED-035,NEED-035>> |<<US-902,US-902>> |– |– |–
 |<<FR-1622,FR-1622>> |Every page has its own grid size |draft |<<NEED-015,NEED-015>> |<<US-903,US-903>> |<<ADR-0188,ADR-0188>> |– |–
@@ -3696,9 +3740,7 @@
 |<<NFR-071,NFR-071>> |Formulas of a Script step cannot reach outside their inputs |implemented |<<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-508,US-508>> |– |`+server/tests/it/effects_script.rs+` +
 `+server/tests/it/expression.rs+` |`+server/src/expression.rs+`
 |<<NFR-072,NFR-072>> |Damaged effect definitions are refused one by one |implemented |<<NEED-030,NEED-030>>, <<NEED-070,NEED-070>> |<<US-607,US-607>> |<<ADR-0113,ADR-0113>> |`+client/tests/effects-warnings.test.ts+` +
-`+server/tests/it/effects_warnings.rs+` |`+client/src/effects/Definitions.svelte+` +
-`+client/src/phone/PhoneEffects.svelte+` +
-`+client/src/screens/EffectsScreen.svelte+` +
+`+server/tests/it/effects_warnings.rs+` |`+client/src/lib/messages.svelte.ts+` +
 `+server/src/effects.rs+` +
 `+server/src/engine/effects.rs+`
 |<<NFR-090,NFR-090>> |Displays and knob stripes follow the output |implemented |<<NEED-075,NEED-075>>, <<NEED-076,NEED-076>> |<<US-600,US-600>> |<<ADR-0120,ADR-0120>> |`+client/tests/valuewatch.test.ts+` +
@@ -4130,9 +4172,9 @@
 |<<Q-703,Q-703>> |Group channel ghost mark on the phone? |answered |<<FR-1405,FR-1405>> |<<FR-1405,FR-1405>> |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-704,Q-704>> |Group channel ghost mark: always, or only while it differs from the fader's own value? |answered |<<FR-1405,FR-1405>>, <<FR-1406,FR-1406>> |<<FR-1405,FR-1405>>, <<FR-1406,FR-1406>> |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-705,Q-705>> |State slots: what does a slot capture? |answered |<<FR-1407,FR-1407>> |<<FR-1407,FR-1407>> |drjost, 2026-12-28 (in chat with the coordinator)
-|<<Q-706,Q-706>> |State slots: how many, and kept in the show or only until restart? |answered |<<FR-1407,FR-1407>>, <<FR-1413,FR-1413>> (obsolete) |<<FR-1407,FR-1407>>, <<FR-1408,FR-1408>>, <<FR-1409,FR-1409>>, <<FR-1410,FR-1410>>, <<FR-1411,FR-1411>>, <<FR-1412,FR-1412>>, <<FR-1413,FR-1413>> (obsolete) |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-706,Q-706>> |State slots: how many, and kept in the show or only until restart? |answered |<<FR-1407,FR-1407>>, <<FR-1413,FR-1413>> (obsolete) |<<FR-1407,FR-1407>>, <<FR-1408,FR-1408>>, <<FR-1409,FR-1409>> (obsolete), <<FR-1410,FR-1410>>, <<FR-1411,FR-1411>>, <<FR-1412,FR-1412>>, <<FR-1413,FR-1413>> (obsolete) |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-707,Q-707>> |State slots: recall at once or with a fade; do controls move? |answered |<<FR-1408,FR-1408>> |<<FR-1408,FR-1408>> |drjost, 2026-12-28 (in chat with the coordinator)
-|<<Q-708,Q-708>> |State slots: overwrite without asking, and a short notice? |answered |<<FR-1407,FR-1407>>, <<FR-1409,FR-1409>> |<<FR-1407,FR-1407>>, <<FR-1409,FR-1409>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-708,Q-708>> |State slots: overwrite without asking, and a short notice? |answered |<<FR-1407,FR-1407>>, <<FR-1409,FR-1409>> (obsolete) |<<FR-1407,FR-1407>>, <<FR-1409,FR-1409>> (obsolete) |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-709,Q-709>> |State slots: what happens to the current scene, and a "save slot as scene"? |answered |<<FR-1408,FR-1408>> |<<FR-1408,FR-1408>> |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-710,Q-710>> |State slots: which keys, and where do they work? |answered |<<FR-1410,FR-1410>> |<<FR-1410,FR-1410>> |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-711,Q-711>> |State slots and "No scene" on MIDI: as MIDI functions, via a Live button, or both? |answered |<<FR-1412,FR-1412>>, <<FR-1421,FR-1421>> |<<FR-1412,FR-1412>>, <<FR-1421,FR-1421>> |drjost, 2026-12-28 (in chat with the coordinator)

@@ -1,7 +1,7 @@
 [#US-802]
 = US-802: Save and recall one state from a Live button or MIDI
 Status:: draft
-Traces to:: <<FR-1407>>, <<FR-1408>>, <<FR-1409>>, <<FR-1410>>, <<FR-1411>>, <<FR-1412>>
+Traces to:: <<FR-1407>>, <<FR-1408>>, <<FR-1615>>, <<FR-1410>>, <<FR-1411>>, <<FR-1412>>
 
 As a lighting operator, I want to keep the current state with one button or
 MIDI pad and bring it back with another, so that I can try something during
@@ -10,7 +10,7 @@ a show and return to a good moment without naming and managing a scene.
 == Acceptance criteria
 
 * Given a Live button with the action "Save state" and faders at 30% and
-70%, when I press it, then "State saved" shows for 2 seconds.
+70%, when I press it, then "State saved" shows in the message bar for 4 seconds.
 * Given I then move both faders to 0 and press a button with "Recall
 state", then both faders and the light go back to 30% and 70% at once, and
 a motor fader of a linked MIDI controller moves with them.

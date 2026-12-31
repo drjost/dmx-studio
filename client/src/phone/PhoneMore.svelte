@@ -2,6 +2,7 @@
   // More on the phone (board Phone, FR-511, FR-526): a page that lists the
   // other views. Those without a phone layout open drawn wide: scroll sideways,
   // pinch to zoom.
+  import { messages } from "../lib/messages.svelte";
   import { MORE_LIST, drawnWide } from "../lib/phone";
   import { moreTarget, type MoreItem } from "../lib/shell";
 
@@ -23,6 +24,14 @@
       <span class="chev" aria-hidden="true">›</span>
     </button>
   {/each}
+  <!-- @req FR-1619: the history of the message bar, also while the bar is away. -->
+  <button type="button" class="card" data-history onclick={() => messages.openHistory()}>
+    <span class="text">
+      <span class="name">Messages</span>
+      <span class="sub">Earlier messages and what still holds</span>
+    </span>
+    <span class="chev" aria-hidden="true">›</span>
+  </button>
 </section>
 
 <style>

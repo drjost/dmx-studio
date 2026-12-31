@@ -521,7 +521,7 @@ export function queuePreview(placement: Placement | undefined): string {
 // @req FR-528, FR-090
 export function universesWithoutOutput(
   show: State,
-  placement: Placement,
+  placement: { fixtures: { universe: number }[] },
   nodes?: NodeList,
 ): number[] {
   const routed = new Set(show.universes.filter((u) => u.route !== null).map((u) => u.universe));
