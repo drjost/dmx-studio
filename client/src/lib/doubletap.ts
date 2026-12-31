@@ -5,8 +5,11 @@
 export const DOUBLE_MS = 400;
 /** How far the two presses may be apart, in CSS pixels. */
 export const DOUBLE_PX = 20;
-/** How far a press may move before it is a drag and no tap. */
-const DRAG_PX = 10;
+/** The longest a press may last to be a tap, in ms. */
+const TAP_MS = 300;
+/** How far a press may move before it is a drag and no tap: mouse and pen, touch. */
+const DRAG_PX = 2;
+const TOUCH_DRAG_PX = 10;
 
 interface Press {
   x: number;
@@ -24,12 +27,12 @@ export function fullOnDouble(full?: () => number) {
   return (input: HTMLInputElement) => {
     // CSS keeps a double-tap from zooming or selecting (app.css).
     input.dataset.doubleFull = "";
-    let press: (Press & { pointer: number; dragged: boolean }) | undefined;
+    let press: (Press & { pointer: number; slop: number; dragged: boolean }) | undefined;
     let tap: Press | undefined;
     let pending: ReturnType<typeof setTimeout> | undefined;
     const moved = (e: PointerEvent) => {
       if (press?.pointer !== e.pointerId) return;
-      if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > DRAG_PX) press.dragged = true;
+      if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > press.slop) press.dragged = true;
     };
     const set = () => {
       input.value = full ? String(full()) : input.max;
@@ -39,20 +42,25 @@ export function fullOnDouble(full?: () => number) {
     };
     const down = (e: PointerEvent) => {
       if (e.button !== 0) return;
+      // A second finger on the fader ends the gesture.
+      if (press && press.pointer !== e.pointerId) return cancel();
+      const slop = e.pointerType === "touch" ? TOUCH_DRAG_PX : DRAG_PX;
       const at = { x: e.clientX, y: e.clientY, time: e.timeStamp };
-      press = { ...at, pointer: e.pointerId, dragged: false };
+      press = { ...at, pointer: e.pointerId, slop, dragged: false };
     };
     const up = (e: PointerEvent) => {
       moved(e);
       if (press?.pointer !== e.pointerId) return;
       const { x, y, time, dragged } = press;
       press = undefined;
+      // A drag or a long press: the count starts anew.
+      const tapped = !dragged && e.timeStamp - time <= TAP_MS;
       const second =
-        !dragged &&
+        tapped &&
         tap !== undefined &&
         time - tap.time <= DOUBLE_MS &&
         Math.hypot(x - tap.x, y - tap.y) <= DOUBLE_PX;
-      tap = dragged || second ? undefined : { x, y, time };
+      tap = tapped && !second ? { x, y, time } : undefined;
       // After the events of this release, so that they do not undo the value.
       if (second && !input.disabled) pending = setTimeout(set);
     };
