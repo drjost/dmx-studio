@@ -11,7 +11,7 @@
     goboSlots,
     levelMessages,
     positionMessage,
-    derivedLevel,
+    levelOf,
     rememberedLevel,
     mixerMessages,
     OUTPUT_OF,
@@ -205,12 +205,12 @@
 
   // Faders and knobs (FR-401, FR-402): the position moved here, else what devices see.
   let moved: number | undefined = $state();
-  // What the fixtures show, else the position moved here until the server reports it, else the
-  // position the server kept for every device (FR-401, FR-009).
+  // The server's kept position, also used by the crossfader (FR-401, FR-009).
   const kept = $derived(rememberedLevel(control, show));
   // @req FR-1506: the position set here is held until the server confirms it.
   const positions = createHold();
-  const reported = () => derivedLevel(control, show, selection) ?? rememberedLevel(control, show);
+  // @req FR-1278, FR-1602: a control with rows keeps its own position through mute and mixing.
+  const reported = () => levelOf(control, show, selection);
   const level = $derived(positions.show("level", reported() ?? moved ?? 0));
   const knob = $derived(dial(level, travelOf(control)));
   // @req FR-722: the output of the channel while another source wins.

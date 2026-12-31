@@ -865,9 +865,9 @@ export function rememberedLevel(control: Control, show: State): number | undefin
 }
 
 /**
- * The position a fader or knob shows, from what devices see: derived from
- * the fixtures it drives where that is possible, else the position the
- * server kept (FR-401, FR-009).
+ * The position a fader or knob shows. A control with rows prefers the position
+ * the server kept; one without rows follows what it drives where possible
+ * (FR-401, FR-009, FR-1278, FR-1602).
  */
 export function levelOf(control: Control, show: State, selection: number[]): number | undefined {
   // A control with rows is a source of its own: it shows its own position.
