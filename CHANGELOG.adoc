@@ -9,10 +9,10 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
-* One message bar at the bottom of every screen shows all hints, confirmations, errors and states, with at most one button, and no bands, toasts or message windows are left; a message is pressed away, confirmations leave after 4 seconds, and a state stays as a sign until it ends, emergency states always with their name (US-899: FR-1613, FR-1614, FR-1615, FR-1616, FR-1617).
+* One message bar at the bottom of every screen shows all hints, confirmations, errors and states, with at most one button, and no bands, toasts or message windows are left; a message is pressed away, confirmations leave after 4 seconds, and a state stays as a sign until it ends, emergency states always with their name, which is shortened only when four or more do not fit on a narrow phone. An error nobody pressed away stays when an ordinary state begins, and Escape closes the history (US-899: FR-1613, FR-1614, FR-1615, FR-1616, FR-1617).
 * "History" in the message bar lists the states that still hold and up to 100 earlier messages of the browser tab with their times (US-900: FR-1618).
 * On the phone the message bar stands above the masters bar, also while a sheet is open, takes no room while there is nothing to say, and More offers "Messages" (US-901: FR-1619).
-* "Add demo venue" in Projects, on the wide layout and the phone, adds a finished example project that is built into the program; it needs no file or network connection, has no outputs assigned and opens with the DMX output off (US-909: FR-1631, FR-1632).
+* "Add demo venue" in Projects, on the wide layout and the phone, adds a finished example project that is built into the program; it needs no file or network connection, has no outputs assigned and opens with the DMX output off; the message bar names the added project (US-909: FR-1615, FR-1631, FR-1632).
 * Every project remembers its DMX output switch: opening a project or restarting the server sets the output as the project was last left, and project files carry the setting while it is off; a new project and a file without it have the output on (US-909: FR-1632).
 * A double-click or double-tap on a fader sets it to 100 %; a speed or size fader goes to its normal value (US-908: FR-1630).
 

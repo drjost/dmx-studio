@@ -3562,7 +3562,8 @@
 |<<FR-1614,FR-1614>> |Click a message away |implemented |<<NEED-002,NEED-002>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-screens.test.ts+` +
 `+client/tests/messages.test.ts+` |`+client/src/components/MessageBar.svelte+` +
 `+client/src/lib/messages.svelte.ts+`
-|<<FR-1615,FR-1615>> |Confirmations leave by themselves |implemented |<<NEED-002,NEED-002>>, <<NEED-081,NEED-081>> |<<US-802,US-802>>, <<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-screens.test.ts+` +
+|<<FR-1615,FR-1615>> |Confirmations leave by themselves |implemented |<<NEED-002,NEED-002>>, <<NEED-081,NEED-081>> |<<US-802,US-802>>, <<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/demo-venue.test.ts+` +
+`+client/tests/messages-screens.test.ts+` +
 `+client/tests/messages.test.ts+` +
 `+client/tests/state-slot.test.ts+` +
 `+server/tests/it/state_slot.rs+` |`+client/src/ControlPages.svelte+` +
