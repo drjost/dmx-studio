@@ -81,6 +81,7 @@ mod locate_shutter;
 mod master;
 mod master_loss;
 mod masters;
+mod masters_restart;
 mod masters_timing;
 mod mdns;
 mod midi;

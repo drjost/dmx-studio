@@ -1925,3 +1925,166 @@ fn loading_keeps_only_masters_of_allowed_channels_with_existing_ends() {
     reopened.assert_masters(&[kept]);
     reopened.assert_frame(103, 204, "pan of the wash is not scaled");
 }
+
+// Live sends of a fader that is a master are never refused: the source counts
+// and the master pauses there (FR-1596).
+
+/// "Front dim" at 50 % is the master of PAR 1 alone; PAR 1 and PAR 2 are in
+/// the group "Pair".
+fn pair_desk() -> (Desk, Vec<FixtureId>) {
+    let (mut engine, ids) = rig();
+    engine.save_group("Pair", &ids[..2]).unwrap();
+    let desk = start(engine);
+    desk.level("Front dim", 50.0);
+    desk.add(control("Front dim"), only(ids[0]), INTENSITY);
+    desk.assert_out(ids[0], INTENSITY, 40.0, "80 % at 50 %");
+    (desk, ids)
+}
+
+/// The source counts on PAR 1 and PAR 2 and the master of PAR 1 pauses.
+#[track_caller]
+fn assert_paused(desk: &Desk, ids: &[FixtureId]) {
+    desk.assert_out(ids[0], INTENSITY, 90.0, "PAR 1 has what is sent");
+    desk.assert_out(ids[1], INTENSITY, 90.0, "PAR 2 follows");
+    assert!(desk.inputs(ids[0], INTENSITY).is_empty(), "master pauses");
+    desk.assert_masters(&[master(control("Front dim"), only(ids[0]), INTENSITY)]);
+}
+
+// @req US-895, FR-1596
+#[test]
+fn a_send_to_the_selection_is_accepted_and_pauses_the_master_there() {
+    let (desk, ids) = pair_desk();
+    desk.level("Front dim", 90.0);
+
+    desk.ok(json!({"type": "Set", "fixtures": [ids[0], ids[1]],
+        "attribute": INTENSITY, "level": 90.0, "source": "Front dim"}));
+
+    assert_paused(&desk, &ids);
+}
+
+// @req US-895, FR-1596
+#[test]
+fn a_send_to_a_group_channel_pauses_the_master_until_it_no_longer_reaches_it() {
+    let (desk, ids) = pair_desk();
+    desk.level("Front dim", 90.0);
+
+    desk.ok(json!({"type": "SetGroup", "group": "Pair",
+        "attribute": INTENSITY, "level": 90.0, "source": "Front dim"}));
+    assert_paused(&desk, &ids);
+
+    // PAR 1 leaves the group, so the send is released there.
+    desk.ok(json!({"type": "SetGroupFixtures", "name": "Pair",
+        "fixtures": [ids[1]]}));
+
+    desk.assert_out(ids[0], INTENSITY, 72.0, "80 % at 90 %, master again");
+    assert_eq!(desk.inputs(ids[0], INTENSITY).len(), 1);
+    desk.assert_out(ids[1], INTENSITY, 90.0, "PAR 2 keeps the send");
+}
+
+// @req US-895, FR-1596
+#[test]
+fn a_raw_channel_send_pauses_the_master_until_it_is_released() {
+    let (desk, ids) = pair_desk();
+    desk.level("Front dim", 90.0);
+    let value = Percent(90.0).to_dmx();
+
+    for channel in [PAR_1, PAR_1 + 2] {
+        desk.ok(
+            json!({"type": "SetChannel", "universe": 1, "channel": channel,
+            "value": value, "source": "Front dim"}),
+        );
+    }
+    assert_paused(&desk, &ids);
+
+    desk.ok(
+        json!({"type": "ReleaseChannel", "universe": 1, "channel": PAR_1,
+        "source": "Front dim"}),
+    );
+
+    desk.assert_out(ids[0], INTENSITY, 72.0, "80 % at 90 %, master again");
+    assert_eq!(desk.inputs(ids[0], INTENSITY).len(), 1);
+    desk.assert_out(ids[1], INTENSITY, 90.0, "PAR 2 keeps the send");
+}
+
+// The engine directly: both changes reach the next frame without a command in
+// between, as two actions of one button do.
+// @req US-895, FR-1596
+#[test]
+fn a_send_that_appears_while_another_ends_leaves_no_old_plan() {
+    let (mut engine, ids) = rig();
+    for (name, id) in [("Front dim", ids[0]), ("All stage", ids[1])] {
+        engine.set_control_level(name, 50.0);
+        engine
+            .add_master(control_master(name, MasterTarget::Fixture { fixture: id }))
+            .unwrap();
+    }
+    let outputs = |engine: &Engine| {
+        let frame = engine.frame();
+        let data = frame.universe(1);
+        [data[usize::from(PAR_1) - 1], data[usize::from(PAR_1) + 1]]
+    };
+    engine
+        .set_channel_from("All stage", 1, PAR_1 + 2, 230)
+        .unwrap();
+    assert_eq!(outputs(&engine), [102, 230]);
+
+    engine
+        .release_channel_from("All stage", 1, PAR_1 + 2)
+        .unwrap();
+    engine.set_channel_from("Front dim", 1, PAR_1, 230).unwrap();
+
+    assert_eq!(outputs(&engine), [230, 102]);
+}
+
+// An effect edited to publish fewer outputs: the masters of the old lanes must
+// not be read from the new ones, in a frame or a report right after the edit.
+// @req US-895, FR-1602
+#[test]
+fn a_frame_right_after_an_effect_loses_an_output_does_not_panic() {
+    let both = |name: &str, lanes: &[&str]| {
+        let inputs = lanes
+            .iter()
+            .map(|lane| input(lane, LaneType::Dmx8, 102.0))
+            .collect();
+        definition(name, inputs, Vec::new(), lanes)
+    };
+    for targets in [Vec::new(), vec![effect_group("Back")]] {
+        for kept in ["First", "Second"] {
+            let (mut engine, ids) = rig();
+            engine
+                .set_effect_definition(both("Two", &["First", "Second"]))
+                .unwrap();
+            engine
+                .set_effect_instance(EffectInstance {
+                    name: "Beat".into(),
+                    definition: "Two".into(),
+                    targets: targets.clone(),
+                    ..EffectInstance::default()
+                })
+                .unwrap();
+            for output in ["First", "Second"] {
+                engine
+                    .add_master(Master {
+                        input: MasterInput::Output {
+                            instance: "Beat".into(),
+                            output: output.into(),
+                        },
+                        target: MasterTarget::Fixture { fixture: ids[0] },
+                        attribute: INTENSITY,
+                    })
+                    .unwrap();
+            }
+            let now = Instant::now();
+            engine.start_effect("Beat", now).unwrap();
+            engine.frame_at(now);
+
+            engine.set_effect_definition(both("Two", &[kept])).unwrap();
+            let query = FlowQuery::Fixtures {
+                fixtures: vec![ids[0]],
+            };
+            engine.flow(&query, now);
+            engine.frame_at(now);
+            engine.flow(&query, now);
+        }
+    }
+}

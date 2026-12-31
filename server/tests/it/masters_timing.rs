@@ -101,10 +101,17 @@ fn add_time(before: usize) -> Duration {
     for n in 0..before {
         engine.add_master(master(n)).unwrap();
     }
+    let now = Instant::now();
+    engine.tick(now);
     (0..7)
         .map(|_| {
-            let time = timed(|| engine.add_master(master(40)).unwrap());
+            // The tick is the step that resolves the masters.
+            let time = timed(|| {
+                engine.add_master(master(40)).unwrap();
+                engine.tick(now);
+            });
             engine.remove_master(&master(40)).unwrap();
+            engine.tick(now);
             time
         })
         .min()
@@ -152,6 +159,7 @@ fn commands_and_frames_of_500_fixtures_with_20_masters_keep_their_time() {
         .map(|_| {
             timed(|| {
                 for _ in 0..8 {
+                    engine.tick(now);
                     assert_eq!(
                         engine.frame_at(now).universe(4)[0],
                         51,
@@ -170,9 +178,11 @@ fn commands_and_frames_of_500_fixtures_with_20_masters_keep_their_time() {
             engine
                 .set_group_channel_by_hand(&group(0), "Red", Percent(50.0), now)
                 .unwrap();
+            engine.tick(now);
         }));
         releases.push(timed(|| {
             engine.release_group_channel(&group(0), "Red").unwrap();
+            engine.tick(now);
         }));
     }
     check("first move of a group fader", median(moves), period);
@@ -184,15 +194,24 @@ fn commands_and_frames_of_500_fixtures_with_20_masters_keep_their_time() {
                 attribute: Attribute::Red,
                 ..master(0)
             };
-            let time = timed(|| engine.add_master(extra.clone()).unwrap());
+            let time = timed(|| {
+                engine.add_master(extra.clone()).unwrap();
+                engine.tick(now);
+            });
             engine.remove_master(&extra).unwrap();
+            engine.tick(now);
             time
         })
         .collect();
     check("add_master", median(adds), period);
 
     let layouts = (0..3)
-        .map(|_| timed(|| engine.set_layout(layout.clone()).unwrap()))
+        .map(|_| {
+            timed(|| {
+                engine.set_layout(layout.clone()).unwrap();
+                engine.tick(now);
+            })
+        })
         .collect();
     check("set_layout", median(layouts), recall);
 
@@ -207,7 +226,10 @@ fn commands_and_frames_of_500_fixtures_with_20_masters_keep_their_time() {
             for g in 0..GROUPS {
                 engine.release_group_channel(&group(g), "Red").unwrap();
             }
-            let time = timed(|| engine.recall_scene(&scene, now).unwrap());
+            let time = timed(|| {
+                engine.recall_scene(&scene, now).unwrap();
+                engine.tick(now);
+            });
             engine.tick(now + Duration::from_secs(60));
             assert_eq!(engine.group_channels_by_hand().len(), GROUPS);
             time
