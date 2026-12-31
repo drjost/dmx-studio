@@ -3537,13 +3537,19 @@
 `+server/src/engine.rs+` +
 `+server/src/engine/link_rows.rs+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-1613,FR-1613>> |One message bar for all messages |approved |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages.test.ts+` |–
-|<<FR-1614,FR-1614>> |Click a message away |approved |<<NEED-002,NEED-002>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages.test.ts+` |–
-|<<FR-1615,FR-1615>> |Confirmations leave by themselves |approved |<<NEED-002,NEED-002>>, <<NEED-081,NEED-081>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages.test.ts+` |–
-|<<FR-1616,FR-1616>> |States stay as a message or a sign |approved |<<NEED-006,NEED-006>>, <<NEED-023,NEED-023>>, <<NEED-024,NEED-024>>, <<NEED-035,NEED-035>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages.test.ts+` |–
+|<<FR-1613,FR-1613>> |One message bar for all messages |approved |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-screens.test.ts+` +
+`+client/tests/messages.test.ts+` |–
+|<<FR-1614,FR-1614>> |Click a message away |approved |<<NEED-002,NEED-002>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-screens.test.ts+` +
+`+client/tests/messages.test.ts+` |–
+|<<FR-1615,FR-1615>> |Confirmations leave by themselves |approved |<<NEED-002,NEED-002>>, <<NEED-081,NEED-081>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-screens.test.ts+` +
+`+client/tests/messages.test.ts+` |–
+|<<FR-1616,FR-1616>> |States stay as a message or a sign |approved |<<NEED-006,NEED-006>>, <<NEED-023,NEED-023>>, <<NEED-024,NEED-024>>, <<NEED-035,NEED-035>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-screens.test.ts+` +
+`+client/tests/messages.test.ts+` |–
 |<<FR-1617,FR-1617>> |Emergency states are never hidden |approved |<<NEED-006,NEED-006>>, <<NEED-023,NEED-023>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages.test.ts+` |–
-|<<FR-1618,FR-1618>> |History of the messages |approved |<<NEED-002,NEED-002>>, <<NEED-044,NEED-044>> |<<US-900,US-900>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages.test.ts+` |–
-|<<FR-1619,FR-1619>> |Message bar on the phone |approved |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>> |<<US-901,US-901>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages.test.ts+` |–
+|<<FR-1618,FR-1618>> |History of the messages |approved |<<NEED-002,NEED-002>>, <<NEED-044,NEED-044>> |<<US-900,US-900>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-screens.test.ts+` +
+`+client/tests/messages.test.ts+` |–
+|<<FR-1619,FR-1619>> |Message bar on the phone |approved |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>> |<<US-901,US-901>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-screens.test.ts+` +
+`+client/tests/messages.test.ts+` |–
 |<<FR-1620,FR-1620>> |Controls library beside the page |draft |<<NEED-015,NEED-015>> |<<US-902,US-902>> |– |– |–
 |<<FR-1621,FR-1621>> |Master column only outside the edit mode |draft |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>>, <<NEED-015,NEED-015>>, <<NEED-035,NEED-035>> |<<US-902,US-902>> |– |– |–
 |<<FR-1622,FR-1622>> |Every page has its own grid size |draft |<<NEED-015,NEED-015>> |<<US-903,US-903>> |<<ADR-0188,ADR-0188>> |– |–

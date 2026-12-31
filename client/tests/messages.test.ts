@@ -2,23 +2,18 @@ import { flushSync, mount, unmount } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import MessageBar from "../src/components/MessageBar.svelte";
 import { fitSigns, messages, states } from "../src/lib/messages.svelte";
-import appSource from "../src/App.svelte?raw";
-import pagesSource from "../src/ControlPages.svelte?raw";
-import locateSource from "../src/Locate.svelte?raw";
-import setupSource from "../src/screens/SetupScreen.svelte?raw";
-import networkSource from "../src/screens/settings/NetworkSettings.svelte?raw";
-import phoneMoreSource from "../src/phone/PhoneMore.svelte?raw";
-import effectsSource from "../src/screens/EffectsScreen.svelte?raw";
-import phoneEffectsSource from "../src/phone/PhoneEffects.svelte?raw";
+import type { Status } from "../src/lib/connection";
+import type { NodeList } from "../src/protocol/NodeList";
 import type { State } from "../src/protocol/State";
-import { show } from "./fixtures/show";
+import { fixture, show } from "./fixtures/show";
 import { button, click, must, text } from "./fixtures/dom";
 
 let mounted: ReturnType<typeof mount> | undefined;
 const rig = (patch: Partial<State> = {}) => show({ fixtures: [], universes: [], ...patch });
 
-function render(layout: "wide" | "phone" = "wide") {
-  mounted = mount(MessageBar, { target: document.body, props: { layout } });
+/** `measure` replaces what the DOM cannot measure in a test: sign widths, in their order, and room. */
+function render(layout: "wide" | "phone" = "wide", measure?: { widths: number[]; room: number }) {
+  mounted = mount(MessageBar, { target: document.body, props: { layout, measure } });
   flushSync();
   return must(document.querySelector('[role="region"][aria-label="Messages"]'));
 }
@@ -274,7 +269,7 @@ describe("states from the show", () => {
     messages.setStates(
       states(
         rig({
-          fixtures: [...fixtures, { ...fixtures[0], id: 99, universe: 4 }],
+          fixtures: [...fixtures, { ...must(fixtures[0]), id: 99, universe: 4 }],
           universes: [
             ...current.universes,
             { universe: 4, route: null, values: [], set_channels: [1] },
@@ -333,7 +328,7 @@ describe("emergency priority and sign fitting", () => {
 
   // @req US-899, FR-1617
   it("opens History from the +N sign", () => {
-    const bar = render("phone");
+    const bar = render("phone", { widths: [72, 72, 60, 120], room: 160 });
     messages.setStates([
       state("blackout", "Blackout", true),
       state("output", "Output off", true),
@@ -396,21 +391,213 @@ describe("history", () => {
   });
 
   // @req US-900, FR-1618
-  it("keeps only the newest 100 entries and restores them in the same tab", () => {
-    for (let i = 0; i < 101; i++) messages.hint(`Message ${i}`);
-    expect(messages.history.earlier.length).toBeLessThanOrEqual(100);
-    expect(sessionStorage.getItem("dmx-messages")).toContain("Message 100");
+  it("keeps only the newest 100 entries", () => {
+    for (let i = 0; i < 101; i++) {
+      messages.hint(`Message ${i}`);
+      messages.press();
+    }
+    expect(messages.history.earlier).toHaveLength(100);
+    expect(messages.history.earlier[0]?.text).toBe("Message 100");
+    expect(messages.history.earlier.at(-1)?.text).toBe("Message 1");
+  });
+
+  /** The module as a page that is loaded again in the same tab gets it. */
+  async function loadedAgain() {
     vi.resetModules();
-    expect(sessionStorage.getItem("dmx-messages")).not.toContain('Message 0"');
+    return (await import("../src/lib/messages.svelte")).messages;
+  }
+
+  // @req US-900, FR-1618
+  it("restores the history with its times after the page is loaded again", async () => {
+    const at = Date.now();
+    messages.hint("Kept");
+    messages.press();
+    vi.advanceTimersByTime(5000);
+    const fresh = await loadedAgain();
+    expect(fresh).not.toBe(messages);
+    expect(fresh.history.earlier).toEqual(
+      expect.arrayContaining([expect.objectContaining({ text: "Kept", at })]),
+    );
+  });
+
+  // @req US-900, FR-1618
+  it("still lists an ended state with its start time after a reload", async () => {
+    const began = Date.now();
+    messages.setStates([state("freeze", "Freeze")]);
+    vi.advanceTimersByTime(3000);
+    messages.setStates([]);
+    const fresh = await loadedAgain();
+    expect(fresh.history.earlier).toEqual(
+      expect.arrayContaining([expect.objectContaining({ text: "Freeze", at: began })]),
+    );
+  });
+
+  // @req US-900, FR-1618
+  it("starts with an empty history when the stored one is damaged", async () => {
+    sessionStorage.setItem("dmx-messages", "{not json");
+    const fresh = await loadedAgain();
+    expect(fresh.history.earlier).toEqual([]);
+    fresh.hint("After");
+    expect(fresh.current?.text).toBe("After");
+    fresh.press();
+    expect(sessionStorage.getItem("dmx-messages")).toContain("After");
+  });
+});
+
+describe("pressing in the bar", () => {
+  // @req US-899, FR-1614
+  it.each(["wide", "phone"] as const)("removes a message pressed on the %s layout", (layout) => {
+    const bar = render(layout);
+    messages.hint("Older");
+    messages.error("Refused");
+    flushSync();
+    must(bar.querySelector<HTMLButtonElement>('[role="alert"] button')).click();
+    flushSync();
+    expect(messages.current?.text).toBe("Older");
+    must(bar.querySelector<HTMLButtonElement>('[role="status"] button')).click();
+    flushSync();
+    expect(messages.current).toBeNull();
+    expect(bar.querySelector('[role="alert"] button, [role="status"] button')).toBeNull();
+  });
+
+  // @req US-899, FR-1613, FR-1614
+  it("runs the action once and does not also count as a press on the message", () => {
+    const bar = render();
+    const run = vi.fn();
+    messages.hint("Oldest");
+    messages.hint("Older");
+    messages.error("Universe 3 has no node", { label: "Universe settings", run });
+    flushSync();
+    click("Universe settings", bar);
+    expect(run).toHaveBeenCalledOnce();
+    // Whether the action also removes its own message is free; never a second one.
+    expect(["Universe 3 has no node", "Older"]).toContain(messages.current?.text);
+  });
+});
+
+describe("states over time", () => {
+  const unroutedRig = (universes: number[]) => {
+    const fixtures = universes.map((universe, i) => ({
+      ...fixture(i + 1, `Par ${i + 1}`, ["Intensity"], 1),
+      universe,
+    }));
+    return rig({
+      fixtures,
+      universes: universes.map((universe) => ({
+        universe,
+        route: null,
+        values: [],
+        set_channels: [1],
+      })),
+    });
+  };
+
+  // @req US-899, FR-1616
+  it("takes the connection status, the seconds left and the node list", () => {
+    // The signature of states(): show, connection status, seconds left or null, node list.
+    const signature: (
+      show: State,
+      status?: Status,
+      fallbackSeconds?: number | null,
+      nodes?: NodeList,
+    ) => ReturnType<typeof states> = states;
+    expect(signature(rig(), "connecting", null)).toEqual([]);
+    expect(signature(rig(), "connected", null)).toEqual([]);
+    const routed = unroutedRig([3]);
+    const route = {} as NonNullable<State["universes"][number]["route"]>;
+    routed.universes = routed.universes.map((u) => ({ ...u, route }));
+    expect(signature(routed, "connected", null)).toEqual([]);
+    const nodes: NodeList = {
+      nodes: [],
+      ping_available: true,
+      warnings: [{ universe: 3, warning: "NoReachableNode" }],
+    };
+    const [found] = signature(routed, "connected", null, nodes);
+    expect(found).toMatchObject({ id: "unrouted", action: { label: "Universe settings" } });
+  });
+
+  // @req US-899, FR-1616
+  it("does not show a state again when what it names shrinks", () => {
+    messages.setStates(states(unroutedRig([3, 4])));
+    messages.press();
+    messages.setStates(states(unroutedRig([3])));
+    expect(messages.current).toBeNull();
+    expect(messages.signs).toEqual([expect.objectContaining({ id: "unrouted" })]);
+    expect(messages.signs[0]?.text).not.toContain("4");
+  });
+
+  // @req US-899, FR-1616
+  it("shows the flash warning again when one more effect flashes", () => {
+    messages.setStates(states(rig({ flashing_effects: ["Strobe"] })));
+    messages.press();
+    messages.setStates(states(rig({ flashing_effects: ["Strobe", "Blinder"] })));
+    expect(messages.current?.text).toContain("Blinder");
+  });
+
+  // @req US-899, FR-1616
+  it("follows the grand master in its sign without showing the message at every step", () => {
+    messages.setStates(states(rig({ grand_master: 60 })));
+    messages.press();
+    messages.setStates(states(rig({ grand_master: 50 })));
+    expect(messages.current).toBeNull();
+    expect(messages.signs).toEqual([expect.objectContaining({ sign: "Grand master 50 %" })]);
+  });
+
+  // @req US-899, FR-1616, FR-1618
+  it("counts down in the sign without a new message or history entry each second", () => {
+    messages.setStates(states(rig(), "connected", 9));
+    const entries = () => messages.history.active.length + messages.history.earlier.length;
+    const before = entries();
+    messages.press();
+    for (const seconds of [8, 7, 6]) {
+      vi.advanceTimersByTime(1000);
+      messages.setStates(states(rig(), "connected", seconds));
+    }
+    expect(messages.current).toBeNull();
+    expect(messages.signs[0]?.sign).toContain("6");
+    expect(entries()).toBe(before);
+  });
+});
+
+describe("priority of states and messages", () => {
+  // @req US-899, FR-1617
+  it("leaves a pressed emergency state as a sign when a later confirmation ends", () => {
+    messages.setStates([state("blackout", "Blackout", true)]);
+    messages.press();
+    messages.confirm("State saved");
+    vi.advanceTimersByTime(4000);
+    expect(messages.current).toBeNull();
+    expect(messages.signs).toEqual([expect.objectContaining({ id: "blackout" })]);
+  });
+
+  // @req US-899, FR-1617
+  it.each(["confirm", "hint", "error"] as const)(
+    "puts a beginning emergency state in the place of a %s at once",
+    (kind) => {
+      messages[kind]("Before");
+      messages.setStates([state("blackout", "Blackout", true)]);
+      expect(messages.current?.text).toBe("Blackout");
+    },
+  );
+
+  // @req US-899, FR-1614, FR-1617
+  it("does not lose an error when a non-emergency state begins", () => {
+    messages.error("Change refused");
+    messages.setStates([state("freeze", "Freeze")]);
+    const seen: string[] = [];
+    for (let i = 0; i < 4 && messages.current; i++) {
+      seen.push(messages.current.text);
+      messages.press();
+    }
+    expect(seen).toEqual(expect.arrayContaining(["Change refused", "Freeze"]));
   });
 });
 
 describe("phone placement", () => {
   // @req US-901, FR-1619
-  it("takes no room when idle and offers Messages under More", () => {
+  it("takes no room when idle", () => {
     const bar = render("phone");
     expect(bar.hasAttribute("hidden")).toBe(true);
-    expect(phoneMoreSource).toContain("Messages");
   });
 
   // @req US-901, FR-1619
@@ -430,45 +617,5 @@ describe("phone placement", () => {
     expect(bar.className).toContain("phone");
     click("History", bar);
     expect(document.querySelector('[role="dialog"][aria-label="History"]')).not.toBeNull();
-  });
-});
-
-describe("notice locations across screens", () => {
-  // @req US-899, US-901, FR-1613, FR-1619
-  it("keeps the message bar in the shell on every screen and leaves no shell notice, toast or error band", () => {
-    expect(appSource).toContain("MessageBar");
-    expect(appSource).not.toMatch(/<p class="(?:notice|toast|error)"/);
-    expect(appSource).not.toMatch(/<p class=\{\["notice"/);
-    expect(appSource).not.toContain('class="notice countdown"');
-    expect(appSource).not.toContain('class="notice outdated"');
-    expect(appSource).not.toContain('class="notice lost"');
-  });
-
-  // @req US-899, FR-1613, FR-1616
-  it("moves the missing-node notice and refused Setup actions into the bar", () => {
-    expect(setupSource).not.toContain('class="callout notice"');
-    expect(setupSource).not.toContain('<p class="error" role="alert">{dropError}</p>');
-    expect(setupSource).toContain("Universe settings");
-  });
-
-  // @req US-899, FR-1613
-  it("moves page errors and controls-left-out hints into the bar", () => {
-    expect(pagesSource).not.toContain('<p class="error" role="alert">{error}</p>');
-    expect(pagesSource).not.toContain('<p class="notice" role="status">');
-  });
-
-  // @req US-899, US-901, FR-1613, FR-1616
-  it("moves effect warning bands on wide and phone views while keeping inline flash warnings", () => {
-    expect(effectsSource).not.toContain('<p class="warning" role="alert">');
-    expect(phoneEffectsSource).not.toContain('<p class="warn" role="alert">');
-    expect(phoneEffectsSource).toContain("row.flashing");
-  });
-
-  // @req US-899, FR-1613
-  it("keeps field errors, questions, Locate, network warnings and connecting status in place", () => {
-    expect(locateSource).toContain("End locate");
-    expect(appSource).toContain("Connecting to the server");
-    expect(setupSource).toContain("address");
-    expect(networkSource).toContain("network");
   });
 });
