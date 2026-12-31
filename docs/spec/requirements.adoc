@@ -16167,7 +16167,9 @@ setting is an optional field, so the show format stays 5.
 project without assigned outputs (ADR-0019).
 * When a project with the output on is opened while the output was off, its
 light is sent at once, without the fade of FR-160: nothing of the project
-before, which nobody saw on stage, reaches its targets.
+before, which nobody saw on stage, reaches its targets. For the same reason
+an active Freeze (FR-028) is released then. When the output was on before,
+the fade and Freeze work as usual (drjost, 2026-12-31).
 
 Until now the switch belonged to the server, stayed as it was when another
 project was opened and was on after every restart.

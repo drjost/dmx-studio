@@ -24,7 +24,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 === Changed
 
 * BREAKING: show files have format 5. Files of an older format, including those of 0.1.0, are refused with a message that names both formats; the open show stays as it is. There is no conversion (US-896: FR-1604).
-* Every project remembers whether its DMX output is on or off. An output that was switched off stays off after a restart and after opening the project again; until now it came back on. A project with the output on that is opened while the output was off sends its light at once, without the switch fade (FR-1632).
+* Every project remembers whether its DMX output is on or off. An output that was switched off stays off after a restart and after opening the project again; until now it came back on. A project with the output on that is opened while the output was off sends its light at once, without the switch fade, and releases Freeze (FR-1632).
 * A Level fader on a group is a source for the Intensity of its fixtures and shows its own position (US-888: FR-1588; replaces FR-1228).
 * A MIDI fader linked to a group is a source for the Intensity of its fixtures too and no longer scales the group; there is no MIDI replacement for the group master yet (US-888: FR-1588; Q-857).
 
