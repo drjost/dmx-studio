@@ -234,22 +234,54 @@ describe("mute on the phone", () => {
     expect(sent).toContainEqual({ type: "SetControlMute", control: "Front", on: false });
   });
 
-  // @req US-705, FR-1282
-  it("offers a greyed M with a hint on a phone fader that only drives a group master", () => {
+  // @req US-890, FR-1591, FR-1602
+  it("offers an active M on a phone fader connected only as a master", () => {
     const master: Control = {
       ...fader,
       name: "Master",
       label: "Master",
-      rows: [{ target: { type: "Group", name: "Front" }, drive: { to: "GroupMaster" }, send: 100 }],
+      rows: [],
     };
     mounted = mount(PhoneControl, {
       target: document.body,
-      props: { control: master, show: rig([master]), selection: [], send },
+      props: {
+        control: master,
+        show: rig([master], {
+          masters: [
+            {
+              input: { from: "Control", control: "Master" },
+              target: { type: "Group", group: "Front" },
+              attribute: "Intensity",
+            },
+          ],
+        }),
+        selection: [],
+        send,
+      },
     });
     flushSync();
     const mute = button("Mute Master");
-    expect(mute.hasAttribute("disabled")).toBe(true);
-    expect(mute.title).toBe("Mute is not available for this control yet");
+    expect(mute.hasAttribute("disabled")).toBe(false);
+    click("Mute Master");
+    expect(sent).toContainEqual({ type: "SetControlMute", control: "Master", on: true });
+  });
+
+  // @req US-890, FR-1591
+  it.each(["Speed", "Size"] as const)("greys M with a hint for an effect %s row", (to) => {
+    const tempo: Control = {
+      ...fader,
+      name: to,
+      label: to,
+      rows: [{ target: { type: "Effect", name: "Beat" }, drive: { to } }],
+    };
+    mounted = mount(PhoneControl, {
+      target: document.body,
+      props: { control: tempo, show: rig([tempo]), selection: [], send },
+    });
+    flushSync();
+    const mute = button(`Mute ${to}`);
+    expect(mute.disabled).toBe(true);
+    expect(mute.title).toMatch(/not available/i);
   });
 });
 
@@ -323,18 +355,31 @@ describe("mute in the Signal flow", () => {
     expect(sent).toContainEqual({ type: "SetControlMute", control: "Fader 9", on: true });
   });
 
-  // @req US-705, FR-1281, FR-1278
-  it("offers no toggle for a control whose rows only drive a group master", () => {
+  // @req US-889, US-890, FR-1590, FR-1591, FR-1602
+  it("offers the toggle for a master input and keeps stale mutes switchable", () => {
     const master: Control = {
       ...fader,
       name: "Master",
-      rows: [{ target: { type: "Group", name: "Front" }, drive: { to: "GroupMaster" }, send: 100 }],
+      rows: [],
     };
-    expect(muteOfControl(rig([master]), "Master")).toBeUndefined();
+    const state = rig([master], {
+      masters: [
+        {
+          input: { from: "Control", control: "Master" },
+          target: { type: "Group", group: "Front" },
+          attribute: "Intensity",
+        },
+      ],
+    });
+    expect(muteOfControl(state, "Master")?.toggle).toEqual({
+      type: "SetControlMute",
+      control: "Master",
+      on: true,
+    });
     expect(muteOfControl(rig([fader]), "Front")?.muted).toBe(false);
     // A mute that is on stays switchable, so that it can be cleared.
     const stale = { ...master, muted: true };
-    expect(muteOfControl(rig([stale]), "Master")?.toggle).toEqual({
+    expect(muteOfControl(rig([stale], { masters: state.masters }), "Master")?.toggle).toEqual({
       type: "SetControlMute",
       control: "Master",
       on: false,

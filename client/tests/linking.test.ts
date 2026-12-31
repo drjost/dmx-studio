@@ -157,7 +157,7 @@ describe("send amounts", () => {
   });
 
   // @req US-168, FR-1227
-  it("scales a group channel and a group master", () => {
+  it("scales a group channel and the Intensity of a group", () => {
     const channel: Link = { type: "GroupChannel", group: "Pars", channel: "Warmth" };
     const c = setSend(control("Fader", [channel]), channel, 50);
     const m = levelMessages(c, show(), [], 80);
@@ -165,7 +165,7 @@ describe("send amounts", () => {
     expect(m[0]).toMatchObject({ type: "SetGroup", group: "Pars", level: 40 });
     const level = setSend(control("Fader", [front], { behaviour: "Level" }), front, 25);
     expect(levelMessages(level, show(), [], 80)).toEqual([
-      { type: "SetGroupMaster", group: "Pars", level: 20 },
+      { type: "SetGroup", group: "Pars", attribute: "Intensity", level: 20, source: "Fader" },
     ]);
   });
 

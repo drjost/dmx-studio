@@ -5,8 +5,6 @@ import {
   fixtureDarkness,
   groupChannelFaderMessage,
   groupDarkness,
-  groupMaster,
-  groupMasterMessage,
   isMuted,
   isSoloed,
   masterLabel,
@@ -33,7 +31,7 @@ function show(mute_solo: State["mute_solo"] = { muted: [], soloed: [] }): State 
     universes: [],
     scenes: [],
     groups: [
-      { name: "Front", fixtures: [1, 2], master: 70 },
+      { name: "Front", fixtures: [1, 2] },
       { name: "Back", fixtures: [3, 4] },
     ],
     palettes: [],
@@ -82,7 +80,7 @@ function show(mute_solo: State["mute_solo"] = { muted: [], soloed: [] }): State 
   };
 }
 
-describe("mute, solo and group master", () => {
+describe("mute and solo", () => {
   // @req US-116, FR-366, FR-367
   it("builds the mute and solo messages for groups and fixtures", () => {
     expect(muteMessage({ kind: "Group", name: "Front" }, true)).toEqual({
@@ -127,17 +125,6 @@ describe("mute, solo and group master", () => {
     expect(
       groupDarkness(show({ muted: [{ kind: "Group", name: "Back" }], soloed: [] }), "Back"),
     ).toBe("muted");
-  });
-
-  // @req US-118, FR-541
-  it("reads and sets the group master, full when none was set", () => {
-    expect(groupMaster(show(), "Front")).toBe(70);
-    expect(groupMaster(show(), "Back")).toBe(100);
-    expect(groupMasterMessage("Back", 40)).toEqual({
-      type: "SetGroupMaster",
-      group: "Back",
-      level: 40,
-    });
   });
 });
 
@@ -244,14 +231,21 @@ describe("signal flow", () => {
     expect(sourceLabel(source({ kind: "ByHand", name: "" }))).toBe("Set by hand · 80%");
   });
 
-  // @req US-121, FR-376
-  it("names the masters with their percentages", () => {
+  // @req US-885, US-892, FR-1585
+  it("names mute, solo, connected inputs, grand master and blackout in order", () => {
     expect(masterLabel({ kind: "Muted" })).toBe("muted");
     expect(masterLabel({ kind: "NotSoloed" })).toBe("not soloed");
     expect(masterLabel({ kind: "Solo" })).toBe("solo");
-    expect(masterLabel({ kind: "GroupMaster", group: "Front", percent: 70 })).toBe(
-      "group master Front 70%",
-    );
+    expect(
+      masterLabel({
+        kind: "Input",
+        input: { from: "Control", control: "Front fader" },
+        name: "Front fader",
+        percent: 70,
+        target: { type: "Group", group: "Front" },
+        off: null,
+      }),
+    ).toBe("Front fader 70%");
     expect(masterLabel({ kind: "GrandMaster", percent: 90 })).toBe("grand master 90%");
     expect(masterLabel({ kind: "Blackout" })).toBe("blackout");
   });

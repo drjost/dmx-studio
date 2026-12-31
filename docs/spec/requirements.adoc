@@ -15226,7 +15226,8 @@ Source:: Group fader decision, 2026-12-30. Proposed successor to FR-1228 (ADR-01
 
 [#FR-1589]
 === FR-1589: No behaviour switch on faders and knobs
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-082>>, <<NEED-015>>
 Priority:: must
@@ -15302,7 +15303,8 @@ Source:: Group fader decision, 2026-12-30. Proposed successor to FR-1540 (ADR-01
 
 [#FR-1592]
 === FR-1592: Link rows fit the right panel on one line
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-082>>, <<NEED-015>>, <<NEED-002>>
 Priority:: should

@@ -159,8 +159,8 @@ describe("buttons", () => {
 });
 
 describe("faders and knobs", () => {
-  // @req US-161, FR-1228, FR-410
-  it("scales groups and sets the intensity of fixtures and channels with Level", () => {
+  // @req US-887, FR-1588, FR-410
+  it("sets group Intensity and the intensity of fixtures and channels with Level", () => {
     const fader = control(
       "Fader",
       [
@@ -172,7 +172,7 @@ describe("faders and knobs", () => {
       { behaviour: "Level" },
     );
     expect(levelMessages(fader, show(), [], 50)).toEqual([
-      { type: "SetGroupMaster", group: "Pars", level: 50 },
+      { type: "SetGroup", group: "Pars", attribute: "Intensity", level: 50, source: "C" },
       { type: "Set", fixtures: [3], attribute: "Intensity", level: 50, source: "C" },
       { type: "SetChannel", universe: 2, channel: 17, value: 128, source: "C" },
     ]);

@@ -50,7 +50,13 @@ const control = (level: number): ClientMessage => ({
   control: "A",
   level,
 });
-const group = (level: number): ClientMessage => ({ type: "SetGroupMaster", group: "G", level });
+const group = (level: number): ClientMessage => ({
+  type: "SetGroup",
+  group: "G",
+  attribute: "Intensity",
+  level,
+  source: "A",
+});
 const batch = (...messages: ClientMessage[]): ClientMessage => ({ type: "Batch", messages });
 
 describe("control moves", () => {

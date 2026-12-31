@@ -49,7 +49,14 @@ const uses: [string, Partial<Control>][] = [
   ],
   [
     "a link row on the group itself",
-    { rows: [{ target: { type: "Group", name: "Pars" }, drive: { to: "GroupMaster" } }] },
+    {
+      rows: [
+        {
+          target: { type: "Group", name: "Pars" },
+          drive: { to: "Attribute", attribute: "Intensity" },
+        },
+      ],
+    },
   ],
   [
     "a press action that sets a group channel",

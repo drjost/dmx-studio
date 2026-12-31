@@ -278,7 +278,8 @@ describe("MIDI after a recall", () => {
     expect(sent).toEqual([]);
     move(80);
     move(90);
-    expect(sent.map((m) => m.type)).toEqual(["SetGroupMaster", "SetGroupMaster"]);
+    expect(sent.map((m) => m.type)).toEqual(["SetGroup", "SetGroup"]);
+    expect(sent.every((m) => m.type === "SetGroup" && m.attribute === "Intensity")).toBe(true);
   });
 });
 

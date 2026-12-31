@@ -79,7 +79,7 @@ describe("live control cards (UI prototype 2, board Live)", () => {
   // @req FR-393
   it("names the kind of a target", () => {
     expect(typeName({ type: "Scene", name: "A" } as never)).toBe("Scene");
-    expect(typeName({ type: "Group", name: "A" } as never)).toBe("Group master");
+    expect(typeName({ type: "Group", name: "A" } as never)).toBe("Group");
   });
 });
 

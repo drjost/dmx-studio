@@ -73,20 +73,34 @@ const texts = (control: Control, row: number) =>
   rowChoices(show(), control, at(control.rows, row)).map((c) => c.text);
 
 describe("the rows of a fader", () => {
-  // @req US-690, FR-1222
-  it("offers every attribute of the group, partial ones marked, and its master", () => {
+  // @req US-690, US-887, FR-1587
+  it("offers group attributes only, with Intensity first and partial counts", () => {
     expect(texts(fader([drive(pars, "Intensity")]), 0)).toEqual([
       "Intensity",
       "Red",
       "Green",
       "Blue",
       "White · 1 of 2",
-      "Group master",
     ]);
+    expect(texts(fader([drive(pars, "Intensity")]), 0)).not.toContain("Group master");
     const knob = fader([drive({ type: "Fixture", fixture: 1 }, "Intensity")], { kind: "Knob" });
     expect(texts(knob, 0)).toEqual(["Intensity", "Red", "Green", "Blue"]);
     // An attribute that no fixture has stays chosen (Q-630).
     expect(texts(fader([drive(spots, "Red")]), 0)[0]).toBe("Red · 0 of 2");
+  });
+
+  // @req US-887, FR-1587
+  it("marks an attribute found on three of four group fixtures", () => {
+    const four = show({
+      fixtures: show().fixtures.map((fixture) =>
+        fixture.id === 3 ? { ...fixture, channels: [...fixture.channels, "Red"] } : fixture,
+      ),
+      groups: [{ name: "Pars", fixtures: [1, 2, 3, 4] }],
+    });
+    const row = drive(pars, "Intensity");
+    expect(rowChoices(four, fader([row]), row).map((choice) => choice.text)).toContain(
+      "Red · 3 of 4",
+    );
   });
 
   // @req US-690, FR-1223
@@ -252,7 +266,7 @@ describe("the Link panel of a fader", () => {
   };
   const body = () => document.body.textContent.replace(/\s+/g, " ");
 
-  // @req US-690, US-694, FR-1234, FR-1237
+  // @req US-690, US-694, FR-1234, FR-1589
   it("has the two lists, the rows and no behaviour switch or add list", () => {
     panel(fader([drive(pars, "White")]));
     expect(body()).toContain("Fixtures & channels");
