@@ -6,12 +6,13 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use super::link_rows::RowsByControl;
 use super::mixing::FlowMaster;
 use super::{
-    Attribute, ControlLevel, Engine, EngineError, Fixture, FixtureId, Frame, State, ValueChannel,
-    check_channel,
+    Attribute, ControlLevel, Engine, EngineError, Fixture, FixtureId, Frame, RowKind, State,
+    ValueChannel, check_channel,
 };
-use crate::effects::EffectInstance;
+use crate::effects::{EffectConnection, EffectInstance};
 use crate::layouts::{Control, Layout, Link, RowDrive};
 use crate::shared::{KeyMap, KeySet};
 
@@ -342,7 +343,37 @@ impl Engine {
 
     /// Keeps the connections and the position of a renamed master fader.
     // @req FR-1603
-    pub(super) fn rename_master_control(&mut self, from: &str, to: &str) {
+    pub(super) fn rename_master_control(&mut self, from: &str, to: &str, old: &mut RowsByControl) {
+        if let Some(rows) = old.remove(from) {
+            old.entry(to.to_string()).or_default().extend(rows);
+        }
+        for instance in &mut self.effects.show.instances {
+            for connection in instance.inputs.values_mut() {
+                if let EffectConnection::Control { control } = connection
+                    && control == from
+                {
+                    *control = to.to_string();
+                }
+            }
+        }
+        for settings in self.channel_mix.values_mut() {
+            let renamed: Vec<_> = settings
+                .order
+                .iter()
+                .filter(|row| row.kind == RowKind::Control && row.name == from)
+                .map(|row| {
+                    let mut row = row.clone();
+                    row.name = to.to_string();
+                    row
+                })
+                .collect();
+            settings.order.retain(|row| !renamed.contains(row));
+        }
+        self.rename_rows(|row| {
+            if row.kind == RowKind::Control && row.name == from {
+                row.name = to.to_string();
+            }
+        });
         if let Some(level) = self.control_levels.remove(from) {
             self.control_levels.insert(to.to_string(), level);
         }
@@ -351,6 +382,17 @@ impl Engine {
             self.controls.insert(to.to_string(), values);
             moved_send = true;
         }
+        let moved_groups: HashSet<_> = self
+            .sends
+            .iter()
+            .filter(|s| !s.fader && s.source == from)
+            .map(|s| (s.group.clone(), s.channel.clone()))
+            .collect();
+        self.retain_sends(|s| {
+            s.fader
+                || s.source != to
+                || !moved_groups.contains(&(s.group.clone(), s.channel.clone()))
+        });
         for send in self
             .sends
             .iter_mut()
@@ -366,13 +408,11 @@ impl Engine {
             .cloned()
             .collect();
         for (universe, channel, source) in raw_keys {
-            let value = self
-                .channel_controls
-                .remove(&(universe, channel, source))
-                .unwrap();
-            self.channel_controls
-                .insert((universe, channel, to.to_string()), value);
-            moved_send = true;
+            if let Some(value) = self.channel_controls.remove(&(universe, channel, source)) {
+                self.channel_controls
+                    .insert((universe, channel, to.to_string()), value);
+                moved_send = true;
+            }
         }
         if moved_send {
             self.sent_keys += 1;
