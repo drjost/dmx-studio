@@ -1002,8 +1002,7 @@
 `+client/src/screens/setup/PatchTree.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-367,FR-367>> |Solo groups and fixtures |obsolete |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |– |<<ADR-0060,ADR-0060>> |`+client/tests/mixing.test.ts+` +
-`+server/tests/it/mute_solo.rs+` |–
+|<<FR-367,FR-367>> |Solo groups and fixtures |obsolete |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |– |<<ADR-0060,ADR-0060>> |– |–
 |<<FR-368,FR-368>> |Mute wins over solo |implemented |<<NEED-045,NEED-045>> |<<US-116,US-116>> |– |`+client/tests/mixing.test.ts+` +
 `+server/tests/it/mute_solo.rs+` |`+client/src/lib/mixing.ts+` +
 `+server/src/engine/mixing.rs+`
@@ -3519,7 +3518,8 @@
 |<<FR-1606,FR-1606>> |Virtual Intensity scales the colours |draft |<<NEED-001,NEED-001>>, <<NEED-035,NEED-035>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |– |–
 |<<FR-1607,FR-1607>> |Use virtual Intensity like Intensity |draft |<<NEED-003,NEED-003>>, <<NEED-018,NEED-018>>, <<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |– |–
 |<<FR-1608,FR-1608>> |Show virtual Intensity |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |– |–
-|<<FR-1609,FR-1609>> |A soloed group without fixtures has no effect |implemented |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |<<US-116,US-116>> |– |`+server/tests/it/mute_solo.rs+` |`+client/src/GroupMixer.svelte+` +
+|<<FR-1609,FR-1609>> |A soloed group without fixtures has no effect |implemented |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |<<US-116,US-116>> |– |`+client/tests/mixing.test.ts+` +
+`+server/tests/it/mute_solo.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/SignalFlowByFixture.svelte+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/setup/PatchTree.svelte+` +

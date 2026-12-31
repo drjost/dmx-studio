@@ -64,6 +64,8 @@ interface Point {
   x: number;
   y: number;
   touch?: boolean;
+  /** The pointer; a second finger has another one. */
+  id?: number;
 }
 
 /** A pointer or mouse event as a browser dispatches it, at the fake time. */
@@ -80,9 +82,9 @@ function fire(target: Element, type: string, at: Point, detail = 1) {
     detail,
   });
   Object.defineProperties(event, {
-    pointerId: { value: 1 },
+    pointerId: { value: at.id ?? 1 },
     pointerType: { value: at.touch ? "touch" : "mouse" },
-    isPrimary: { value: true },
+    isPrimary: { value: (at.id ?? 1) === 1 },
     timeStamp: { value: performance.now() },
   });
   target.dispatchEvent(event);
@@ -130,6 +132,35 @@ function drag(input: HTMLInputElement, value: string) {
   fire(input, "mouseup", end);
   input.dispatchEvent(new Event("change", { bubbles: true }));
   fire(input, "click", end);
+}
+
+/** A press held `ms` that moves `move` pixels up and, if given, leaves the fader at `value`. */
+function hold(input: HTMLInputElement, at: Point, { ms = 30, move = 0, value = "" } = {}) {
+  const end = { ...at, y: at.y - move };
+  fire(input, "pointerdown", at);
+  fire(input, "mousedown", at);
+  vi.advanceTimersByTime(ms);
+  if (move) {
+    fire(input, "pointermove", end);
+    fire(input, "mousemove", end);
+  }
+  if (value) set(input, value);
+  fire(input, "pointerup", end);
+  fire(input, "mouseup", end);
+  if (value) input.dispatchEvent(new Event("change", { bubbles: true }));
+  fire(input, "click", end);
+}
+
+/** Two fingers on one fader: the second lands while the first is down. */
+function twoFingers(input: HTMLInputElement) {
+  const first = { ...START, touch: true, id: 1 };
+  const second = { x: START.x + 5, y: START.y, touch: true, id: 2 };
+  fire(input, "pointerdown", first);
+  vi.advanceTimersByTime(20);
+  fire(input, "pointerdown", second);
+  vi.advanceTimersByTime(40);
+  fire(input, "pointerup", first);
+  fire(input, "pointerup", second);
 }
 
 // ---------------------------------------------------------------- the faders
@@ -426,6 +457,75 @@ describe("what is no double-tap", () => {
       expect(sent).toEqual([]);
       await close();
     }
+  });
+});
+
+describe("a press that drags the fader or is held", () => {
+  const faders = [
+    { name: "a Live fader", open: () => liveFader(level, 40) },
+    { name: "the grand master", open: () => masters("strip") },
+  ];
+  const nudges = faders.flatMap((f) => [3, 8].map((move) => ({ ...f, move })));
+
+  // @req US-908, FR-1630
+  it.each(nudges)("leaves $name where two mouse drags of $move px put it", ({ open, move }) => {
+    const input = open();
+    hold(input, START, { move, value: "41" });
+    vi.advanceTimersByTime(100);
+    hold(input, { x: START.x, y: START.y - move }, { move, value: "42" });
+    vi.advanceTimersByTime(20);
+    expect(input.value).toBe("42");
+  });
+
+  // @req US-908, FR-1630
+  it.each([
+    { pointer: "mouse", touch: false },
+    { pointer: "finger", touch: true },
+  ])("does not take a tap and then a $pointer correction held 1 s", ({ touch }) => {
+    const input = liveFader(level, 40);
+    press(input, { ...START, touch });
+    vi.advanceTimersByTime(100);
+    hold(input, { ...START, touch }, { ms: 1000, move: 5, value: "45" });
+    vi.advanceTimersByTime(20);
+    expect(input.value).toBe("45");
+  });
+
+  // @req FR-1630
+  it.each([
+    { which: "first", first: 350, second: 30 },
+    { which: "second", first: 30, second: 350 },
+  ])("does not take a $which press held 350 ms", ({ first, second }) => {
+    const input = liveFader(level, 40);
+    hold(input, START, { ms: first });
+    vi.advanceTimersByTime(20);
+    hold(input, START, { ms: second });
+    vi.advanceTimersByTime(20);
+    expect(input.value).toBe("40");
+    expect(sent).toEqual([]);
+  });
+
+  // @req FR-1630
+  it("does not take two fingers on one fader twice", () => {
+    const input = liveFader(level, 40);
+    twoFingers(input);
+    vi.advanceTimersByTime(100);
+    twoFingers(input);
+    vi.advanceTimersByTime(20);
+    expect(input.value).toBe("40");
+    expect(sent).toEqual([]);
+  });
+
+  // @req US-908, FR-1630
+  it.each([
+    { pointer: "finger", touch: true, move: 6 },
+    { pointer: "mouse", touch: false, move: 1 },
+  ])("still counts two $pointer presses that move $move px", ({ touch, move }) => {
+    const input = liveFader(level, 40);
+    hold(input, { ...START, touch }, { ms: 80, move });
+    vi.advanceTimersByTime(100);
+    hold(input, { ...START, touch }, { ms: 80, move });
+    vi.advanceTimersByTime(20);
+    expect(input.value).toBe("100");
   });
 });
 

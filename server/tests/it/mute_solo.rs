@@ -87,7 +87,7 @@ fn a_muted_fixture_without_intensity_outputs_zero_colour() {
     assert_eq!(output(&engine, 5), dmx(80.0), "Par 3 in the same group");
 }
 
-// @req US-116, FR-367
+// @req US-116, FR-1609
 #[test]
 fn solo_darkens_every_fixture_that_is_not_soloed() {
     let (mut engine, ids) = rig();
@@ -212,7 +212,7 @@ fn a_soloed_group_whose_last_fixture_moved_out_has_no_effect() {
     assert_eq!(output(&engine, 9), dmx(80.0), "batten without intensity");
 }
 
-// @req US-116, FR-1609, FR-367
+// @req US-116, FR-1609
 #[test]
 fn a_soloed_empty_group_changes_nothing_beside_another_solo() {
     let (mut engine, ids) = rig();
