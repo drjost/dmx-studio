@@ -232,6 +232,18 @@ impl Engine {
         &self.masters
     }
 
+    /// The inputs that are masters of the group `group` itself.
+    // @req FR-056, FR-1603
+    pub(super) fn master_inputs_of_group<'a>(
+        &'a self,
+        group: &'a str,
+    ) -> impl Iterator<Item = &'a MasterInput> {
+        self.masters
+            .iter()
+            .filter(move |m| matches!(&m.target, MasterTarget::Group { group: g } if g == group))
+            .map(|m| &m.input)
+    }
+
     // ---- the connections --------------------------------------------------
 
     /// Add a connection after validating its ends and avoiding a source cycle.

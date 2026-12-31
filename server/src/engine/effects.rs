@@ -726,6 +726,8 @@ impl Engine {
                         | EffectTarget::GroupChannel { group: g, .. } if g == group)
                 }) || i.inputs.values().any(
                     |c| matches!(c, EffectConnection::GroupChannel { group: g, .. } if g == group),
+                ) || self.master_inputs_of_group(group).any(
+                    |m| matches!(m, super::MasterInput::Output { instance, .. } if *instance == i.name),
                 )
             })
             .map(|i| i.name.as_str())

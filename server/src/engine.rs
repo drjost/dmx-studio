@@ -2177,11 +2177,13 @@ impl Engine {
         Ok(())
     }
 
-    /// Deletes the group `name`. A group that a control uses is deleted only
-    /// if `confirmed` is set; otherwise the error names its users.
-    // @req FR-056
+    /// Deletes the group `name`. A group that a control or an effect instance
+    /// uses is deleted only if `confirmed` is set; otherwise the error names
+    /// its users.
+    // @req FR-056, FR-1603
     pub fn delete_group(&mut self, name: &str, confirmed: bool) -> Result<(), EngineError> {
         let index = self.group_index(name)?;
+        let masters: Vec<&MasterInput> = self.master_inputs_of_group(name).collect();
         let mut users: Vec<&str> = self
             .layouts
             .iter()
@@ -2201,25 +2203,29 @@ impl Engine {
                         ..
                     } => group == name,
                     _ => false,
-                }) || c
-                    .link
+                }) || masters
                     .iter()
-                    .chain(&c.targets)
-                    .chain(c.rows.iter().map(|r| &r.target))
-                    .any(|link| match link {
-                        Link::Attribute { group, .. } | Link::Palette { group, .. } => {
-                            group.as_deref() == Some(name)
-                        }
-                        Link::Group { name: group } | Link::GroupChannel { group, .. } => {
-                            group == name
-                        }
-                        _ => false,
-                    })
+                    .any(|i| matches!(i, MasterInput::Control { control } if *control == c.name))
+                    || c.link
+                        .iter()
+                        .chain(&c.targets)
+                        .chain(c.rows.iter().map(|r| &r.target))
+                        .any(|link| match link {
+                            Link::Attribute { group, .. } | Link::Palette { group, .. } => {
+                                group.as_deref() == Some(name)
+                            }
+                            Link::Group { name: group } | Link::GroupChannel { group, .. } => {
+                                group == name
+                            }
+                            _ => false,
+                        })
             })
             .map(|c| c.name.as_str())
             .collect();
         // @req FR-056, FR-998
         users.extend(self.effect_users_of_group(name));
+        let mut named = BTreeSet::new();
+        users.retain(|user| named.insert(*user));
         if !users.is_empty() && !confirmed {
             return Err(EngineError(format!(
                 "group '{name}' is used by {}; confirm to delete it",
