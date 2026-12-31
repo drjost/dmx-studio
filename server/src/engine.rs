@@ -3,7 +3,7 @@
 //! One thread owns the engine (ADR-0012). Other blocks send commands through
 //! an [`EngineHandle`] and watch the published [`State`].
 
-use std::cell::Cell as ValueCell;
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::net::Ipv4Addr;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -59,8 +59,8 @@ pub use channel_value::ChannelValue;
 use channel_value::ValueChannel;
 use mixing::{ChannelMix, GroupSend, Mode as MixMode, RoutingCache};
 mod rows;
+use masters::MasterState;
 pub use masters::{Master, MasterInput, MasterTarget};
-use masters::{MasterBinding, MasterChannel};
 pub use mixing::RowState;
 pub use mixing::{
     ChannelRoute, ChannelSource, ChannelsReport, FixtureFlow, FlowChannel, FlowMaster,
@@ -1014,22 +1014,22 @@ pub struct Engine {
     fixtures: Shared<Vec<Fixture>>,
     /// The scenes and the changes no control names: one source per
     /// channel in which the latest change wins (FR-1040, Q-246).
-    values: KeyMap<(FixtureId, Attribute), Value>,
+    values: Shared<KeyMap<(FixtureId, Attribute), Value>>,
     /// The scene that set each value of `values`; none for other changes.
     origins: KeyMap<(FixtureId, Attribute), String>,
     /// Values set by hand on fixture channels, with their order (FR-535).
-    hand: KeyMap<(FixtureId, Attribute), (f32, u64)>,
+    hand: Shared<KeyMap<(FixtureId, Attribute), (f32, u64)>>,
     /// Values that named controls send to fixture channels.
     controls: BTreeMap<String, HashMap<(FixtureId, Attribute), Value>>,
     /// Values sent to group channels by controls or by hand (FR-360).
-    sends: Vec<GroupSend>,
+    sends: Shared<Vec<GroupSend>>,
     /// The last position of each fader and knob, by control name (FR-1228, FR-009).
-    control_levels: BTreeMap<String, f32>,
+    control_levels: Shared<BTreeMap<String, f32>>,
     /// The last values of the outputs of XY pads and colour controls with
     /// link rows, by control name (FR-1520).
     control_outputs: BTreeMap<String, BTreeMap<RowOutput, f32>>,
     /// The values of the faders with the behaviour Channel value (FR-721).
-    channel_values: BTreeMap<ValueChannel, f32>,
+    channel_values: Shared<BTreeMap<ValueChannel, f32>>,
     /// The groups and fixtures that are muted or soloed (FR-366, FR-367).
     mute_solo: MuteSolo,
     /// Raw channels set by hand in the channel view (FR-339).
@@ -1114,15 +1114,10 @@ pub struct Engine {
     channel_orders: BTreeMap<String, Vec<Attribute>>,
     /// The group channels of every group, built on change (ADR-0129).
     routing_cache: RoutingCache,
-    /// Connections and their resolved fixture channels (FR-1596, FR-1599).
-    masters: Vec<Master>,
-    master_routes: BTreeMap<(FixtureId, Attribute), Vec<usize>>,
-    master_unique: Vec<usize>,
-    master_levels: Vec<ValueCell<f32>>,
-    master_effect_seen: Vec<ValueCell<bool>>,
-    master_bindings: Vec<MasterBinding>,
-    master_channels: Vec<Vec<MasterChannel>>,
-    master_effect_slots: Vec<Vec<(usize, usize)>>,
+    /// The inputs connected to fixture channels after the mix (FR-1596).
+    masters: Shared<Vec<Master>>,
+    /// What the connections come to for the frame (FR-1597, FR-1599).
+    master_state: RefCell<MasterState>,
 }
 
 /// The lowest and highest show tempo in beats per minute (FR-381).
@@ -1218,9 +1213,6 @@ impl Engine {
             invert_tilt: false,
             swap: false,
         });
-        if !self.masters.is_empty() {
-            self.resolve_masters();
-        }
         // @req FR-1126
         self.sync_default();
         Ok(id)
@@ -1524,9 +1516,6 @@ impl Engine {
             }
         }
         self.forget_effect_fixtures(fixtures);
-        self.masters
-            .retain(|m| !matches!(m.target, MasterTarget::Fixture { fixture } if gone(&fixture)));
-        self.resolve_masters();
         Ok(())
     }
 
@@ -2065,7 +2054,6 @@ impl Engine {
         self.settle_effects();
         // @req FR-1228
         self.rebind_rows();
-        self.resolve_masters();
         Ok(())
     }
 
@@ -2151,7 +2139,7 @@ impl Engine {
                 row.group = Some(to.clone());
             }
         });
-        for master in &mut self.masters {
+        self.rename_masters(|master| {
             if let MasterTarget::Group { group } = &mut master.target
                 && group == from
             {
@@ -2162,9 +2150,8 @@ impl Engine {
             {
                 group.clone_from(&to);
             }
-        }
+        });
         self.groups[index].name = to;
-        self.resolve_masters();
         self.settle_effects();
         Ok(())
     }
@@ -2239,7 +2226,6 @@ impl Engine {
             )));
         }
         self.groups.remove(index);
-        self.reconcile_masters();
         // @req FR-998
         self.forget_effect_group(name, None);
         self.settle_effects();
@@ -2825,27 +2811,22 @@ impl Engine {
         layouts::convert(&mut layout);
         layouts::check(&layout)?;
         self.keep_control_mutes(&mut layout);
-        // Check the proposed layout before changing the show. Only the
-        // layouts collection is copied for this validation.
-        if !self.masters.is_empty() {
-            let before = self.layouts.clone();
-            match self.layouts.iter_mut().find(|l| l.name == layout.name) {
-                Some(existing) => *existing = layout.clone(),
-                None => self.layouts.push(layout.clone()),
-            }
-            let conflict = self.master_source_conflict();
-            self.layouts = before;
-            if conflict {
-                return Err(EngineError(
-                    "an input cannot source a channel it masters".into(),
-                ));
-            }
-        }
         let old = self.rows_by_control();
         self.add_new_parts(&mut layout);
         // @req FR-1522
         self.add_effect_feeds(&mut layout);
-        self.rename_layout_masters(&layout);
+        // @req FR-1596, FR-1603: refused before anything changes.
+        let renamed = self.renamed_master_control(&layout);
+        for control in layout.pages.iter().flat_map(|p| &p.controls) {
+            let name = match &renamed {
+                Some((from, to)) if *to == control.name => from,
+                _ => &control.name,
+            };
+            self.check_control_rows(name, control)?;
+        }
+        if let Some((from, to)) = renamed {
+            self.rename_master_control(&from, &to);
+        }
         match self.layouts.iter_mut().find(|l| l.name == layout.name) {
             Some(existing) => *existing = layout,
             None => self.layouts.push(layout),
@@ -2856,7 +2837,6 @@ impl Engine {
         self.sync_default();
         // @req FR-1034
         self.settle_rows();
-        self.reconcile_masters();
         Ok(())
     }
 
@@ -2871,7 +2851,6 @@ impl Engine {
         }
         self.apply_rows(&old);
         self.sync_default();
-        self.reconcile_masters();
         Ok(())
     }
 
@@ -3287,8 +3266,7 @@ impl Engine {
             project.mix_defaults,
             &project.channel_orders,
         );
-        self.masters = project.masters.clone();
-        self.resolve_masters();
+        self.load_masters(&project.masters);
         // @req FR-078, FR-082
         self.master_timeout = project.master_timeout_s.map(|s| {
             Duration::from_secs(u64::from(s)).clamp(MASTER_TIMEOUT_MIN, MASTER_TIMEOUT_MAX)
@@ -3416,7 +3394,6 @@ impl Engine {
             changed: true,
             ..fixture_type
         };
-        self.resolve_masters();
         Ok(Correction::Applied)
     }
 
@@ -3493,7 +3470,7 @@ impl Engine {
     /// The values at `now` before the masters: the mix, the animations, the
     /// channels set by hand and the flashes (FR-330, ADR-0072).
     fn mixed_frame(&self, now: Instant) -> Frame {
-        self.reset_master_effect_levels();
+        self.begin_masters();
         let mut frame = Frame::default();
         let mut tables = self.prepare(MixMode::Frame, now);
         for fixture in &self.fixtures {
@@ -5270,6 +5247,7 @@ impl Worker {
                         if result.is_ok() || batch {
                             // @req FR-904
                             self.engine.drop_dead_indicators();
+                            self.engine.settle_masters();
                             changed = true;
                             // At once, so that a hang right after a change
                             // still finds the new setup in the watchdog.
@@ -5429,9 +5407,12 @@ impl Worker {
                 channel,
                 value,
                 source: Some(source),
-            } => self
-                .engine
-                .set_channel_from(&source, universe, channel, value),
+            } => {
+                let key = self.engine.fixture_channel(universe, channel);
+                self.engine.check_control_sends(&source, key)?;
+                self.engine
+                    .set_channel_from(&source, universe, channel, value)
+            }
             Command::ReleaseChannel {
                 universe,
                 channel,
@@ -5511,6 +5492,8 @@ impl Worker {
                 attribute,
                 level,
             } => {
+                let keys = fixtures.iter().map(|&id| (id, attribute));
+                self.engine.check_control_sends(&source, keys)?;
                 self.engine.set_from(&source, &fixtures, attribute, level);
                 Ok(())
             }
@@ -5519,9 +5502,12 @@ impl Worker {
                 group,
                 channel,
                 level,
-            } => self
-                .engine
-                .send_group_channel(&source, &group, &channel, level, Instant::now()),
+            } => {
+                let keys = self.engine.routed_keys(&group, &channel);
+                self.engine.check_control_sends(&source, keys)?;
+                self.engine
+                    .send_group_channel(&source, &group, &channel, level, Instant::now())
+            }
             Command::SetByHand {
                 fixtures,
                 attribute,
@@ -5949,6 +5935,7 @@ impl Worker {
                         continue;
                     }
                     let result = self.apply(command);
+                    self.engine.settle_masters();
                     if first.is_ok() {
                         first = result;
                     }

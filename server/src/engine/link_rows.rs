@@ -696,7 +696,9 @@ impl Engine {
 
     /// Changes the control, and every linked placement of it, and applies the
     /// rows.
-    fn edit_rows(&mut self, layout: &str, control: Control) {
+    // @req FR-1596
+    fn edit_rows(&mut self, layout: &str, control: Control) -> Result<(), EngineError> {
+        self.check_control_rows(&control.name, &control)?;
         let old = self.rows_by_control();
         for found in &mut self.layouts {
             let here = found.name == layout;
@@ -710,6 +712,7 @@ impl Engine {
         self.apply_rows(&old);
         self.sync_default();
         self.settle_rows();
+        Ok(())
     }
 
     /// Adds `target` to a control with its first rows: what a pick or a drop
@@ -733,8 +736,7 @@ impl Engine {
             && rows.is_empty();
         if bare && !control.targets.contains(&target) {
             control.targets.push(target);
-            self.edit_rows(layout, control);
-            return Ok(());
+            return self.edit_rows(layout, control);
         }
         if rows.is_empty() && !picker {
             return Err(EngineError(format!(
@@ -756,8 +758,7 @@ impl Engine {
             )));
         }
         control.settle_channel_value();
-        self.edit_rows(layout, control);
-        Ok(())
+        self.edit_rows(layout, control)
     }
 
     /// Replaces the row `index` of a control: another attribute, output,
@@ -787,8 +788,7 @@ impl Engine {
             )));
         }
         control.rows[index] = row;
-        self.edit_rows(layout, control);
-        Ok(())
+        self.edit_rows(layout, control)
     }
 
     /// Adds a row for the target of the row `index`, with its send amount,
@@ -821,8 +821,7 @@ impl Engine {
             })?;
         control.rows.push(next);
         control.settle_channel_value();
-        self.edit_rows(layout, control);
-        Ok(())
+        self.edit_rows(layout, control)
     }
 
     /// Removes the row `index`; a target leaves with its last row, but stays
@@ -839,8 +838,7 @@ impl Engine {
             return Err(EngineError(format!("the control '{name}' has no such row")));
         }
         control.rows.remove(index);
-        self.edit_rows(layout, control);
-        Ok(())
+        self.edit_rows(layout, control)
     }
 
     /// What the choice of a row offers, in order.

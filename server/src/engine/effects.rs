@@ -5,7 +5,7 @@
 //! @req FR-815, FR-816, FR-817, FR-822, FR-991, FR-960, FR-961, FR-968, FR-975
 //! @req FR-977
 
-use crate::shared::Shared;
+use crate::shared::{KeySet, Shared};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
@@ -15,6 +15,7 @@ use ts_rs::TS;
 
 use super::effect_targets::{attributes, drives_channel, numbers, owner, settle};
 use super::link_rows::InputRow;
+use super::masters::Key;
 use super::mixing::{ChannelMix, Routing};
 use super::shaped_level;
 use super::{
@@ -53,6 +54,9 @@ struct Running {
     /// What the instance is linked to; none while something is missing.
     bound: Option<Bound>,
     memory: Option<Memory>,
+    /// The memory while it reaches no fixture: it publishes a value, which
+    /// no other instance reads.
+    alone: Option<Memory>,
     /// For an instance that acts after the mix, memories per output of its
     /// definition, one for each channel it drives on a fixture: each runs
     /// with the value before its own channel (FR-816).
@@ -94,6 +98,14 @@ struct Entry {
     i: usize,
     n: usize,
 }
+
+/// The one entry of an instance that reaches no fixture.
+const ALONE: Entry = Entry {
+    fixture: FixtureId(0),
+    place: 0,
+    i: 0,
+    n: 1,
+};
 
 /// One channel that one output drives on one fixture.
 #[derive(Clone, Copy, Debug)]
@@ -295,33 +307,10 @@ pub enum EffectRate {
 }
 
 impl Engine {
-    /// Resolve effect output names to the plan slots once per graph change.
-    // @req FR-1597, FR-1602
-    pub(super) fn resolve_master_effect_slots(&self) -> Vec<Vec<(usize, usize)>> {
-        let mut slots = vec![Vec::new(); self.effects.show.instances.len()];
-        for &master_index in &self.master_unique {
-            let super::MasterInput::Output { instance, output } = &self.masters[master_index].input
-            else {
-                continue;
-            };
-            let Some((instance_index, found)) = self
-                .effects
-                .show
-                .instances
-                .iter()
-                .enumerate()
-                .find(|(_, i)| i.name == *instance)
-            else {
-                continue;
-            };
-            let Some(plan) = self.effects.plans.get(&found.definition) else {
-                continue;
-            };
-            if let Some(slot) = plan.output(output) {
-                slots[instance_index].push((master_index, slot));
-            }
-        }
-        slots
+    /// The slot of the lane that the instance at `at` publishes as `output`.
+    pub(super) fn output_slot(&self, at: usize, output: &str) -> Option<usize> {
+        let instance = self.effects.show.instances.get(at)?;
+        self.effects.plans.get(&instance.definition)?.output(output)
     }
 
     /// The running instances that switch an intensity or a colour more than
@@ -462,7 +451,6 @@ impl Engine {
             None => self.effects.show.definitions.push(definition),
         }
         self.relink();
-        self.reconcile_masters();
         Ok(())
     }
 
@@ -618,14 +606,13 @@ impl Engine {
             }
         });
         self.relink();
-        for master in &mut self.masters {
+        self.rename_masters(|master| {
             if let super::MasterInput::Output { instance, .. } = &mut master.input
                 && instance == from
             {
                 instance.clone_from(&to);
             }
-        }
-        self.resolve_masters();
+        });
         Ok(())
     }
 
@@ -669,34 +656,21 @@ impl Engine {
                 *output = self.check_feed(&instance.name, from, output, after)?;
             }
         }
-        if !self.masters.is_empty() {
-            let before = self.effects.show.clone();
-            let mut candidate = instance.clone();
-            settle(&mut candidate, &self.groups, &self.fixtures);
-            match self.instance_index(&candidate.name) {
-                Ok(index) => self.effects.show.instances[index] = candidate,
-                Err(_) => self.effects.show.instances.push(candidate),
-            }
-            let conflict = self.master_source_conflict();
-            self.effects.show = before;
-            if conflict {
-                return Err(EngineError(
-                    "an input cannot source a channel it masters".into(),
-                ));
-            }
-        }
         self.replace_instance(instance)?;
         // @req FR-1232
         self.sync_input_rows();
         Ok(())
     }
 
-    /// Stores a checked instance with its order brought up to date.
+    /// Stores a checked instance with its order brought up to date, unless it
+    /// drives a channel that one of its outputs masters.
+    // @req FR-1596
     pub(super) fn replace_instance(
         &mut self,
         mut instance: EffectInstance,
     ) -> Result<(), EngineError> {
         settle(&mut instance, &self.groups, &self.fixtures);
+        self.check_instance_channels(&instance)?;
         match self.instance_index(&instance.name) {
             Ok(i) => self.effects.show.instances[i] = instance,
             Err(_) => self.effects.show.instances.push(instance),
@@ -1134,7 +1108,6 @@ impl Engine {
         self.runtime_mut().running.retain(|r| r.name != name);
         self.relink();
         self.sync_default();
-        self.reconcile_masters();
         Ok(())
     }
 
@@ -1259,6 +1232,7 @@ impl Engine {
             held: false,
             bound: None,
             memory: None,
+            alone: None,
             after: Vec::new(),
         });
         self.relink();
@@ -1825,26 +1799,36 @@ impl Engine {
             let Some(bound) = &mut running.bound else {
                 continue;
             };
+            // Without a fixture it runs once, for the value it publishes.
+            // @req FR-1602
+            let alone = bound.entries.is_empty();
             // It runs after the mix, fixture by fixture.
-            if bound.after.is_some() {
+            if bound.after.is_some() && !alone {
                 continue;
             }
             let instance = &self.effects.show.instances[bound.instance];
-            let n = bound.entries.len();
-            if n == 0 {
-                continue;
-            }
+            let entries = if alone { &[ALONE][..] } else { &bound.entries };
+            let n = entries.len();
             let plan = &bound.plan;
             let start = running.start;
-            let memory = running
-                .memory
-                .get_or_insert_with(|| Memory::new(plan, n, start));
+            let memory = if alone {
+                &mut running.alone
+            } else {
+                &mut running.memory
+            };
+            let memory = memory.get_or_insert_with(|| Memory::new(plan, n, start));
             if !Arc::ptr_eq(&memory.plan, plan) || memory.n != n {
                 memory.reshape(plan, n);
             }
             let (slots, states, count) = (plan.slots(), plan.states(), plan.inputs());
-            for (k, entry) in bound.entries.iter().enumerate() {
+            for (k, entry) in entries.iter().enumerate() {
                 self.gather(&bound.inputs, before, memory, (k, entry.place));
+            }
+            // There is no channel before an instance without a fixture.
+            for (value, input) in memory.inputs.iter_mut().zip(&bound.inputs) {
+                if input.before {
+                    *value = input.kind.denormalise(0.0);
+                }
             }
             // Reading the same frame again runs nothing; a value that changed
             // in between runs it without time passing.
@@ -1856,7 +1840,7 @@ impl Engine {
                 memory.t += dt;
                 memory.beat += dt * tempo / 60.0;
                 let grid = self.show_grid(frame);
-                for (k, entry) in bound.entries.iter().enumerate() {
+                for (k, entry) in entries.iter().enumerate() {
                     let values = &mut memory.values[k * slots..(k + 1) * slots];
                     values[..count].copy_from_slice(&memory.given[k * count..(k + 1) * count]);
                     let at = Moment {
@@ -1879,19 +1863,9 @@ impl Engine {
                 }
                 *runs += 1;
             }
-            // The input value is read from the just-evaluated memory while
-            // this method already owns the runtime. No frame lookup or lock
-            // is added to the master pass.
+            // @req FR-1602
             if !instance.muted && !running.stopping {
-                for &(_, slot) in &self.master_effect_slots[bound.instance] {
-                    let level = (0..memory.n)
-                        .map(|entry| {
-                            let value = memory.values[entry * memory.plan.slots() + slot];
-                            memory.plan.kind(slot).normalise(value)
-                        })
-                        .fold(0.0, f32::max);
-                    self.record_master_effect_output(bound.instance, slot, level);
-                }
+                self.record_lanes(bound.instance, |slot| memory.highest(slot, |_| true));
             }
             // @req FR-916
             let (fade, size) = (running.level.at(now), running.size);
@@ -1940,80 +1914,60 @@ impl Engine {
         if show.instances.is_empty() {
             return;
         }
-        let routing = self.routing();
         for instance in &show.instances {
-            let found = show
-                .definitions
-                .iter()
-                .find(|d| d.name == instance.definition && !d.reads_before());
-            let (Some(definition), Some(plan)) =
-                (found, self.effects.plans.get(&instance.definition))
-            else {
-                continue;
-            };
-            let (entries, _) = self.entries(instance, !plan.per_fixture_outputs().is_empty());
-            let places: HashMap<FixtureId, usize> = entries
-                .iter()
-                .enumerate()
-                .map(|(k, e)| (e.fixture, k))
-                .collect();
-            for drive in self.drives(instance, definition, plan, &entries, &places) {
-                let fixture = entries[drive.entry].fixture;
-                if let Some((attribute, _, via)) =
-                    self.passed(instance, fixture, drive.to, 0.0, &routing)
-                {
-                    let via = via.map(|(group, channel, _)| (group, channel));
-                    add(
-                        (fixture, attribute),
-                        RowKey::new(RowKind::Effect, &instance.name, via),
-                    );
-                }
-            }
+            self.driven_channels(instance, &mut |_, key, row| add(key, row));
         }
     }
 
-    /// Whether this particular output, rather than merely its instance,
-    /// sources the fixture channel through its current targets and routes.
-    // @req FR-1596
-    pub(super) fn effect_output_sources(
-        &self,
-        name: &str,
-        output: &str,
-        fixture: FixtureId,
-        attribute: Attribute,
-    ) -> bool {
-        let Some(instance) = self.effects.show.instances.iter().find(|i| i.name == name) else {
-            return false;
-        };
-        let Some(definition) = self
+    /// Gives `add` every channel that an output of `instance` drives before
+    /// the mix: the place of the output, the channel and the row it has
+    /// there.
+    fn driven_channels(&self, instance: &EffectInstance, add: &mut dyn FnMut(usize, Key, RowKey)) {
+        let found = self
             .effects
             .show
             .definitions
             .iter()
-            .find(|d| d.name == instance.definition && !d.reads_before())
+            .find(|d| d.name == instance.definition && !d.reads_before());
+        let (Some(definition), Some(plan)) = (found, self.effects.plans.get(&instance.definition))
         else {
-            return false;
+            return;
         };
-        let Some(output_index) = definition.outputs.iter().position(|o| o.name == output) else {
-            return false;
-        };
-        let Some(plan) = self.effects.plans.get(&instance.definition) else {
-            return false;
-        };
+        let routing = self.routing();
         let (entries, _) = self.entries(instance, !plan.per_fixture_outputs().is_empty());
         let places: HashMap<FixtureId, usize> = entries
             .iter()
             .enumerate()
-            .map(|(index, entry)| (entry.fixture, index))
+            .map(|(k, e)| (e.fixture, k))
             .collect();
-        let routing = self.routing();
-        self.drives(instance, definition, plan, &entries, &places)
-            .into_iter()
-            .filter(|drive| drive.output == output_index && entries[drive.entry].fixture == fixture)
-            .any(|drive| {
+        for drive in self.drives(instance, definition, plan, &entries, &places) {
+            let fixture = entries[drive.entry].fixture;
+            if let Some((attribute, _, via)) =
                 self.passed(instance, fixture, drive.to, 0.0, &routing)
-                    .is_some_and(|(passed, _, _)| passed == attribute)
-            })
+            {
+                let via = via.map(|(group, channel, _)| (group, channel));
+                let row = RowKey::new(RowKind::Effect, &instance.name, via);
+                add(drive.output, (fixture, attribute), row);
+            }
+        }
+    }
+
+    /// The fixture channels that this output of `instance`, rather than
+    /// another of its outputs, is a source of.
+    // @req FR-1596
+    pub(super) fn output_channels(&self, instance: &EffectInstance, output: &str) -> KeySet<Key> {
+        let mut keys = KeySet::default();
+        let definitions = &self.effects.show.definitions;
+        let place = definitions
+            .iter()
+            .find(|d| d.name == instance.definition)
+            .and_then(|d| d.outputs.iter().position(|o| o.name == output));
+        self.driven_channels(instance, &mut |at, key, _| {
+            if Some(at) == place {
+                keys.insert(key);
+            }
+        });
+        keys
     }
 
     /// Where a drive puts `sent` on `fixture`: the attribute of the fixture,
@@ -2213,13 +2167,11 @@ impl Engine {
                         );
                         memory.done[k] = true;
                     }
+                    // @req FR-1602
                     if !instance.muted && !running.stopping {
-                        let value = memory.values[k * slots + slot];
-                        self.record_master_effect_output(
-                            bound.instance,
-                            slot,
-                            plan.kind(slot).normalise(value),
-                        );
+                        self.record_lanes(bound.instance, |lane| {
+                            (lane == slot).then(|| memory.share(k, slot))
+                        });
                     }
                     if let Some(mix) = &mut mix {
                         let value = memory.values[k * slots + slot];
@@ -2264,6 +2216,26 @@ fn spell_connections(instance: &mut EffectInstance, definition: &EffectDefinitio
         .collect();
 }
 
+impl Running {
+    /// What the output `output`, at the place `place` of the definition,
+    /// published in the last frame, 0 to 1.
+    // @req FR-904, FR-1602
+    fn published(&self, output: &str, place: usize) -> Option<f32> {
+        let all = |memory: &Memory| memory.highest(memory.plan.output(output)?, |_| true);
+        match &self.bound {
+            Some(bound) if bound.entries.is_empty() => return all(self.alone.as_ref()?),
+            Some(bound) if bound.after.is_some() => {}
+            _ => return all(self.memory.as_ref()?),
+        }
+        let memories = || self.after.get(place).into_iter().flatten().flatten();
+        let ran = memories().map(|m| m.ran).max()?;
+        memories()
+            .filter(|m| m.ran == ran)
+            .filter_map(|m| m.highest(m.plan.output(output)?, |k| m.done[k]))
+            .reduce(f32::max)
+    }
+}
+
 impl Memory {
     fn new(plan: &Arc<Plan>, n: usize, start: Instant) -> Self {
         Memory {
@@ -2282,6 +2254,20 @@ impl Memory {
             flashes: Vec::new(),
             flashing: false,
         }
+    }
+
+    /// The value of the lane `slot` of the entry `k`, 0 to 1.
+    fn share(&self, k: usize, slot: usize) -> f32 {
+        let value = self.values[k * self.plan.slots() + slot];
+        self.plan.kind(slot).normalise(value)
+    }
+
+    /// The highest value of the lane `slot` over the entries that `counts`.
+    fn highest(&self, slot: usize, counts: impl Fn(usize) -> bool) -> Option<f32> {
+        (0..self.n)
+            .filter(|&k| counts(k))
+            .map(|k| self.share(k, slot))
+            .reduce(f32::max)
     }
 
     /// Fits the memory to an edited plan or a changed group, keeping the
@@ -2329,24 +2315,13 @@ impl Engine {
             .definitions
             .iter()
             .find(|d| d.name == instance.definition)?;
-        if !definition.outputs.iter().any(|o| o.name == output) {
-            return None;
-        }
+        let place = definition.outputs.iter().position(|o| o.name == output)?;
         let runtime = self.runtime();
         let level = runtime
             .running
             .iter()
             .find(|r| r.name == name)
-            .and_then(|r| r.memory.as_ref())
-            .and_then(|m| {
-                let slot = m.plan.output(output)?;
-                (0..m.n)
-                    .map(|i| {
-                        let value = m.values[i * m.plan.slots() + slot];
-                        m.plan.kind(slot).normalise(value) * 100.0
-                    })
-                    .reduce(f32::max)
-            });
-        Some(level.unwrap_or(0.0))
+            .and_then(|r| r.published(output, place));
+        Some(level.unwrap_or(0.0) * 100.0)
     }
 }

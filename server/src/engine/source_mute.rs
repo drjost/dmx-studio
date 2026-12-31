@@ -186,7 +186,6 @@ impl Engine {
             .flat_map(|p| &mut p.controls)
             .filter(|c| c.name == name)
             .for_each(|c| c.muted = on);
-        self.refresh_master_controls();
         Ok(())
     }
 

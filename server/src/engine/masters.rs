@@ -1,13 +1,16 @@
 //! Connected inputs that multiply a fixture channel after its mix.
 
-use std::cell::Cell;
-use std::collections::BTreeMap;
+use std::collections::HashSet;
+use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use super::rows::RowKind;
-use super::{Attribute, Engine, EngineError, FixtureId, Frame};
+use super::mixing::FlowMaster;
+use super::{Attribute, Engine, EngineError, Fixture, FixtureId, Frame};
+use crate::effects::EffectInstance;
+use crate::layouts::{Control, Layout};
+use crate::shared::{KeyMap, KeySet};
 
 /// A Live control, group fader or effect output used as a master.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
@@ -46,66 +49,227 @@ pub enum MasterOff {
     NotRunning,
 }
 
+/// A channel of a fixture of the show.
+pub(super) type Key = (FixtureId, Attribute);
+
+/// The connections as the frame uses them, and the values of their inputs.
+/// Both are brought up to date from the generations of what they were read
+/// from, so no command has to say that it changed something they use.
+#[derive(Clone, Debug, Default)]
+pub(super) struct MasterState {
+    /// What `plan` was resolved from; none before the first time.
+    resolved: Option<[u64; 7]>,
+    /// What the positions in `values` were read from.
+    read: [u64; 5],
+    plan: Arc<MasterPlan>,
+    /// One value for each distinct input of the plan.
+    values: Vec<InputValue>,
+}
+
+/// The connections that act, resolved to places, once per change.
+#[derive(Debug, Default)]
+struct MasterPlan {
+    /// The first connection of each distinct input.
+    inputs: Vec<usize>,
+    /// The channels that masters scale, by the place of the fixture.
+    fixtures: Vec<Vec<MasterChannel>>,
+    /// Whether a connection has lost its input or target.
+    dead: bool,
+    /// The lanes that are inputs, by the place of the effect instance.
+    lanes: Vec<Vec<LaneInput>>,
+}
+
+#[derive(Debug)]
+struct MasterChannel {
+    attribute: Attribute,
+    offset: usize,
+    fine: Option<usize>,
+    /// Whether the masters of the light act on it too (FR-200).
+    light: bool,
+    acting: Vec<Acting>,
+}
+
+/// An input that acts on a channel, and the connection that says so.
 #[derive(Clone, Copy, Debug)]
-pub(super) enum MasterBinding {
-    Control,
-    GroupSend(Option<usize>),
-    Output,
+struct Acting {
+    input: usize,
+    master: usize,
 }
 
-#[derive(Clone, Debug)]
-pub(super) struct MasterChannel {
-    pub(super) offset: usize,
-    pub(super) fine: Option<usize>,
-    pub(super) inputs: Vec<usize>,
-    pub(super) light: bool,
+#[derive(Clone, Copy, Debug)]
+struct LaneInput {
+    slot: usize,
+    input: usize,
 }
 
-impl Engine {
-    /// Keep a control connection when its placement is renamed in a layout.
-    // @req FR-1603
-    pub(super) fn rename_layout_masters(&mut self, layout: &crate::layouts::Layout) {
-        let Some(old) = self.layouts.iter().find(|l| l.name == layout.name) else {
-            return;
-        };
-        for (old_page, page) in old.pages.iter().zip(&layout.pages) {
-            for (old_control, control) in old_page.controls.iter().zip(&page.controls) {
-                if old_control.name == control.name {
-                    continue;
-                }
-                if old_page.controls.iter().any(|c| c.name == control.name)
-                    || page.controls.iter().any(|c| c.name == old_control.name)
-                {
-                    continue;
-                }
-                if let Some(level) = self.control_levels.remove(&old_control.name) {
-                    self.control_levels.insert(control.name.clone(), level);
-                }
-                for master in &mut self.masters {
-                    if let MasterInput::Control { control: name } = &mut master.input
-                        && *name == old_control.name
-                    {
-                        name.clone_from(&control.name);
-                    }
-                }
-            }
+#[derive(Clone, Copy, Debug)]
+struct InputValue {
+    percent: f32,
+    off: Option<MasterOff>,
+    /// Whether the frame has given the lane a value.
+    seen: bool,
+}
+
+impl InputValue {
+    fn at(percent: f32) -> Self {
+        InputValue {
+            percent: percent.clamp(0.0, 100.0),
+            off: None,
+            seen: false,
         }
     }
 
-    /// Drop connections whose input or target was deleted, then rebind groups.
-    // @req FR-1603
-    pub(super) fn reconcile_masters(&mut self) {
-        let old = std::mem::take(&mut self.masters);
-        self.masters = old
-            .into_iter()
-            .filter(|m| {
-                self.check_master_input(&m.input).is_ok() && self.master_fixtures(&m.target).is_ok()
-            })
-            .collect();
-        self.resolve_masters();
+    /// An input without a value does not dim (FR-1602).
+    fn off(off: Option<MasterOff>) -> Self {
+        InputValue {
+            off,
+            ..InputValue::at(100.0)
+        }
     }
+}
+
+/// Whether `attribute` is a channel that less of makes darker.
+// @req FR-1598
+fn takes_master(attribute: Attribute) -> bool {
+    matches!(
+        attribute,
+        Attribute::Intensity
+            | Attribute::Red
+            | Attribute::Green
+            | Attribute::Blue
+            | Attribute::White
+            | Attribute::Amber
+            | Attribute::Lime
+            | Attribute::UV
+    )
+}
+
+impl Engine {
     pub fn masters(&self) -> &[Master] {
         &self.masters
+    }
+
+    // ---- the connections --------------------------------------------------
+
+    /// Add a connection after validating its ends and avoiding a source cycle.
+    // @req FR-1596, FR-1598, FR-1599
+    pub fn add_master(&mut self, master: Master) -> Result<(), EngineError> {
+        if !takes_master(master.attribute) {
+            return Err(EngineError("this channel does not take a master".into()));
+        }
+        self.check_master_input(&master.input)?;
+        let fixtures = self.master_fixtures(&master.target)?;
+        let sources = self.input_sources(&master.input);
+        let by_id = self.fixture_index();
+        if fixtures.iter().any(|&id| {
+            sources.contains(&(id, master.attribute))
+                && by_id
+                    .get(&id)
+                    .is_some_and(|f| f.channels.contains(&master.attribute))
+        }) {
+            return Err(EngineError(
+                "the input is already a source of this channel".into(),
+            ));
+        }
+        if !self.masters.contains(&master) {
+            self.masters.push(master);
+        }
+        Ok(())
+    }
+
+    /// End just the chosen connection.
+    // @req FR-1600
+    pub fn remove_master(&mut self, master: &Master) -> Result<(), EngineError> {
+        if !self.masters.contains(master) {
+            return Err(EngineError("there is no such master".into()));
+        }
+        self.masters.retain(|m| m != master);
+        Ok(())
+    }
+
+    /// Takes the connections of a loaded show: those of channels that take a
+    /// master and whose ends the show has.
+    // @req FR-1598, FR-1603
+    pub(super) fn load_masters(&mut self, masters: &[Master]) {
+        self.masters = masters
+            .iter()
+            .filter(|m| takes_master(m.attribute))
+            .cloned()
+            .collect::<Vec<_>>()
+            .into();
+        self.settle_masters();
+    }
+
+    /// Changes the names in every connection, for a renamed end.
+    // @req FR-1603
+    pub(super) fn rename_masters(&mut self, change: impl FnMut(&mut Master)) {
+        if !self.masters.is_empty() {
+            self.masters.iter_mut().for_each(change);
+        }
+    }
+
+    /// The old and the new name of the master input that `layout` renames:
+    /// the only control that goes, for the only one that comes, of the same
+    /// kind in the same places. Anything else is no rename.
+    // @req FR-1603
+    pub(super) fn renamed_master_control(&self, layout: &Layout) -> Option<(String, String)> {
+        if self.masters.is_empty() {
+            return None;
+        }
+        let old = self.layouts.iter().find(|l| l.name == layout.name)?;
+        let controls = |l: &'_ Layout| -> Vec<(usize, Control)> {
+            l.pages
+                .iter()
+                .enumerate()
+                .flat_map(|(page, p)| p.controls.iter().map(move |c| (page, c.clone())))
+                .collect()
+        };
+        let (was, is) = (controls(old), controls(layout));
+        fn only<'a>(list: &'a [(usize, Control)], others: &[(usize, Control)]) -> Option<&'a str> {
+            let mut names: Vec<&str> = list
+                .iter()
+                .map(|(_, c)| c.name.as_str())
+                .filter(|name| !others.iter().any(|(_, c)| c.name == *name))
+                .collect();
+            names.sort_unstable();
+            names.dedup();
+            (names.len() == 1).then(|| names[0])
+        }
+        let (from, to) = (only(&was, &is)?, only(&is, &was)?);
+        let elsewhere = self
+            .layouts
+            .iter()
+            .filter(|l| l.name != layout.name)
+            .flat_map(|l| &l.pages)
+            .flat_map(|p| &p.controls)
+            .any(|c| c.name == from || c.name == to);
+        let places = |list: &[(usize, Control)], name: &str| -> Vec<_> {
+            list.iter()
+                .filter(|(_, c)| c.name == name)
+                .map(|(page, c)| (*page, c.kind, c.x, c.y, c.w, c.h))
+                .collect()
+        };
+        let master = self
+            .masters
+            .iter()
+            .any(|m| matches!(&m.input, MasterInput::Control { control } if control == from));
+        (master && !elsewhere && places(&was, from) == places(&is, to))
+            .then(|| (from.to_string(), to.to_string()))
+    }
+
+    /// Keeps the connections and the position of a renamed master fader.
+    // @req FR-1603
+    pub(super) fn rename_master_control(&mut self, from: &str, to: &str) {
+        if let Some(level) = self.control_levels.remove(from) {
+            self.control_levels.insert(to.to_string(), level);
+        }
+        self.rename_masters(|master| {
+            if let MasterInput::Control { control } = &mut master.input
+                && control == from
+            {
+                *control = to.to_string();
+            }
+        });
     }
 
     fn master_fixtures(&self, target: &MasterTarget) -> Result<Vec<FixtureId>, EngineError> {
@@ -129,283 +293,391 @@ impl Engine {
         match input {
             MasterInput::Control { control } => self
                 .all_controls()
-                .any(|c| {
-                    c.name == *control
-                        && matches!(
-                            c.kind,
-                            crate::layouts::ControlKind::Fader | crate::layouts::ControlKind::Knob
-                        )
-                })
+                .any(|c| c.name == *control && c.is_level())
                 .then_some(())
                 .ok_or_else(|| EngineError(format!("there is no fader or knob '{control}'"))),
-            MasterInput::GroupChannel { group, channel } => {
-                self.channel_state(group, channel).map(|_| ())
-            }
+            MasterInput::GroupChannel { group, channel } => self
+                .routing()
+                .get(group)
+                .is_some_and(|channels| channels.iter().any(|c| c.name == *channel))
+                .then_some(())
+                .ok_or_else(|| {
+                    EngineError(format!(
+                        "the group '{group}' has no group fader '{channel}'"
+                    ))
+                }),
             MasterInput::Output { instance, output } => {
                 let effect = self.instance(instance)?;
-                self.output_of(&effect.definition, output).map(|_| ())
+                (self.output_of(&effect.definition, output)? == *output)
+                    .then_some(())
+                    .ok_or_else(|| EngineError(format!("'{instance}' has no output '{output}'")))
             }
         }
     }
 
-    fn master_source_on(
-        &self,
-        input: &MasterInput,
-        fixture: FixtureId,
-        attribute: Attribute,
-    ) -> bool {
-        if let MasterInput::GroupChannel { group, channel } = input {
-            return self.channel_state(group, channel).is_ok_and(|state| {
-                state
-                    .routes
-                    .iter()
-                    .any(|r| r.fixture == fixture && r.attribute == Some(attribute))
-            });
-        }
-        if let MasterInput::Output { instance, output } = input {
-            return self.effect_output_sources(instance, output, fixture, attribute);
-        }
-        self.connected_rows()
-            .get(&(fixture, attribute))
-            .is_some_and(|rows| {
-                rows.iter().any(|row| match input {
-                    MasterInput::Control { control } => {
-                        row.kind == RowKind::Control && row.name == *control
-                    }
-                    MasterInput::GroupChannel { group, channel } => {
-                        row.kind == RowKind::GroupFader
-                            && row.via() == Some((group.as_str(), channel.as_str()))
-                    }
-                    MasterInput::Output { .. } => false,
-                })
-            })
-    }
+    // ---- sources and masters ------------------------------------------------
 
-    fn master_keys(&self, master: &Master) -> Result<Vec<(FixtureId, Attribute)>, EngineError> {
-        let fixtures = self.master_fixtures(&master.target)?;
-        Ok(fixtures
-            .into_iter()
-            .filter(|id| {
-                self.fixtures
-                    .iter()
-                    .any(|f| f.id == *id && f.channels.contains(&master.attribute))
-            })
-            .map(|id| (id, master.attribute))
-            .collect())
-    }
-
-    /// Resolve connections when they or the show graph change, outside the frame loop.
-    // @req FR-1597, FR-1599
-    pub(super) fn resolve_masters(&mut self) {
-        let mut routes: BTreeMap<(FixtureId, Attribute), Vec<usize>> = BTreeMap::new();
-        let mut unique: Vec<usize> = Vec::new();
-        for (index, master) in self.masters.iter().enumerate() {
-            let first = unique
-                .iter()
-                .copied()
-                .find(|&old| self.masters[old].input == master.input)
-                .unwrap_or_else(|| {
-                    unique.push(index);
-                    index
-                });
-            if let Ok(keys) = self.master_keys(master) {
-                for key in keys {
-                    // Indirect routing changes may make the input a source.
-                    // The saved connection returns when that route goes away.
-                    if self.master_source_on(&master.input, key.0, key.1) {
-                        continue;
-                    }
-                    let at = routes.entry(key).or_default();
-                    if !at
-                        .iter()
-                        .any(|&old| self.masters[old].input == master.input)
-                    {
-                        at.push(first);
-                    }
+    /// The channels that the input is a source of, whether it sends or not.
+    // @req FR-1596
+    fn input_sources(&self, input: &MasterInput) -> KeySet<Key> {
+        let mut keys = KeySet::default();
+        match input {
+            MasterInput::Control { control: name } => {
+                for control in self.all_controls().filter(|c| c.name == *name) {
+                    self.link_rows(control, &mut |key, _| {
+                        keys.insert(key);
+                    });
+                }
+                // What it sent without a link row.
+                keys.extend(self.controls.get(name).iter().flat_map(|v| v.keys()));
+                for send in self.sends.iter().filter(|s| !s.fader && s.source == *name) {
+                    keys.extend(self.routed_keys(&send.group, &send.channel));
+                }
+                keys.extend(
+                    self.channel_controls
+                        .keys()
+                        .filter(|(_, _, source)| source == name)
+                        .filter_map(|&(universe, channel, _)| {
+                            self.fixture_channel(universe, channel)
+                        }),
+                );
+            }
+            MasterInput::GroupChannel { group, channel } => {
+                keys.extend(self.routed_keys(group, channel));
+            }
+            MasterInput::Output { instance, output } => {
+                if let Ok(instance) = self.instance(instance) {
+                    keys = self.output_channels(instance, output);
                 }
             }
         }
-        let bindings = self
-            .masters
+        keys
+    }
+
+    /// The fixture channels that the group channel reaches.
+    pub(super) fn routed_keys(&self, group: &str, channel: &str) -> Vec<Key> {
+        self.send_routes(group, channel)
             .iter()
-            .map(|master| match &master.input {
-                MasterInput::Control { .. } => MasterBinding::Control,
-                MasterInput::GroupChannel { group, channel } => MasterBinding::GroupSend(
-                    self.sends
-                        .iter()
-                        .position(|s| s.fader && s.group == *group && s.channel == *channel),
-                ),
-                MasterInput::Output { .. } => MasterBinding::Output,
-            })
-            .collect();
-        let channels = self
+            .filter_map(|r| Some((r.fixture, r.attribute?)))
+            .collect()
+    }
+
+    /// Refuses to make `input` a source of `keys` where it is a master. A
+    /// channel that it already is a source of, through a group that changed,
+    /// has no such master and is no conflict.
+    // @req FR-1596
+    fn check_new_sources(
+        &self,
+        input: &MasterInput,
+        keys: impl IntoIterator<Item = Key>,
+    ) -> Result<(), EngineError> {
+        self.update_masters();
+        let plan = self.master_state.borrow().plan.clone();
+        let Some(input) = plan
+            .inputs
+            .iter()
+            .position(|&i| self.masters.get(i).is_some_and(|m| m.input == *input))
+        else {
+            return Ok(());
+        };
+        let mastered: KeySet<Key> = self
             .fixtures
             .iter()
-            .map(|fixture| {
-                let details = self.details.get(&fixture.id).map_or(&[][..], Vec::as_slice);
-                fixture
-                    .channels
-                    .iter()
-                    .enumerate()
-                    .filter(|(offset, _)| {
-                        !details.get(*offset).is_some_and(|d| d.fine_of.is_some())
-                    })
-                    .filter_map(|(offset, attribute)| {
-                        let inputs = routes
-                            .get(&(fixture.id, *attribute))
-                            .cloned()
-                            .unwrap_or_default();
-                        let light = super::lights(fixture, *attribute);
-                        (light || !inputs.is_empty()).then(|| MasterChannel {
-                            offset,
-                            fine: details
-                                .iter()
-                                .position(|d| d.fine_of.map(usize::from) == Some(offset)),
-                            inputs,
-                            light,
-                        })
-                    })
-                    .collect()
-            })
+            .zip(&plan.fixtures)
+            .flat_map(|(f, channels)| channels.iter().map(move |c| (f.id, c)))
+            .filter(|(_, c)| c.acting.iter().any(|a| a.input == input))
+            .map(|(id, c)| (id, c.attribute))
             .collect();
-        self.master_routes = routes;
-        self.master_unique = unique;
-        self.master_bindings = bindings;
-        self.master_channels = channels;
-        self.master_levels = (0..self.masters.len()).map(|_| Cell::new(1.0)).collect();
-        self.master_effect_seen = (0..self.masters.len()).map(|_| Cell::new(false)).collect();
-        self.master_effect_slots = self.resolve_master_effect_slots();
-        self.refresh_master_controls();
-    }
-
-    /// Add a connection after validating its ends and avoiding a source cycle.
-    // @req FR-1596, FR-1598, FR-1599
-    pub fn add_master(&mut self, master: Master) -> Result<(), EngineError> {
-        if !matches!(
-            master.attribute,
-            Attribute::Intensity
-                | Attribute::Red
-                | Attribute::Green
-                | Attribute::Blue
-                | Attribute::White
-                | Attribute::Amber
-                | Attribute::Lime
-                | Attribute::UV
-        ) {
-            return Err(EngineError("this channel does not take a master".into()));
-        }
-        self.check_master_input(&master.input)?;
-        let keys = self.master_keys(&master)?;
-        if keys
-            .iter()
-            .any(|&(id, attribute)| self.master_source_on(&master.input, id, attribute))
-        {
+        if keys.into_iter().any(|key| mastered.contains(&key)) {
             return Err(EngineError(
-                "the input is already a source of this channel".into(),
+                "an input cannot source a channel it masters".into(),
             ));
         }
-        if !self.masters.contains(&master) {
-            self.masters.push(master);
-            self.resolve_masters();
-        }
         Ok(())
     }
 
-    /// End just the chosen connection.
-    // @req FR-1600
-    pub fn remove_master(&mut self, master: &Master) -> Result<(), EngineError> {
-        let before = self.masters.len();
-        self.masters.retain(|m| m != master);
-        if self.masters.len() == before {
-            return Err(EngineError("there is no such master".into()));
-        }
-        self.resolve_masters();
-        Ok(())
-    }
-
-    /// Reject new source links that would make an input its own master.
-    // @req FR-1596
-    pub(super) fn master_source_conflict(&self) -> bool {
-        self.master_routes
+    fn is_master_control(&self, name: &str) -> bool {
+        self.masters
             .iter()
-            .any(|(&(id, attribute), indices)| {
-                indices
-                    .iter()
-                    .any(|&index| self.master_source_on(&self.masters[index].input, id, attribute))
-            })
+            .any(|m| matches!(&m.input, MasterInput::Control { control } if control == name))
     }
 
-    pub(super) fn master_value(&self, input: &MasterInput) -> (f32, Option<MasterOff>) {
+    /// Refuses values that the control `source` is to send to `keys` where it
+    /// is a master.
+    // @req FR-1596
+    pub(super) fn check_control_sends(
+        &self,
+        source: &str,
+        keys: impl IntoIterator<Item = Key>,
+    ) -> Result<(), EngineError> {
+        if !self.is_master_control(source) {
+            return Ok(());
+        }
+        let control = source.to_string();
+        self.check_new_sources(&MasterInput::Control { control }, keys)
+    }
+
+    /// Refuses the link rows of `control` where it, still known as `name`, is
+    /// a master.
+    // @req FR-1596
+    pub(super) fn check_control_rows(
+        &self,
+        name: &str,
+        control: &Control,
+    ) -> Result<(), EngineError> {
+        if !self.is_master_control(name) {
+            return Ok(());
+        }
+        let mut keys = Vec::new();
+        self.link_rows(control, &mut |key, _| keys.push(key));
+        self.check_control_sends(name, keys)
+    }
+
+    /// Refuses the targets and channels of `instance` where one of its
+    /// outputs is a master.
+    // @req FR-1596
+    pub(super) fn check_instance_channels(
+        &self,
+        instance: &EffectInstance,
+    ) -> Result<(), EngineError> {
+        let mut checked: HashSet<&str> = HashSet::new();
+        for master in self.masters.iter() {
+            if let MasterInput::Output {
+                instance: name,
+                output,
+            } = &master.input
+                && *name == instance.name
+                && checked.insert(output)
+            {
+                let keys = self.output_channels(instance, output);
+                self.check_new_sources(&master.input, keys)?;
+            }
+        }
+        Ok(())
+    }
+
+    // ---- keeping up with the show -------------------------------------------
+
+    /// What the plan is resolved from. The count stands for the raw channels
+    /// that controls drive: it changes with the first value and the release.
+    fn master_structure(&self) -> [u64; 7] {
+        [
+            self.masters.generation(),
+            self.layouts.generation(),
+            self.groups.generation(),
+            self.fixtures.generation(),
+            self.details.generation(),
+            self.effects.show.generation(),
+            self.channel_controls.len() as u64,
+        ]
+    }
+
+    /// Ends the connections whose input or target is gone and brings the rest
+    /// up to date: at the end of every command and tick.
+    // @req FR-1599, FR-1602, FR-1603
+    pub(super) fn settle_masters(&mut self) {
+        self.update_masters();
+        if self.master_state.borrow().plan.dead {
+            let alive: Vec<bool> = self.masters.iter().map(|m| self.master_lives(m)).collect();
+            let mut alive = alive.into_iter();
+            self.masters.retain(|_| alive.next() == Some(true));
+            self.update_masters();
+        }
+    }
+
+    fn master_lives(&self, master: &Master) -> bool {
+        self.check_master_input(&master.input).is_ok()
+            && self.master_fixtures(&master.target).is_ok()
+    }
+
+    /// Resolves the connections if the show changed and reads the inputs if a
+    /// position changed. Otherwise it compares a few numbers, so that every
+    /// frame can make sure.
+    // @req FR-1597, FR-1599, FR-1602
+    pub(super) fn update_masters(&self) {
+        let structure = self.master_structure();
+        let read = [
+            self.control_levels.generation(),
+            self.hand.generation(),
+            self.values.generation(),
+            self.channel_values.generation(),
+            self.sends.generation(),
+        ];
+        let kept = {
+            let state = self.master_state.borrow();
+            let same = state.resolved == Some(structure);
+            if same && state.read == read {
+                return;
+            }
+            same.then(|| state.plan.clone())
+        };
+        let plan = kept.unwrap_or_else(|| Arc::new(self.resolve_masters()));
+        let values = plan
+            .inputs
+            .iter()
+            .map(|&i| self.input_value(&self.masters[i].input))
+            .collect();
+        *self.master_state.borrow_mut() = MasterState {
+            resolved: Some(structure),
+            read,
+            plan,
+            values,
+        };
+    }
+
+    // @req FR-1597, FR-1599
+    fn resolve_masters(&self) -> MasterPlan {
+        if self.masters.is_empty() {
+            return MasterPlan::default();
+        }
+        let by_id = self.fixture_index();
+        let mut dead = false;
+        let mut inputs: Vec<usize> = Vec::new();
+        let mut sources: Vec<KeySet<Key>> = Vec::new();
+        let mut acting: KeyMap<Key, Vec<Acting>> = KeyMap::default();
+        for (index, master) in self.masters.iter().enumerate() {
+            if !self.master_lives(master) {
+                dead = true;
+                continue;
+            }
+            let fixtures = self.master_fixtures(&master.target).unwrap_or_default();
+            let known = inputs
+                .iter()
+                .position(|&i| self.masters[i].input == master.input);
+            let input = known.unwrap_or_else(|| {
+                inputs.push(index);
+                sources.push(self.input_sources(&master.input));
+                inputs.len() - 1
+            });
+            let attribute = master.attribute;
+            for id in fixtures {
+                let key = (id, attribute);
+                let has = by_id
+                    .get(&id)
+                    .is_some_and(|f| f.channels.contains(&attribute));
+                // A changed group or route may make the input a source. The
+                // saved connection acts again when that goes away.
+                if !has || sources[input].contains(&key) {
+                    continue;
+                }
+                // The same input counts once.
+                let list = acting.entry(key).or_default();
+                if !list.iter().any(|a| a.input == input) {
+                    list.push(Acting {
+                        input,
+                        master: index,
+                    });
+                }
+            }
+        }
+        MasterPlan {
+            fixtures: self
+                .fixtures
+                .iter()
+                .map(|f| self.master_channels(f, &acting))
+                .collect(),
+            lanes: self.master_lanes(&inputs),
+            dead,
+            inputs,
+        }
+    }
+
+    fn master_channels(
+        &self,
+        fixture: &Fixture,
+        acting: &KeyMap<Key, Vec<Acting>>,
+    ) -> Vec<MasterChannel> {
+        let details = self.details.get(&fixture.id).map_or(&[][..], Vec::as_slice);
+        fixture
+            .channels
+            .iter()
+            .enumerate()
+            .filter(|(offset, _)| details.get(*offset).is_none_or(|d| d.fine_of.is_none()))
+            .filter_map(|(offset, &attribute)| {
+                let acting = acting.get(&(fixture.id, attribute));
+                let light = super::lights(fixture, attribute);
+                (light || acting.is_some()).then(|| MasterChannel {
+                    attribute,
+                    offset,
+                    fine: details
+                        .iter()
+                        .position(|d| d.fine_of.map(usize::from) == Some(offset)),
+                    light,
+                    acting: acting.cloned().unwrap_or_default(),
+                })
+            })
+            .collect()
+    }
+
+    /// The lanes among `inputs`, by the place of their instance.
+    fn master_lanes(&self, inputs: &[usize]) -> Vec<Vec<LaneInput>> {
+        let mut lanes: Vec<Vec<LaneInput>> = Vec::new();
+        for (input, &index) in inputs.iter().enumerate() {
+            if let MasterInput::Output { instance, output } = &self.masters[index].input
+                && let Ok(at) = self.instance_index(instance)
+                && let Some(slot) = self.output_slot(at, output)
+            {
+                if lanes.len() <= at {
+                    lanes.resize_with(at + 1, Vec::new);
+                }
+                lanes[at].push(LaneInput { slot, input });
+            }
+        }
+        lanes
+    }
+
+    /// What a fader, knob or group fader gives now; an effect output gives
+    /// its value while the frame is mixed.
+    // @req FR-1602
+    fn input_value(&self, input: &MasterInput) -> InputValue {
         match input {
             MasterInput::Control { control } => {
                 if self.all_controls().any(|c| c.name == *control && c.muted) {
-                    (100.0, Some(MasterOff::Muted))
+                    InputValue::off(Some(MasterOff::Muted))
                 } else {
-                    (
-                        self.master_control_position(control).clamp(0.0, 100.0),
-                        None,
-                    )
+                    InputValue::at(self.shown_position(control))
                 }
             }
             MasterInput::GroupChannel { group, channel } => self
                 .sends
                 .iter()
                 .find(|s| s.fader && s.group == *group && s.channel == *channel)
-                .map_or((100.0, Some(MasterOff::Released)), |s| {
-                    (s.level.clamp(0.0, 100.0), None)
+                .map_or(InputValue::off(Some(MasterOff::Released)), |s| {
+                    InputValue::at(s.level)
                 }),
-            MasterInput::Output { instance, .. } => {
-                if self.effect_muted(instance) {
-                    (100.0, Some(MasterOff::Muted))
-                } else if !self.runs(instance) {
-                    (100.0, Some(MasterOff::NotRunning))
-                } else {
-                    let level = self
-                        .master_unique
-                        .iter()
-                        .copied()
-                        .find(|&index| self.masters[index].input == *input)
-                        .filter(|&index| self.master_effect_seen[index].get())
-                        .map_or(100.0, |index| self.master_levels[index].get() * 100.0);
-                    (level, None)
-                }
-            }
+            MasterInput::Output { .. } => InputValue::off(None),
         }
     }
 
-    /// Refresh control positions when commands, scene fades or hand values
-    /// change them. The output path reads these cells without a name lookup.
-    pub(super) fn refresh_master_controls(&self) {
-        for &index in &self.master_unique {
-            if let MasterInput::Control { .. } = &self.masters[index].input {
-                self.master_levels[index]
-                    .set(self.master_value(&self.masters[index].input).0 / 100.0);
-            }
+    // ---- the frame ------------------------------------------------------------
+
+    /// Makes the masters ready for the mix of a frame: effect outputs count as
+    /// full until the effects run.
+    // @req FR-1602
+    pub(super) fn begin_masters(&self) {
+        self.update_masters();
+        let mut state = self.master_state.borrow_mut();
+        let MasterState { plan, values, .. } = &mut *state;
+        for lane in plan.lanes.iter().flatten() {
+            values[lane.input] = InputValue::off(None);
         }
     }
 
-    /// Effect evaluation writes resolved output slots directly into the
-    /// reusable value cells. An inactive output starts each mix at full.
-    pub(super) fn reset_master_effect_levels(&self) {
-        for &index in &self.master_unique {
-            if matches!(self.master_bindings[index], MasterBinding::Output) {
-                self.master_levels[index].set(1.0);
-                self.master_effect_seen[index].set(false);
-            }
-        }
-    }
-
-    /// Capture one resolved effect slot as the effect engine evaluates it.
-    pub(super) fn record_master_effect_output(&self, instance: usize, slot: usize, level: f32) {
-        for &(index, output_slot) in &self.master_effect_slots[instance] {
-            if output_slot == slot {
-                let level = level.clamp(0.0, 1.0);
-                if self.master_effect_seen[index].get() {
-                    self.master_levels[index].set(self.master_levels[index].get().max(level));
-                } else {
-                    self.master_levels[index].set(level);
-                    self.master_effect_seen[index].set(true);
-                }
+    /// Takes what the instance at the place `instance` publishes: `level`
+    /// gives the share of the lane at a slot, or none if it was not run. The
+    /// highest of a frame counts.
+    // @req FR-1597, FR-1602
+    pub(super) fn record_lanes(&self, instance: usize, level: impl Fn(usize) -> Option<f32>) {
+        let mut state = self.master_state.borrow_mut();
+        let MasterState { plan, values, .. } = &mut *state;
+        for lane in plan.lanes.get(instance).into_iter().flatten() {
+            let value = &mut values[lane.input];
+            if let Some(level) = level(lane.slot) {
+                let before = if value.seen { value.percent } else { 0.0 };
+                *value = InputValue {
+                    seen: true,
+                    ..InputValue::at((level * 100.0).max(before))
+                };
             }
         }
     }
@@ -413,38 +685,372 @@ impl Engine {
     /// Scale each DMX channel from the mixed frame, preserving 16 bit precision.
     // @req FR-1597
     pub(super) fn apply_connected_masters(&self, frame: &mut Frame) {
-        // Read every distinct input once. The channel lists refer to these
-        // reusable cells, including when a group and fixture share an input.
-        for &index in &self.master_unique {
-            if let MasterBinding::GroupSend(send) = self.master_bindings[index] {
-                self.master_levels[index].set(send.map_or(1.0, |at| self.sends[at].level / 100.0));
-            }
-        }
-        for (fixture_index, fixture) in self.fixtures.iter().enumerate() {
+        let state = self.master_state.borrow();
+        for (fixture, channels) in self.fixtures.iter().zip(&state.plan.fixtures) {
             let Some(data) = frame.universes.get_mut(&fixture.universe) else {
                 continue;
             };
             let base = usize::from(fixture.address) - 1;
-            let fixture_factor = self.master_factor(fixture.id);
-            for channel in &self.master_channels[fixture_index] {
-                let mut factor = if channel.light { fixture_factor } else { 1.0 };
-                for &index in &channel.inputs {
-                    factor *= self.master_levels[index].get();
+            let light = self.master_factor(fixture.id);
+            for channel in channels {
+                let mut factor = if channel.light { light } else { 1.0 };
+                for acting in &channel.acting {
+                    factor *= state.values[acting.input].percent / 100.0;
                 }
                 if factor >= 1.0 {
                     continue;
                 }
-                let offset = channel.offset;
+                let at = base + channel.offset;
                 if let Some(fine) = channel.fine {
-                    let wide = u16::from_be_bytes([data[base + offset], data[base + fine]]);
+                    let wide = u16::from_be_bytes([data[at], data[base + fine]]);
                     let scaled = (f32::from(wide) * factor).round() as u16;
-                    let bytes = scaled.to_be_bytes();
-                    data[base + offset] = bytes[0];
-                    data[base + fine] = bytes[1];
+                    [data[at], data[base + fine]] = scaled.to_be_bytes();
                 } else {
-                    data[base + offset] = (f32::from(data[base + offset]) * factor).round() as u8;
+                    data[at] = (f32::from(data[at]) * factor).round() as u8;
                 }
             }
         }
+    }
+
+    // ---- the report -------------------------------------------------------------
+
+    /// The inputs that act on `attribute` of the fixture at the place `at`,
+    /// with the values the frame used.
+    // @req FR-1601, FR-1602
+    pub(super) fn connected_masters(&self, at: usize, attribute: Attribute) -> Vec<FlowMaster> {
+        let state = self.master_state.borrow();
+        let channels = state.plan.fixtures.get(at).map_or(&[][..], Vec::as_slice);
+        let Some(channel) = channels.iter().find(|c| c.attribute == attribute) else {
+            return Vec::new();
+        };
+        channel
+            .acting
+            .iter()
+            .map(|acting| {
+                let master = &self.masters[acting.master];
+                let value = state.values[acting.input];
+                let (name, off) = match &master.input {
+                    MasterInput::Control { control } => (control.clone(), value.off),
+                    MasterInput::GroupChannel { group, channel } => {
+                        (format!("{group} / {channel}"), value.off)
+                    }
+                    MasterInput::Output { instance, output } => (
+                        format!("{instance} / {output}"),
+                        if self.effect_muted(instance) {
+                            Some(MasterOff::Muted)
+                        } else {
+                            (!self.runs(instance)).then_some(MasterOff::NotRunning)
+                        },
+                    ),
+                };
+                FlowMaster::Input {
+                    input: master.input.clone(),
+                    name,
+                    percent: value.percent,
+                    target: master.target.clone(),
+                    off,
+                }
+            })
+            .collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::{Duration, Instant};
+
+    use super::*;
+    use crate::effects::{EffectConnection, EffectDefinition};
+    use crate::engine::{FlowQuery, Percent};
+    use crate::layouts::{COLUMNS, ControlKind, Link, LinkRow, Page, ROWS, RowDrive};
+
+    const INTENSITY: Attribute = Attribute::Intensity;
+
+    fn row(target: Link, drive: RowDrive, send: f32) -> LinkRow {
+        LinkRow {
+            target,
+            drive,
+            send,
+        }
+    }
+
+    fn fader(name: &str, x: u8, rows: Vec<LinkRow>) -> Control {
+        let mut control = Control::new(name, ControlKind::Fader, x, 1, 1, 3);
+        control.rows = rows;
+        control
+    }
+
+    /// Two dimmers at full in the groups "One" and "Two" and these controls.
+    fn show(controls: Vec<Control>) -> (Engine, Vec<FixtureId>) {
+        let mut engine = Engine::new();
+        let dimmer = crate::library::generic().remove(0);
+        let mode = dimmer.modes[0].name.clone();
+        let ids: Vec<FixtureId> = [("One", 1), ("Two", 2)]
+            .map(|(name, address)| {
+                let id = engine.add_fixture(name, &dimmer, &mode, 1, address);
+                let id = id.unwrap();
+                engine.save_group(name, &[id]).unwrap();
+                id
+            })
+            .to_vec();
+        engine.set(&ids, INTENSITY, Percent(100.0));
+        engine
+            .set_layout(Layout {
+                name: "Desk".into(),
+                columns: COLUMNS,
+                rows: ROWS,
+                pages: vec![Page {
+                    name: "Show".into(),
+                    controls,
+                    left_out: Vec::new(),
+                }],
+            })
+            .unwrap();
+        (engine, ids)
+    }
+
+    fn control(name: &str) -> MasterInput {
+        MasterInput::Control {
+            control: name.into(),
+        }
+    }
+
+    fn on_group(input: MasterInput, group: &str) -> Master {
+        Master {
+            input,
+            target: MasterTarget::Group {
+                group: group.into(),
+            },
+            attribute: INTENSITY,
+        }
+    }
+
+    fn output(instance: &str) -> MasterInput {
+        MasterInput::Output {
+            instance: instance.into(),
+            output: "Level".into(),
+        }
+    }
+
+    /// Adds a running instance without targets that publishes 40 %.
+    fn untargeted(engine: &mut Engine, name: &str) {
+        let mut definition = EffectDefinition::new(name);
+        definition.inputs[0].name = "Level".into();
+        definition.inputs[0].default = 102.0;
+        definition.outputs[0].name = "Level".into();
+        definition.outputs[0].lane = Some("Level".into());
+        engine.set_effect_definition(definition).unwrap();
+        engine
+            .set_effect_instance(EffectInstance {
+                name: name.into(),
+                definition: name.into(),
+                ..EffectInstance::default()
+            })
+            .unwrap();
+        engine.start_effect(name, Instant::now()).unwrap();
+    }
+
+    // @req FR-1596
+    #[test]
+    fn a_channel_value_fader_is_a_source_of_its_own_channel() {
+        let value = |target| row(target, RowDrive::ChannelValue, 100.0);
+        let group = Link::GroupChannel {
+            group: "One".into(),
+            channel: "Intensity".into(),
+        };
+        let raw = Link::Channel {
+            universe: 1,
+            channel: 2,
+        };
+        let (mut engine, _) = show(vec![
+            fader("Group value", 1, vec![value(group)]),
+            fader("Raw value", 2, vec![value(raw)]),
+        ]);
+
+        for (name, own, other) in [("Group value", "One", "Two"), ("Raw value", "Two", "One")] {
+            assert!(engine.add_master(on_group(control(name), own)).is_err());
+            engine.add_master(on_group(control(name), other)).unwrap();
+        }
+    }
+
+    // @req FR-1596
+    #[test]
+    fn a_master_control_cannot_send_to_its_channel_without_a_row() {
+        let (mut engine, ids) = show(vec![fader("Dim", 1, Vec::new())]);
+        engine.add_master(on_group(control("Dim"), "One")).unwrap();
+
+        assert!(
+            engine
+                .check_control_sends("Dim", [(ids[0], INTENSITY)])
+                .is_err()
+        );
+        assert!(
+            engine
+                .check_control_sends("Dim", engine.routed_keys("One", "Intensity"))
+                .is_err()
+        );
+        assert!(
+            engine
+                .check_control_sends("Dim", [(ids[1], INTENSITY)])
+                .is_ok()
+        );
+        assert!(
+            engine
+                .check_control_sends("Other", [(ids[0], INTENSITY)])
+                .is_ok()
+        );
+    }
+
+    // @req FR-1602
+    #[test]
+    fn a_running_effect_without_targets_publishes_what_its_master_uses() {
+        let (mut engine, ids) = show(Vec::new());
+        untargeted(&mut engine, "Beat");
+        engine.add_master(on_group(output("Beat"), "One")).unwrap();
+        let now = Instant::now();
+
+        assert_eq!(engine.frame_at(now).universe(1)[..2], [102, 255]);
+        let level = engine.output_level("Beat", "Level").unwrap();
+        assert!((level - 40.0).abs() < 0.01, "{level}");
+        let report = engine.flow(
+            &FlowQuery::Fixtures {
+                fixtures: vec![ids[0]],
+            },
+            now,
+        );
+        assert!(matches!(
+            &report.fixtures[0].channels[0].masters[0],
+            FlowMaster::Input { percent, off: None, .. } if (percent - level).abs() < 0.01
+        ));
+    }
+
+    // @req FR-817, FR-1602
+    #[test]
+    fn an_effect_without_targets_still_feeds_no_other_effect() {
+        let (mut engine, _) = show(Vec::new());
+        untargeted(&mut engine, "Beat");
+        untargeted(&mut engine, "Reader");
+        let mut reader = engine.instance("Reader").unwrap().clone();
+        reader.inputs.insert(
+            "Level".into(),
+            EffectConnection::Output {
+                instance: "Beat".into(),
+                output: "Level".into(),
+            },
+        );
+        engine.set_effect_instance(reader).unwrap();
+        let mut beat = engine.effects.show.definitions[0].clone();
+        beat.inputs[0].default = 255.0;
+        engine.set_effect_definition(beat).unwrap();
+        engine.frame();
+
+        let level = engine.output_level("Reader", "Level").unwrap();
+        assert!((level - 40.0).abs() < 0.01, "its own default: {level}");
+    }
+
+    // @req FR-1602
+    #[test]
+    fn a_never_moved_group_master_fader_behind_a_send_amount_shows_zero() {
+        let two = || Link::Group { name: "Two".into() };
+        let (mut engine, _) = show(vec![
+            fader("Plain", 1, vec![row(two(), RowDrive::GroupMaster, 100.0)]),
+            fader("Half", 2, vec![row(two(), RowDrive::GroupMaster, 50.0)]),
+        ]);
+
+        assert_eq!(engine.shown_position("Plain"), 100.0);
+        assert_eq!(engine.shown_position("Half"), 0.0);
+        engine.add_master(on_group(control("Half"), "One")).unwrap();
+        assert_eq!(engine.frame().universe(1)[0], 0);
+    }
+
+    // @req FR-722, FR-1602
+    #[test]
+    fn a_master_of_a_shared_channel_value_follows_the_fader_moved_last() {
+        let shared = || {
+            let target = Link::Channel {
+                universe: 1,
+                channel: 300,
+            };
+            vec![row(target, RowDrive::ChannelValue, 100.0)]
+        };
+        let (mut engine, _) = show(vec![fader("A", 1, shared()), fader("B", 2, shared())]);
+        engine.add_master(on_group(control("B"), "One")).unwrap();
+        engine.set_control_level("B", 20.0);
+        engine.set_control_level("A", 60.0);
+
+        assert_eq!(engine.frame().universe(1)[0], 153);
+    }
+
+    // @req FR-1599, FR-1601
+    #[test]
+    fn the_report_names_the_connection_of_the_fixture_it_shows() {
+        let (mut engine, ids) = show(vec![fader("Dim", 1, Vec::new())]);
+        for group in ["One", "Two"] {
+            engine.add_master(on_group(control("Dim"), group)).unwrap();
+        }
+        let fixtures = vec![ids[1]];
+        let report = engine.flow(&FlowQuery::Fixtures { fixtures }, Instant::now());
+
+        assert!(matches!(
+            &report.fixtures[0].channels[0].masters[0],
+            FlowMaster::Input { target: MasterTarget::Group { group }, .. } if group == "Two"
+        ));
+    }
+
+    // @req FR-1603
+    #[test]
+    fn a_frame_before_the_end_of_a_command_ignores_dead_connections() {
+        let (mut engine, ids) = show(vec![fader("Dim", 1, Vec::new())]);
+        engine.add_master(on_group(control("Dim"), "One")).unwrap();
+        assert_eq!(engine.frame().universe(1)[0], 0);
+
+        engine.delete_layout("Desk").unwrap();
+        assert_eq!(engine.frame().universe(1)[0], 255, "the fader is gone");
+        engine.remove_fixtures(&ids[..1], true).unwrap();
+        assert_eq!(engine.frame().universe(1)[1], 255, "the first is gone");
+        engine.settle_masters();
+        assert!(engine.masters().is_empty());
+    }
+
+    // @req FR-1599
+    #[test]
+    fn nothing_is_resolved_again_while_nothing_changes() {
+        let (mut engine, ids) = show(vec![fader("Dim", 1, Vec::new())]);
+        engine.add_master(on_group(control("Dim"), "One")).unwrap();
+        engine.set_control_level("Dim", 50.0);
+        engine.settle_masters();
+        let plan = engine.master_state.borrow().plan.clone();
+        let same = |engine: &Engine| Arc::ptr_eq(&plan, &engine.master_state.borrow().plan);
+
+        // A moved fader and a set value read the positions only.
+        let now = Instant::now();
+        engine.set_control_level("Dim", 20.0);
+        engine.set(&ids, INTENSITY, Percent(50.0));
+        engine
+            .set_group_channel_by_hand("Two", "Intensity", Percent(10.0), now)
+            .unwrap();
+        engine.drop_dead_indicators();
+        engine.tick(now + Duration::from_secs(1));
+        assert!(same(&engine));
+        assert_eq!(engine.frame().universe(1)[0], 26, "50 % at 20 %");
+
+        engine.save_group("Both", &ids).unwrap();
+        engine.settle_masters();
+        assert!(!same(&engine));
+    }
+
+    // @req FR-1603
+    #[test]
+    fn a_renamed_control_that_is_no_master_changes_nothing_else() {
+        let (mut engine, _) = show(vec![fader("Dim", 1, vec![]), fader("Haze", 2, vec![])]);
+        engine.add_master(on_group(control("Dim"), "One")).unwrap();
+        engine.set_control_level("Haze", 50.0);
+        let mut layout = engine.layouts()[0].clone();
+        layout.pages[0].controls[1].name = "Fog".into();
+        engine.set_layout(layout).unwrap();
+
+        assert_eq!(engine.control_level("Fog"), None);
+        assert_eq!(engine.control_level("Haze"), Some(50.0));
+        assert_eq!(engine.masters().len(), 1);
     }
 }

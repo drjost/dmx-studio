@@ -3,7 +3,7 @@
 //! command are shared between the engine and the copy that reports are built
 //! from, and each change gives them a new generation.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::hash::{BuildHasherDefault, Hasher};
 use std::ops::{Deref, DerefMut};
 use std::sync::Arc;
@@ -134,6 +134,9 @@ impl Hasher for KeyHasher {
 
 /// A map with [`KeyHasher`].
 pub(crate) type KeyMap<K, V> = HashMap<K, V, BuildHasherDefault<KeyHasher>>;
+
+/// A set with the quick hasher.
+pub(crate) type KeySet<K> = HashSet<K, BuildHasherDefault<KeyHasher>>;
 
 #[cfg(test)]
 mod tests {
