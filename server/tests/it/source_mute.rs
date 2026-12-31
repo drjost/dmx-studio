@@ -350,12 +350,16 @@ fn muting_a_red_source_leaves_its_speed_row_active() {
         let start = Instant::now();
         engine.start_effect("Beat", start).unwrap();
         engine.set_control_level("Red and speed", level);
-        assert!(engine.frame().universe(1)[1] > 0);
+        assert!(engine.frame_at(start).universe(1)[1] > 0);
         engine.set_control_mute("Red and speed", true).unwrap();
-        assert_eq!(engine.frame().universe(1)[1], 0, "Red leaves the mix");
+        assert_eq!(
+            engine.frame_at(start).universe(1)[1],
+            0,
+            "Red leaves the mix"
+        );
         assert_eq!(engine.running_effects(), ["Beat"]);
         engine.set_control_level("Red and speed", moved);
-        assert_eq!(engine.frame().universe(1)[1], 0, "Red stays out");
+        assert_eq!(engine.frame_at(start).universe(1)[1], 0, "Red stays out");
         engine
             .frame_at(start + std::time::Duration::from_millis(250))
             .universe(1)[0]
