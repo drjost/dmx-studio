@@ -379,7 +379,7 @@ describe("mute in the Signal flow", () => {
     expect(muteOfControl(rig([fader]), "Front")?.muted).toBe(false);
     // A mute that is on stays switchable, so that it can be cleared.
     const stale = { ...master, muted: true };
-    expect(muteOfControl(rig([stale], { masters: state.masters }), "Master")?.toggle).toEqual({
+    expect(muteOfControl(rig([stale]), "Master")?.toggle).toEqual({
       type: "SetControlMute",
       control: "Master",
       on: false,
