@@ -1,7 +1,7 @@
 import { flushSync, mount, unmount } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import MessageBar from "../src/components/MessageBar.svelte";
-import { fitSigns, messages, states } from "../src/lib/messages.svelte";
+import { divideBar, messages, states } from "../src/lib/messages.svelte";
 import type { Status } from "../src/lib/connection";
 import type { NodeList } from "../src/protocol/NodeList";
 import type { State } from "../src/protocol/State";
@@ -12,7 +12,10 @@ let mounted: ReturnType<typeof mount> | undefined;
 const rig = (patch: Partial<State> = {}) => show({ fixtures: [], universes: [], ...patch });
 
 /** `measure` replaces what the DOM cannot measure in a test: sign widths, in their order, and room. */
-function render(layout: "wide" | "phone" = "wide", measure?: { widths: number[]; room: number }) {
+function render(
+  layout: "wide" | "phone" = "wide",
+  measure?: { widths: number[]; room: number; action?: number },
+) {
   mounted = mount(MessageBar, { target: document.body, props: { layout, measure } });
   flushSync();
   return must(document.querySelector('[role="region"][aria-label="Messages"]'));
@@ -301,29 +304,67 @@ describe("emergency priority and sign fitting", () => {
     expect(button("Output off", bar)).toBeDefined();
   });
 
+  // divideBar({ width, history, action, signs: [{ emergency, width }], phone }) divides
+  // the bar: `width` of the bar, `history` of "History", `action` of the action button (0
+  // without one). It returns the signs shown, how many stand behind "+N", whether the
+  // action button is shown at all (it may be shown shortened) and the width left for the
+  // message. Padding, gaps and "+N" are its own.
+  const sized = (id: string, width: number, emergency = false) => ({ id, width, emergency });
+  const ids = (list: { id: string }[]) => list.map((item) => item.id);
+
+  // @req US-899, FR-1613, FR-1617
+  it("gives a wide bar to every sign, the action and the rest to the message", () => {
+    const signs = [sized("blackout", 90, true), sized("freeze", 30), sized("unrouted", 30)];
+    const divided = divideBar({ width: 1440, history: 70, action: 130, signs, phone: false });
+    expect(ids(divided.shown)).toEqual(["blackout", "freeze", "unrouted"]);
+    expect(divided).toMatchObject({ more: 0, action: true });
+    expect(divided.message).toBeGreaterThan(1000);
+    expect(divided.message).toBeLessThanOrEqual(1440 - 70 - 130 - 150);
+  });
+
   // @req US-899, US-901, FR-1617, FR-1619
-  it("never folds emergency signs into +N at phone width", () => {
+  it("folds ordinary signs first and keeps the message 45 % of the phone bar", () => {
     const signs = [
-      state("output", "Output off", true),
-      state("blackout", "Blackout", true),
-      state("freeze", "Freeze"),
-      state("grandmaster", "Grand master 60%"),
-      state("unrouted", "Universe 3"),
+      sized("output", 80, true),
+      sized("freeze", 34),
+      sized("flashing", 34),
+      sized("unrouted", 34),
     ];
-    const fitted = fitSigns(signs, [72, 72, 60, 120, 80], 160);
-    expect(fitted.shown.map((item: { id: string }) => item.id)).toEqual(["output", "blackout"]);
-    expect(fitted.more).toBe(3);
+    const divided = divideBar({ width: 390, history: 60, action: 130, signs, phone: true });
+    expect(ids(divided.shown)).toContain("output");
+    expect(divided.more).toBeGreaterThan(0);
+    expect(divided.shown.length + divided.more).toBe(4);
+    expect(divided.action).toBe(true);
+    expect(divided.message).toBeGreaterThanOrEqual(0.45 * 390);
+  });
+
+  // @req US-901, FR-1619
+  it("keeps the message at least 140 px on a phone bar of 300 px", () => {
+    const divided = divideBar({ width: 300, history: 60, action: 120, signs: [], phone: true });
+    expect(divided.message).toBeGreaterThanOrEqual(140);
+  });
+
+  // @req US-899, US-901, FR-1617, FR-1619
+  it("drops the action before any emergency sign when 360 px are too narrow", () => {
+    const signs = [
+      sized("countdown", 85, true),
+      sized("blackout", 75, true),
+      sized("output", 80, true),
+    ];
+    const divided = divideBar({ width: 360, history: 60, action: 120, signs, phone: true });
+    expect(ids(divided.shown)).toEqual(["countdown", "blackout", "output"]);
+    expect(divided).toMatchObject({ more: 0, action: false });
+    // Room for the symbol and the beginning of the message.
+    expect(divided.message).toBeGreaterThanOrEqual(24);
+    expect(divided.message + 60 + 240).toBeLessThanOrEqual(360);
   });
 
   // @req US-899, FR-1617
-  it("keeps emergency signs even when their measured widths exceed all available room", () => {
-    const fitted = fitSigns(
-      [state("blackout", "Blackout", true), state("freeze", "Freeze")],
-      [100, 50],
-      20,
-    );
-    expect(fitted.shown).toEqual([expect.objectContaining({ id: "blackout" })]);
-    expect(fitted.more).toBe(1);
+  it("never folds an emergency sign into +N, however little room there is", () => {
+    const signs = [sized("blackout", 100, true), sized("freeze", 50)];
+    const divided = divideBar({ width: 120, history: 60, action: 0, signs, phone: true });
+    expect(ids(divided.shown)).toEqual(["blackout"]);
+    expect(divided.more).toBe(1);
   });
 
   // @req US-899, FR-1617
@@ -617,5 +658,284 @@ describe("phone placement", () => {
     expect(bar.className).toContain("phone");
     click("History", bar);
     expect(document.querySelector('[role="dialog"][aria-label="History"]')).not.toBeNull();
+  });
+});
+
+const region = () => must(document.querySelector('[role="region"][aria-label="Messages"]'));
+const dialog = () => document.querySelector('[role="dialog"][aria-label="History"]');
+const esc = () => {
+  (document.activeElement ?? document.body).dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
+  );
+  flushSync();
+};
+const everywhere = () => [...messages.history.active, ...messages.history.earlier];
+
+describe("repeated messages", () => {
+  // @req US-900, FR-1618
+  it("moves a repeated message to the top with its new time instead of adding one", () => {
+    messages.hint("Left out: Wide");
+    messages.press();
+    vi.advanceTimersByTime(1000);
+    messages.error("Other");
+    messages.press();
+    vi.advanceTimersByTime(1000);
+    messages.hint("Left out: Wide");
+    const again = Date.now();
+    messages.press();
+    expect(messages.history.earlier.map((m) => m.text)).toEqual(["Left out: Wide", "Other"]);
+    expect(messages.history.earlier[0]?.at).toBe(again);
+  });
+
+  // @req US-900, FR-1618
+  it("keeps the others and writes the storage once a second under refusals at frame rate", () => {
+    messages.hint("Older");
+    messages.press();
+    messages.error("Refused");
+    const writes = vi.spyOn(Storage.prototype, "setItem");
+    for (let i = 0; i < 60; i++) {
+      vi.advanceTimersByTime(16);
+      messages.error("Refused");
+    }
+    expect(writes.mock.calls.length).toBeLessThanOrEqual(1);
+    writes.mockRestore();
+    messages.press();
+    expect(everywhere().map((m) => m.text)).toEqual(["Refused", "Older"]);
+  });
+});
+
+describe("announcing", () => {
+  /** What a screen reader is told: the live regions without what is silent in them. */
+  const announced = () =>
+    [...region().querySelectorAll('[role="status"], [role="alert"]')]
+      .filter((live) => live.getAttribute("aria-live") !== "off")
+      .map((live) => {
+        const copy = live.cloneNode(true) as Element;
+        copy.querySelectorAll('[aria-hidden="true"], [aria-live="off"]').forEach((e) => e.remove());
+        return text(copy);
+      })
+      .join(" ")
+      .trim();
+
+  // @req US-899, FR-1616
+  it.each([
+    [
+      "fallback countdown",
+      /fallback look in/i,
+      "8 s",
+      (n: number) => states(rig(), "connected", n),
+    ],
+    ["grand master", /grand master/i, "8%", (n: number) => states(rig({ grand_master: n }))],
+  ])("announces the %s once while its number changes", (_, words, later, at) => {
+    render();
+    messages.setStates(at(9));
+    flushSync();
+    const first = announced();
+    expect(first).toMatch(words);
+    messages.setStates(at(8));
+    flushSync();
+    expect(announced()).toBe(first);
+    expect(text(region())).toContain(later);
+  });
+});
+
+describe("colour and signs", () => {
+  /** The colours that carry a meaning, each set to one that can be found again. */
+  const MEANING = [
+    "--danger-bg",
+    "--danger",
+    "--blackout-on",
+    "--blackout",
+    "--accent-bg",
+    "--accent-bright",
+    "--warn-bg",
+    "--warn-text",
+    "--ok",
+    "--info",
+  ];
+  const sentinel = (i: number) => `rgb(${i + 1}, 2, 3)`;
+  const meaning = MEANING.map((_, i) => sentinel(i));
+  beforeEach(() =>
+    MEANING.forEach((name, i) => document.documentElement.style.setProperty(name, sentinel(i))),
+  );
+  afterEach(() => document.documentElement.removeAttribute("style"));
+
+  const symbolOf = (e: Element) => must(e.querySelector(".symbol"));
+  const plain = (e: Element) => {
+    for (const part of [e, ...e.querySelectorAll("*:not(.symbol)")]) {
+      const style = getComputedStyle(part);
+      expect(meaning).not.toContain(style.backgroundColor);
+      expect(meaning).not.toContain(style.color);
+    }
+    expect(meaning).toContain(getComputedStyle(symbolOf(e)).color);
+  };
+
+  // @req US-899, FR-1613
+  it.each([
+    ["blackout", { blackout: true }],
+    ["output", { output_enabled: false }],
+    ["freeze", { frozen: true }],
+    ["grandmaster", { grand_master: 60 }],
+  ] as const)("colours only the symbol of the %s message and sign", (_, patch) => {
+    render();
+    messages.setStates(states(rig(patch)));
+    flushSync();
+    plain(must(region().querySelector('[role="status"] button, [role="alert"] button')));
+    messages.press();
+    flushSync();
+    plain(must(region().querySelector("button:has(.symbol)")));
+  });
+
+  // @req US-899, FR-1613
+  it("colours only the symbol of an error", () => {
+    render();
+    messages.error("Refused");
+    flushSync();
+    plain(must(region().querySelector('[role="alert"] button')));
+  });
+
+  // @req US-899, FR-1616, FR-1617
+  it("shows ordinary signs as their symbol, emergency signs with their name", () => {
+    render();
+    messages.setStates(
+      states(
+        rig({ blackout: true, frozen: true, preparing_nodes: true, grand_master: 60 }),
+        "connected",
+        9,
+      ),
+    );
+    messages.confirm("Saved");
+    flushSync();
+    const shown = (name: string) => {
+      const sign = button(name, region());
+      const symbol = text(symbolOf(sign));
+      expect(symbol).not.toBe("");
+      expect(sign.getAttribute("title")).toBe(name);
+      return text(sign).replace(symbol, "").trim();
+    };
+    expect(shown("Freeze")).toBe("");
+    expect(shown("Preparing nodes")).toBe("");
+    expect(shown("Grand master 60%")).toBe("60%");
+    expect(text(button("Blackout", region()))).toContain("Blackout");
+    expect(text(button("Fallback in 9 s", region()))).toContain("9 s");
+  });
+
+  // @req US-899, US-901, FR-1613, FR-1619
+  it("shows an action together with signs and keeps its whole text as name and tooltip", () => {
+    render("phone", { widths: [90, 30], room: 200, action: 130 });
+    messages.setStates([state("blackout", "Blackout", true), state("freeze", "Freeze")]);
+    messages.hint("Universe 3 has no node", { label: "Universe settings", run: () => {} });
+    flushSync();
+    const action = button("Universe settings", region());
+    expect(action.getAttribute("title")).toBe("Universe settings");
+    expect(action.getAttribute("aria-label")).toBe("Universe settings");
+    expect(button("Blackout", region())).toBeDefined();
+    expect(button("Freeze", region())).toBeDefined();
+    expect(button("History", region())).toBeDefined();
+  });
+});
+
+describe("keyboard and closing", () => {
+  const focusIsUsable = () => {
+    expect(document.activeElement?.isConnected).toBe(true);
+    expect(document.activeElement?.closest("[hidden]")).toBeNull();
+  };
+
+  // @req US-900, FR-1618
+  it("returns the focus to History when Escape closes the history", () => {
+    render();
+    button("History", region()).focus();
+    click("History", region());
+    esc();
+    expect(dialog()).toBeNull();
+    expect(document.activeElement).toBe(button("History", region()));
+  });
+
+  // @req US-900, US-901, FR-1618, FR-1619
+  it("does not leave the focus in the hidden bar of an idle phone", () => {
+    render("phone");
+    messages.openHistory();
+    flushSync();
+    esc();
+    expect(dialog()).toBeNull();
+    focusIsUsable();
+  });
+
+  // @req US-899, FR-1616
+  it("keeps the focus in the bar when a sign is pressed by key", () => {
+    render();
+    messages.setStates([state("freeze", "Freeze")]);
+    messages.press();
+    flushSync();
+    const sign = button("Freeze", region());
+    sign.focus();
+    click("Freeze", region());
+    focusIsUsable();
+    expect(region().contains(document.activeElement)).toBe(true);
+  });
+
+  // @req US-900, FR-1618
+  it("closes the history by a press that the view below keeps to itself", () => {
+    render();
+    const view = document.body.appendChild(document.createElement("button"));
+    view.addEventListener("click", (e) => e.stopPropagation());
+    click("History", region());
+    view.click();
+    flushSync();
+    expect(dialog()).toBeNull();
+  });
+});
+
+describe("symbols in the history", () => {
+  const symbolIn = (name: string) =>
+    text(
+      must([...must(dialog()).querySelectorAll("li")].find((li) => text(li).includes(name)))
+        .firstElementChild,
+    );
+
+  // @req US-900, FR-1618
+  it.each([
+    ["Blackout", { blackout: true }],
+    ["Freeze", { frozen: true }],
+  ])("keeps the symbol of an ended %s, also after a reload", async (name, patch) => {
+    const bar = render();
+    messages.setStates(states(rig(patch)));
+    click("History", bar);
+    const symbol = symbolIn(name);
+    messages.setStates([]);
+    flushSync();
+    expect(symbolIn(name)).toBe(symbol);
+    await unmount(must(mounted));
+    mounted = undefined;
+    document.body.innerHTML = "";
+
+    vi.resetModules();
+    const svelte = await import("svelte");
+    const Bar = (await import("../src/components/MessageBar.svelte")).default;
+    const fresh = (await import("../src/lib/messages.svelte")).messages;
+    const again = svelte.mount(Bar, { target: document.body, props: { layout: "wide" } });
+    fresh.openHistory();
+    svelte.flushSync();
+    expect(symbolIn(name)).toBe(symbol);
+    await svelte.unmount(again);
+  });
+});
+
+describe("storage that throws", () => {
+  // @req US-900, FR-1618
+  it("keeps showing and listing messages", async () => {
+    const full = () => {
+      throw new Error("no storage");
+    };
+    const get = vi.spyOn(Storage.prototype, "getItem").mockImplementation(full);
+    const set = vi.spyOn(Storage.prototype, "setItem").mockImplementation(full);
+    vi.resetModules();
+    const fresh = (await import("../src/lib/messages.svelte")).messages;
+    fresh.hint("Still shown");
+    expect(fresh.current?.text).toBe("Still shown");
+    fresh.press();
+    expect(fresh.history.earlier.map((m) => m.text)).toEqual(["Still shown"]);
+    get.mockRestore();
+    set.mockRestore();
   });
 });

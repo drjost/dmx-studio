@@ -542,6 +542,123 @@ describe("the shell on the phone", () => {
   });
 });
 
+describe("while the connection is down", () => {
+  const lost = async () => {
+    FakeSocket.last.onclose?.();
+    await settle();
+  };
+  const confirmations = () =>
+    [messages.current, ...messages.history.earlier].filter((m) => m?.kind === "confirm");
+
+  // @req US-899, FR-1615
+  it("does not say that a layout was added", async () => {
+    await app();
+    await lost();
+    press(named("main button", "+ New layout"));
+    await settle();
+    expect(confirmations()).toEqual([]);
+  });
+
+  // @req US-899, FR-1615
+  it("does not say that the state was saved", async () => {
+    const desk = layout();
+    must(desk.pages[0]).controls = [
+      {
+        name: "Keep",
+        kind: "Button",
+        x: 1,
+        y: 1,
+        w: 1,
+        h: 1,
+        press: [{ type: "SaveState" }],
+      },
+    ];
+    await app(1440, 900, { layouts: [desk] });
+    await lost();
+    const save = must(
+      all("main button").find((b) => text(b).startsWith("Save state")),
+    ) as HTMLElement;
+    save.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    save.dispatchEvent(new Event("pointerup", { bubbles: true }));
+    press(save);
+    await settle();
+    expect(confirmations()).toEqual([]);
+  });
+});
+
+describe("Escape, the lost master role and a sheet", () => {
+  const history = () => document.querySelector('[role="dialog"][aria-label="History"]');
+
+  // @req US-900, FR-1618
+  it("closes only the history when a dialog is open below it", () => {
+    mounted.push(mount(MessageBar, { target: document.body, props: { layout: "wide" } }));
+    open(EffectsScreen, { show: effects([make()]) });
+    press(named("button", "+ New definition"));
+    const dialog = () => document.querySelector('[role="dialog"][aria-label="New definition"]');
+    expect(dialog()).not.toBeNull();
+    messages.openHistory();
+    flushSync();
+    must(document.activeElement).dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
+    );
+    flushSync();
+    expect(history()).toBeNull();
+    expect(dialog()).not.toBeNull();
+  });
+
+  // @req US-899, FR-1613
+  it("withdraws the lost master hint when the device is master again", async () => {
+    await app();
+    await receive({ type: "Master", master: true, fallback_in_ms: null });
+    await receive({ type: "Master", master: false, fallback_in_ms: null });
+    expect(messages.current?.text).toContain("lost the master role");
+    await receive({ type: "Master", master: true, fallback_in_ms: null });
+    expect(text(bar())).not.toContain("lost the master role");
+  });
+
+  // @req US-899, US-901, FR-1619
+  it("shows a Blackout that starts while a sheet is open on the phone", async () => {
+    await app(390, 844, { fixtures: [fixture(1, "Par 1", ["Intensity"], 1)] });
+    press(named('nav[aria-label="Main"] button', "Setup"));
+    await settle();
+    press(must(all("main button").find((b) => text(b).includes("Par 1"))));
+    await settle();
+    const sheet = () => document.querySelector('.phonesheet[role="dialog"]');
+    expect(sheet()).not.toBeNull();
+    await serverState({ fixtures: [fixture(1, "Par 1", ["Intensity"], 1)], blackout: true });
+    expect(sheet()).not.toBeNull();
+    expect(bar().hasAttribute("hidden")).toBe(false);
+    expect(text(bar())).toContain("Blackout");
+  });
+});
+
+describe("import as a copy", () => {
+  // @req US-899, FR-1615
+  it("confirms a project imported as a copy", () => {
+    const sent: unknown[] = [];
+    mounted.push(
+      mount(Projects, {
+        target: document.body,
+        props: {
+          show: show(),
+          projects: {
+            active: "Show",
+            switch_fade_ms: 3000,
+            projects: [{ name: "Gala", stored: true, file: "Gala.dmxstudio.json", newer: null }],
+          } as never,
+          send: (m: unknown) => sent.push(m),
+        },
+      }),
+    );
+    flushSync();
+    click("Import file");
+    press(named("form button", "Import"));
+    expect(sent).toContainEqual(expect.objectContaining({ type: "ImportProject" }));
+    expect(messages.current).toMatchObject({ kind: "confirm" });
+    expect(messages.current?.text).toMatch(/Gala.*(added|imported)/);
+  });
+});
+
 describe("no message band outside the bar", () => {
   const sources = (
     import.meta as unknown as {
