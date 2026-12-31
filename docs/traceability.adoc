@@ -1098,6 +1098,7 @@
 `+client/src/lib/livecard.ts+` +
 `+client/src/lib/pages.ts+`
 |<<FR-389,FR-389>> |Select a control in edit mode |implemented |<<NEED-015,NEED-015>> |<<US-158,US-158>> |– |<<TC-105,TC-105>> +
+`+client/tests/fader-doubleclick.test.ts+` +
 `+client/tests/pages.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/pages.ts+`
 |<<FR-390,FR-390>> |Create a control by dropping an item on an empty cell |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-015,NEED-015>>, <<NEED-018,NEED-018>>, <<NEED-019,NEED-019>> |<<US-158,US-158>> |– |<<TC-105,TC-105>> +
@@ -3523,8 +3524,8 @@
 |<<FR-1606,FR-1606>> |Virtual Intensity scales the colours |draft |<<NEED-001,NEED-001>>, <<NEED-035,NEED-035>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |– |–
 |<<FR-1607,FR-1607>> |Use virtual Intensity like Intensity |draft |<<NEED-003,NEED-003>>, <<NEED-018,NEED-018>>, <<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |– |–
 |<<FR-1608,FR-1608>> |Show virtual Intensity |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |– |–
-|<<FR-1609,FR-1609>> |A soloed group without fixtures has no effect |draft |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |– |– |– |–
-|<<FR-1610,FR-1610>> |Fixtures dropped on New group stay selected |draft |<<NEED-018,NEED-018>> |– |– |– |–
+|<<FR-1609,FR-1609>> |A soloed group without fixtures has no effect |approved |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |– |– |`+server/tests/it/mute_solo.rs+` |–
+|<<FR-1610,FR-1610>> |Fixtures dropped on New group stay selected |approved |<<NEED-018,NEED-018>> |– |– |`+client/tests/group-move.test.ts+` |–
 |<<FR-1611,FR-1611>> |Keep master faders over a restart |implemented |<<NEED-011,NEED-011>>, <<NEED-035,NEED-035>> |<<US-895,US-895>> |– |`+server/tests/it/masters_restart.rs+` |`+server/src/engine/masters.rs+` +
 `+server/src/startup.rs+` +
 `+server/src/store.rs+`
@@ -3554,7 +3555,7 @@
 |<<FR-1627,FR-1627>> |View bar of Effects |draft |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-906,US-906>> |– |– |–
 |<<FR-1628,FR-1628>> |New definition without asking for a name |draft |<<NEED-070,NEED-070>> |<<US-906,US-906>> |– |– |–
 |<<FR-1629,FR-1629>> |Step library as a panel |draft |<<NEED-052,NEED-052>>, <<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-907,US-907>> |– |– |–
-|<<FR-1630,FR-1630>> |Double-click a fader to set it to 100 % |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>>, <<NEED-035,NEED-035>> |<<US-908,US-908>> |– |– |–
+|<<FR-1630,FR-1630>> |Double-click a fader to set it to 100 % |approved |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>>, <<NEED-035,NEED-035>> |<<US-908,US-908>> |– |`+client/tests/fader-doubleclick.test.ts+` |–
 |<<FR-1631,FR-1631>> |Demo venue in every release |draft |<<NEED-013,NEED-013>>, <<NEED-031,NEED-031>> |<<US-909,US-909>> |– |– |–
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/it/large_patch.rs+` +

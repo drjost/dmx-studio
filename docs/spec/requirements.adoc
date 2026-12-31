@@ -15686,7 +15686,8 @@ Source:: drjost, 2026-12-30 (found in the review of the empty group fix)
 
 [#FR-1610]
 === FR-1610: Fixtures dropped on New group stay selected
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-31
 Process:: minimal
 Traces to:: <<NEED-018>>
 Priority:: should
@@ -16093,7 +16094,8 @@ Source:: drjost, 2026-12-29 (review remark 40) and 2026-12-31 ("prototype is fin
 
 [#FR-1630]
 === FR-1630: Double-click a fader to set it to 100 %
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-31
 Traces to:: <<NEED-015>>, <<NEED-035>>, <<NEED-002>>
 Priority:: should
 

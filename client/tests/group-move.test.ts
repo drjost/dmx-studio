@@ -33,7 +33,9 @@ function tree() {
 const header = (name: string) =>
   must(document.querySelector(`section[aria-label="${name}"] .header`));
 
-function drag(name: string, to: string) {
+const newGroup = () => must(document.querySelector(`[aria-label="New group"]`));
+
+function drag(name: string, to: string, target: () => Element = () => header(to)) {
   const row = must(document.querySelector(`[aria-label="Select ${name}"]`)?.closest("[draggable]"));
   const data = new Map<string, string>();
   const dataTransfer = {
@@ -46,8 +48,8 @@ function drag(name: string, to: string) {
   const event = (type: string) =>
     Object.assign(new Event(type, { bubbles: true, cancelable: true }), { dataTransfer });
   row.dispatchEvent(event("dragstart"));
-  expect(header(to).dispatchEvent(event("dragover"))).toBe(false);
-  header(to).dispatchEvent(event("drop"));
+  expect(target().dispatchEvent(event("dragover"))).toBe(false);
+  target().dispatchEvent(event("drop"));
   flushSync();
 }
 
@@ -84,4 +86,20 @@ it("counts and removes three selected fixtures even when that empties a group", 
   const { sent } = tree();
   click("Remove 3 from group", header("No group"));
   expect(sent).toEqual(removed);
+});
+
+// @req FR-1610
+it("drops all three selected fixtures on New group and keeps exactly them selected", () => {
+  const { sent, selected } = tree();
+  drag("Par 1", "New group", newGroup);
+  expect(sent).toEqual([{ type: "SaveGroup", name: "Group 1", fixtures: [1, 2, 3] }]);
+  expect(selected()).toEqual([1, 2, 3]);
+});
+
+// @req FR-1610
+it("selects exactly the unselected row dropped on New group", () => {
+  const { sent, selected } = tree();
+  drag("Spot 2", "New group", newGroup);
+  expect(sent).toEqual([{ type: "SaveGroup", name: "Group 1", fixtures: [4] }]);
+  expect(selected()).toEqual([4]);
 });
