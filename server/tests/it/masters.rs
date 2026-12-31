@@ -13,7 +13,9 @@ use common::effects::{
     add, attribute, definition, drives, group as effect_group, input, read, steady, step,
 };
 use common::fixture_type;
-use dmx_studio::effects::{BuiltIn, EffectInput, EffectInstance, LaneType, StepKind};
+use dmx_studio::effects::{
+    BuiltIn, EffectConnection, EffectInput, EffectInstance, LaneType, StepKind,
+};
 use dmx_studio::engine::{
     self, Attribute, ChannelDetail, Command, Engine, EngineHandle, FixtureId, FlowChannel,
     FlowQuery, Master, MasterInput, MasterTarget, Mode, Percent, Quantise, Running, State,
@@ -1620,6 +1622,237 @@ fn renaming_a_master_keeps_its_raw_channel_send() {
         );
         desk.assert_frame(channel, Percent(85.0).to_dmx(), "only renamed raw send");
     }
+}
+
+/// A row moved in the same layout must release its old destination after the
+/// master fader's live value has moved to its new name.
+#[track_caller]
+fn rename_and_move_row(old: LinkRow, new: LinkRow, old_address: u16, new_address: u16) {
+    let (mut engine, ids) = rig();
+    let mut front_dim = fader("Front dim", 1);
+    front_dim.rows = vec![old];
+    engine.set_layout(layout(vec![front_dim])).unwrap();
+    let desk = start(engine);
+    desk.add(control("Front dim"), only(ids[0]), INTENSITY);
+    desk.level("Front dim", 100.0);
+    desk.assert_frame(old_address, 255, "old destination before move");
+    desk.assert_frame(new_address, 204, "new destination before move");
+
+    let mut changed = desk.layout_now();
+    changed.pages[0].controls[0].name = "Dimmer".into();
+    changed.pages[0].controls[0].rows = vec![new];
+    desk.set_layout(changed);
+
+    desk.assert_frame(old_address, 204, "old destination after move");
+    desk.assert_frame(new_address, 255, "new destination after move");
+    desk.level("Dimmer", 0.0);
+    desk.assert_frame(old_address, 204, "released destination stays released");
+}
+
+// @req US-895, FR-1603, FR-1596
+#[test]
+fn renaming_a_master_and_moving_a_fixture_row_releases_the_old_fixture() {
+    let (_, ids) = rig();
+    let fixture = |id| {
+        row(
+            Link::Fixture { fixture: id },
+            RowDrive::Attribute {
+                attribute: INTENSITY,
+            },
+        )
+    };
+    rename_and_move_row(fixture(ids[1]), fixture(ids[2]), PAR_1 + 2, PAR_1 + 4);
+}
+
+// @req US-895, FR-1603, FR-1596
+#[test]
+fn renaming_a_master_and_moving_a_group_row_releases_the_old_group() {
+    let group = |name| {
+        row(
+            group_link(name),
+            RowDrive::Attribute {
+                attribute: INTENSITY,
+            },
+        )
+    };
+    // The existing one-fixture groups have distinct destinations.
+    let (mut engine, ids) = rig();
+    engine.save_group("Second", &ids[1..2]).unwrap();
+    engine.save_group("Third", &ids[2..3]).unwrap();
+    let mut front_dim = fader("Front dim", 1);
+    front_dim.rows = vec![group("Second")];
+    engine.set_layout(layout(vec![front_dim])).unwrap();
+    let desk = start(engine);
+    desk.add(control("Front dim"), only(ids[0]), INTENSITY);
+    desk.level("Front dim", 100.0);
+    desk.assert_frame(PAR_1 + 2, 255, "old group before move");
+    let mut changed = desk.layout_now();
+    changed.pages[0].controls[0].name = "Dimmer".into();
+    changed.pages[0].controls[0].rows = vec![group("Third")];
+    desk.set_layout(changed);
+    desk.assert_frame(PAR_1 + 2, 204, "old group released");
+    desk.assert_frame(PAR_1 + 4, 255, "new group driven");
+    desk.level("Dimmer", 0.0);
+    desk.assert_frame(PAR_1 + 2, 204, "old group stays released");
+}
+
+// @req US-895, FR-1603, FR-1596
+#[test]
+fn renaming_a_master_and_moving_a_raw_channel_row_releases_the_old_channel() {
+    let channel = |channel| {
+        row(
+            Link::Channel {
+                universe: 1,
+                channel,
+            },
+            RowDrive::ChannelValue,
+        )
+    };
+    rename_and_move_row(channel(PAR_1 + 2), channel(PAR_1 + 4), PAR_1 + 2, PAR_1 + 4);
+}
+
+// @req US-895, FR-1603, FR-1596
+#[test]
+fn renaming_a_master_keeps_an_effect_input_row() {
+    let (mut engine, ids) = rig();
+    effect_with_level_input(&mut engine);
+    let mut front_dim = fader("Front dim", 1);
+    front_dim.rows = vec![row(
+        Link::Effect {
+            name: "Beat".into(),
+        },
+        RowDrive::Input {
+            name: "Level".into(),
+        },
+    )];
+    engine.set_layout(layout(vec![front_dim])).unwrap();
+    let desk = start(engine);
+    desk.add(control("Front dim"), only(ids[0]), INTENSITY);
+    let mut changed = desk.layout_now();
+    changed.pages[0].controls[0].name = "Dimmer".into();
+    desk.set_layout(changed);
+    assert_eq!(
+        desk.now().effects.instances[0].inputs.get("Level"),
+        Some(&EffectConnection::Control {
+            control: "Dimmer".into()
+        })
+    );
+}
+
+// @req US-895, FR-1603, FR-1596
+#[test]
+fn renaming_a_master_and_removing_an_effect_input_row_unfeeds_it() {
+    let (mut engine, ids) = rig();
+    effect_with_level_input(&mut engine);
+    let mut front_dim = fader("Front dim", 1);
+    front_dim.rows = vec![row(
+        Link::Effect {
+            name: "Beat".into(),
+        },
+        RowDrive::Input {
+            name: "Level".into(),
+        },
+    )];
+    engine.set_layout(layout(vec![front_dim])).unwrap();
+    let desk = start(engine);
+    desk.add(control("Front dim"), only(ids[0]), INTENSITY);
+    let mut changed = desk.layout_now();
+    changed.pages[0].controls[0].name = "Dimmer".into();
+    changed.pages[0].controls[0].rows.clear();
+    desk.set_layout(changed);
+    assert!(!matches!(
+        desk.now().effects.instances[0].inputs.get("Level"),
+        Some(EffectConnection::Control { .. })
+    ));
+}
+
+// @req US-895, FR-1603, FR-1596
+#[test]
+fn renaming_a_master_keeps_its_top_row_above_scenes() {
+    let (desk, ids) = pair_desk();
+    desk.ok(json!({"type": "Set", "fixtures": [ids[0], ids[1]],
+        "attribute": INTENSITY, "level": 30.0, "source": "Front dim"}));
+    for id in &ids[..2] {
+        desk.ok(json!({"type": "SetChannelRule", "fixture": id,
+            "attribute": INTENSITY, "rule": "Top"}));
+        desk.ok(json!({"type": "MoveSource", "fixture": id,
+            "attribute": INTENSITY,
+            "source": {"kind": "Control", "name": "Front dim"},
+            "before": {"kind": "Scenes"}}));
+    }
+    desk.assert_frame(PAR_1, 77, "top control before rename");
+    let mut changed = desk.layout_now();
+    changed.pages[0].controls[0].name = "Dimmer".into();
+    desk.set_layout(changed);
+    desk.assert_frame(PAR_1, 77, "top control after rename");
+    desk.assert_frame(PAR_1 + 2, 77, "other top control after rename");
+}
+
+// @req US-895, FR-1603, FR-1596
+#[test]
+fn renaming_a_master_replaces_an_existing_group_send_of_the_new_name() {
+    let (desk, _) = pair_desk();
+    desk.ok(
+        json!({"type": "SetGroup", "group": "Pair", "attribute": INTENSITY,
+        "level": 100.0, "source": "Dimmer"}),
+    );
+    desk.level("Front dim", 90.0);
+    desk.ok(
+        json!({"type": "SetGroup", "group": "Pair", "attribute": INTENSITY,
+        "level": 90.0, "source": "Front dim"}),
+    );
+    let mut changed = desk.layout_now();
+    changed.pages[0].controls[0].name = "Dimmer".into();
+    desk.set_layout(changed);
+    desk.ok(
+        json!({"type": "SetGroup", "group": "Pair", "attribute": INTENSITY,
+        "level": 85.0, "source": "Dimmer"}),
+    );
+    desk.assert_frame(PAR_1, 217, "one updated group send");
+}
+
+// @req US-895, FR-1603, FR-1596
+#[test]
+fn renaming_a_master_without_changing_its_row_keeps_the_output() {
+    let (mut engine, ids) = rig();
+    let mut front_dim = fader("Front dim", 1);
+    front_dim.rows = vec![row(
+        Link::Fixture { fixture: ids[1] },
+        RowDrive::Attribute {
+            attribute: INTENSITY,
+        },
+    )];
+    engine.set_layout(layout(vec![front_dim])).unwrap();
+    let desk = start(engine);
+    desk.add(control("Front dim"), only(ids[0]), INTENSITY);
+    desk.level("Front dim", 100.0);
+    desk.assert_frame(PAR_1 + 2, 255, "row before rename");
+    let mut changed = desk.layout_now();
+    changed.pages[0].controls[0].name = "Dimmer".into();
+    desk.set_layout(changed);
+    desk.assert_frame(PAR_1 + 2, 255, "same row after rename");
+}
+
+fn effect_with_level_input(engine: &mut Engine) {
+    engine
+        .set_effect_definition(definition(
+            "Input",
+            vec![input("Level", LaneType::Dmx8, 10.0)],
+            vec![read(
+                step(1, StepKind::Math, &[("operation", 0.0)], &[add("Out")]),
+                "a",
+                "Level",
+            )],
+            &["Out"],
+        ))
+        .unwrap();
+    engine
+        .set_effect_instance(EffectInstance {
+            name: "Beat".into(),
+            definition: "Input".into(),
+            ..EffectInstance::default()
+        })
+        .unwrap();
 }
 
 /// `message` would make a master a source of its own channel: it is refused,
