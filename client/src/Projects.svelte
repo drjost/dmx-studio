@@ -119,6 +119,7 @@
     const run = () => {
       send(importProjectMessage(file, outputs, clash));
       if (clash === null) messages.confirm(`Project “${row.name}” added.`);
+      else if (clash === "Copy") messages.confirm(`Project “${row.name}” added as a copy.`);
       closeSheet();
     };
     if (!replacesActive) return run();

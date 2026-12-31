@@ -3211,7 +3211,8 @@
 `+client/src/screens/setup/AddressView.svelte+`
 |<<FR-1482,FR-1482>> |One colour per meaning |implemented |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |`+client/tests/colours.test.ts+` +
 `+client/tests/phone.test.ts+` |`+client/src/Masters.svelte+` +
-`+client/src/app.css+`
+`+client/src/app.css+` +
+`+client/src/components/MessageBar.svelte+`
 |<<FR-1483,FR-1483>> |Source kinds in the colours of the Signal flow legend everywhere |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |`+client/tests/colours.test.ts+` +
 `+client/tests/groupfaders.test.ts+` |`+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/pages.ts+`

@@ -17,8 +17,8 @@ export const CONFIRM_MS = 4000;
 /** How many messages the history of a tab keeps. */
 export const HISTORY_MAX = 100;
 const STORAGE_KEY = "dmx-messages";
-/** The room that "+N" takes beside the signs. */
-const MORE_WIDTH = 44;
+/** A repeated message writes the storage at most once in this time. */
+const REPEAT_WRITE_MS = 1000;
 
 export interface Action {
   label: string;
@@ -27,6 +27,8 @@ export interface Action {
 
 export interface Message {
   kind: "hint" | "confirm" | "error" | "state";
+  /** The state it tells of, for the symbol of an ended one. */
+  id?: string;
   text: string;
   action?: Action;
   /** When it came, or when its state began. */
@@ -39,6 +41,8 @@ export interface StateMessage extends Message {
   emergency: boolean;
   /** The short text of its sign. */
   sign: string;
+  /** The percentage its sign shows beside the symbol (FR-1616). */
+  percent?: string;
   /** What the state names; a new name shows its message again (FR-1616). */
   names?: string[];
 }
@@ -77,6 +81,7 @@ class Messages {
   #states: Held[] = $state.raw([]);
   #open = $state(false);
   #order = 0;
+  #written = 0;
   #timer: ReturnType<typeof setTimeout> | undefined;
   /** Set by the shell, for the buttons of the states. */
   navigate: (view: View, section?: string) => void = () => {};
@@ -139,6 +144,10 @@ class Messages {
   // @req FR-1613, FR-1614, FR-1615, FR-1617
   #post(kind: "hint" | "confirm" | "error", text: string, action?: Action): () => void {
     return untrack(() => {
+      // While the connection is down nothing was done, so nothing says so.
+      if (kind === "confirm" && this.#states.some((s) => s.state.id === "connection")) {
+        return () => {};
+      }
       const message: Message = { kind, text, at: Date.now(), ...(action ? { action } : {}) };
       clearTimeout(this.#timer);
       // A confirmation that gave way does not come back; a repeated one shows once.
@@ -147,7 +156,9 @@ class Messages {
       );
       this.#giveWay();
       this.#queue = [...kept, { message, order: ++this.#order }];
-      this.#keep([message, ...this.#log]);
+      // A repeated message moves to the top instead of pushing the others out.
+      const others = this.#log.filter((m) => !(m.kind === kind && m.text === text));
+      this.#keep([message, ...others], others.length < this.#log.length);
       if (kind === "confirm") this.#timer = setTimeout(() => this.#remove(message), CONFIRM_MS);
       return () => this.#remove(message);
     });
@@ -164,12 +175,14 @@ class Messages {
     this.#states = this.#states.map((s) => (s.state.emergency ? s : { ...s, up: false }));
   }
 
-  #keep(log: Message[]): void {
+  #keep(log: Message[], repeat = false): void {
     this.#log = log.slice(0, HISTORY_MAX);
+    if (repeat && Date.now() - this.#written < REPEAT_WRITE_MS) return;
+    this.#written = Date.now();
     try {
       window.sessionStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify(this.#log.map(({ kind, text, at }) => ({ kind, text, at }))),
+        JSON.stringify(this.#log.map(({ kind, id, text, at }) => ({ kind, id, text, at }))),
       );
     } catch {
       // Without storage the history lasts until the page is loaded again.
@@ -192,10 +205,11 @@ class Messages {
           : { state, order: 0, up: false };
       });
       if (before.size > 0) {
-        const log = [...this.#log];
+        let log = this.#log;
         for (const { state } of before.values()) {
+          log = log.filter((m) => !(m.kind === "state" && m.text === state.text));
           const place = log.findIndex((m) => m.at <= state.at);
-          const ended: Message = { kind: "state", text: state.text, at: state.at };
+          const ended: Message = { kind: "state", id: state.id, text: state.text, at: state.at };
           log.splice(place < 0 ? log.length : place, 0, ended);
         }
         this.#keep(log);
@@ -249,6 +263,7 @@ class Messages {
     this.#states = [];
     this.#open = false;
     this.#order = 0;
+    this.#written = 0;
     this.navigate = () => {};
     try {
       window.sessionStorage.removeItem(STORAGE_KEY);
@@ -286,8 +301,10 @@ function shown(show: State, kind: Exclude<Notice["kind"], "load">) {
       };
     case "freeze":
       return { sign: "Freeze", emergency: false };
-    case "grandmaster":
-      return { sign: `Grand master ${percentText(show.grand_master)}`, emergency: false };
+    case "grandmaster": {
+      const percent = percentText(show.grand_master);
+      return { sign: `Grand master ${percent}`, percent, emergency: false };
+    }
   }
 }
 
@@ -366,18 +383,19 @@ export function states(
 }
 
 /**
- * The signs that fit into `room`, and how many stand behind "+N". Signs of
- * emergency states are always shown.
+ * The signs that fit into `room`, each taking its width, and how many stand
+ * behind "+N", which takes `more`. Signs of emergency states are always shown.
  */
 // @req FR-1617, FR-1619
 export function fitSigns<S extends { emergency: boolean }>(
   signs: S[],
   widths: number[],
   room: number,
+  more = 0,
 ): { shown: S[]; more: number } {
   const width = (i: number) => widths[i] ?? 0;
   if (signs.reduce((sum, _, i) => sum + width(i), 0) <= room) return { shown: signs, more: 0 };
-  let used = signs.reduce((sum, s, i) => sum + (s.emergency ? width(i) : 0), MORE_WIDTH);
+  let used = signs.reduce((sum, s, i) => sum + (s.emergency ? width(i) : 0), more);
   let full = false;
   const shown = signs.filter((s, i) => {
     if (s.emergency) return true;
@@ -386,6 +404,54 @@ export function fitSigns<S extends { emergency: boolean }>(
     return !full;
   });
   return { shown, more: signs.length - shown.length };
+}
+
+/** The widths the bar takes for itself, as in its style. */
+const SPACE = {
+  wide: { padding: 16, gap: 6, action: 36 },
+  phone: { padding: 8, gap: 4, action: 22 },
+};
+/** The width of "+N". */
+const MORE_WIDTH = 28;
+
+/**
+ * Divides a bar of `width` between the message, the action button (`action`,
+ * 0 without one), the signs and "History". The message keeps its part; for it
+ * the ordinary signs go behind "+N" first, then the action button shrinks,
+ * and it goes when even that is too little. `idle` says there is no message.
+ */
+// @req FR-1613, FR-1617, FR-1619
+export function divideBar<S extends { emergency: boolean; width: number }>(bar: {
+  width: number;
+  history: number;
+  action: number;
+  signs: S[];
+  phone: boolean;
+  idle?: boolean;
+}): { shown: S[]; more: number; action: boolean; message: number } {
+  const { width, history, signs, phone } = bar;
+  const { padding, gap, action: shortest } = SPACE[phone ? "phone" : "wide"];
+  const part = bar.idle ? 0 : phone ? Math.max(140, width * 0.45) : Math.min(260, width * 0.35);
+  // What the message, the action and the signs share.
+  const room = width - padding - history - gap;
+  const taken = (w: number) => (w > 0 ? w + gap : 0);
+  const divide = (action: number) => {
+    const fitted = fitSigns(
+      signs,
+      signs.map((s) => taken(s.width)),
+      room - part - taken(action),
+      taken(MORE_WIDTH),
+    );
+    const rest =
+      room -
+      fitted.shown.reduce((sum, s) => sum + taken(s.width), 0) -
+      (fitted.more > 0 ? taken(MORE_WIDTH) : 0);
+    const least = Math.min(action, shortest);
+    const button = Math.min(action, Math.max(least, rest - part - gap));
+    return { ...fitted, action: action > 0, message: Math.max(0, rest - taken(button)) };
+  };
+  const divided = divide(bar.action);
+  return divided.action && divided.message < part ? divide(0) : divided;
 }
 
 /** Says on this device what a save or recall of the state slot in `sent` did. */

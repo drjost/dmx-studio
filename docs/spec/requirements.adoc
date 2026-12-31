@@ -13106,6 +13106,8 @@ When the operator saves or recalls the state slot, the system shall show for
 recalled", and when the slot holds nothing, show "No state saved" and
 change nothing.
 
+Replaced by:: FR-1615
+
 Source:: drjost, 2026-12-28 (review remark 7; answer to Q-708); Q-708
 
 [#FR-1410]

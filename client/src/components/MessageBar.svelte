@@ -2,8 +2,15 @@
   // The one message bar at the bottom of the shell (ADR-0187, prototype
   // docs/prototypes/message-bar): one message, the signs of the states that
   // still hold, and the history.
+  import { untrack } from "svelte";
   import { measured } from "../lib/measure";
-  import { fitSigns, messages, type Message, type StateMessage } from "../lib/messages.svelte";
+  import {
+    divideBar,
+    fitSigns,
+    messages,
+    type Message,
+    type StateMessage,
+  } from "../lib/messages.svelte";
 
   let {
     layout,
@@ -11,7 +18,7 @@
   }: {
     layout: "wide" | "phone";
     /** For tests: the widths of the signs and the room for them. */
-    measure?: { widths: number[]; room: number } | undefined;
+    measure?: { widths: number[]; room: number; action?: number } | undefined;
   } = $props();
 
   const current = $derived(messages.current);
@@ -27,29 +34,47 @@
   let width = $state(0);
   let historyButton: HTMLButtonElement | undefined = $state();
   let sizes: HTMLElement | undefined = $state();
+  /** The widths of the signs, then that of the action button. */
   let widths: number[] = $state([]);
 
   $effect(() => {
     void signs;
     void width;
-    widths = [...(sizes?.children ?? [])].map((e) => (e as HTMLElement).offsetWidth + 6);
+    void current?.action?.label;
+    widths = [...(sizes?.children ?? [])].map((e) => (e as HTMLElement).offsetWidth);
   });
 
   // @req FR-1617, FR-1619
-  const fitted = $derived.by(() => {
-    if (measure) return fitSigns(signs, measure.widths, measure.room);
-    if (width === 0) return { shown: signs, more: 0 };
-    // The message keeps a part of the bar; "History" keeps its own.
-    const message = current ? Math.min(260, width * 0.35) : 0;
-    return fitSigns(signs, widths, width - message - (historyButton?.offsetWidth ?? 0) - 24);
+  const divided = $derived.by(() => {
+    const whole = { action: true, message: 0 };
+    if (measure) return { ...whole, ...fitSigns(signs, measure.widths, measure.room) };
+    if (width === 0) return { ...whole, shown: signs, more: 0 };
+    const result = divideBar({
+      width,
+      history: historyButton?.offsetWidth ?? 0,
+      action: current?.action ? (widths[signs.length] ?? 0) : 0,
+      signs: signs.map((s, i) => ({ state: s, emergency: s.emergency, width: widths[i] ?? 0 })),
+      phone: layout === "phone",
+      idle: !current,
+    });
+    return { ...result, shown: result.shown.map((s) => s.state) };
   });
+  const hidden = $derived(layout === "phone" && !current && signs.length === 0);
+
+  // A number that counts is announced only when its message appears.
+  const ticking = $derived(
+    current?.kind === "state" && (current.id === "countdown" || current.id === "grandmaster")
+      ? current.id
+      : null,
+  );
+  const spoken = $derived(ticking ? untrack(() => current?.text) : undefined);
 
   /** The symbol and colour of a meaning (FR-1482). */
   function tone(m: Message): "ok" | "info" | "danger" | "blackout" | "accent" | "warn" {
     if (m.kind === "confirm") return "ok";
     if (m.kind === "hint") return "info";
     if (m.kind === "error") return "danger";
-    const id = (m as StateMessage).id;
+    const id = m.id;
     if (id === "blackout") return "blackout";
     if (id === "freeze") return "accent";
     return id === "connection" || id === "output" ? "danger" : "warn";
@@ -62,6 +87,14 @@
     accent: "❄",
     warn: "⚠",
   };
+  /** States that share a colour and yet are told apart by their symbol alone. */
+  const OWN: Record<string, string> = {
+    grandmaster: "◐",
+    preparing: "⟳",
+    flashing: "↯",
+    refused: "✕",
+  };
+  const symbol = (m: Message) => OWN[m.id ?? ""] ?? SYMBOLS[tone(m)];
 
   const time = (at: number) =>
     new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -69,7 +102,13 @@
   function press(event: MouseEvent) {
     messages.press();
     // Pressed by key: the focus stays in the bar although the button goes.
-    if (event.detail === 0 && !messages.current) historyButton?.focus();
+    if (event.detail === 0 && !messages.current && !hidden) historyButton?.focus();
+  }
+
+  function pressSign(event: MouseEvent, id: string) {
+    messages.showState(id);
+    // The sign becomes the message and goes.
+    if (event.detail === 0) historyButton?.focus();
   }
 
   let wrap: HTMLElement | undefined = $state();
@@ -83,20 +122,22 @@
     if (path.some((e) => e instanceof Element && e.hasAttribute("data-history"))) return;
     messages.openHistory(false);
   }
+  // Before every other listener: Escape closes only the history.
   function escape(event: KeyboardEvent) {
     if (event.key !== "Escape" || !messages.historyOpen) return;
     event.preventDefault();
+    event.stopPropagation();
     messages.openHistory(false);
-    historyButton?.focus();
+    if (!hidden) historyButton?.focus();
   }
   const focus = (node: HTMLElement) => node.focus();
 </script>
 
-<svelte:window onclick={outside} onkeydown={escape} />
+<svelte:window onclickcapture={outside} onkeydowncapture={escape} />
 
 {#snippet entry(m: Message)}
   <li>
-    <span class={["symbol", tone(m)]} aria-hidden="true">{SYMBOLS[tone(m)]}</span>
+    <span class={["symbol", `tone-${tone(m)}`]} aria-hidden="true">{symbol(m)}</span>
     <span>{m.text}</span>
     <time datetime={new Date(m.at).toISOString()}>{time(m.at)}</time>
   </li>
@@ -130,49 +171,69 @@
     class={["msgbar", layout]}
     role="region"
     aria-label="Messages"
-    hidden={layout === "phone" && !current && signs.length === 0}
+    {hidden}
     {@attach measured((bar) => (width = bar.clientWidth))}
   >
-    <div class="live" role={urgent ? "alert" : "status"}>
+    <div
+      class="live"
+      role={urgent ? "alert" : "status"}
+      style:min-width={divided.message
+        ? `min(${divided.message - 2}px, ${layout === "phone" ? 45 : 35}%)`
+        : undefined}
+    >
       {#if current}
         <!-- @req FR-1614 -->
         <button
           type="button"
-          class={["message", tone(current), { emergency: urgent && current.kind === "state" }]}
+          class={[
+            "message",
+            `tone-${tone(current)}`,
+            { emergency: urgent && current.kind === "state" },
+          ]}
           title={current.text}
           onclick={press}
         >
-          <span class="symbol" aria-hidden="true">{SYMBOLS[tone(current)]}</span>
-          <span class="text">{current.text}</span>
+          <span class="symbol" aria-hidden="true">{symbol(current)}</span>
+          <span class="text" aria-hidden={spoken ? "true" : undefined}>{current.text}</span>
+          {#if spoken}<span class="visually-hidden">{spoken}</span>{/if}
         </button>
       {/if}
     </div>
-    {#if current?.action}
-      <button type="button" class="action" onclick={current.action.run}>
-        {current.action.label}
+    {#if current?.action && divided.action}
+      <button
+        type="button"
+        class="action"
+        title={current.action.label}
+        aria-label={current.action.label}
+        onclick={current.action.run}
+      >
+        <span class="text">{current.action.label}</span>
       </button>
     {/if}
     <!-- @req FR-1616, FR-1617 -->
-    {#each fitted.shown as state (state.id)}
+    {#snippet signText(state: StateMessage)}
+      <span class="symbol" aria-hidden="true">{symbol(state)}</span>
+      {state.emergency ? state.sign : state.percent}
+    {/snippet}
+    {#each divided.shown as state (state.id)}
       <button
         type="button"
-        class={["sign", tone(state)]}
-        title={state.text}
+        class={["sign", `tone-${tone(state)}`]}
+        title={state.sign}
         aria-label={state.sign}
-        onclick={() => messages.showState(state.id)}
+        onclick={(event) => pressSign(event, state.id)}
       >
-        <span class="symbol" aria-hidden="true">{SYMBOLS[tone(state)]}</span>
-        {state.sign}
+        {@render signText(state)}
       </button>
     {/each}
-    {#if fitted.more > 0}
+    {#if divided.more > 0}
       <button
         type="button"
         class="sign"
-        aria-label={`+${fitted.more} more states`}
+        aria-label={`+${divided.more} more states`}
         onclick={() => messages.openHistory()}
       >
-        +{fitted.more}
+        +{divided.more}
       </button>
     {/if}
     <button
@@ -187,8 +248,11 @@
     {#if width > 0 && !measure}
       <div class="sizes" aria-hidden="true" bind:this={sizes}>
         {#each signs as state (state.id)}
-          <span class="sign"><span class="symbol">{SYMBOLS[tone(state)]}</span> {state.sign}</span>
+          <span class="sign">{@render signText(state)}</span>
         {/each}
+        {#if current?.action}
+          <span class="action">{current.action.label}</span>
+        {/if}
       </div>
     {/if}
   </div>
@@ -217,6 +281,8 @@
   /* @req FR-1619: two lines on the phone. */
   .msgbar.phone {
     height: 44px;
+    gap: 4px;
+    padding: 0 4px;
   }
   @media (pointer: coarse) {
     .msgbar {
@@ -242,6 +308,18 @@
       height: 40px;
     }
   }
+  .msgbar .action {
+    flex-shrink: 1;
+    min-width: 36px;
+  }
+  .msgbar.phone .action {
+    min-width: 22px;
+    padding: 0 4px;
+  }
+  .msgbar.phone .sign {
+    min-width: 28px;
+    padding: 0 6px;
+  }
   .msgbar .message {
     flex-shrink: 1;
     min-width: 0;
@@ -262,7 +340,7 @@
     height: 40px;
     line-height: 1.25;
   }
-  .msgbar.phone .text {
+  .msgbar.phone .message .text {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -273,64 +351,59 @@
     border-color: var(--accent);
     background: var(--accent-bg);
   }
+  /* Only the symbol carries the colour of its meaning. @req FR-1482, FR-1613 */
   .symbol {
     flex-shrink: 0;
   }
-  .ok .symbol,
-  .symbol.ok {
+  .tone-ok .symbol,
+  .symbol.tone-ok {
     color: var(--ok);
   }
-  .info .symbol,
-  .symbol.info {
+  .tone-info .symbol,
+  .symbol.tone-info {
     color: var(--info);
   }
-  .symbol.danger {
+  /* An error, a lost connection and output off. @req FR-1484 */
+  .tone-danger .symbol,
+  .symbol.tone-danger {
     color: var(--danger);
   }
-  .symbol.blackout {
+  .tone-blackout .symbol,
+  .symbol.tone-blackout {
     color: var(--blackout);
   }
-  .symbol.accent {
+  .tone-accent .symbol,
+  .symbol.tone-accent {
     color: var(--accent-bright);
   }
-  .symbol.warn {
+  .tone-warn .symbol,
+  .symbol.tone-warn {
     color: var(--warn-text);
   }
-  /* Errors and emergency states. @req FR-1484 */
-  .msgbar .danger {
-    background: var(--danger-bg);
-    color: var(--danger);
-  }
-  .msgbar .blackout {
-    background: var(--blackout-on);
-    color: var(--white);
-  }
-  .msgbar .blackout .symbol {
-    color: var(--white);
-  }
-  .msgbar .accent {
-    background: var(--accent-bg);
-    color: var(--accent-bright);
-  }
-  .msgbar .warn {
-    background: var(--warn-bg);
-    color: var(--warn-text);
-  }
+  /* Clipped, so that the measured row never makes the page scroll sideways. */
   .sizes {
     position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    overflow: hidden;
     visibility: hidden;
     pointer-events: none;
     display: flex;
-    top: 0;
-    left: 0;
   }
-  .sizes .sign {
+  .sizes > span {
     flex-shrink: 0;
     display: inline-flex;
     gap: 6px;
-    padding: 0 9px;
+    padding: 0 8px;
+    border: 1px solid transparent;
     font-weight: 600;
     white-space: nowrap;
+  }
+  .msgbar.phone .sizes .sign {
+    min-width: 28px;
+    padding: 0 6px;
   }
   .history {
     position: absolute;
