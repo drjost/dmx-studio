@@ -115,7 +115,7 @@
     over = key;
   }
 
-  // @req FR-312, FR-317, FR-319
+  // @req FR-312, FR-317, FR-319, FR-1610
   function drop(event: DragEvent, to: MoveTarget) {
     event.preventDefault();
     over = undefined;
@@ -124,7 +124,7 @@
     if (fixtures) {
       const ids = JSON.parse(fixtures) as number[];
       move(ids, to);
-      if (typeof to === "string" || to === null) select(ids);
+      select(ids);
     } else if (mode) onmode(JSON.parse(mode) as Queued, to);
   }
 
@@ -308,7 +308,7 @@
               <span class="selected-label">{section.selected} selected</span>
             {/if}
             {#if group !== null}
-              <!-- @req FR-366, FR-367 -->
+              <!-- @req FR-366, FR-1609 -->
               <button
                 type="button"
                 class={["ms", "mute-toggle", { on: isMuted(show, { kind: "Group", name: group }) }]}

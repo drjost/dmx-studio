@@ -81,7 +81,7 @@ function show(mute_solo: State["mute_solo"] = { muted: [], soloed: [] }): State 
 }
 
 describe("mute and solo", () => {
-  // @req US-116, FR-366, FR-367
+  // @req US-116, FR-366, FR-1609
   it("builds the mute and solo messages for groups and fixtures", () => {
     expect(muteMessage({ kind: "Group", name: "Front" }, true)).toEqual({
       type: "SetMute",
@@ -95,7 +95,7 @@ describe("mute and solo", () => {
     });
   });
 
-  // @req US-116, FR-366, FR-367
+  // @req US-116, FR-366, FR-1609
   it("tells whether a group or a fixture is muted or soloed", () => {
     const state = show({
       muted: [{ kind: "Group", name: "Back" }],
@@ -125,6 +125,28 @@ describe("mute and solo", () => {
     expect(
       groupDarkness(show({ muted: [{ kind: "Group", name: "Back" }], soloed: [] }), "Back"),
     ).toBe("muted");
+  });
+
+  // @req US-116, FR-1609
+  it("marks nothing for the solo of a group without fixtures", () => {
+    const withEmpty = (soloed: NonNullable<State["mute_solo"]>["soloed"]) => {
+      const state = show({ muted: [], soloed });
+      return { ...state, groups: [...state.groups, { name: "Empty", fixtures: [] }] };
+    };
+    const alone = withEmpty([{ kind: "Group", name: "Empty" }]);
+
+    expect(fixtureDarkness(alone, 1)).toBeNull();
+    expect(fixtureDarkness(alone, 5)).toBeNull();
+    expect(groupDarkness(alone, "Front")).toBeNull();
+
+    const beside = withEmpty([
+      { kind: "Group", name: "Empty" },
+      { kind: "Fixture", id: 1 },
+    ]);
+
+    expect(fixtureDarkness(beside, 1)).toBeNull();
+    expect(fixtureDarkness(beside, 3)).toBe("not soloed");
+    expect(groupDarkness(beside, "Back")).toBe("not soloed");
   });
 });
 

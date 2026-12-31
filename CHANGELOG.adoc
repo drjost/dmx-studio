@@ -12,6 +12,9 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 * One message bar at the bottom of every screen shows all hints, confirmations, errors and states, with at most one button, and no bands, toasts or message windows are left; a message is pressed away, confirmations leave after 4 seconds, and a state stays as a sign until it ends, emergency states always with their name (US-899: FR-1613, FR-1614, FR-1615, FR-1616, FR-1617).
 * "History" in the message bar lists the states that still hold and up to 100 earlier messages of the browser tab with their times (US-900: FR-1618).
 * On the phone the message bar stands above the masters bar, also while a sheet is open, takes no room while there is nothing to say, and More offers "Messages" (US-901: FR-1619).
+* "Add demo venue" in Projects, on the wide layout and the phone, adds a finished example project that is built into the program; it needs no file or network connection, has no outputs assigned and opens with the DMX output off (US-909: FR-1631, FR-1632).
+* Every project remembers its DMX output switch: opening a project or restarting the server sets the output as the project was last left, and project files carry the setting while it is off; a new project and a file without it have the output on (US-909: FR-1632).
+* A double-click or double-tap on a fader sets it to 100 %; a speed or size fader goes to its normal value (US-908: FR-1630).
 
 * Releasing a channel, a fixture or all channels now also ends what faders and knobs sent live to the selected fixtures, and a master paused there acts again; the view bar of Channels counts these channels as live (US-898: FR-1612).
 
@@ -27,6 +30,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 * The notice of universes without a node shows on every screen, not only after adding fixtures in Setup, and the warnings of refused and flashing effects moved from Effects into the message bar (FR-1616).
 
 * BREAKING: show files have format 5. Files of an older format, including those of 0.1.0, are refused with a message that names both formats; the open show stays as it is. There is no conversion (US-896: FR-1604).
+* Every project remembers whether its DMX output is on or off. An output that was switched off stays off after a restart and after opening the project again; until now it came back on. A project with the output on that is opened while the output was off sends its light at once, without the switch fade. Any project opened while the output was off releases Freeze (FR-1632).
 * A Level fader on a group is a source for the Intensity of its fixtures and shows its own position (US-888: FR-1588; replaces FR-1228).
 * A MIDI fader linked to a group is a source for the Intensity of its fixtures too and no longer scales the group; there is no MIDI replacement for the group master yet (US-888: FR-1588; Q-857).
 
@@ -36,6 +40,9 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Fixed
 
+* A soloed group without fixtures no longer leaves every light dark (FR-1609; replaces FR-367).
+* Fixtures dropped on "New group" stay selected, also a row that was not selected before (FR-1610).
+* The SCENE block counts down the fade of a recall only once; it no longer starts again after the light has finished fading (FR-1128).
 * A fader or knob that is only connected as a master can be moved on Live and on the phone (US-895: FR-1596, FR-1602).
 * Deleting a group that a master scales names the connected controls and effects and asks first (US-024, US-894: FR-056, FR-1603).
 * Release on a channel in Channels and on the phone also ends a value set in the property panel (FR-341, FR-535).

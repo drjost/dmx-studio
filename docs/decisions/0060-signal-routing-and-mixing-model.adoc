@@ -5,7 +5,7 @@
 :decision-makers: drjost, proposed by agent
 
 Status:: {status}
-Traces to:: <<FR-339>>, <<FR-360>>, <<FR-365>>, <<FR-366>>, <<FR-367>>, <<FR-371>>, <<FR-372>>, <<FR-373>>, <<FR-374>>, <<FR-375>>, <<FR-379>>, <<FR-424>>, <<FR-535>>, <<FR-536>>, <<FR-537>>, <<FR-538>>, <<FR-539>>, <<FR-540>>, <<FR-541>>, <<FR-543>>, <<ADR-0012>>, <<ADR-0030>>, <<ADR-0048>>, <<ADR-0050>>, <<ADR-0052>>
+Traces to:: <<FR-339>>, <<FR-360>>, <<FR-365>>, <<FR-366>>, <<FR-367>>, <<FR-1609>>, <<FR-371>>, <<FR-372>>, <<FR-373>>, <<FR-374>>, <<FR-375>>, <<FR-379>>, <<FR-424>>, <<FR-535>>, <<FR-536>>, <<FR-537>>, <<FR-538>>, <<FR-539>>, <<FR-540>>, <<FR-541>>, <<FR-543>>, <<ADR-0012>>, <<ADR-0030>>, <<ADR-0048>>, <<ADR-0050>>, <<ADR-0052>>
 Affects existing items:: <<FR-005>>, <<FR-066>>, <<FR-102>>, <<FR-118>>, <<FR-130>>, <<FR-054>>, <<FR-200>>, <<FR-201>>, <<FR-206>>, <<FR-211>>, <<FR-214>>, <<FR-160>>, <<NFR-001>> (implemented or approved; they change only through new or reworded requirements after this ADR is accepted)
 
 == Context and problem statement
@@ -143,7 +143,8 @@ Each frame, the engine thread computes in this fixed order:
   zero colour where it has no intensity channel; programming stays. They act
   after flash, so a held flash does not light a muted fixture (FR-537).
   Mute and solo survive a server restart, are not stored in scenes and are
-  cleared when a project is opened (FR-540; Q-248). Then the group master of
+  cleared when a project is opened (FR-540; Q-248). A soloed group without
+  fixtures does not count (<<FR-1609>>, which replaces FR-367). Then the group master of
   the fixture's group (0 to 100 %, FR-541, Q-249), which scales the group's
   intensity after the mix as the grand master does for all, so that a group
   can be dimmed below a scene although the mix takes the highest value. Then

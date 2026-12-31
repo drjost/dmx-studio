@@ -1016,7 +1016,7 @@ pub struct Engine {
     control_outputs: BTreeMap<String, BTreeMap<RowOutput, f32>>,
     /// The values of the faders with the behaviour Channel value (FR-721).
     channel_values: Shared<BTreeMap<ValueChannel, f32>>,
-    /// The groups and fixtures that are muted or soloed (FR-366, FR-367).
+    /// The groups and fixtures that are muted or soloed (FR-366, FR-1609).
     mute_solo: MuteSolo,
     /// Raw channels set by hand in the channel view (FR-339).
     overrides: BTreeMap<(u16, u16), Override>,
@@ -2718,7 +2718,7 @@ impl Engine {
     /// and red, green, blue and white of the fixtures without intensity;
     /// with zero, this darkens the fixture. A channel with a fine channel is
     /// scaled as one 16-bit value (ADR-0044).
-    // @req FR-026, FR-200, FR-201, FR-366, FR-367, FR-1597
+    // @req FR-026, FR-200, FR-201, FR-366, FR-1609, FR-1597
     fn dim(&self, frame: &mut Frame, factor: impl Fn(FixtureId) -> f32) {
         for fixture in &self.fixtures {
             let factor = factor(fixture.id);
@@ -4587,7 +4587,7 @@ pub enum Command {
         instance: String,
         on: bool,
     },
-    /// Solos or ends the solo of a group or a fixture (FR-367).
+    /// Solos or ends the solo of a group or a fixture (FR-1609).
     SetSolo {
         target: MuteTarget,
         on: bool,
@@ -4900,7 +4900,7 @@ pub struct State {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     #[ts(optional, as = "Option<bool>")]
     pub buttons_save: bool,
-    /// The groups and fixtures that are muted or soloed (FR-366, FR-367).
+    /// The groups and fixtures that are muted or soloed (FR-366, FR-1609).
     #[serde(default, skip_serializing_if = "is_default")]
     #[ts(optional, as = "Option<MuteSolo>")]
     pub mute_solo: MuteSolo,
@@ -5595,12 +5595,29 @@ impl Worker {
                 channels,
             } => self.engine.set_channel_order(&fixture_type, channels),
             Command::LoadProject { project, fade } => {
+                // Nobody saw the light of the project before on stage while
+                // the output was off, so there is nothing to fade from.
+                // @req FR-1632
+                let fade = if self.enabled { fade } else { Duration::ZERO };
                 // @req FR-1127
                 self.engine.open_project(&project, Instant::now(), fade)?;
+                // Freeze would hold that unseen light; a refused project has
+                // left above and changes nothing.
+                // @req FR-1632, FR-028
+                if !self.enabled {
+                    self.engine.set_freeze(false, Instant::now());
+                }
+                // A frame of the project before must not go to the new targets.
+                // @req FR-1632
+                self.sender.drop_frame();
                 let assigned: Vec<u16> = self.routes.keys().copied().collect();
                 for universe in assigned {
                     self.unassign(universe);
                 }
+                // With no route assigned, so that nothing goes to the old or
+                // the new targets against the switch.
+                // @req FR-1632
+                self.set_enabled(project.output_enabled);
                 for (&universe, setting) in &project.outputs {
                     match Route::try_from(setting.clone()) {
                         Ok(route) => self.assign(universe, route),
@@ -5624,8 +5641,7 @@ impl Worker {
             }
             // @req FR-136
             Command::SetOutputEnabled { enabled } => {
-                self.enabled = enabled;
-                self.sender.change(Change::Enabled(enabled));
+                self.set_enabled(enabled);
                 Ok(())
             }
             // @req FR-133
@@ -5999,6 +6015,12 @@ impl Worker {
     fn assign(&mut self, universe: u16, route: Route) {
         self.routes.insert(universe, route.clone());
         self.sender.change(Change::Assign(universe, route));
+    }
+
+    /// Switches the DMX output on or off (FR-136).
+    fn set_enabled(&mut self, enabled: bool) {
+        self.enabled = enabled;
+        self.sender.change(Change::Enabled(enabled));
     }
 
     fn unassign(&mut self, universe: u16) {

@@ -60,6 +60,8 @@ pub const DEFAULT_SWITCH_FADE: Duration = Duration::from_secs(3);
 #[derive(Clone, Debug, PartialEq)]
 pub struct Project {
     pub name: String,
+    /// Whether the DMX output is on while the project is open (FR-1632).
+    pub output_enabled: bool,
     /// Connections from show inputs to fixture channels (FR-1603).
     pub masters: Vec<crate::engine::Master>,
     /// The project's own copies of the fixture types it uses (Q-103).
@@ -116,6 +118,7 @@ impl Default for Project {
     fn default() -> Self {
         Project {
             name: String::new(),
+            output_enabled: true,
             masters: Vec::new(),
             fixture_types: Vec::new(),
             fixtures: Vec::new(),
@@ -220,6 +223,8 @@ impl Project {
         }
         Project {
             name: name.to_string(),
+            // @req FR-1632
+            output_enabled: state.output_enabled,
             masters: state.masters.clone(),
             effects: state.effects.clone(),
             // @req FR-1033, FR-1037, FR-1020
@@ -427,6 +432,10 @@ mod v1 {
         pub format: String,
         pub version: u32,
         pub name: String,
+        /// The DMX output switch (FR-1632); only written while it is off,
+        /// files without it have it on.
+        #[serde(default = "default_output_enabled", skip_serializing_if = "is_true")]
+        pub output_enabled: bool,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub masters: Vec<crate::engine::Master>,
         pub fixture_types: Vec<FixtureType>,
@@ -492,6 +501,14 @@ mod v1 {
         pub channel_orders: BTreeMap<String, Vec<Attribute>>,
         #[serde(default, skip_serializing_if = "is_false")]
         pub buttons_save: bool,
+    }
+
+    fn default_output_enabled() -> bool {
+        true
+    }
+
+    fn is_true(value: &bool) -> bool {
+        *value
     }
 
     fn default_show_tempo() -> f32 {
@@ -965,6 +982,7 @@ fn to_v1(project: &Project) -> v1::File {
         format: FORMAT.to_string(),
         version: FORMAT_VERSION,
         name: project.name.clone(),
+        output_enabled: project.output_enabled,
         fixture_types: project
             .fixture_types
             .iter()
@@ -1244,6 +1262,7 @@ fn from_v1(mut file: v1::File) -> Result<Project, ProjectError> {
         palette_change: file.palette_change.unwrap_or_default(),
         kept_colours: file.kept_colours.into_iter().map(from_v1_colour).collect(),
         name: file.name,
+        output_enabled: file.output_enabled,
         fixture_types,
         fixtures,
         scenes: file

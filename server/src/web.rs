@@ -185,6 +185,8 @@ pub enum ClientMessage {
     CreateProject {
         name: String,
     },
+    /// Adds a copy of the built-in demo venue as a new project (FR-1631).
+    AddDemoProject,
     RenameProject {
         from: String,
         to: String,
@@ -806,7 +808,7 @@ pub enum ClientMessage {
         instance: String,
         on: bool,
     },
-    /// Solos or ends the solo of a group or a fixture (FR-367).
+    /// Solos or ends the solo of a group or a fixture (FR-1609).
     SetSolo {
         target: MuteTarget,
         on: bool,
@@ -1000,6 +1002,7 @@ impl TryFrom<ClientMessage> for Command {
             | ClientMessage::SwitchProject { .. }
             | ClientMessage::ImportProject { .. }
             | ClientMessage::CreateProject { .. }
+            | ClientMessage::AddDemoProject
             | ClientMessage::RenameProject { .. }
             | ClientMessage::DeleteProject { .. }
             | ClientMessage::AddToLibrary { .. }
@@ -1610,6 +1613,7 @@ impl ClientMessage {
                 | ClientMessage::SwitchProject { .. }
                 | ClientMessage::ImportProject { .. }
                 | ClientMessage::CreateProject { .. }
+                | ClientMessage::AddDemoProject
                 | ClientMessage::RenameProject { .. }
                 | ClientMessage::DeleteProject { .. }
                 | ClientMessage::AddToLibrary { .. }
@@ -2234,6 +2238,13 @@ async fn project_message(
             command = Some(Command::SetGrandMaster {
                 level: Percent(100.0),
             });
+        }
+        // The open show and its grand master stay as they are.
+        // @req FR-1631, US-909
+        ClientMessage::AddDemoProject => {
+            blocking(move || shared.store().add_demo())
+                .await
+                .map_err(|e| e.to_string())?;
         }
         ClientMessage::RenameProject { from, to } => {
             let renamed = blocking(move || {

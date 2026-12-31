@@ -469,6 +469,48 @@ fn new_show_exports_as_format_five() {
     assert_eq!(exported(&gala())["version"], 5);
 }
 
+// A file of a project with the output on reads as before (show format 5).
+// @req FR-1632, US-909
+#[test]
+fn a_new_project_and_a_file_without_the_switch_have_the_output_on() {
+    let path = temp_dir("output-switch-default").join("show.db");
+    let mut store = ProjectStore::open(&path).unwrap();
+    store.create("Tour").unwrap();
+    let file = exported(&gala());
+    assert!(file.get("output_enabled").is_none(), "on is not written");
+    let without = projects::from_file(&serde_json::to_vec(&file).unwrap()).unwrap();
+    store.import(without, Outputs::FromFile, None).unwrap();
+
+    for name in ["Tour", "Gala"] {
+        assert!(
+            exported(&store.load(name).unwrap())
+                .get("output_enabled")
+                .is_none()
+        );
+        store.set_active(name).unwrap();
+        // The output is not run: without assigned outputs it would broadcast.
+        let start = startup::restore(&store).unwrap();
+        assert!(start.output.is_enabled(), "{name}");
+    }
+}
+
+// @req FR-1632, US-909
+#[test]
+fn export_and_import_keep_the_output_off() {
+    let mut file = exported(&gala());
+    file["output_enabled"] = json!(false);
+    let imported = projects::from_file(&serde_json::to_vec(&file).unwrap())
+        .expect("a file with the output off");
+    let path = temp_dir("output-switch-off").join("show.db");
+    let mut store = ProjectStore::open(&path).unwrap();
+    let name = store.import(imported, Outputs::FromFile, None).unwrap();
+
+    let stored = store.load(&name).unwrap();
+    assert_eq!(exported(&stored)["output_enabled"], json!(false));
+    store.set_active(&name).unwrap();
+    assert!(!startup::restore(&store).unwrap().output.is_enabled());
+}
+
 // @req FR-1075
 #[test]
 fn a_stored_project_of_an_older_version_is_refused_and_left_unchanged() {

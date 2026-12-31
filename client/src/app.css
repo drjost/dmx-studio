@@ -443,6 +443,14 @@ input[type="range"].fader-vertical::-moz-range-thumb {
     );
 }
 
+/* A fader that a double-tap sets to 100 % (FR-1630): no page zoom and no
+   text selection. No specificity, so a component's touch-action holds. */
+:where(input[data-double-full]) {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 input[type="range"]:disabled {
   opacity: 0.5;
 }

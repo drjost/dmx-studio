@@ -10,6 +10,7 @@
   import PhoneSheet from "./phone/PhoneSheet.svelte";
   import { messages } from "./lib/messages.svelte";
   import {
+    addDemoMessage,
     addToLibraryMessage,
     createProjectMessage,
     deleteProjectMessage,
@@ -281,6 +282,8 @@
       <label>New project <input bind:value={newName} placeholder="name" /></label>
       <button type="submit" disabled={!newName.trim()}>Create</button>
     </form>
+    <!-- @req FR-1631, US-909 -->
+    <button type="button" onclick={() => send(addDemoMessage())}>Add demo venue</button>
     <form onsubmit={setFade}>
       <label>
         Switch fade (s)

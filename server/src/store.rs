@@ -57,6 +57,9 @@ const NODES: &str = "nodes";
 const NETWORK: &str = "network";
 const HOST_NAME: &str = "host_name";
 
+/// The example project that every program holds (FR-1631).
+const DEMO_VENUE: &[u8] = include_bytes!("../../examples/demo-venue.dmxstudio.json");
+
 /// Where the master faders and knobs of a project stand (FR-1611). The name
 /// tells the positions of a project that was open before from its own.
 #[derive(Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -431,6 +434,21 @@ impl ProjectStore {
         }
         // @req FR-1414
         self.write(&Project::new_show(&name))
+    }
+
+    /// Adds a fresh copy of the example project that is built into the
+    /// program, as "Demo Venue" or the first free "Demo Venue 2", "3" and so
+    /// on.
+    // @req FR-1631, US-909
+    pub fn add_demo(&mut self) -> Result<(), ProjectError> {
+        let mut project = projects::from_file(DEMO_VENUE)?;
+        let name = project.name.clone();
+        let mut number = 2;
+        while self.exists(&project.name)? {
+            project.name = format!("{name} {number}");
+            number += 1;
+        }
+        self.write(&project)
     }
 
     /// Gives the project `from` the name `to`; the active project stays

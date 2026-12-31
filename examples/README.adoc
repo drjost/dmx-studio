@@ -13,8 +13,8 @@ checks that it still opens without loss.
   channel (group "Strobes"), 2 Par 12 without a group; all on the stage plan.
 * Group channels: the automatic ones, an own channel "Warmth" on the PARs and a
   processed Intensity channel.
-* 5 scenes with fade times (Walk-in, Warm stage, Blue mood, Party, Blackout),
-  split fades on two of them, and a palette "Venue".
+* 6 scenes (Default, Walk-in, Warm stage, Blue mood, Party, Blackout) with
+  fade times, split fades on two of them, and a palette "Venue".
 * 3 effect definitions and 4 instances: "PAR chase", "Colour wave", "Mover
   circle" and "Wash pulse".
 * Session: columns per group, quantised to the bar, 120 BPM, with effect clips
@@ -25,12 +25,36 @@ checks that it still opens without loss.
   FR-916 is built), crossfader,
   palette row, gobo wheel).
 
+== Fixture types
+
+All 7 fixture types were invented for dmx-studio and are under its MIT licence;
+none describes a real product.
+
+[cols="1,2"]
+|===
+|Fixture type |Source
+
+|LED PAR RGBW, Wash zoom, Dimmer 16 bit |built-in types of dmx-studio
+|Spot 60, Beam 7, Par 12 & Gobo |the project's own test files in
+`server/tests/data/fixtures`
+|Strobe 2 |`server/tests/it/demo_show.rs`
+|===
+
 == Open it
 
+The program has the demo venue built in, so no file and no network connection
+are needed.
+
 . Start dmx-studio (an empty data folder is fine) and open the user interface.
-. Projects, import a project file, choose `demo-venue.dmxstudio.json`, then
-  open "Demo Venue".
+. Projects → Add demo venue, then press "Switch" at "Demo Venue". (A
+  changed copy of the file is imported as any project file; files of an older
+  format are refused.)
 . Assign the universes to your outputs in Connections; the file keeps none.
+  After a restart of the server without an assigned output, universe 1 goes to
+  the broadcast address once the output is on, as in any project.
+. The demo venue opens with the DMX output off, so nothing is sent. Turn it on
+  in Settings → Output with the button "DMX output off"; "Output off" in the
+  top bar opens that page. The project keeps the setting.
 
 The tap tempo of Live and the Session page are part of the Live screen, not
 control pages.

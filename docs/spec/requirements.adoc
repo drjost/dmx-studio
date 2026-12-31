@@ -3606,7 +3606,7 @@ Source:: Q-226, prototype boards Setup (group header "M") and Flow (fixture "M")
 
 [#FR-367]
 === FR-367: Solo groups and fixtures
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-045>>, <<NEED-018>>
 
@@ -3615,6 +3615,8 @@ intensity, or zero on the colour channels of a fixture without an intensity
 channel, on every fixture that is neither soloed itself nor in a soloed group.
 
 Source:: Q-226, prototype boards Setup (group header "S") and Flow (fixture "S"), Q-248
+
+Replaced by:: <<FR-1609>>
 
 [#FR-368]
 === FR-368: Mute wins over solo
@@ -11890,7 +11892,7 @@ Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>
 Priority:: should
 
-While a fixture is muted or kept dark by a solo (FR-366, FR-367), the system
+While a fixture is muted or kept dark by a solo (FR-366, FR-1609), the system
 shall output zero intensity on it whatever the mute of its sources, so that
 unmuting a source does not light a muted fixture.
 
@@ -15669,7 +15671,8 @@ Source:: drjost, 2026-12-30 (chat: Intensity for fixtures without it, as a secon
 
 [#FR-1609]
 === FR-1609: A soloed group without fixtures has no effect
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-31
 Process:: minimal
 Traces to:: <<NEED-045>>, <<NEED-018>>
 Priority:: should
@@ -15678,16 +15681,16 @@ While at least one fixture is soloed, itself or by a soloed group, the system
 shall output zero intensity, or zero on the colour channels of a fixture
 without an intensity channel, on every fixture that is not soloed.
 
-A soloed group without fixtures has no effect on the output. Today it leaves
-every light dark.
+A soloed group without fixtures has no effect on the output.
 
-Replaces:: FR-367 (when implemented)
+Replaces:: FR-367
 
 Source:: drjost, 2026-12-30 (found in the review of the empty group fix)
 
 [#FR-1610]
 === FR-1610: Fixtures dropped on New group stay selected
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-31
 Process:: minimal
 Traces to:: <<NEED-018>>
 Priority:: should
@@ -16108,7 +16111,8 @@ Source:: drjost, 2026-12-29 (review remark 40) and 2026-12-31 ("prototype is fin
 
 [#FR-1630]
 === FR-1630: Double-click a fader to set it to 100 %
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-31
 Traces to:: <<NEED-015>>, <<NEED-035>>, <<NEED-002>>
 Priority:: should
 
@@ -16120,18 +16124,23 @@ mixer on Live pages, and the faders of groups, channels and selected fixtures
 in Setup, Channels and Signal flow, on the wide layout and the phone.
 * Not included: knobs (FR-1288), the crossfader, the colour picker and the
 sliders of settings.
-* Proposal: a fader for speed or size goes to 100 %, the normal value, also
+* A fader for speed or size goes to 100 %, the normal value, also
 where its range goes higher.
-* Proposal: a double-tap is two taps within 400 ms at most 20 CSS pixels apart.
-A press that drags the fader is no tap. The first click acts as today, so the
-fader first jumps to the pointer if that is beside the cap.
+* A double-tap is two taps: the second press starts at most 400 ms after the
+first one began and at most 20 CSS pixels away, and neither press lasts longer
+than 300 ms. A press that drags the fader is no tap: with mouse or pen one that
+moves more than 2 CSS pixels, with touch more than 10. A second pointer that
+lands on the same fader during a press cancels the gesture. After a drag or a
+long press the count starts anew. The first click acts as today, so the fader
+first jumps to the pointer if that is beside the cap.
 * In the edit mode of Live nothing is operated (FR-389).
 
 Source:: drjost, 2026-12-30 (review remark 42: "double clicking faders make them 100%"; "grand master also")
 
 [#FR-1631]
 === FR-1631: Demo venue in every release
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-31
 Traces to:: <<NEED-031>>, <<NEED-013>>
 Priority:: should
 
@@ -16143,9 +16152,10 @@ program, without a network connection.
 in the container image.
 * The first copy is called "Demo Venue", further ones "Demo Venue 2" and so
 on; copies the operator changed stay as they are.
-* Proposal: as with a new project, the show that runs stays open; the operator
-presses "Switch" to open the demo. The copy has no outputs, so it sends
-nothing before the operator assigns one.
+* As with a new project, the show that runs stays open; the operator presses
+"Switch" to open the demo.
+* The demo is a normal project without special treatment. It is delivered with
+its DMX output off (FR-1632) and without assigned outputs.
 * The first start opens an empty project, as today (FR-161), never the demo.
 * Precondition: the sources and licences of its 7 fixture types are checked
 and recorded before it goes into the program (NEED-083, FR-1311). Release
@@ -16153,4 +16163,33 @@ v0.2.0 waits for this requirement.
 
 Refines FR-1207 and FR-1464.
 
-Source:: drjost, 2026-12-30 (review remark 43: the demo venue as a standard project in every release; first start empty, demo on request) and 2026-12-31 (part of v0.2.0)
+Source:: drjost, 2026-12-30 (review remark 43: the demo venue as a standard project in every release; first start empty, demo on request) and 2026-12-31 (part of v0.2.0; "just a normal project but with DMX output disabled at start, no special treatment")
+
+[#FR-1632]
+=== FR-1632: Every project remembers its output switch
+Status:: implemented
+Approved by:: drjost, 2026-12-31
+Traces to:: <<NEED-013>>, <<NEED-031>>
+Priority:: should
+
+When a project is opened or the server restarts, the system shall set the DMX
+output on or off as the project was last left.
+
+* Switching the output (FR-136) changes the open project; it is saved, exported
+and imported with it.
+* A new project and a project file without this setting have the output on. The
+setting is an optional field, so the show format stays 5.
+* While the output is off, nothing is sent, also not to the default output of a
+project without assigned outputs (ADR-0019).
+* When a project with the output on is opened while the output was off, its
+light is sent at once, without the fade of FR-160: nothing of the project
+before, which nobody saw on stage, reaches its targets. For the same reason
+an active Freeze (FR-028) is released then, also when the opened project has
+the output off, so that nothing old appears when it is switched on later. When
+the output was on before, the fade and Freeze work as usual (drjost,
+2026-12-31).
+
+Until now the switch belonged to the server, stayed as it was when another
+project was opened and was on after every restart.
+
+Source:: drjost, 2026-12-31 (review of the demo venue: "a normal project but with DMX output disabled at start")
