@@ -4607,3 +4607,13 @@ Recommended:: Yes, as today, where group faders count as set by hand. The view b
 Answer:: Yes. Release all releases group faders too, and the view bar shows both numbers.
 Answered by:: drjost, 2026-12-30
 Applied in:: <<FR-1595>>
+
+[#Q-856]
+== Q-856: Does the flash warning cover effect outputs used as masters?
+Status:: answered
+Traces to:: <<FR-838>>, <<FR-1596>>
+Asked:: 2026-12-31, sdd-review
+Recommended:: Yes. An effect output that scales a channel fast makes the light flash as one that sets it.
+Answer:: No. The warning does not cover effect outputs used as masters.
+Answered by:: drjost, 2026-12-31
+Applied in:: <<FR-838>>

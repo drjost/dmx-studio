@@ -7707,6 +7707,9 @@ intensity or colour output more than 3 times per second between low and
 high, the system shall show a warning about photosensitive people next to
 the instance or the preview.
 
+The warning looks at the outputs that set a channel. An output used only as a
+master does not count, also when it scales the channel fast (Q-856).
+
 Source:: risk R-06; takes the place of FR-043 for effects (Q-500)
 
 [#FR-839]
@@ -15512,7 +15515,7 @@ Source:: drjost, 2026-12-30 (chat: masters are inputs of the output channel, add
 
 [#FR-1611]
 === FR-1611: Keep master faders over a restart
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-31
 Process:: extended
 Traces to:: <<NEED-035>>, <<NEED-011>>

@@ -2596,7 +2596,8 @@
 `+server/src/engine.rs+` +
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/scenes.rs+`
-|<<FR-1127,FR-1127>> |Opening a show recalls the Default scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-653,US-653>> |– |`+server/tests/it/scene_parts.rs+` |`+server/src/engine.rs+` +
+|<<FR-1127,FR-1127>> |Opening a show recalls the Default scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-653,US-653>> |– |`+server/tests/it/masters_restart.rs+` +
+`+server/tests/it/scene_parts.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-1128,FR-1128>> |SCENE block in the fixed strip of Live |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-651,US-651>> |<<ADR-0127,ADR-0127>> |`+client/tests/scenes-live.test.ts+` |`+client/src/Masters.svelte+` +
 `+client/src/components/SceneBlock.svelte+` +
@@ -3487,7 +3488,8 @@
 `+server/src/engine/mixing.rs+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-1603,FR-1603>> |Master connections follow their ends |implemented |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-895,US-895>> |– |`+client/tests/masters-review.test.ts+` +
-`+server/tests/it/masters.rs+` |`+server/src/engine.rs+` +
+`+server/tests/it/masters.rs+` +
+`+server/tests/it/masters_restart.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/masters.rs+`
 |<<FR-1604,FR-1604>> |Refuse show files with group masters |draft |<<NEED-031,NEED-031>> |<<US-896,US-896>> |<<ADR-0185,ADR-0185>> |– |–
 |<<FR-1605,FR-1605>> |Virtual Intensity for fixtures without Intensity |draft |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |– |–
@@ -3496,7 +3498,9 @@
 |<<FR-1608,FR-1608>> |Show virtual Intensity |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |– |–
 |<<FR-1609,FR-1609>> |A soloed group without fixtures has no effect |draft |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |– |– |– |–
 |<<FR-1610,FR-1610>> |Fixtures dropped on New group stay selected |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-1611,FR-1611>> |Keep master faders over a restart |approved |<<NEED-011,NEED-011>>, <<NEED-035,NEED-035>> |<<US-895,US-895>> |– |– |–
+|<<FR-1611,FR-1611>> |Keep master faders over a restart |implemented |<<NEED-011,NEED-011>>, <<NEED-035,NEED-035>> |<<US-895,US-895>> |– |`+server/tests/it/masters_restart.rs+` |`+server/src/engine/masters.rs+` +
+`+server/src/startup.rs+` +
+`+server/src/store.rs+`
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/it/large_patch.rs+` +
 `+server/tests/it/masters_timing.rs+` +
@@ -4129,4 +4133,5 @@
 |<<Q-853,Q-853>> |What does the group fader drive in a group with mixed fixture capabilities? |answered |<<FR-1584,FR-1584>>, <<FR-1605,FR-1605>> |<<ADR-0185,ADR-0185>>, <<ADR-0186,ADR-0186>> |drjost, 2026-12-30
 |<<Q-854,Q-854>> |Does a scene store group faders as levels of the faders? |answered |<<FR-1594,FR-1594>> |<<FR-1594,FR-1594>> |drjost, 2026-12-30
 |<<Q-855,Q-855>> |Does Release all also release the group faders? |answered |<<FR-1595,FR-1595>> |<<FR-1595,FR-1595>> |drjost, 2026-12-30
+|<<Q-856,Q-856>> |Does the flash warning cover effect outputs used as masters? |answered |<<FR-838,FR-838>>, <<FR-1596,FR-1596>> |<<FR-838,FR-838>> |drjost, 2026-12-31
 |===
