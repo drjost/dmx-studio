@@ -16128,9 +16128,10 @@ program, without a network connection.
 in the container image.
 * The first copy is called "Demo Venue", further ones "Demo Venue 2" and so
 on; copies the operator changed stay as they are.
-* Proposal: as with a new project, the show that runs stays open; the operator
-presses "Switch" to open the demo. The copy has no outputs, so it sends
-nothing before the operator assigns one.
+* As with a new project, the show that runs stays open; the operator presses
+"Switch" to open the demo.
+* The demo is a normal project without special treatment. It is delivered with
+its DMX output off (FR-1632) and without assigned outputs.
 * The first start opens an empty project, as today (FR-161), never the demo.
 * Precondition: the sources and licences of its 7 fixture types are checked
 and recorded before it goes into the program (NEED-083, FR-1311). Release
@@ -16138,4 +16139,26 @@ v0.2.0 waits for this requirement.
 
 Refines FR-1207 and FR-1464.
 
-Source:: drjost, 2026-12-30 (review remark 43: the demo venue as a standard project in every release; first start empty, demo on request) and 2026-12-31 (part of v0.2.0)
+Source:: drjost, 2026-12-30 (review remark 43: the demo venue as a standard project in every release; first start empty, demo on request) and 2026-12-31 (part of v0.2.0; "just a normal project but with DMX output disabled at start, no special treatment")
+
+[#FR-1632]
+=== FR-1632: Every project remembers its output switch
+Status:: approved
+Approved by:: drjost, 2026-12-31
+Traces to:: <<NEED-013>>, <<NEED-031>>
+Priority:: should
+
+When a project is opened or the server restarts, the system shall set the DMX
+output on or off as the project was last left.
+
+* Switching the output (FR-136) changes the open project; it is saved, exported
+and imported with it.
+* A new project and a project file without this setting have the output on. The
+setting is an optional field, so the show format stays 5.
+* While the output is off, nothing is sent, also not to the default output of a
+project without assigned outputs (ADR-0019).
+
+Until now the switch belonged to the server, stayed as it was when another
+project was opened and was on after every restart.
+
+Source:: drjost, 2026-12-31 (review of the demo venue: "a normal project but with DMX output disabled at start")

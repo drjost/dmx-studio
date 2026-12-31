@@ -1,7 +1,7 @@
 [#US-909]
 = US-909: Try the demo venue
-Status:: implemented
-Traces to:: <<FR-1631>>
+Status:: ready
+Traces to:: <<FR-1631>>, <<FR-1632>>
 
 As a lighting operator, I want to open a finished example, so that I can learn
 the app without building a show first.
@@ -9,7 +9,8 @@ the app without building a show first.
 == Acceptance criteria
 
 * Given a fresh installation without a network connection, when I start it, then an empty project is open; when I choose “Add demo venue” in Projects, then “Demo Venue” is in the list and the empty project stays open.
-* Given “Demo Venue” was added, when I press “Switch”, then its fixtures, pages and effects are there and no output is assigned.
+* Given “Demo Venue” was added, when I press “Switch”, then its fixtures, pages and effects are there, the DMX output is off and no output is assigned; after a restart it is still off.
 * Given I changed or renamed a copy, when I add the demo venue again, then the new copy is as delivered and my copy is unchanged; if “Demo Venue” is taken, the new one is “Demo Venue 2”.
 * Given a phone, then Projects offers the demo venue too.
 * Given a release archive or the container image, then the demo venue can be added without any further file.
+* Given I switched the output on in “Demo Venue”, when I open another project whose output is off and come back or restart, then the output is on again.
