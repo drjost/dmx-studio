@@ -3518,7 +3518,7 @@
 |<<FR-1606,FR-1606>> |Virtual Intensity scales the colours |draft |<<NEED-001,NEED-001>>, <<NEED-035,NEED-035>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |– |–
 |<<FR-1607,FR-1607>> |Use virtual Intensity like Intensity |draft |<<NEED-003,NEED-003>>, <<NEED-018,NEED-018>>, <<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |– |–
 |<<FR-1608,FR-1608>> |Show virtual Intensity |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |– |–
-|<<FR-1609,FR-1609>> |A soloed group without fixtures has no effect |implemented |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |<<US-116,US-116>> |– |`+client/tests/mixing.test.ts+` +
+|<<FR-1609,FR-1609>> |A soloed group without fixtures has no effect |implemented |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |<<US-116,US-116>> |<<ADR-0060,ADR-0060>> |`+client/tests/mixing.test.ts+` +
 `+server/tests/it/mute_solo.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/SignalFlowByFixture.svelte+` +
 `+client/src/lib/mixing.ts+` +

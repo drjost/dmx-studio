@@ -15679,8 +15679,7 @@ While at least one fixture is soloed, itself or by a soloed group, the system
 shall output zero intensity, or zero on the colour channels of a fixture
 without an intensity channel, on every fixture that is not soloed.
 
-A soloed group without fixtures has no effect on the output. Today it leaves
-every light dark.
+A soloed group without fixtures has no effect on the output.
 
 Replaces:: FR-367
 
@@ -16109,11 +16108,15 @@ mixer on Live pages, and the faders of groups, channels and selected fixtures
 in Setup, Channels and Signal flow, on the wide layout and the phone.
 * Not included: knobs (FR-1288), the crossfader, the colour picker and the
 sliders of settings.
-* Proposal: a fader for speed or size goes to 100 %, the normal value, also
+* A fader for speed or size goes to 100 %, the normal value, also
 where its range goes higher.
-* Proposal: a double-tap is two taps within 400 ms at most 20 CSS pixels apart.
-A press that drags the fader is no tap. The first click acts as today, so the
-fader first jumps to the pointer if that is beside the cap.
+* A double-tap is two taps: the second press starts at most 400 ms after the
+first one began and at most 20 CSS pixels away, and neither press lasts longer
+than 300 ms. A press that drags the fader is no tap: with mouse or pen one that
+moves more than 2 CSS pixels, with touch more than 10. A second pointer that
+lands on the same fader during a press cancels the gesture. After a drag or a
+long press the count starts anew. The first click acts as today, so the fader
+first jumps to the pointer if that is beside the cap.
 * In the edit mode of Live nothing is operated (FR-389).
 
 Source:: drjost, 2026-12-30 (review remark 42: "double clicking faders make them 100%"; "grand master also")
