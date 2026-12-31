@@ -224,6 +224,69 @@ afterEach(async () => {
   vi.useRealTimers();
 });
 
+const FOUR = [113, 78, 83, 106];
+const FIVE = [106, 113, 78, 83, 106];
+const MANY = [360, 390].flatMap((width) =>
+  [FOUR, FIVE].flatMap((natural) =>
+    [false, true].flatMap((idle) =>
+      [false, true].map((behind) => [width, natural.length, natural, idle, behind] as const),
+    ),
+  ),
+);
+
+/** What `divideBar` says of each sign it shows: its width in the bar, its padding off. */
+const widthsOf = (result: object) => (result as { widths?: number[] }).widths ?? [];
+
+describe("four and more emergency signs", () => {
+  // @req US-899, US-901, FR-1617, FR-1619
+  it.each(MANY)(
+    "shortens them on %i px: %i emergency signs %s (idle %s, ordinary behind %s)",
+    (width, _, natural, idle, behind) => {
+      const signs = [...emergency(...natural), ...(behind ? ordinary(28, 59) : [])];
+      const action = idle ? 0 : 109;
+      const result = divideBar({ width, history: 60, action, signs, phone: true, idle });
+      const widths = widthsOf(result);
+      expect(result).toMatchObject({ compact: true, action: false, more: behind ? 2 : 0 });
+      expect(result.shown).toHaveLength(natural.length);
+      expect(widths).toHaveLength(natural.length);
+      widths.forEach((w, i) => {
+        expect(w).toBeGreaterThanOrEqual(28);
+        expect(w).toBeLessThanOrEqual(must(natural[i]) - 6);
+        // A sign that is wider by nature does not end up narrower than another.
+        natural.forEach((other, j) => {
+          if (must(natural[i]) >= other) expect(w).toBeGreaterThanOrEqual(must(widths[j]) - 1);
+        });
+      });
+      // The message (also an empty one), the signs, the one button and the gaps.
+      const signsAndGaps = widths.reduce((sum, w) => sum + w, 0) + (natural.length + 1) * 4;
+      const used = 8 + signsAndGaps + 32 + result.message;
+      expect(used).toBeLessThanOrEqual(width);
+      if (!idle) expect(result.message).toBeGreaterThanOrEqual(40);
+      // Shortened no more than needed.
+      const whole = natural.reduce((sum, w) => sum + w - 6, 0);
+      const free = width - 8 - 32 - (natural.length + 1) * 4 - (idle ? 0 : 40);
+      expect(signsAndGaps - (natural.length + 1) * 4).toBeGreaterThanOrEqual(
+        Math.min(whole, free - natural.length),
+      );
+    },
+  );
+
+  // @req US-901, FR-1617
+  it.each([106, 113])("leaves three signs whole at 360 px, the first of %i px", (first) => {
+    const signs = emergency(first, 78, 83);
+    const result = divideBar({ width: 360, history: 60, action: 109, signs, phone: true });
+    expect(widthsOf(result)).toEqual([first - 6, 72, 77]);
+  });
+
+  // @req US-901, FR-1617
+  it("leaves four signs whole where they fit", () => {
+    const signs = emergency(...FOUR);
+    const result = divideBar({ width: 640, history: 60, action: 0, signs, phone: true });
+    expect(widthsOf(result)).toHaveLength(4);
+    widthsOf(result).forEach((w, i) => expect(w).toBeGreaterThanOrEqual(must(FOUR[i]) - 6));
+  });
+});
+
 describe("compact message bar", () => {
   // @req US-899, US-901, FR-1617, FR-1618
   it("makes +N and History one button that opens and closes the history", () => {
@@ -348,6 +411,43 @@ describe("compact message bar", () => {
     messages.hint("Next");
     const bar = render("phone", { widths: [59, 59], width: 250, history: 60 });
     expect(button(name, bar).textContent?.trim()).toBe(`+${count}`);
+  });
+
+  // @req US-901, FR-1617
+  it("draws four signs at their shortened widths, the name cut off and the symbol whole", () => {
+    messages.setStates(
+      states(rig({ blackout: true, output_enabled: false, fallback_active: true }), "outdated", 9),
+    );
+    const natural = [113, 106, 78, 83];
+    const bar = render("phone", { widths: natural, width: 360, history: 60 });
+    const list = messages.signs;
+    expect(signs(bar)).toHaveLength(4);
+    const expected = widthsOf(
+      divideBar({
+        width: 360,
+        history: 60,
+        action: 0,
+        signs: emergency(...natural),
+        phone: true,
+      }),
+    );
+    expect(expected).toHaveLength(4);
+    signs(bar).forEach((sign, i) => {
+      const state = must(list[i]);
+      expect(getComputedStyle(sign).width).toBe(`${expected[i]}px`);
+      expect(sign.getAttribute("aria-label")).toBe(state.sign);
+      expect(sign.getAttribute("title")).toBe(state.text);
+      const name = must(sign.querySelector(".text"));
+      expect(text(name)).toBe(state.sign);
+      const style = getComputedStyle(name);
+      expect([style.overflow, style.textOverflow, style.whiteSpace]).toEqual([
+        "hidden",
+        "ellipsis",
+        "nowrap",
+      ]);
+      expect(name.querySelector(".symbol")).toBeNull();
+      expect(getComputedStyle(must(sign.querySelector(".symbol"))).flexShrink).toBe("0");
+    });
   });
 
   // @req US-899, FR-1616

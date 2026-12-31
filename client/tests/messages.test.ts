@@ -413,6 +413,8 @@ describe("history", () => {
     messages.hint("First");
     vi.advanceTimersByTime(1000);
     messages.error("Second");
+    // Pressed away: an unread error would keep the state from the bar.
+    messages.press();
     vi.advanceTimersByTime(1000);
     messages.setStates([state("freeze", "Freeze")]);
     const bar = render();
@@ -643,16 +645,74 @@ describe("priority of states and messages", () => {
     },
   );
 
-  // @req US-899, FR-1614, FR-1617
-  it("does not lose an error when a non-emergency state begins", () => {
-    messages.error("Change refused");
-    messages.setStates([state("freeze", "Freeze")]);
+  /** The texts of the bar as the operator presses one message after the other. */
+  const pressedAway = () => {
     const seen: string[] = [];
-    for (let i = 0; i < 4 && messages.current; i++) {
+    for (let i = 0; i < 6 && messages.current; i++) {
       seen.push(messages.current.text);
       messages.press();
     }
-    expect(seen).toEqual(expect.arrayContaining(["Change refused", "Freeze"]));
+    return seen;
+  };
+  const ids = () => messages.signs.map((s) => s.id);
+
+  // @req US-899, FR-1614, FR-1616
+  it("starts a new ordinary state as a sign while an error is shown, also after it", () => {
+    messages.error("Change refused");
+    messages.setStates([state("freeze", "Freeze")]);
+    expect(messages.current?.text).toBe("Change refused");
+    expect(ids()).toEqual(["freeze"]);
+    expect(messages.history.active.map((m) => m.text)).toEqual(["Freeze"]);
+    expect(pressedAway()).toEqual(["Change refused"]);
+    expect(ids()).toEqual(["freeze"]);
+  });
+
+  // @req US-899, FR-1614, FR-1616
+  it.each(["hint", "confirm"] as const)(
+    "starts it as a sign while the error waits below a %s",
+    (kind) => {
+      messages.error("Change refused");
+      messages[kind]("On top");
+      messages.setStates([state("freeze", "Freeze")]);
+      expect(pressedAway()).toEqual(["On top", "Change refused"]);
+      expect(ids()).toEqual(["freeze"]);
+    },
+  );
+
+  // @req US-899, FR-1616
+  it("leaves a grown state a sign while an error is shown", () => {
+    const grown = (...names: string[]) => [{ ...state("unrouted", names.join()), names }];
+    messages.setStates(grown("3"));
+    messages.press();
+    messages.error("Change refused");
+    messages.setStates(grown("3", "4"));
+    expect(pressedAway()).toEqual(["Change refused"]);
+    expect(ids()).toEqual(["unrouted"]);
+  });
+
+  // @req US-899, FR-1616, FR-1617
+  it("keeps the error next behind an emergency when an ordinary state begins too", () => {
+    messages.error("Change refused");
+    messages.setStates([state("blackout", "Blackout", true)]);
+    expect(messages.current?.text).toBe("Blackout");
+    messages.setStates([state("blackout", "Blackout", true), state("freeze", "Freeze")]);
+    expect(pressedAway()).toEqual(["Blackout", "Change refused"]);
+    expect(ids()).toEqual(["blackout", "freeze"]);
+  });
+
+  // @req US-899, FR-1616
+  it("shows the message of a sign pressed while an error is in the queue", () => {
+    messages.error("Change refused");
+    messages.setStates([state("freeze", "Freeze")]);
+    messages.showState("freeze");
+    expect(pressedAway()).toEqual(["Freeze", "Change refused"]);
+  });
+
+  // @req US-899, FR-1616
+  it.each(["hint", "confirm"] as const)("still lets an ordinary state cover a %s", (kind) => {
+    messages[kind]("Before");
+    messages.setStates([state("freeze", "Freeze")]);
+    expect(messages.current?.text).toBe("Freeze");
   });
 });
 
