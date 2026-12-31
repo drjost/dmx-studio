@@ -127,7 +127,7 @@ input[type="range"].fx-range {
   align-items: flex-start;
   justify-content: center;
   overflow: auto;
-  padding: 72px 16px 16px;
+  padding: 72px 16px calc(16px + var(--msg-h, 0px));
   background: var(--scrim);
 }
 .fx-dialog {

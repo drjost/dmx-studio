@@ -3,7 +3,7 @@
 // the linked function as the normal command, as an on-screen control with
 // the same target does. The links live in the show on the server. Free of the
 // DOM; the browser's MIDI access object is passed in.
-import { slotNotices } from "./notice";
+import { slotNotices } from "./messages.svelte";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { Control } from "../protocol/Control";
 import type { Link } from "../protocol/Link";
@@ -388,7 +388,7 @@ export class MidiRouter {
     const pages = button && down !== wasDown ? pagesOf(button, show, down) : [];
     const messages = midiMessages(link, event, wasDown, show, this.selection);
     for (const message of messages) this.send(message);
-    // @req FR-1409
+    // @req FR-1615
     slotNotices(messages, show);
     pages.forEach(requestPage);
   }

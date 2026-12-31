@@ -4,6 +4,7 @@
   // fixtures under their groups with a search, and a sheet for quick fixes of
   // one fixture. The library, modes and group channels are on a larger screen.
   import { groupColour } from "../lib/groupcolours";
+  import { messages } from "../lib/messages.svelte";
   import { checkAddress, fixtureCount } from "../lib/phone";
   import { fixturesByGroup, locateMessage, quickFixMessages } from "../lib/phonesetup";
   import { arrived, duplicateMessage, placeDuplicates, type Placement } from "../lib/setup";
@@ -43,7 +44,6 @@
       group,
     };
     asked = false;
-    duplicateError = "";
   }
 
   // @req FR-508
@@ -72,19 +72,18 @@
     ctx.send(locating ? { type: "EndLocate" } : locateMessage(fixing.id));
   }
 
-  /** The copies just sent, to select once they arrive, and why a copy did not fit. */
+  /** The copies just sent, to select once they arrive. */
   let arriving: { placement: Placement; known: Set<number> } | undefined = $state();
-  let duplicateError = $state("");
 
   // @req FR-712
   function duplicate() {
     if (!fixing) return;
     const copies = placeDuplicates(ctx.show, [fixing.id]);
     if (copies.error) {
-      duplicateError = copies.error;
+      // @req FR-1613
+      messages.error(copies.error);
       return;
     }
-    duplicateError = "";
     arriving = { placement: copies, known: new Set(ctx.show.fixtures.map((f) => f.id)) };
     ctx.send(duplicateMessage(copies));
     fixing = undefined;
@@ -225,9 +224,6 @@
         </select>
       </label>
       <span class="info">{fixed.type_name} · mode and channels on a larger screen</span>
-      {#if duplicateError}
-        <span class="warn bad" role="alert">{duplicateError}</span>
-      {/if}
       <div class="actions">
         <button
           type="button"

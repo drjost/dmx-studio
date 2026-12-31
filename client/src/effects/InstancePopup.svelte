@@ -25,6 +25,7 @@
   import type { ScreenContext } from "../screens/context";
   import type { Popup } from "./popup";
   import { createHold } from "../lib/hold.svelte";
+  import { messages } from "../lib/messages.svelte";
 
   let {
     ctx,
@@ -94,7 +95,6 @@
 
   // ---- the menu (FR-988)
   const page = $derived(controlsPage(show, instance.name));
-  let made = $state(false);
   function rename(to: string) {
     const name = to.trim();
     if (!name || name === instance.name) return;
@@ -107,7 +107,8 @@
       return;
     }
     send(makeControls(show, instance.name, live));
-    made = true;
+    // @req FR-1613
+    messages.confirm("Added a page to Live. Every input is now connected to its own control.");
   }
   function duplicate() {
     const message = duplicateInstance(show, instance.name);
@@ -331,11 +332,6 @@
       <span class="grow">{page ? "Show controls" : "Add controls to Live"}</span>
       <span class="note">{page ? `page ${page}` : "Live page"}</span>
     </button>
-    {#if made}
-      <p class="hint" role="status">
-        Added a page to Live. Every input is now connected to its own control.
-      </p>
-    {/if}
     <button type="button" class="item" onclick={duplicate}>
       <span class="mark"></span><span class="grow">Duplicate</span>
     </button>

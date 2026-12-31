@@ -25,7 +25,7 @@ import { slotNames } from "./show";
 import { targetsOf, PAGE_FUNCTIONS } from "./pages";
 import { buttonBehaviour, hasActions, isFlashAction, toActions } from "./actions";
 import { requestPage, type PageRequest } from "./navigate";
-import { slotNotices } from "./notice";
+import { slotNotices } from "./messages.svelte";
 import { DEFAULT_CHANGE } from "./palettes";
 import { clampTempo, createShowTap, tapTempoMessage } from "./tempo";
 import type { Action } from "../protocol/Action";

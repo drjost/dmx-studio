@@ -2,7 +2,7 @@
   // The effects screen of a tablet or computer (FR-981): the effects tree,
   // then one row per instance or the editor of a definition, then the groups
   // and fixtures (ADR-0137).
-  import { tick, untrack, type Snippet } from "svelte";
+  import { tick, untrack } from "svelte";
   import ViewBar from "../components/ViewBar.svelte";
   import {
     keepSearch,
@@ -34,14 +34,12 @@
   import EffectsTree, { type Selection } from "./EffectsTree.svelte";
   import InstanceRow from "./InstanceRow.svelte";
   import type { Popup, RowDrag } from "./popup";
+  import { messages } from "../lib/messages.svelte";
 
   let {
     ctx,
-    warnings,
   }: {
     ctx: ScreenContext;
-    /** The warnings below the view bar. */
-    warnings?: Snippet;
   } = $props();
 
   const show = $derived(ctx.show);
@@ -230,6 +228,16 @@
     open = { name: made.name, popup: { kind: "targets" } };
   }
 
+  /** Opens the choice of definitions; without one the bar says what to do. */
+  // @req FR-1473, FR-1613
+  function pick(next: typeof picking) {
+    if (next && definitions.length === 0) {
+      messages.hint("No definition yet. Make one with “+ New definition”.");
+      return;
+    }
+    picking = next;
+  }
+
   function outside(event: PointerEvent) {
     const target = event.target as Element;
     if (target.closest(".pop, [aria-expanded], .picker, .shade")) return;
@@ -295,7 +303,7 @@
     ondragover={(e) => dragged && e.preventDefault()}
     ondrop={(e) => {
       e.preventDefault();
-      picking = { target: dragged?.target };
+      pick({ target: dragged?.target });
       drag = undefined;
     }}
   >
@@ -305,7 +313,7 @@
       aria-expanded={picking !== undefined}
       onclick={() => {
         open = undefined;
-        picking = picking ? undefined : {};
+        pick(picking ? undefined : {});
       }}
     >
       {dragged ? `+ New effect on ${dragged.label}` : "+ Effect"}
@@ -317,9 +325,6 @@
             <b>{d.name}</b>
             <span>{d.outputs.map((o) => o.name).join(", ") || "no output yet"}</span>
           </button>
-        {:else}
-          <!-- @req FR-1473 -->
-          <p>No definition yet. Make one with “+ New definition”.</p>
         {/each}
       </div>
     {/if}
@@ -365,7 +370,6 @@
     },
   ]}
 />
-{@render warnings?.()}
 
 <div class={["list", { dragging: drag !== undefined }]}>
   {#if treeShown}

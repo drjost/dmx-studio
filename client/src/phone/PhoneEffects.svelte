@@ -16,10 +16,6 @@
   <button type="button" class="all" onclick={() => ctx.send({ type: "StopAllEffects" })}>
     Stop all
   </button>
-  <!-- @req NFR-072 -->
-  {#each ctx.show.refused_effects ?? [] as message, i (i)}
-    <p class="warn" role="alert">⚠ {message}</p>
-  {/each}
   {#each rows as row (row.name)}
     <div class={["row", { running: row.on, muted: row.muted }]}>
       <div class="text">

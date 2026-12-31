@@ -279,7 +279,7 @@
     inset: 50% auto auto 50%;
     transform: translate(-50%, -50%);
     width: min(760px, calc(100vw - 2 * var(--pad)));
-    height: min(700px, calc(100vh - 2 * var(--pad)));
+    height: min(700px, calc(100vh - 2 * max(var(--pad), var(--msg-h, 0px))));
     box-sizing: border-box;
     display: flex;
     flex-direction: column;

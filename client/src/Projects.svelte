@@ -8,6 +8,7 @@
   import type { ProjectRow } from "./protocol/ProjectRow";
   import type { ProjectList } from "./lib/connection";
   import PhoneSheet from "./phone/PhoneSheet.svelte";
+  import { messages } from "./lib/messages.svelte";
   import {
     addToLibraryMessage,
     createProjectMessage,
@@ -117,6 +118,7 @@
     const file = row.file;
     const run = () => {
       send(importProjectMessage(file, outputs, clash));
+      if (clash === null) messages.confirm(`Project “${row.name}” added.`);
       closeSheet();
     };
     if (!replacesActive) return run();
@@ -133,6 +135,8 @@
     event.preventDefault();
     if (!newName.trim()) return;
     send(createProjectMessage(newName));
+    // @req FR-1615
+    messages.confirm(`Project “${newName.trim()}” added.`);
     newName = "";
   }
 

@@ -9,11 +9,13 @@
   import StepHeader from "./StepHeader.svelte";
   import StepLibrary from "./StepLibrary.svelte";
   import StepList from "./StepList.svelte";
+  import { messages } from "../lib/messages.svelte";
   import {
     FLASH_WARNING,
     MAX_STEPS,
     addBuiltin,
     addInput,
+    STEPS,
     addStep,
     bareBoard,
     dropSettings,
@@ -201,7 +203,11 @@
     open = "";
     library = false;
     if (full) refuse(`An effect has at most ${MAX_STEPS} steps.`);
-    else save(addStep(definition, kind));
+    else {
+      save(addStep(definition, kind));
+      // @req FR-1615
+      messages.confirm(`Step “${STEPS[kind].title}” added.`);
+    }
   }
   let mapStep: number | undefined = $state();
 

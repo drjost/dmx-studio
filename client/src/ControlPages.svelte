@@ -47,6 +47,7 @@
   import { displayItems, standardControlsHint } from "./lib/displays";
   import { linkedCopy, placementCount, shareEdit } from "./lib/placements";
   import { rememberedLevel } from "./lib/controls";
+  import { messages } from "./lib/messages.svelte";
   import { onPageRequest } from "./lib/navigate";
   import PlacementMark from "./components/PlacementMark.svelte";
   import ControlProperties from "./components/ControlProperties.svelte";
@@ -107,7 +108,6 @@
   );
   let editing = $state(false);
   let selected: number | undefined = $state();
-  let error = $state("");
   let tab: DrawerTab = $state("Controls");
   // A drawer item chosen by a tap; the next tap on a cell drops it there.
   let armed: DrawerItem | undefined = $state();
@@ -151,6 +151,14 @@
   );
   const rows = $derived(compact ? Math.max(2, ...placed.map((c) => c.y + c.h - 1)) : ROWS);
   const leftOut = $derived(leftOutText(shownPage));
+  // @req FR-544, FR-1613: while editing, the bar says what did not fit the page.
+  $effect(() => {
+    if (!editing || !leftOut) return;
+    return messages.hint(leftOut, {
+      label: "Dismiss",
+      run: () => apply(dismissLeftOut(layout!, current)),
+    });
+  });
 
   function choose(name: string) {
     chooseLayout(localStorage, name);
@@ -172,13 +180,16 @@
       show.layouts.map((l) => l.name),
     );
     send({ type: "SetLayout", layout: newLayout(name) });
+    // @req FR-1615
+    messages.confirm(`Layout “${name}” added.`);
     choose(name);
     editing = true;
   }
 
   // Every edit is saved at once for every device, only in edit mode (FR-041).
   function apply(edit: Edit) {
-    error = edit.error ?? "";
+    // @req FR-1613
+    if (edit.error) messages.error(edit.error);
     const message = editMessage(editing, { layout: edit.layout, error: edit.error });
     if (!message) return;
     // @req FR-718: a change at one placement goes to all of them.
@@ -190,12 +201,20 @@
     else select(edit.selected);
   }
 
+  /** An edit that adds a page, with its confirmation. */
+  // @req FR-1615
+  function addedPage(edit: Edit) {
+    apply(edit);
+    const name = edit.layout.pages[edit.page ?? -1]?.name;
+    if (!edit.error && editing && name) messages.confirm(`Page “${name}” added.`);
+  }
+
   // @req FR-717
   function placeCopy(to: string, toPage: number) {
     const control = shownPage?.controls[selected ?? -1];
     if (!layout || !control || selected === undefined || !editing) return;
     const result = linkedCopy(show.layouts, layout.name, current, selected, to, toPage);
-    error = result.error ?? "";
+    if (result.error) messages.error(result.error);
     for (const changed of result.layouts) send({ type: "SetLayout", layout: changed });
     const level = rememberedLevel(control, show);
     if (!result.error && result.name !== control.name && level !== undefined) {
@@ -277,7 +296,6 @@
     selected = undefined;
     armed = undefined;
     confirmDelete = false;
-    error = "";
   }
 
   /** The question asked in the page. */
@@ -435,7 +453,7 @@
     <button
       type="button"
       class="add"
-      onclick={() => apply(addPage(layout!))}
+      onclick={() => addedPage(addPage(layout!))}
       aria-label="Add a page"
       title="Add page"
     >
@@ -510,23 +528,6 @@
       {:else if layout}
         <div class="area">
           <div class="center">
-            {#if error}
-              <p class="error" role="alert">{error}</p>
-            {/if}
-            {#if editing && leftOut}
-              <!-- @req FR-544 -->
-              <p class="notice" role="status">
-                {leftOut}
-                <button
-                  type="button"
-                  class="plain"
-                  onclick={() => apply(dismissLeftOut(layout!, current))}
-                >
-                  Dismiss
-                </button>
-              </p>
-            {/if}
-
             <div class={["stage", { editing }]}>
               <!-- @req FR-382, FR-504 -->
               <div
@@ -769,7 +770,7 @@
                 </div>
                 <div class="side-foot">
                   <!-- @req FR-384 -->
-                  <button type="button" onclick={() => apply(duplicatePage(layout!, current))}>
+                  <button type="button" onclick={() => addedPage(duplicatePage(layout!, current))}>
                     Duplicate page
                   </button>
                   <!-- @req FR-387 -->
@@ -862,14 +863,6 @@
     padding: 12px;
     box-sizing: border-box;
     overflow: auto;
-  }
-  .notice,
-  .error {
-    margin: 8px 12px 0;
-    font-size: var(--fs-small);
-  }
-  .notice {
-    color: var(--info);
   }
   .grid {
     height: 100%;

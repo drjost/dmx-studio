@@ -8,6 +8,7 @@
   import type { State } from "../../protocol/State";
   import { modeChoices, sourceText } from "../../lib/fixtures";
   import { FIXTURE_FILE_TYPES, importFixtureFile } from "../../lib/imports";
+  import { messages } from "../../lib/messages.svelte";
   import {
     libraryEntries,
     libraryTree,
@@ -47,9 +48,6 @@
   /** The fixture type whose channel functions are shown (FR-174). */
   let info: string | undefined = $state();
 
-  /** The outcome of the last import of a fixture file. */
-  let imported: { ok: boolean; message: string } | undefined = $state();
-
   $effect(() => {
     send({ type: "ListManufacturers" });
   });
@@ -60,7 +58,9 @@
     const file = input.files?.[0];
     if (!file) return;
     const result = await importFixtureFile(file, (url, init) => fetch(url, init));
-    imported = { ok: result.imported, message: result.message };
+    // @req FR-1613
+    if (result.imported) messages.confirm(result.message);
+    else messages.error(result.message);
     input.value = "";
     if (result.imported) {
       send({ type: "ListManufacturers" });
@@ -286,9 +286,6 @@
       Import a fixture file (Open Fixture Library, GDTF, QLC+, DMXControl 3)
       <input type="file" accept={FIXTURE_FILE_TYPES} onchange={importFile} />
     </label>
-    {#if imported}
-      <p class={imported.ok ? "hint" : "problem"} role="status">{imported.message}</p>
-    {/if}
   </div>
 </div>
 
