@@ -478,6 +478,36 @@ describe("a press that drags the fader or is held", () => {
   });
 
   // @req US-908, FR-1630
+  it.each(faders)("leaves $name where two finger drags of 12 px put it", ({ open }) => {
+    const input = open();
+    hold(input, { ...START, touch: true }, { move: 12, value: "41" });
+    vi.advanceTimersByTime(100);
+    hold(input, { x: START.x, y: START.y - 12, touch: true }, { move: 12, value: "42" });
+    vi.advanceTimersByTime(20);
+    expect(input.value).toBe("42");
+  });
+
+  // @req FR-1630
+  it("starts the count anew after a press that the browser cancels", () => {
+    const input = liveFader(level, 40);
+    const at = { ...START, touch: true };
+    press(input, at);
+    vi.advanceTimersByTime(50);
+    fire(input, "pointerdown", at);
+    vi.advanceTimersByTime(30);
+    fire(input, "pointercancel", at);
+    vi.advanceTimersByTime(50);
+    press(input, at);
+    vi.advanceTimersByTime(20);
+    expect(input.value).toBe("40");
+    expect(sent).toEqual([]);
+
+    vi.advanceTimersByTime(500);
+    twice(input, { touch: true });
+    expect(input.value).toBe("100");
+  });
+
+  // @req US-908, FR-1630
   it.each([
     { pointer: "mouse", touch: false },
     { pointer: "finger", touch: true },
