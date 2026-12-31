@@ -346,6 +346,37 @@ impl Engine {
         if let Some(level) = self.control_levels.remove(from) {
             self.control_levels.insert(to.to_string(), level);
         }
+        let mut moved_send = false;
+        if let Some(values) = self.controls.remove(from) {
+            self.controls.insert(to.to_string(), values);
+            moved_send = true;
+        }
+        for send in self
+            .sends
+            .iter_mut()
+            .filter(|s| !s.fader && s.source == from)
+        {
+            send.source = to.to_string();
+            moved_send = true;
+        }
+        let raw_keys: Vec<_> = self
+            .channel_controls
+            .keys()
+            .filter(|(_, _, source)| source == from)
+            .cloned()
+            .collect();
+        for (universe, channel, source) in raw_keys {
+            let value = self
+                .channel_controls
+                .remove(&(universe, channel, source))
+                .unwrap();
+            self.channel_controls
+                .insert((universe, channel, to.to_string()), value);
+            moved_send = true;
+        }
+        if moved_send {
+            self.sent_keys += 1;
+        }
         self.rename_masters(|master| {
             if let MasterInput::Control { control } = &mut master.input
                 && control == from
