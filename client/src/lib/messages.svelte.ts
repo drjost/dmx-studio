@@ -400,7 +400,8 @@ export function states(
 
 /**
  * The signs that fit into `room`, each taking its width, and how many stand
- * behind "+N", which takes `more`. Signs of emergency states are always shown.
+ * behind "+N", which takes `more`. Signs of emergency states are always shown,
+ * and so is a sign that alone would stand behind a "+1" no narrower than itself.
  */
 // @req FR-1617, FR-1619
 function fitSigns<S extends { emergency: boolean }>(
@@ -419,7 +420,11 @@ function fitSigns<S extends { emergency: boolean }>(
     if (!full) used += width(i);
     return !full;
   });
-  return { shown, more: signs.length - shown.length };
+  const folded = signs.length - shown.length;
+  if (folded === 1 && width(signs.findIndex((s) => !shown.includes(s))) <= more) {
+    return { shown: signs, more: 0 };
+  }
+  return { shown, more: folded };
 }
 
 /** The widths the bar takes for itself, as in its style. */
@@ -470,16 +475,22 @@ export function divideBar<S extends { emergency: boolean; width: number }>(bar: 
   };
   let divided = divide(bar.action);
   if (divided.action && divided.message < part) divided = divide(0);
-  const compact = phone && divided.message < part;
-  if (compact) {
-    // Only emergency signs are left here; "+N" becomes part of the one button.
-    divided.message +=
-      history -
-      COMPACT.history +
-      divided.shown.length * COMPACT.sign +
-      (divided.more > 0 ? taken(more) : 0);
+  if (!phone || divided.message >= part) {
+    return { ...divided, compact: false, message: Math.max(0, divided.message) };
   }
-  return { ...divided, compact, message: Math.max(0, divided.message) };
+  // Every ordinary sign stands behind the one button.
+  const shown = signs.filter((s) => s.emergency);
+  const message = shown.reduce(
+    (rest, s) => rest - taken(s.width - COMPACT.sign),
+    width - padding - COMPACT.history - gap,
+  );
+  return {
+    shown,
+    more: signs.length - shown.length,
+    action: false,
+    compact: true,
+    message: Math.max(0, message),
+  };
 }
 
 /** Says on this device what a save or recall of the state slot in `sent` did. */

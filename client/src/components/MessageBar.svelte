@@ -71,9 +71,8 @@
     return { ...result, shown: result.shown.map((s) => s.state) };
   });
   /** "+N" and "History" as one button (FR-1617). */
-  const compactName = $derived(
-    divided.more > 0 ? `History, ${divided.more} more states` : "History",
-  );
+  const behind = $derived(`${divided.more} more ${divided.more === 1 ? "state" : "states"}`);
+  const compactName = $derived(divided.more > 0 ? `History, ${behind}` : "History");
   const hidden = $derived(layout === "phone" && !current && signs.length === 0);
 
   // A number that counts is announced only when its message appears.
@@ -82,7 +81,8 @@
       ? current.id
       : null,
   );
-  const spoken = $derived(ticking ? untrack(() => current?.text) : undefined);
+  /** What the live regions say; the button beside them has the present text. */
+  const spoken = $derived((ticking ? untrack(() => current?.text) : current?.text) ?? "");
 
   /** The symbol and colour of a meaning (FR-1482). */
   function tone(m: Message): "ok" | "info" | "danger" | "blackout" | "accent" | "warn" {
@@ -183,6 +183,11 @@
     </div>
   {/if}
 
+  <!-- Always there, also while the phone hides the bar: a live region that comes
+       together with its text is often not announced. @req FR-1613, FR-1616 -->
+  <div class="visually-hidden" role="status">{urgent ? "" : spoken}</div>
+  <div class="visually-hidden" role="alert">{urgent ? spoken : ""}</div>
+
   <!-- @req FR-1613, FR-1619 -->
   <div
     class={["msgbar", layout, { compact: divided.compact }]}
@@ -192,8 +197,7 @@
     {@attach measured((bar) => (width = bar.clientWidth))}
   >
     <div
-      class="live"
-      role={urgent ? "alert" : "status"}
+      class="place"
       style:min-width={divided.message
         ? `min(${divided.message - 2}px, ${layout === "phone" ? 45 : 35}%)`
         : undefined}
@@ -208,12 +212,10 @@
             { emergency: urgent && current.kind === "state" },
           ]}
           title={current.text}
-          aria-label={spoken ? current.text : undefined}
           onclick={press}
         >
           <span class="symbol" aria-hidden="true">{symbol(current)}</span>
-          <span class="text" aria-hidden={spoken ? "true" : undefined}>{current.text}</span>
-          {#if spoken}<span class="visually-hidden">{spoken}</span>{/if}
+          <span class="text">{current.text}</span>
         </button>
       {/if}
     </div>
@@ -248,7 +250,7 @@
       <button
         type="button"
         class="sign"
-        aria-label={`+${divided.more} more states`}
+        aria-label={`+${behind}`}
         onclick={() => messages.openHistory()}
       >
         +{divided.more}
@@ -316,7 +318,7 @@
       height: 44px;
     }
   }
-  .live {
+  .place {
     flex: 1;
     min-width: 0;
     height: 100%;
@@ -371,6 +373,9 @@
   .msgbar.compact .toggle {
     width: 32px;
     padding: 0;
+  }
+  .msgbar.phone.compact .message .text {
+    overflow-wrap: anywhere;
   }
   .msgbar.phone .message {
     height: 40px;
