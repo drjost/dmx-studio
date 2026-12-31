@@ -15375,7 +15375,7 @@ Source:: drjost, 2026-12-30 (chat: group faders are sources like Live faders, on
 
 [#FR-1612]
 === FR-1612: End a live send by releasing
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-31
 Process:: extended
 Traces to:: <<NEED-020>>, <<NEED-035>>

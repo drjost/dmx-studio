@@ -1,6 +1,6 @@
 [#US-898]
 = US-898: End live sends by releasing
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1612>>
 
 As a lighting operator, I want releasing to end what a fader sent live to the
