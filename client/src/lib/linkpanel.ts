@@ -72,8 +72,6 @@ export function driveName(drive: RowDrive): string {
   switch (drive.to) {
     case "Attribute":
       return drive.attribute;
-    case "GroupMaster":
-      return "Group master";
     case "Input":
       return `Input · ${drive.name}`;
     case "ChannelValue":
@@ -196,10 +194,9 @@ function options(show: State, control: Control, row: LinkRow): Choice[] {
       text,
     }));
   }
-  if (row.drive.to !== "Attribute" && row.drive.to !== "GroupMaster") return [];
-  const master: Choice[] =
-    row.target.type === "Group" ? [{ drive: { to: "GroupMaster" }, text: "Group master" }] : [];
-  return [...attributeOptions(show, control, row.target), ...master];
+  if (row.drive.to !== "Attribute") return [];
+  // @req FR-1587: group rows offer attributes, starting with Intensity.
+  return attributeOptions(show, control, row.target);
 }
 
 /**
@@ -298,9 +295,6 @@ function drivesChannel(show: State, row: LinkRow, fixture: number, channel: Flow
   const { target, drive } = row;
   if (drive.to === "Attribute" || drive.to === "Output") {
     return drive.attribute === channel.attribute && members(show, target).includes(fixture);
-  }
-  if (drive.to === "GroupMaster") {
-    return channel.attribute === "Intensity" && members(show, target).includes(fixture);
   }
   if (target.type === "Channel") {
     const f = show.fixtures.find((x) => x.id === fixture);

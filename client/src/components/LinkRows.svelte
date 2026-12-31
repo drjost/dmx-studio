@@ -211,9 +211,6 @@
           onchange={(e) => choose(e, index, row, current)}
         >
           {#each choices as c, i (i)}
-            {#if c.drive.to === "GroupMaster"}
-              <option disabled value="">──────────</option>
-            {/if}
             <option value={String(i)}>{choiceText(c.drive, c.text)}</option>
           {/each}
         </select>

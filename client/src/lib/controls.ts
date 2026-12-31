@@ -8,7 +8,6 @@ import type { Behaviour } from "../protocol/Behaviour";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { Control } from "../protocol/Control";
 import type { FixtureState } from "../protocol/FixtureState";
-import type { Link } from "../protocol/Link";
 import type { Function as ControlFunction } from "../protocol/Function";
 import type { MixerMode } from "../protocol/MixerMode";
 import type { OutputValue } from "../protocol/OutputValue";
@@ -751,8 +750,14 @@ export function levelMessages(
   const shaped = (send = 100) => Math.round(shapedLevel(control, level, 0, 1) * send * 1e4) / 1e6;
   for (const t of targets) {
     if (t.type === "Group" && behaviour === "Level") {
-      // Level scales a group through its group master (FR-541, Q-302); no fan (Q-306).
-      messages.push({ type: "SetGroupMaster", group: t.name, level: shaped(sendOf(control, t)) });
+      // @req FR-1588: a group Level is an Intensity source on its fixtures.
+      messages.push({
+        type: "SetGroup",
+        group: t.name,
+        attribute: "Intensity",
+        level: shaped(sendOf(control, t)),
+        source,
+      });
     } else if (t.type === "GroupChannel") {
       const attribute =
         show.group_channels
@@ -788,7 +793,7 @@ export function levelMessages(
       }
     }
   }
-  // Attribute: every fixture of the targets; Level: the single fixtures (groups go through their master).
+  // Attribute: every fixture of the targets; Level: the single fixtures.
   const fixtures =
     behaviour === "Attribute"
       ? hasNewFixtureTargets(control)
@@ -831,13 +836,6 @@ export function levelMessages(
     });
   }
   return messages;
-}
-
-/** The first group target of a control that has groups and no single fixtures. */
-function onlyGroups(control: Control): Extract<Link, { type: "Group" }> | undefined {
-  const targets = targetsOf(control);
-  if (targets.some((t) => t.type === "Fixture")) return undefined;
-  return targets.find((t) => t.type === "Group");
 }
 
 function hasNewFixtureTargets(control: Control): boolean {
@@ -888,15 +886,9 @@ export function derivedLevel(
   if (behaviour === "Speed" || behaviour === "Size") return undefined;
   // @req FR-1122: a recall set this control; it shows where the recall put it.
   if (show.recalled_controls?.includes(control.name)) return undefined;
-  // A Level fader drives the group master of its groups (Q-302), so the
-  // intensity of their fixtures does not tell where it stands.
-  // @req FR-1228, FR-541, FR-009
-  const group = behaviour === "Level" ? onlyGroups(control) : undefined;
-  if (group !== undefined) {
-    const plain = !control.shape && sendOf(control, group) === 100;
-    const found = show.groups.find((g) => g.name === group.name);
-    return plain && found ? (found.master ?? 100) : undefined;
-  }
+  // @req FR-1588: a group source keeps its own position; the fixture mix can
+  // include other sources and does not reveal this control's position.
+  if (behaviour === "Level" && targetsOf(control).some((t) => t.type === "Group")) return undefined;
   if (hasNewFixtureTargets(control)) {
     const attribute =
       behaviour === "Attribute" ? (attributeOf(control) ?? "Intensity") : "Intensity";

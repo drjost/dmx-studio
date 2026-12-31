@@ -8,17 +8,17 @@ import { isDisplay } from "./displays";
 
 /**
  * Whether the control sends values to output channels or effect inputs
- * (FR-1278). Buttons, displays, group masters and Speed or Size rows are no
+ * (FR-1278). Buttons, displays, and Speed or Size rows are no
  * sources.
  */
-// @req FR-1278, FR-1282, FR-1540
+// @req FR-1591, FR-1282
 export function isSource(show: State, control: Control): boolean {
   if (["Button", "SceneList", "ColourRow", "Label"].includes(control.kind) || isDisplay(control))
     return false;
   const rows = control.rows ?? [];
   const sends =
     ["Fader", "Knob", "PositionPad", "ColourMixer", "ColourPicker"].includes(control.kind) &&
-    rows.some((r) => !["GroupMaster", "Speed", "Size"].includes(r.drive.to));
+    rows.some((r) => !["Speed", "Size"].includes(r.drive.to));
   if (sends) return true;
   const targets = control.targets ?? [];
   if (control.kind === "ColourGrid" && targets.length > 0) return true;

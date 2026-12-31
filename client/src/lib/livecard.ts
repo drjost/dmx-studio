@@ -183,7 +183,7 @@ export function typeName(link: Link): string {
     case "Function":
       return "Function";
     case "Group":
-      return "Group master";
+      return "Group";
     case "GroupChannel":
       return "Group channel";
     case "Channel":

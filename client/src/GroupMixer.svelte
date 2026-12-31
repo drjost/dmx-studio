@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Mute, solo and group master per group, and the group channels of a
+  // Mute and solo per group, and the group channels of a
   // group with routing, processing and a fader set by hand (US-113 to
   // US-119; ADR-0060). A standalone block, so that the shell can place it
   // in the Setup group header later (ADR-0063).
@@ -13,8 +13,6 @@
     channelKindLabel,
     groupChannelFaderMessage,
     groupDarkness,
-    groupMaster,
-    groupMasterMessage,
     isMuted,
     isSoloed,
     muteMessage,
@@ -56,12 +54,6 @@
 
   // @req FR-1506
   const hold = createHold();
-
-  function moveMaster(group: string, event: Event) {
-    const level = value(event);
-    hold.move(`master/${group}`, level, () => groupMaster(show, group));
-    send(groupMasterMessage(group, level));
-  }
 
   function moveByHand(group: string, name: string, event: Event) {
     const level = value(event);
@@ -170,21 +162,6 @@
           >
             S
           </button>
-          <!-- @req FR-541 -->
-          <label class="master">
-            <span class="visually-hidden">Group master {group.name}</span>
-            <input
-              type="range"
-              min="0"
-              max="100"
-              step="1"
-              value={hold.show(`master/${group.name}`, groupMaster(show, group.name))}
-              oninput={(e) => moveMaster(group.name, e)}
-            />
-            <output>
-              {Math.round(hold.show(`master/${group.name}`, groupMaster(show, group.name)))}%
-            </output>
-          </label>
           <!-- @req FR-356 -->
           <button
             aria-expanded={open === group.name}
@@ -193,8 +170,7 @@
               channel = null;
             }}
           >
-            {channelCount(group.name)}
-            {channelCount(group.name) === 1 ? "channel" : "channels"}
+            {channelCount(group.name)}{channelCount(group.name) === 1 ? "channel" : "channels"}
           </button>
         </li>
       {/each}
@@ -432,24 +408,6 @@
     min-width: var(--control-h);
     padding: 0 6px;
     font-weight: 600;
-  }
-  .master {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: var(--gap);
-    font-weight: 400;
-    letter-spacing: normal;
-    text-transform: none;
-  }
-  .master input {
-    width: 6rem;
-  }
-  .master output {
-    min-width: 3.5em;
-    font-variant-numeric: tabular-nums;
-    font-size: var(--fs-small);
-    color: var(--muted);
   }
   .panel {
     margin-top: var(--gap);
