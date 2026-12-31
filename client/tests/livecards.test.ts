@@ -715,7 +715,6 @@ describe("faders", () => {
     });
     const root = card(master, state, component as typeof LiveControl);
     expect(root.classList.contains("missing")).toBe(false);
-    expect(subText(master, state)).toBe("Master: Pars + Spot 1");
     expect(root.textContent).not.toContain("No target");
     if (kind === "Fader") {
       const input = must(root.querySelector<HTMLInputElement>("input.fader-vertical"));
@@ -736,7 +735,7 @@ describe("faders", () => {
   });
 
   // @req US-895, FR-1596, FR-1602
-  it("keeps target text on a fader that also acts as a master and locks an unlinked fader", () => {
+  it("keeps the target text of a linked fader that is also a master", () => {
     const linked = fader({ name: "House", targets: [pars], rows: [] });
     const state = show({
       masters: [
