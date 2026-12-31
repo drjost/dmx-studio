@@ -170,7 +170,8 @@
               channel = null;
             }}
           >
-            {channelCount(group.name)}{channelCount(group.name) === 1 ? "channel" : "channels"}
+            {channelCount(group.name)}
+            {channelCount(group.name) === 1 ? "channel" : "channels"}
           </button>
         </li>
       {/each}
