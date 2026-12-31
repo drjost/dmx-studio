@@ -43,7 +43,7 @@ channels?: { [key in string]: Array<EffectChoice> },
  */
 fade_ms?: number, 
 /**
- * Whether it is left out of the mix while it goes on running (FR-1278,
+ * Whether it is left out of the mix while it goes on running (FR-1590,
  * FR-1285).
  */
 muted?: boolean, };

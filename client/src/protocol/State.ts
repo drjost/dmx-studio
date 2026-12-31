@@ -207,7 +207,7 @@ live?: Array<HandSet>,
  */
 group_hand?: Array<GroupHandSet>, 
 /**
- * The last position of each fader and knob, by control name (FR-1228, FR-009).
+ * The last position of each fader and knob, by control name (FR-1588, FR-009).
  */
 control_levels?: Array<ControlLevel>, 
 /**

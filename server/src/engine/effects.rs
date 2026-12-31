@@ -276,7 +276,7 @@ pub(super) struct EffectSource<'a> {
     pub(super) size: f32,
     /// The group and group channel it passes, with their processing.
     pub(super) via: Via<'a>,
-    /// The instance is muted (FR-1278).
+    /// The instance is muted (FR-1590).
     pub(super) muted: bool,
 }
 
@@ -1907,7 +1907,7 @@ impl Engine {
     }
 
     /// The rows that the instances add to the order of the channels they
-    /// drive; one that acts after the mix is no row (FR-1042).
+    /// drive; one that acts after the mix is no row (FR-1586).
     // @req FR-1033, FR-1586
     pub(super) fn effect_rows(&self, add: &mut dyn FnMut((FixtureId, Attribute), RowKey)) {
         let show = &self.effects.show;

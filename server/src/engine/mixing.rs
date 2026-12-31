@@ -350,7 +350,7 @@ pub struct FlowProcessing {
     pub processing: Processing,
 }
 
-/// A master that changes the output of a channel (FR-376).
+/// A master that changes the output of a channel (FR-1585).
 #[derive(Clone, Debug, PartialEq, Serialize, TS)]
 #[serde(tag = "kind")]
 #[ts(export)]
@@ -530,7 +530,7 @@ pub(super) struct Contribution<'a> {
     weight: f32,
     /// Put there by an effect instance after the mix (FR-816).
     after: bool,
-    /// Its source is muted: it stays out of the mix (FR-1278).
+    /// Its source is muted: it stays out of the mix (FR-1590).
     muted: bool,
 }
 

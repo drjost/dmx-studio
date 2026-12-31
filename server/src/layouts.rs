@@ -914,7 +914,7 @@ impl Control {
     }
 
     /// Whether the control takes the mute of FR-1466: a button, a scene list
-    /// or a colour row, which are no source of the mix (FR-1278).
+    /// or a colour row, which are no source of the mix (FR-1590).
     // @req FR-1466
     pub fn can_mute(&self) -> bool {
         matches!(

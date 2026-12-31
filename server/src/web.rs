@@ -307,7 +307,7 @@ pub enum ClientMessage {
         control: String,
         target: Link,
     },
-    /// Replaces the row `index`, counted from 0 (FR-1222).
+    /// Replaces the row `index`, counted from 0 (FR-1587).
     SetRow {
         layout: String,
         control: String,
@@ -790,7 +790,7 @@ pub enum ClientMessage {
         target: MuteTarget,
         on: bool,
     },
-    /// Mutes or unmutes a source or a press control (FR-1278, FR-1466).
+    /// Mutes or unmutes a source or a press control (FR-1590, FR-1466).
     SetControlMute {
         control: String,
         on: bool,

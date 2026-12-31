@@ -1009,7 +1009,7 @@ pub struct Engine {
     controls: BTreeMap<String, HashMap<(FixtureId, Attribute), Value>>,
     /// Values sent to group channels by controls or by hand (FR-360).
     sends: Shared<Vec<GroupSend>>,
-    /// The last position of each fader and knob, by control name (FR-1228, FR-009).
+    /// The last position of each fader and knob, by control name (FR-1588, FR-009).
     control_levels: Shared<BTreeMap<String, f32>>,
     /// The last values of the outputs of XY pads and colour controls with
     /// link rows, by control name (FR-1520).
@@ -4311,7 +4311,7 @@ pub enum Command {
         control: String,
         target: Link,
     },
-    /// Replaces one row of a control (FR-1222).
+    /// Replaces one row of a control (FR-1587).
     SetRow {
         layout: String,
         control: String,
@@ -4390,7 +4390,7 @@ pub enum Command {
     SetGrandMaster {
         level: Percent,
     },
-    /// Remembers the position of a fader or knob for every device (FR-1228, FR-009).
+    /// Remembers the position of a fader or knob for every device (FR-1588, FR-009).
     SetControlLevel {
         control: String,
         level: f32,
@@ -4564,7 +4564,7 @@ pub enum Command {
         target: MuteTarget,
         on: bool,
     },
-    /// Mutes or unmutes a source or a press control (FR-1278, FR-1466).
+    /// Mutes or unmutes a source or a press control (FR-1590, FR-1466).
     SetControlMute {
         control: String,
         on: bool,
@@ -4915,7 +4915,7 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<GroupHandSet>>")]
     pub group_hand: Vec<GroupHandSet>,
-    /// The last position of each fader and knob, by control name (FR-1228, FR-009).
+    /// The last position of each fader and knob, by control name (FR-1588, FR-009).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<ControlLevel>>")]
     pub control_levels: Vec<ControlLevel>,
@@ -4984,7 +4984,7 @@ pub struct State {
     pub channel_mix: Vec<ChannelMixSetting>,
 }
 
-/// The position of a fader or knob, as devices show it (FR-1228, FR-009).
+/// The position of a fader or knob, as devices show it (FR-1588, FR-009).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct ControlLevel {
