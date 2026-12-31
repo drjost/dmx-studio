@@ -281,12 +281,10 @@ fn a_fader_without_source_rows_cannot_be_muted() {
     let (mut engine, _) = rig();
     desk(&mut engine, vec![fader("Empty", 1, vec![])]);
 
-    for name in ["Empty"] {
-        assert_eq!(
-            engine.set_control_mute(name, true).unwrap_err().0,
-            format!("there is no control '{name}' to mute")
-        );
-    }
+    assert_eq!(
+        engine.set_control_mute("Empty", true).unwrap_err().0,
+        "there is no control 'Empty' to mute"
+    );
 }
 
 // @req US-890, FR-1591
