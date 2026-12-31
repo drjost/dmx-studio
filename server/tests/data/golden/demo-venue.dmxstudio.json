@@ -1,6 +1,6 @@
 {
   "format": "dmx-studio-project",
-  "version": 4,
+  "version": 5,
   "name": "Demo Venue",
   "fixture_types": [
     {
@@ -1092,7 +1092,7 @@
         "Size": 100.0,
         "Speed": 50.0,
         "Stage wash": 85.0,
-        "Wash and PARs": 85.0,
+        "Wash and PARs": 100.0,
         "White fan": 18.0,
         "Zoom": 0.0
       },
@@ -4534,18 +4534,7 @@
               "w": 1,
               "h": 3,
               "label": "Front PARs",
-              "colour": "Amber",
-              "rows": [
-                {
-                  "target": {
-                    "type": "Group",
-                    "name": "Front PARs"
-                  },
-                  "drive": {
-                    "to": "GroupMaster"
-                  }
-                }
-              ]
+              "colour": "Amber"
             },
             {
               "name": "Back bars",
@@ -4562,18 +4551,7 @@
                 "curve": "SCurve",
                 "strength": 50.0,
                 "fan": 0.0
-              },
-              "rows": [
-                {
-                  "target": {
-                    "type": "Group",
-                    "name": "Back bars"
-                  },
-                  "drive": {
-                    "to": "GroupMaster"
-                  }
-                }
-              ]
+              }
             },
             {
               "name": "Movers",
@@ -4583,18 +4561,7 @@
               "w": 1,
               "h": 3,
               "label": "Movers",
-              "colour": "Purple",
-              "rows": [
-                {
-                  "target": {
-                    "type": "Group",
-                    "name": "Movers"
-                  },
-                  "drive": {
-                    "to": "GroupMaster"
-                  }
-                }
-              ]
+              "colour": "Purple"
             },
             {
               "name": "Stage wash",
@@ -4604,18 +4571,7 @@
               "w": 1,
               "h": 3,
               "label": "Wash",
-              "colour": "Teal",
-              "rows": [
-                {
-                  "target": {
-                    "type": "Group",
-                    "name": "Stage wash"
-                  },
-                  "drive": {
-                    "to": "GroupMaster"
-                  }
-                }
-              ]
+              "colour": "Teal"
             },
             {
               "name": "Wash and PARs",
@@ -4632,28 +4588,7 @@
                 "curve": "Square",
                 "strength": 40.0,
                 "fan": 0.0
-              },
-              "rows": [
-                {
-                  "target": {
-                    "type": "Group",
-                    "name": "Stage wash"
-                  },
-                  "drive": {
-                    "to": "GroupMaster"
-                  }
-                },
-                {
-                  "target": {
-                    "type": "Group",
-                    "name": "Front PARs"
-                  },
-                  "drive": {
-                    "to": "GroupMaster"
-                  },
-                  "send": 50.0
-                }
-              ]
+              }
             },
             {
               "name": "White fan",
@@ -5705,8 +5640,7 @@
       "fixtures": [
         19,
         20
-      ],
-      "master": 85.0
+      ]
     },
     {
       "name": "Strobes",
@@ -6167,5 +6101,73 @@
         "fade_ms": 1000
       }
     ]
-  }
+  },
+  "masters": [
+    {
+      "input": {
+        "from": "Control",
+        "control": "Front PARs"
+      },
+      "target": {
+        "type": "Group",
+        "group": "Front PARs"
+      },
+      "attribute": "Intensity"
+    },
+    {
+      "input": {
+        "from": "Control",
+        "control": "Back bars"
+      },
+      "target": {
+        "type": "Group",
+        "group": "Back bars"
+      },
+      "attribute": "Intensity"
+    },
+    {
+      "input": {
+        "from": "Control",
+        "control": "Movers"
+      },
+      "target": {
+        "type": "Group",
+        "group": "Movers"
+      },
+      "attribute": "Intensity"
+    },
+    {
+      "input": {
+        "from": "Control",
+        "control": "Stage wash"
+      },
+      "target": {
+        "type": "Group",
+        "group": "Stage wash"
+      },
+      "attribute": "Intensity"
+    },
+    {
+      "input": {
+        "from": "Control",
+        "control": "Wash and PARs"
+      },
+      "target": {
+        "type": "Group",
+        "group": "Stage wash"
+      },
+      "attribute": "Intensity"
+    },
+    {
+      "input": {
+        "from": "Control",
+        "control": "Wash and PARs"
+      },
+      "target": {
+        "type": "Group",
+        "group": "Front PARs"
+      },
+      "attribute": "Intensity"
+    }
+  ]
 }

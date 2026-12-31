@@ -492,8 +492,7 @@ pub struct SceneColour {
     pub colour: String,
 }
 
-/// A named list of fixtures in a fixed order, with its group channels and
-/// its group master (ADR-0060).
+/// A named list of fixtures in a fixed order, with its group channels.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct Group {
@@ -504,30 +503,17 @@ pub struct Group {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<GroupChannel>>")]
     pub channels: Vec<GroupChannel>,
-    /// The group master in percent (FR-541).
-    #[serde(default = "full", skip_serializing_if = "is_full")]
-    #[ts(optional, as = "Option<f32>")]
-    pub master: f32,
 }
 
 impl Group {
-    /// A group of `fixtures` without group channels, at full group master.
+    /// A group of `fixtures` without group channels.
     pub fn new(name: &str, fixtures: Vec<FixtureId>) -> Self {
         Group {
             name: name.to_string(),
             fixtures,
             channels: Vec::new(),
-            master: 100.0,
         }
     }
-}
-
-fn full() -> f32 {
-    100.0
-}
-
-fn is_full(level: &f32) -> bool {
-    *level >= 100.0
 }
 
 /// A colour as red, green and blue levels in percent.
@@ -1023,7 +1009,7 @@ pub struct Engine {
     controls: BTreeMap<String, HashMap<(FixtureId, Attribute), Value>>,
     /// Values sent to group channels by controls or by hand (FR-360).
     sends: Shared<Vec<GroupSend>>,
-    /// The last position of each fader and knob, by control name (FR-1228, FR-009).
+    /// The last position of each fader and knob, by control name (FR-1588, FR-009).
     control_levels: Shared<BTreeMap<String, f32>>,
     /// The last values of the outputs of XY pads and colour controls with
     /// link rows, by control name (FR-1520).
@@ -1857,7 +1843,7 @@ impl Engine {
 
     /// The control whose latest value a raw channel has, and that value.
     fn control_on_channel(&self, universe: u16, channel: u16) -> Option<(&str, u8)> {
-        // @req FR-1278
+        // @req FR-1590
         let muted = self.source_mute();
         self.channel_controls
             .range((universe, channel, String::new())..)
@@ -2067,7 +2053,7 @@ impl Engine {
         self.leave_groups(&fixtures);
         self.groups.push(Group::new(&name, fixtures));
         self.settle_effects();
-        // @req FR-1228
+        // @req FR-1588
         self.rebind_rows();
         Ok(())
     }
@@ -2184,18 +2170,20 @@ impl Engine {
         self.leave_groups(&fixtures);
         self.groups[index].fixtures = fixtures;
         self.settle_effects();
-        // @req FR-1228
+        // @req FR-1588
         self.rebind_rows();
         // @req FR-1584: the rows of group faders follow the fixtures.
         self.settle_rows();
         Ok(())
     }
 
-    /// Deletes the group `name`. A group that a control uses is deleted only
-    /// if `confirmed` is set; otherwise the error names its users.
-    // @req FR-056
+    /// Deletes the group `name`. A group that a control or an effect instance
+    /// uses is deleted only if `confirmed` is set; otherwise the error names
+    /// its users.
+    // @req FR-056, FR-1603
     pub fn delete_group(&mut self, name: &str, confirmed: bool) -> Result<(), EngineError> {
         let index = self.group_index(name)?;
+        let masters: Vec<&MasterInput> = self.master_inputs_of_group(name).collect();
         let mut users: Vec<&str> = self
             .layouts
             .iter()
@@ -2215,25 +2203,29 @@ impl Engine {
                         ..
                     } => group == name,
                     _ => false,
-                }) || c
-                    .link
+                }) || masters
                     .iter()
-                    .chain(&c.targets)
-                    .chain(c.rows.iter().map(|r| &r.target))
-                    .any(|link| match link {
-                        Link::Attribute { group, .. } | Link::Palette { group, .. } => {
-                            group.as_deref() == Some(name)
-                        }
-                        Link::Group { name: group } | Link::GroupChannel { group, .. } => {
-                            group == name
-                        }
-                        _ => false,
-                    })
+                    .any(|i| matches!(i, MasterInput::Control { control } if *control == c.name))
+                    || c.link
+                        .iter()
+                        .chain(&c.targets)
+                        .chain(c.rows.iter().map(|r| &r.target))
+                        .any(|link| match link {
+                            Link::Attribute { group, .. } | Link::Palette { group, .. } => {
+                                group.as_deref() == Some(name)
+                            }
+                            Link::Group { name: group } | Link::GroupChannel { group, .. } => {
+                                group == name
+                            }
+                            _ => false,
+                        })
             })
             .map(|c| c.name.as_str())
             .collect();
         // @req FR-056, FR-998
         users.extend(self.effect_users_of_group(name));
+        let mut named = BTreeSet::new();
+        users.retain(|user| named.insert(*user));
         if !users.is_empty() && !confirmed {
             return Err(EngineError(format!(
                 "group '{name}' is used by {}; confirm to delete it",
@@ -2249,7 +2241,7 @@ impl Engine {
         // @req FR-441
         self.forget_column(name);
         self.forget_rows(|row| row.group.as_deref() == Some(name));
-        // @req FR-1228
+        // @req FR-1588
         self.rebind_rows();
         Ok(())
     }
@@ -2726,7 +2718,7 @@ impl Engine {
     /// and red, green, blue and white of the fixtures without intensity;
     /// with zero, this darkens the fixture. A channel with a fine channel is
     /// scaled as one 16-bit value (ADR-0044).
-    // @req FR-026, FR-200, FR-201, FR-366, FR-367, FR-541
+    // @req FR-026, FR-200, FR-201, FR-366, FR-367, FR-1597
     fn dim(&self, frame: &mut Frame, factor: impl Fn(FixtureId) -> f32) {
         for fixture in &self.fixtures {
             let factor = factor(fixture.id);
@@ -4325,7 +4317,7 @@ pub enum Command {
         control: String,
         target: Link,
     },
-    /// Replaces one row of a control (FR-1222).
+    /// Replaces one row of a control (FR-1587).
     SetRow {
         layout: String,
         control: String,
@@ -4404,7 +4396,7 @@ pub enum Command {
     SetGrandMaster {
         level: Percent,
     },
-    /// Remembers the position of a fader or knob for every device (FR-1228, FR-009).
+    /// Remembers the position of a fader or knob for every device (FR-1588, FR-009).
     SetControlLevel {
         control: String,
         level: f32,
@@ -4578,7 +4570,7 @@ pub enum Command {
         target: MuteTarget,
         on: bool,
     },
-    /// Mutes or unmutes a source or a press control (FR-1278, FR-1466).
+    /// Mutes or unmutes a source or a press control (FR-1590, FR-1466).
     SetControlMute {
         control: String,
         on: bool,
@@ -4599,11 +4591,6 @@ pub enum Command {
     SetSolo {
         target: MuteTarget,
         on: bool,
-    },
-    /// Sets the group master of a group (FR-541).
-    SetGroupMaster {
-        group: String,
-        level: Percent,
     },
     /// Moves a source of a fixture channel above `before`, or to the bottom
     /// (FR-1043).
@@ -4934,7 +4921,7 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<GroupHandSet>>")]
     pub group_hand: Vec<GroupHandSet>,
-    /// The last position of each fader and knob, by control name (FR-1228, FR-009).
+    /// The last position of each fader and knob, by control name (FR-1588, FR-009).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<ControlLevel>>")]
     pub control_levels: Vec<ControlLevel>,
@@ -5003,7 +4990,7 @@ pub struct State {
     pub channel_mix: Vec<ChannelMixSetting>,
 }
 
-/// The position of a fader or knob, as devices show it (FR-1228, FR-009).
+/// The position of a fader or knob, as devices show it (FR-1588, FR-009).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct ControlLevel {
@@ -5581,7 +5568,6 @@ impl Worker {
                 self.engine.set_solo(target, on);
                 Ok(())
             }
-            Command::SetGroupMaster { group, level } => self.engine.set_group_master(&group, level),
             // @req FR-1043
             Command::MoveSource {
                 fixture,
@@ -5700,7 +5686,7 @@ impl Worker {
             }
             // @req FR-039
             Command::SetLayout { layout } => self.engine.set_layout(layout),
-            // @req FR-1221, FR-1222, FR-1225, FR-1226, FR-1239
+            // @req FR-1221, FR-1587, FR-1225, FR-1226, FR-1239
             Command::AddRow {
                 layout,
                 control,
@@ -5776,7 +5762,7 @@ impl Worker {
                 self.engine.set_grand_master(level);
                 Ok(())
             }
-            // @req FR-1228, FR-009
+            // @req FR-1588, FR-009
             Command::SetControlLevel { control, level } => {
                 self.engine.set_control_level(&control, level);
                 Ok(())

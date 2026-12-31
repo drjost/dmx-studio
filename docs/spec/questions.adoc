@@ -4617,3 +4617,13 @@ Recommended:: Yes. An effect output that scales a channel fast makes the light f
 Answer:: No. The warning does not cover effect outputs used as masters.
 Answered by:: drjost, 2026-12-31
 Applied in:: <<FR-838>>
+
+[#Q-857]
+== Q-857: How does a MIDI fader dim a group without the group master?
+Status:: answered
+Traces to:: <<FR-032>>, <<FR-1588>>, <<FR-1596>>
+Asked:: 2026-12-31, sdd-review
+Recommended:: Let a MIDI fader be assigned to a Live fader, which can be a connected master, and let "Release all" also end the values that MIDI faders sent to groups. Until then a MIDI fader on a group is a source for its Intensity and cannot take light away under "Highest wins".
+Answer:: Later. All MIDI work is postponed; the group master goes without it.
+Answered by:: drjost, 2026-12-31
+Applied in:: <<FR-1588>> (postponed)

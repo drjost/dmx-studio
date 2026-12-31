@@ -1,6 +1,6 @@
 [#US-885]
 = US-885: See why a fixture shows its value
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-374>>, <<FR-375>>, <<FR-1585>>, <<FR-377>>, <<NFR-044>>
 
 As a lighting operator, I want to see for each channel of a fixture every

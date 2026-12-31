@@ -403,8 +403,8 @@ async fn a_fader_sweep_costs_little_and_reaches_the_other_devices_quickly() {
         // One batch per frame period, as the client of FR-1505 sends it.
         mover
             .send(json!({"type": "Batch", "messages": [
+                {"type": "SetControlLevel", "control": "Back bars", "level": level},
                 {"type": "SetControlLevel", "control": "Front PARs", "level": level},
-                {"type": "SetGroupMaster", "group": "Front PARs", "level": level},
             ]}))
             .await;
     }
@@ -606,7 +606,9 @@ async fn devices_end_at_the_server_state_after_random_commands() {
         let group = groups[random.below(groups.len())].clone();
         let message = match random.below(8) {
             0 => master(level as f64),
-            1 => json!({"type": "SetGroupMaster", "group": group, "level": level}),
+            1 => {
+                json!({"type": "SetGroupChannelByHand", "group": group, "channel": "Intensity", "level": level})
+            }
             2 => json!({"type": "SaveGroup", "name": format!("G{}", i % 7), "fixtures": [1, 2]}),
             3 => json!({"type": "DeleteGroup", "name": format!("G{}", i % 7), "confirmed": true}),
             4 => json!({"type": "RenameGroup", "from": format!("G{}", i % 7),

@@ -134,7 +134,6 @@ fn a_recall_moves_the_faders_the_scene_holds_and_no_others() {
     rig.engine.tick(t0 + 3 * SEC);
     assert_eq!(rig.engine.control_level("Front"), Some(100.0));
     assert_eq!(rig.engine.control_level("Haze"), Some(40.0));
-    assert_eq!(rig.engine.groups()[0].master, 100.0);
 }
 
 // @req US-650, FR-1122
@@ -333,7 +332,7 @@ fn opening_a_show_recalls_its_default_scene_at_once() {
     rig.engine.set_control_level("Front", 50.0);
     rig.engine.save_current_scene(&[], now).unwrap();
     rig.engine.set_grand_master(Percent(60.0));
-    let mut project = Project {
+    let project = Project {
         name: "Show".into(),
         fixtures: rig.engine.fixtures().to_vec(),
         fixture_types: vec![fixture_type(
@@ -346,27 +345,25 @@ fn opening_a_show_recalls_its_default_scene_at_once() {
         effects: rig.engine.effects().clone(),
         ..Project::default()
     };
-    project.groups[0].master = 90.0;
 
     let mut engine = Engine::new();
     engine.open_project(&project, now, Duration::ZERO).unwrap();
 
     assert_eq!(engine.current_scene(), Some("Default"));
     assert_eq!(engine.control_level("Front"), Some(50.0));
-    // The fader drives the intensity channels, under the master (FR-1228).
-    assert_eq!(engine.groups()[0].master, 90.0);
-    assert_eq!(engine.frame_at(now).universe(1)[0], 115);
+    // The fader drives the intensity channels (FR-1588).
+    assert_eq!(engine.frame_at(now).universe(1)[0], 128);
 }
 
 // @req US-656, FR-1142
 #[test]
 fn a_show_file_of_the_format_before_scene_parts_is_refused() {
-    assert_eq!(FORMAT_VERSION, 4);
+    assert_eq!(FORMAT_VERSION, 5);
     let old = br#"{"format": "dmx-studio-project", "version": 2, "name": "Old"}"#;
 
     let error = projects::from_file(old).unwrap_err();
 
-    assert_eq!(error, ProjectError::OlderVersion { file: 2, server: 4 });
+    assert_eq!(error, ProjectError::OlderVersion { file: 2, server: 5 });
 }
 
 // @req US-656, FR-1144

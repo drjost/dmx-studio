@@ -1,6 +1,6 @@
 [#US-890]
 = US-890: Mute only what is a source
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1591>>, <<FR-1541>>, <<FR-1542>>
 
 As a lighting operator, I want an active "M" on controls that can mute and a

@@ -159,8 +159,8 @@ describe("buttons", () => {
 });
 
 describe("faders and knobs", () => {
-  // @req US-161, FR-1228, FR-410
-  it("scales groups and sets the intensity of fixtures and channels with Level", () => {
+  // @req US-887, FR-1588, FR-410
+  it("sets group Intensity and the intensity of fixtures and channels with Level", () => {
     const fader = control(
       "Fader",
       [
@@ -172,7 +172,7 @@ describe("faders and knobs", () => {
       { behaviour: "Level" },
     );
     expect(levelMessages(fader, show(), [], 50)).toEqual([
-      { type: "SetGroupMaster", group: "Pars", level: 50 },
+      { type: "SetGroup", group: "Pars", attribute: "Intensity", level: 50, source: "C" },
       { type: "Set", fixtures: [3], attribute: "Intensity", level: 50, source: "C" },
       { type: "SetChannel", universe: 2, channel: 17, value: 128, source: "C" },
     ]);
@@ -193,7 +193,7 @@ describe("faders and knobs", () => {
     ]);
   });
 
-  // @req US-161, FR-1228, FR-412, FR-1223
+  // @req US-161, FR-1588, FR-412, FR-1223
   it("sets the chosen attribute on every fixture of its targets with Attribute", () => {
     const zoom = control(
       "Fader",
@@ -212,7 +212,7 @@ describe("faders and knobs", () => {
     expect(leftAlone(zoom, show(), [])).toEqual(["Par 1"]);
   });
 
-  // @req US-161, FR-1228, FR-1237
+  // @req US-161, FR-1588, FR-1589
   it("sends nothing with Speed and Size besides the position, which the server applies (FR-916)", () => {
     const running = show({ running_effects: ["Strobe"] });
     const speed = control("Knob", [{ type: "Effect", name: "Strobe" }], { behaviour: "Speed" });
@@ -231,7 +231,7 @@ describe("faders and knobs", () => {
     expect(levelOf(speed, moved, [])).toBe(150);
   });
 
-  // @req US-164, FR-1222, FR-1237
+  // @req US-164, FR-1587, FR-1589
   it("offers only the attributes the linked fixtures have, with their count", () => {
     const fader = control("Fader", [
       { type: "Group", name: "Pars" },
@@ -431,7 +431,7 @@ describe("the position of a fader", () => {
     behaviour: "Level",
   });
 
-  // @req FR-1228, FR-009
+  // @req FR-1588, FR-009
   it("is shown from the position the server kept, also for faders that no fixture reveals", () => {
     const state = show({ control_levels: [{ control: "Chorus fader", level: 64 }] });
     expect(levelOf(scene, show(), [])).toBeUndefined();
@@ -445,7 +445,7 @@ describe("the position of a fader", () => {
     ).toBe(30);
   });
 
-  // @req FR-1228, FR-009
+  // @req FR-1588, FR-009
   it("is sent as a message that names the control", () => {
     expect(positionMessage(scene, 64)).toEqual({
       type: "SetControlLevel",
@@ -458,28 +458,25 @@ describe("the position of a fader", () => {
 describe("the position of a Level fader on a group", () => {
   const fader = (extra: Partial<Control> = {}) =>
     control("Fader", [{ type: "Group", name: "Spots" }], { name: "Spots fader", ...extra });
-  const mastered = (master: number | undefined, levels = {}) => {
+  const lit = (levels = {}) => {
     const state = show({ control_levels: [{ control: "Spots fader", level: 30 }] });
-    for (const g of state.groups) if (g.name === "Spots") g.master = master;
     for (const f of state.fixtures) f.levels = levels;
     return state;
   };
 
-  // The fader drives the group master (Q-302), not the intensity of the fixtures.
-  // @req FR-1228, FR-541, FR-009
-  it("is the group master it drives, not the intensity of the fixtures", () => {
-    expect(levelOf(fader(), mastered(60), [])).toBe(60);
-    expect(levelOf(fader(), mastered(60, { Intensity: 10 }), [])).toBe(60);
-    // A group whose master was never set is at 100%.
-    expect(levelOf(fader(), mastered(undefined), [])).toBe(100);
+  // Other sources can win the channel, so the fixtures do not tell where it stands.
+  // @req FR-1588, FR-009
+  it("is its own kept position, not the intensity of the fixtures", () => {
+    expect(levelOf(fader(), lit(), [])).toBe(30);
+    expect(levelOf(fader(), lit({ Intensity: 10 }), [])).toBe(30);
   });
 
-  // @req FR-1228, FR-416, FR-009
-  it("is the kept position where the fader is shaped, as the master does not tell it", () => {
+  // @req FR-1588, FR-416, FR-009
+  it("is the kept position where the fader is shaped", () => {
     const shaped = fader({
       shape: { low: 0, high: 50, invert: false, curve: "Linear", strength: 0, fan: 0 },
     });
-    expect(levelOf(shaped, mastered(15), [])).toBe(30);
+    expect(levelOf(shaped, lit({ Intensity: 15 }), [])).toBe(30);
   });
 });
 

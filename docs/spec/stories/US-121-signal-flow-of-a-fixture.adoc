@@ -1,6 +1,6 @@
 [#US-121]
 = US-121: See why a fixture shows its value
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-374>>, <<FR-375>>, <<FR-376>>, <<FR-377>>, <<NFR-044>>
 
 As a lighting operator, I want to see for each channel of a fixture every
@@ -19,3 +19,5 @@ channel, then the processing shows the limit and the masters show "muted"
 and the grand master in percent.
 * Given a 16-bit pan, when I look at it, then both DMX addresses and the
 value sent are shown and equal the output.
+
+Replaced by:: <<US-885>>

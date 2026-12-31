@@ -276,7 +276,7 @@ pub(super) struct EffectSource<'a> {
     pub(super) size: f32,
     /// The group and group channel it passes, with their processing.
     pub(super) via: Via<'a>,
-    /// The instance is muted (FR-1278).
+    /// The instance is muted (FR-1590).
     pub(super) muted: bool,
 }
 
@@ -726,6 +726,8 @@ impl Engine {
                         | EffectTarget::GroupChannel { group: g, .. } if g == group)
                 }) || i.inputs.values().any(
                     |c| matches!(c, EffectConnection::GroupChannel { group: g, .. } if g == group),
+                ) || self.master_inputs_of_group(group).any(
+                    |m| matches!(m, super::MasterInput::Output { instance, .. } if *instance == i.name),
                 )
             })
             .map(|i| i.name.as_str())
@@ -1679,7 +1681,7 @@ impl Engine {
     ) -> Option<f32> {
         match connection {
             EffectConnection::Fixed { value } => Some(*value),
-            // @req FR-1278
+            // @req FR-1590
             EffectConnection::Control { control } if self.source_mute().control(control) => None,
             EffectConnection::Control { control } => {
                 if kind == LaneType::Switch
@@ -1907,8 +1909,8 @@ impl Engine {
     }
 
     /// The rows that the instances add to the order of the channels they
-    /// drive; one that acts after the mix is no row (FR-1042).
-    // @req FR-1033, FR-1042
+    /// drive; one that acts after the mix is no row (FR-1586).
+    // @req FR-1033, FR-1586
     pub(super) fn effect_rows(&self, add: &mut dyn FnMut((FixtureId, Attribute), RowKey)) {
         let show = &self.effects.show;
         if show.instances.is_empty() {
@@ -2032,7 +2034,7 @@ impl Engine {
                     output,
                 }) => {
                     let source = &before[*at];
-                    // @req FR-1278: a muted instance feeds no input.
+                    // @req FR-1590: a muted instance feeds no input.
                     let block = source
                         .memory
                         .as_ref()
@@ -2176,7 +2178,7 @@ impl Engine {
                     if let Some(mix) = &mut mix {
                         let value = memory.values[k * slots + slot];
                         let value = plan.kind(slot).normalise(value) * 100.0;
-                        // @req FR-1278, FR-1279
+                        // @req FR-1590, FR-1279
                         if instance.muted {
                             mix.hold_muted(&instance.name, running.order, value);
                         } else {

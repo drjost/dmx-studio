@@ -19,7 +19,9 @@ fn fader(name: &str, x: u8, group: &str) -> Control {
     let mut control = Control::new(name, ControlKind::Fader, x, 1, 1, 3);
     control.rows = vec![LinkRow::new(
         Link::Group { name: group.into() },
-        RowDrive::GroupMaster,
+        RowDrive::Attribute {
+            attribute: Attribute::Intensity,
+        },
     )];
     control
 }
@@ -100,8 +102,11 @@ fn a_recall_brings_faders_and_light_back_at_once() {
 
     assert_eq!(engine.control_level("Front"), Some(30.0));
     assert_eq!(engine.control_level("Haze"), Some(70.0));
-    assert_eq!(engine.groups()[0].master, 30.0);
-    assert_eq!(engine.frame_at(now).universe(1)[0], 77, "100 % at 30 %");
+    assert_eq!(
+        engine.frame_at(now).universe(1)[0],
+        77,
+        "recalled intensity source"
+    );
     assert!(engine.recalled_controls().contains(&"Front".to_string()));
 }
 
@@ -164,13 +169,10 @@ fn the_slot_is_one_and_empty_until_saved_and_after_opening_a_show() {
     assert!(!engine.state_saved());
 }
 
-// @req US-802, FR-1407, FR-1408, FR-1228
+// @req US-802, FR-1407, FR-1408, FR-1588
 #[test]
 fn a_recall_brings_back_the_light_a_fader_drives_through_its_rows() {
-    let mut front = fader("Front", 1, "Front");
-    front.rows[0].drive = RowDrive::Attribute {
-        attribute: Attribute::Intensity,
-    };
+    let front = fader("Front", 1, "Front");
     let (mut engine, _) = rig_with(vec![front]);
     let now = Instant::now();
     move_fader(&mut engine, "Front", 30.0);

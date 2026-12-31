@@ -1,4 +1,4 @@
-// Mute, solo, group masters, group channels, values set by hand and the
+// Mute, solo, group channels, values set by hand and the
 // Signal flow report (US-113 to US-122; ADR-0060). The engine mixes; this
 // module only builds messages and words.
 import { inputControlNames } from "./controlname";
@@ -82,17 +82,6 @@ export function groupDarkness(show: State, name: string): Darkness {
   return null;
 }
 
-/** The group master of the group `name` in percent; full if none was set. */
-// @req FR-541
-export function groupMaster(show: State, name: string): number {
-  return show.groups.find((g) => g.name === name)?.master ?? 100;
-}
-
-// @req FR-541
-export function groupMasterMessage(group: string, level: number): ClientMessage {
-  return { type: "SetGroupMaster", group, level };
-}
-
 /**
  * The message the property panel sends: a value of a single fixture is set
  * by hand (FR-535); for several fixtures it is a plain change.
@@ -166,7 +155,7 @@ const curveNames: Record<Processing["curve"], string> = {
 };
 
 /** Limit, curve and smooth as one processing step; empty if nothing is set. */
-// @req FR-543, FR-376
+// @req FR-543, FR-1585
 export function processingLabel(processing: Processing): string {
   const parts: string[] = [];
   if (processing.limit < 100) parts.push(`Limit ${processing.limit}%`);
@@ -227,7 +216,7 @@ export function masterInputName(
 }
 
 /** The words for a master that changes a channel. */
-// @req FR-376, FR-1601
+// @req FR-1585, FR-1601
 export function masterLabel(master: FlowMaster, show?: State): string {
   switch (master.kind) {
     case "Input": {
@@ -241,8 +230,6 @@ export function masterLabel(master: FlowMaster, show?: State): string {
       return "not soloed";
     case "Solo":
       return "solo";
-    case "GroupMaster":
-      return `group master ${master.group} ${percentText(master.percent)}`;
     case "GrandMaster":
       return `grand master ${percentText(master.percent)}`;
     case "Blackout":

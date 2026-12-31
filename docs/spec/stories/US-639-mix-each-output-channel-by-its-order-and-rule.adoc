@@ -1,6 +1,6 @@
 [#US-639]
 = US-639: Mix each output channel by its priority order and rule
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-1033>>, <<FR-1034>>, <<FR-1035>>, <<FR-1036>>, <<FR-1040>>, <<FR-1041>>, <<FR-1042>>, <<FR-1043>>, <<FR-1044>>, <<FR-1023>>, <<NFR-092>>
 
 As a lighting operator, I want each output channel to mix its sources by an
@@ -17,3 +17,5 @@ Engine and UI are built together (ADR-0124; started 2026-12-27).
 * Given an older show with HTP intensity and LTP colour, when it is opened, then every channel outputs the same value as before, uses the default rule and lists its sources in the FR-839 order.
 * Given a newly linked fader, then it joins the bottom of each channel it reaches; given an effect fading in over 2 s on Last changed wins, then the output blends without a jump.
 * Given a dragged row, then the new order is mixed from the next frame on and kept after saving and reopening; a row cannot go above Set by hand or into another channel.
+
+Replaced by:: <<US-886>>

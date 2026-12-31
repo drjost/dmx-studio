@@ -307,7 +307,7 @@ pub enum ClientMessage {
         control: String,
         target: Link,
     },
-    /// Replaces the row `index`, counted from 0 (FR-1222).
+    /// Replaces the row `index`, counted from 0 (FR-1587).
     SetRow {
         layout: String,
         control: String,
@@ -790,7 +790,7 @@ pub enum ClientMessage {
         target: MuteTarget,
         on: bool,
     },
-    /// Mutes or unmutes a source or a press control (FR-1278, FR-1466).
+    /// Mutes or unmutes a source or a press control (FR-1590, FR-1466).
     SetControlMute {
         control: String,
         on: bool,
@@ -810,11 +810,6 @@ pub enum ClientMessage {
     SetSolo {
         target: MuteTarget,
         on: bool,
-    },
-    /// Sets the group master of a group (FR-541).
-    SetGroupMaster {
-        group: String,
-        level: f32,
     },
     /// Moves a source row of a fixture channel above the row `before`, or to
     /// the bottom without one (FR-1043).
@@ -1255,10 +1250,6 @@ impl TryFrom<ClientMessage> for Command {
                 Command::SetEffectMute { instance, on }
             }
             ClientMessage::SetSolo { target, on } => Command::SetSolo { target, on },
-            ClientMessage::SetGroupMaster { group, level } => Command::SetGroupMaster {
-                group,
-                level: Percent(level),
-            },
             // @req FR-1043
             ClientMessage::MoveSource {
                 fixture,
@@ -1587,7 +1578,6 @@ impl ClientMessage {
             | ClientMessage::SetGroup { .. }
             | ClientMessage::SetGrandMaster { .. }
             | ClientMessage::SetSpeedMaster { .. }
-            | ClientMessage::SetGroupMaster { .. }
             | ClientMessage::SetControlLevel { .. }
             | ClientMessage::SetChannelValue { .. }
             | ClientMessage::SetByHand { .. }

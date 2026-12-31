@@ -675,7 +675,7 @@
 
 {#if mixer}
   <Panel title="Group mixer" mode={side ? "drawer" : ctx.panels} onclose={() => (mixer = false)}>
-    <!-- @req FR-350, FR-537, FR-541 -->
+    <!-- @req FR-350, FR-537, FR-1597 -->
     <GroupMixer show={ctx.show} send={ctx.send} levels={report?.group_levels} />
     {#if attributes.length > 0}
       <h3>Selected fixtures ({ctx.selection.length})</h3>

@@ -1,6 +1,6 @@
 [#US-891]
 = US-891: Link rows fit the right panel
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1592>>
 
 As a lighting operator, I want every row of the Link panel on one line in

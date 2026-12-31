@@ -112,7 +112,7 @@
     return found.includes(current) ? found : [current, ...found];
   };
 
-  // @req FR-1530: only operator-given input names are shortened in the row.
+  // @req FR-1592: only operator-given input names are shortened in the row.
   const choiceText = (drive: RowDrive, full: string) =>
     (drive.to === "Input" || drive.to === "Feed") && full.length > 22
       ? `${full.slice(0, 21)}…`
@@ -179,7 +179,7 @@
             : (choices[current]?.text ?? "")
         }`,
       )}
-      <!-- @req FR-1530 -->
+      <!-- @req FR-1592 -->
       <div class="line">
         <!-- @req FR-1230: the function of a channel stands where an attribute is chosen. -->
         {#if channel}
@@ -199,7 +199,7 @@
           </select>
           <span aria-hidden="true">→</span>
         {/if}
-        <!-- @req FR-1222, FR-1231, FR-1232, FR-1470 -->
+        <!-- @req FR-1587, FR-1231, FR-1232, FR-1470 -->
         <select
           class="drive"
           aria-label={`Row of ${name}`}
@@ -211,9 +211,6 @@
           onchange={(e) => choose(e, index, row, current)}
         >
           {#each choices as c, i (i)}
-            {#if c.drive.to === "GroupMaster"}
-              <option disabled value="">──────────</option>
-            {/if}
             <option value={String(i)}>{choiceText(c.drive, c.text)}</option>
           {/each}
         </select>
@@ -330,7 +327,7 @@
     font-size: 12px;
     font-weight: 600;
   }
-  /* @req FR-1530: system choices keep their whole name; operator names use the tooltip. */
+  /* @req FR-1592: system choices keep their whole name; operator names use the tooltip. */
   .drive {
     flex: 1 1 auto;
     min-width: 0;
@@ -347,7 +344,7 @@
     font-weight: 600;
     color: var(--muted);
   }
-  /* @req FR-1530: "100" in full; the spin buttons would take its room (arrow keys still step). */
+  /* @req FR-1592: "100" in full; the spin buttons would take its room (arrow keys still step). */
   .send input {
     width: 36px;
     min-height: 30px;

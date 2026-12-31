@@ -90,17 +90,15 @@ impl Engine {
     }
 
     /// Whether this control currently contributes a value before masters.
-    // @req FR-1540
+    // @req FR-1591
     fn control_is_source(&self, control: &Control) -> bool {
         if control.kind.is_display() || control.kind == ControlKind::Label || control.can_mute() {
             return false;
         }
-        let rows_drive = control.rows.iter().any(|row| {
-            !matches!(
-                &row.drive,
-                RowDrive::GroupMaster | RowDrive::Speed | RowDrive::Size
-            )
-        });
+        let rows_drive = control
+            .rows
+            .iter()
+            .any(|row| !matches!(&row.drive, RowDrive::Speed | RowDrive::Size));
         let rows_are_source = match control.kind {
             ControlKind::Fader
             | ControlKind::Knob
@@ -137,7 +135,7 @@ impl Engine {
     }
 
     /// What is muted now.
-    // @req FR-1278, FR-1541
+    // @req FR-1590, FR-1541
     pub(super) fn source_mute(&self) -> Muted<'_> {
         let controls: HashSet<&str> = self
             .all_controls()
@@ -172,7 +170,7 @@ impl Engine {
 
     /// Mutes or unmutes the control `name`, with every placement of it.
     /// Sources leave the mix; buttons, scene lists and colour rows ignore presses.
-    // @req FR-1278, FR-1279, FR-1280, FR-1282, FR-1466, FR-1540
+    // @req FR-1590, FR-1279, FR-1280, FR-1282, FR-1466, FR-1591
     pub fn set_control_mute(&mut self, name: &str, on: bool) -> Result<(), EngineError> {
         if !self
             .all_controls()
@@ -190,7 +188,7 @@ impl Engine {
     }
 
     /// Mutes or unmutes the effect instance `name`; it goes on running.
-    // @req FR-1278, FR-1279, FR-1280, FR-1283
+    // @req FR-1590, FR-1279, FR-1280, FR-1283
     pub fn set_effect_mute(&mut self, name: &str, on: bool) -> Result<(), EngineError> {
         let index = self.instance_index(name)?;
         self.effects.show.instances[index].muted = on;

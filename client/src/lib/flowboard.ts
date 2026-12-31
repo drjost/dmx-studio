@@ -174,7 +174,7 @@ export interface ChainChip {
  * The chips of the processing column: limit, curve, smooth of the group
  * channel; for "By control" the group channel first (`direct` without one).
  */
-// @req FR-376
+// @req FR-1585
 export function flowChain(
   channel: FlowChannel,
   withGroupChannel: boolean,
@@ -218,44 +218,37 @@ export interface MasterChip {
 const AMBER_CHIP = { bg: "var(--warn)", fg: "var(--warn-ink)" };
 const GREY_CHIP = { bg: "var(--surface-2)", fg: "var(--muted)" };
 
-/** The master chips of a channel: mute, solo, group and grand master, blackout. */
-// @req FR-376
+/** The master chips of a channel: muted, not soloed, solo, connected masters, grand master, blackout. */
+// @req FR-1585
 export function flowMasters(channel: FlowChannel): MasterChip[] {
-  return channel.masters
-    .filter((m) => m.kind !== "GroupMaster" || m.percent < 100)
-    .map((m: FlowMaster): MasterChip => {
-      switch (m.kind) {
-        case "Input":
-          return {
-            name: `${m.name} ${percentText(m.percent)}`,
-            ...(!m.off && m.percent < 100 ? AMBER_CHIP : GREY_CHIP),
-          };
-        case "Muted":
-          return { name: "Muted", ...AMBER_CHIP };
-        case "NotSoloed":
-          return { name: "Not soloed", ...AMBER_CHIP };
-        case "Solo":
-          return { name: "Solo", bg: "var(--accent-bg)", fg: "var(--accent-text)" };
-        case "GroupMaster":
-          return {
-            name: `${m.group} ${percentText(m.percent)}`,
-            ...(m.percent < 100 ? AMBER_CHIP : GREY_CHIP),
-          };
-        case "GrandMaster":
-          return {
-            name: `Grand master ${percentText(m.percent)}`,
-            ...(m.percent < 100 ? AMBER_CHIP : GREY_CHIP),
-          };
-        case "Blackout":
-          return { name: "Blackout", bg: "var(--blackout-on)", fg: "var(--white)" };
-        case "Flash":
-          return { name: "Flash", bg: "var(--accent-bg)", fg: "var(--accent-text)" };
-        case "Locate":
-          return { name: "Locate", bg: "var(--warn)", fg: "var(--warn-ink)" };
-        case "Frozen":
-          return { name: "Frozen", bg: "var(--accent-bg)", fg: "var(--accent-text)" };
-      }
-    });
+  return channel.masters.map((m: FlowMaster): MasterChip => {
+    switch (m.kind) {
+      case "Input":
+        return {
+          name: `${m.name} ${percentText(m.percent)}`,
+          ...(!m.off && m.percent < 100 ? AMBER_CHIP : GREY_CHIP),
+        };
+      case "Muted":
+        return { name: "Muted", ...AMBER_CHIP };
+      case "NotSoloed":
+        return { name: "Not soloed", ...AMBER_CHIP };
+      case "Solo":
+        return { name: "Solo", bg: "var(--accent-bg)", fg: "var(--accent-text)" };
+      case "GrandMaster":
+        return {
+          name: `Grand master ${percentText(m.percent)}`,
+          ...(m.percent < 100 ? AMBER_CHIP : GREY_CHIP),
+        };
+      case "Blackout":
+        return { name: "Blackout", bg: "var(--blackout-on)", fg: "var(--white)" };
+      case "Flash":
+        return { name: "Flash", bg: "var(--accent-bg)", fg: "var(--accent-text)" };
+      case "Locate":
+        return { name: "Locate", bg: "var(--warn)", fg: "var(--warn-ink)" };
+      case "Frozen":
+        return { name: "Frozen", bg: "var(--accent-bg)", fg: "var(--accent-text)" };
+    }
+  });
 }
 
 const METER_COLOURS: Record<string, string> = {

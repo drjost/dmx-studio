@@ -190,7 +190,7 @@
     </button>
   </div>
 
-  <!-- @req FR-376 -->
+  <!-- @req FR-1585 -->
   <div class="after">
     <div class="chain">
       {#each chain as d (d.name)}

@@ -17,8 +17,20 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 * A fixture library file `fixture-library.json.gz` next to the program or in the data folder adds its fixture types to the library at start; the console says which file was loaded or why none (FR-1580, FR-1581).
 
+=== Changed
+
+* BREAKING: show files have format 5. Files of an older format, including those of 0.1.0, are refused with a message that names both formats; the open show stays as it is. There is no conversion (US-896: FR-1604).
+* A Level fader on a group is a source for the Intensity of its fixtures and shows its own position (US-888: FR-1588; replaces FR-1228).
+* A MIDI fader linked to a group is a source for the Intensity of its fixtures too and no longer scales the group; there is no MIDI replacement for the group master yet (US-888: FR-1588; Q-857).
+
+=== Removed
+
+* BREAKING: the group master in the Group mixer, the Link panel, Signal flow and the protocol. Connect a fader, knob, group fader or effect output as a master in Signal flow instead. A master scales one attribute, so groups without Intensity need one per colour, and it takes no send amount or curve (US-885, US-886, US-887, US-888, US-889, US-890, US-891, US-892, US-895: FR-1585, FR-1586, FR-1587, FR-1588, FR-1589, FR-1590, FR-1591, FR-1592; replaces FR-541, FR-376, FR-1042, FR-1222, FR-1228, FR-1237, FR-1278, FR-1530, FR-1540).
+
 === Fixed
 
+* A fader or knob that is only connected as a master can be moved on Live and on the phone (US-895: FR-1596, FR-1602).
+* Deleting a group that a master scales names the connected controls and effects and asks first (US-024, US-894: FR-056, FR-1603).
 * Release on a channel in Channels and on the phone also ends a value set in the property panel (FR-341, FR-535).
 * A muted fader or knob on a control page keeps its position instead of jumping to the value of the lights (FR-1278, FR-1602).
 * Blackout in the top bar remains visible in windows from 1280 px wide, including on the master device with its crown icon (FR-553).

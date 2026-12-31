@@ -2,10 +2,14 @@
 import { flushSync, mount, unmount } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import PatchTree from "../src/screens/setup/PatchTree.svelte";
+import { deleteGroupQuestion, groupUsers } from "../src/lib/groups";
 import { deleteGroupMessages } from "../src/lib/setup";
 import type { ClientMessage } from "../src/protocol/ClientMessage";
 import type { Control } from "../src/protocol/Control";
+import type { EffectInstance } from "../src/protocol/EffectInstance";
 import type { Link } from "../src/protocol/Link";
+import type { Master } from "../src/protocol/Master";
+import type { State } from "../src/protocol/State";
 import { click, text } from "./fixtures/dom";
 import { show } from "./fixtures/show";
 
@@ -49,7 +53,14 @@ const uses: [string, Partial<Control>][] = [
   ],
   [
     "a link row on the group itself",
-    { rows: [{ target: { type: "Group", name: "Pars" }, drive: { to: "GroupMaster" } }] },
+    {
+      rows: [
+        {
+          target: { type: "Group", name: "Pars" },
+          drive: { to: "Attribute", attribute: "Intensity" },
+        },
+      ],
+    },
   ],
   [
     "a press action that sets a group channel",
@@ -122,6 +133,94 @@ describe("deleting a group used by a control", () => {
   });
 });
 
+const master = (
+  input: Master["input"],
+  target: Master["target"] = { type: "Group", group: "Pars" },
+  attribute: Master["attribute"] = "Intensity",
+): Master => ({ input, target, attribute });
+
+const byControl = (name: string): Master["input"] => ({ from: "Control", control: name });
+
+const byEffect = (instance: string): Master["input"] => ({
+  from: "Output",
+  instance,
+  output: "Level",
+});
+
+const effect = (name: string, group: string): EffectInstance => ({
+  name,
+  definition: "Ramp",
+  targets: [{ type: "Group", group }],
+});
+
+const dim = control({ name: "Dim", label: "Front dim" });
+
+describe("deleting a group that a master dims", () => {
+  // Connected in another order than the controls have on the page, the
+  // first of them with two attributes.
+  const masters = [
+    master(byEffect("Beat")),
+    master(byControl("Internal fader")),
+    master(byControl("Dim")),
+    master(byControl("Dim"), undefined, "Red"),
+  ];
+  const instances = [effect("Beat", "Spots")];
+  const state = show({
+    ...using(dim, control({})),
+    masters,
+    effects: { instances } as unknown as State["effects"],
+  });
+  const question = "Group “Pars” is used by Front dim, Front wash, Beat. Delete it anyway?";
+
+  // @req US-024, FR-056, FR-1603
+  it("names the controls in layout order, then the effects, each once", () => {
+    expect(groupUsers("Pars", state.layouts, instances, masters)).toEqual([
+      "Front dim",
+      "Front wash",
+      "Beat",
+    ]);
+    expect(deleteGroupQuestion("Pars", state.layouts, instances, masters)).toBe(question);
+  });
+
+  // @req US-024, FR-056, FR-1603
+  it("sends nothing before the confirmation", () => {
+    expect(deleteGroupMessages(state, "Pars", false)).toEqual({ question, messages: [] });
+    expect(deleteGroupMessages(state, "Pars", true).messages).toEqual([
+      { type: "DeleteGroup", name: "Pars", confirmed: true },
+    ]);
+  });
+
+  // @req FR-056, FR-1603
+  it("names a user that also has a row or a target on the group once", () => {
+    const rowed = control({ rows: [{ target: onChannel, drive: { to: "Value" } }] });
+    const both = show({
+      ...using(rowed),
+      masters: [
+        master(byControl("Internal fader"), undefined, "Red"),
+        master(byEffect("Beat"), undefined, "Red"),
+      ],
+      effects: { instances: [effect("Beat", "Pars")] } as unknown as State["effects"],
+    });
+    expect(deleteGroupMessages(both, "Pars", false).question).toBe(
+      "Group “Pars” is used by Front wash, Beat. Delete it anyway?",
+    );
+  });
+
+  // @req FR-056, FR-1603
+  it("does not count masters of fixtures or other groups, nor group faders", () => {
+    const others = show({
+      ...using(control({})),
+      masters: [
+        master(byControl("Internal fader"), { type: "Fixture", fixture: 1 }),
+        master(byEffect("Beat"), { type: "Group", group: "Spots" }),
+        master({ from: "GroupChannel", group: "Spots", channel: "Intensity" }),
+      ],
+      effects: { instances: [effect("Beat", "Spots")] } as unknown as State["effects"],
+    });
+    expect(deleteGroupMessages(others, "Pars", false).question).toBeNull();
+  });
+});
+
 let mounted: ReturnType<typeof mount> | undefined;
 
 afterEach(async () => {
@@ -138,6 +237,28 @@ describe("deleting a group from the patch tree", () => {
       target: document.body,
       props: {
         show: using(control({ link: onChannel })),
+        selection: [],
+        select: () => {},
+        send: (m: ClientMessage) => sent.push(m),
+        onmode: () => {},
+      },
+    });
+    flushSync();
+    click("Menu of Pars");
+    click("Delete Pars");
+    expect(text(document.body)).toContain(asks.question);
+    expect(sent).toEqual([]);
+    click("Delete");
+    expect(sent).toEqual([{ type: "DeleteGroup", name: "Pars", confirmed: true }]);
+  });
+
+  // @req US-024, FR-056, FR-1603
+  it("asks for a group that only a master uses", () => {
+    const sent: ClientMessage[] = [];
+    mounted = mount(PatchTree, {
+      target: document.body,
+      props: {
+        show: show({ ...using(control({})), masters: [master(byControl("Internal fader"))] }),
         selection: [],
         select: () => {},
         send: (m: ClientMessage) => sent.push(m),

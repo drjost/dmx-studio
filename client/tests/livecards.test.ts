@@ -21,6 +21,7 @@ import {
   percentValue,
   pickerValue,
   shownParts,
+  subText,
   xyValue,
 } from "../src/lib/livecard";
 import type { ClientMessage } from "../src/protocol/ClientMessage";
@@ -399,7 +400,7 @@ describe("mute", () => {
     expect(hasMute(control("Status"))).toBe(false);
   });
 
-  // @req US-810, FR-1432, FR-1540
+  // @req US-810, FR-1432, FR-1591
   it("greys the M out where mute is not built yet", () => {
     card(fader({ rows: [] }));
     const m = must(muteButton());
@@ -685,6 +686,77 @@ describe("colour strips", () => {
 });
 
 describe("faders", () => {
+  // @req US-895, FR-1596, FR-1602
+  it.each([
+    ["Live", "Fader", LiveControl],
+    ["Live", "Knob", LiveControl],
+    ["Phone", "Fader", PhoneControl],
+    ["Phone", "Knob", PhoneControl],
+  ] as const)("lets a master-only %s %s move", (_surface, kind, component) => {
+    const master = control(kind, { name: "House", rows: [], targets: [] });
+    const state = show({
+      masters: [
+        {
+          input: { from: "Control", control: "House" },
+          target: { type: "Group", group: "Pars" },
+          attribute: "Intensity",
+        },
+        {
+          input: { from: "Control", control: "House" },
+          target: { type: "Group", group: "Pars" },
+          attribute: "Red",
+        },
+        {
+          input: { from: "Control", control: "House" },
+          target: { type: "Fixture", fixture: 3 },
+          attribute: "Intensity",
+        },
+      ],
+    });
+    const root = card(master, state, component as typeof LiveControl);
+    expect(root.classList.contains("missing")).toBe(false);
+    expect(root.textContent).not.toContain("No target");
+    if (kind === "Fader") {
+      const input = must(root.querySelector<HTMLInputElement>("input.fader-vertical"));
+      expect(input.disabled).toBe(false);
+      input.value = "45";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    } else {
+      const slider = must(root.querySelector<HTMLElement>('[role="slider"]'));
+      expect(slider.getAttribute("aria-disabled")).toBe("false");
+      expect(slider.tabIndex).toBe(0);
+      slider.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }));
+    }
+    expect(sent).toContainEqual({
+      type: "SetControlLevel",
+      control: "House",
+      level: kind === "Fader" ? 45 : 1,
+    });
+  });
+
+  // @req US-895, FR-1596, FR-1602
+  it("keeps the target text of a linked fader that is also a master", () => {
+    const linked = fader({ name: "House", targets: [pars], rows: [] });
+    const state = show({
+      masters: [
+        {
+          input: { from: "Control", control: "House" },
+          target: { type: "Fixture", fixture: 3 },
+          attribute: "Intensity",
+        },
+      ],
+    });
+    card(linked, state);
+    expect(subText(linked, state)).toBe("Pars");
+  });
+
+  // @req US-895, FR-1596, FR-1602
+  it("locks a fader with neither targets nor master connections", () => {
+    const root = card(fader({ rows: [], targets: [] }));
+    expect(must(root.querySelector<HTMLInputElement>("input.fader-vertical")).disabled).toBe(true);
+    expect(root.textContent).toContain("No target");
+  });
+
   // @req US-814, FR-1460
   it("is a slim track with a cap at most 56 pixels wide", () => {
     card(fader());

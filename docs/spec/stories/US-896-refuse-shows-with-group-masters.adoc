@@ -1,6 +1,6 @@
 [#US-896]
 = US-896: Refuse show files with group masters
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1604>>
 
 As a lighting operator, I want a clear refusal of an old show file, so that

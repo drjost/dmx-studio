@@ -350,7 +350,7 @@ pub struct FlowProcessing {
     pub processing: Processing,
 }
 
-/// A master that changes the output of a channel (FR-376).
+/// A master that changes the output of a channel (FR-1585).
 #[derive(Clone, Debug, PartialEq, Serialize, TS)]
 #[serde(tag = "kind")]
 #[ts(export)]
@@ -366,10 +366,6 @@ pub enum FlowMaster {
     Muted,
     NotSoloed,
     Solo,
-    GroupMaster {
-        group: String,
-        percent: f32,
-    },
     GrandMaster {
         percent: f32,
     },
@@ -534,7 +530,7 @@ pub(super) struct Contribution<'a> {
     weight: f32,
     /// Put there by an effect instance after the mix (FR-816).
     after: bool,
-    /// Its source is muted: it stays out of the mix (FR-1278).
+    /// Its source is muted: it stays out of the mix (FR-1590).
     muted: bool,
 }
 
@@ -693,7 +689,7 @@ impl<'a> ChannelMix<'a> {
     /// channel.
     // @req FR-339, FR-371, FR-1035, FR-1036, FR-1041, FR-1584
     fn decide(&mut self) {
-        // @req FR-1278
+        // @req FR-1590
         if self.sources.iter().any(|c| c.muted) {
             let (muted, sources) = std::mem::take(&mut self.sources)
                 .into_iter()
@@ -776,7 +772,7 @@ impl<'a> ChannelMix<'a> {
 
     /// Keeps what a muted instance would have put after the mix, for the
     /// report.
-    // @req FR-1278, FR-1284
+    // @req FR-1590, FR-1284
     pub(super) fn hold_muted(&mut self, name: &'a str, order: u64, result: f32) {
         self.muted.push(Contribution {
             kind: SourceKind::Effect,
@@ -1661,14 +1657,6 @@ impl Engine {
         self.mute_solo = kept;
     }
 
-    /// Sets the group master of the group `name`, from 0 to 100 % (FR-541).
-    // @req FR-541
-    pub fn set_group_master(&mut self, name: &str, level: Percent) -> Result<(), EngineError> {
-        let index = self.group_index(name)?;
-        self.groups[index].master = level.0.clamp(0.0, 100.0);
-        Ok(())
-    }
-
     /// Renames a group in sends and in mute and solo.
     pub(super) fn rename_group_uses(&mut self, from: &str, to: &str) {
         for send in self.sends.iter_mut().filter(|s| s.group == from) {
@@ -1720,22 +1708,15 @@ impl Engine {
         (muted, not_soloed, soloed)
     }
 
-    /// The share of light each fixture keeps after mute, solo, its group
-    /// master and the grand master (ADR-0060, masters).
-    // @req FR-366, FR-367, FR-368, FR-541, FR-200
+    /// The share of light each fixture keeps after mute, solo and the grand master.
+    // @req FR-366, FR-367, FR-368, FR-200
     // @req FR-1286: after the mix, whatever the mute of the sources.
     pub(super) fn master_factor(&self, fixture: FixtureId) -> f32 {
         let (muted, not_soloed, _) = self.darkness(fixture);
         if muted || not_soloed {
             return 0.0;
         }
-        let groups: f32 = self
-            .groups
-            .iter()
-            .filter(|g| g.fixtures.contains(&fixture))
-            .map(|g| g.master / 100.0)
-            .product();
-        groups * self.grand_master.0 / 100.0
+        self.grand_master.0 / 100.0
     }
 
     /// The group channels of every group for one frame, built once per
@@ -1812,7 +1793,7 @@ impl Engine {
                 },
             );
         }
-        // @req FR-1278
+        // @req FR-1590
         let muted = self.source_mute();
         for (source, values) in &self.controls {
             let mute = muted.control(source);
@@ -1914,7 +1895,7 @@ impl Engine {
 
     /// The contributions of the sources to every channel of `fixture`, mixed
     /// by the rule of each channel (ADR-0060, steps 1 to 3; ADR-0124).
-    // @req FR-371, FR-1037, FR-1038, FR-1042
+    // @req FR-371, FR-1037, FR-1038, FR-1586
     fn mix_sources<'a>(
         &'a self,
         fixture: &Fixture,
@@ -2055,7 +2036,7 @@ impl Engine {
 
     /// The report of the fixture channels that `query` asks for at `now`
     /// (FR-374 to FR-378); its DMX values are those of the frame.
-    // @req FR-374, FR-375, FR-376, FR-377, FR-1023, FR-1140, NFR-044
+    // @req FR-374, FR-375, FR-1585, FR-377, FR-1023, FR-1140, NFR-044
     pub fn flow(&self, query: &FlowQuery, now: Instant) -> FlowReport {
         let frame = self.frame_at(now);
         if self.frozen.is_some() {
@@ -2428,10 +2409,11 @@ impl Engine {
     }
 
     /// The masters that change `attribute` of `fixture`, which stands at the
-    /// place `at` of the patch (FR-376).
+    /// place `at` of the patch.
+    // @req FR-1585
     fn masters_of(&self, at: usize, fixture: &Fixture, attribute: Attribute) -> Vec<FlowMaster> {
         // @req FR-1601, FR-1602
-        let mut masters = self.connected_masters(at, attribute);
+        let mut masters = Vec::new();
         if lights(fixture, attribute) {
             let (muted, not_soloed, soloed) = self.darkness(fixture.id);
             if muted {
@@ -2443,16 +2425,9 @@ impl Engine {
             if soloed {
                 masters.push(FlowMaster::Solo);
             }
-            for group in self
-                .groups
-                .iter()
-                .filter(|g| g.fixtures.contains(&fixture.id))
-            {
-                masters.push(FlowMaster::GroupMaster {
-                    group: group.name.clone(),
-                    percent: group.master,
-                });
-            }
+        }
+        masters.extend(self.connected_masters(at, attribute));
+        if lights(fixture, attribute) {
             masters.push(FlowMaster::GrandMaster {
                 percent: self.grand_master.0,
             });

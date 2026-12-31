@@ -8,7 +8,6 @@ import type { Behaviour } from "../protocol/Behaviour";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { Control } from "../protocol/Control";
 import type { FixtureState } from "../protocol/FixtureState";
-import type { Link } from "../protocol/Link";
 import type { Function as ControlFunction } from "../protocol/Function";
 import type { MixerMode } from "../protocol/MixerMode";
 import type { OutputValue } from "../protocol/OutputValue";
@@ -32,9 +31,9 @@ import { clampTempo, createShowTap, tapTempoMessage } from "./tempo";
 import type { Action } from "../protocol/Action";
 
 /** The behaviour of a control: the one set, else the one its kind and first target suggest. */
-// @req FR-393, FR-399, FR-1228
+// @req FR-393, FR-399, FR-1588
 export function behaviourOf(control: Control): Behaviour {
-  // @req FR-1237: on a fader or knob the rows say what it does.
+  // @req FR-1589: on a fader or knob the rows say what it does.
   if (drivenByRows(control)) return rowBehaviour(control);
   // @req FR-721: Channel value needs a fader linked to one channel.
   if (control.behaviour === "ChannelValue") {
@@ -726,15 +725,15 @@ export function travelOf(control: Control): number {
  * channels take the level as 0 to 255. Speed and Size send only their
  * position, which the server applies to the effect instances (FR-916).
  */
-// @req FR-1228, FR-1237, FR-410, FR-412, FR-1223
+// @req FR-1588, FR-1589, FR-410, FR-412, FR-1223
 export function levelMessages(
   control: Control,
   show: State,
   selection: number[],
   level: number,
 ): ClientMessage[] {
-  // The server drives the link rows from the position (FR-1228).
-  // @req FR-1228
+  // The server drives the link rows from the position (FR-1588).
+  // @req FR-1588
   if (drivenByRows(control)) return [];
   const behaviour = behaviourOf(control);
   const targets = targetsOf(control);
@@ -751,8 +750,14 @@ export function levelMessages(
   const shaped = (send = 100) => Math.round(shapedLevel(control, level, 0, 1) * send * 1e4) / 1e6;
   for (const t of targets) {
     if (t.type === "Group" && behaviour === "Level") {
-      // Level scales a group through its group master (FR-541, Q-302); no fan (Q-306).
-      messages.push({ type: "SetGroupMaster", group: t.name, level: shaped(sendOf(control, t)) });
+      // @req FR-1588: a group Level is an Intensity source on its fixtures.
+      messages.push({
+        type: "SetGroup",
+        group: t.name,
+        attribute: "Intensity",
+        level: shaped(sendOf(control, t)),
+        source,
+      });
     } else if (t.type === "GroupChannel") {
       const attribute =
         show.group_channels
@@ -788,7 +793,7 @@ export function levelMessages(
       }
     }
   }
-  // Attribute: every fixture of the targets; Level: the single fixtures (groups go through their master).
+  // Attribute: every fixture of the targets; Level: the single fixtures.
   const fixtures =
     behaviour === "Attribute"
       ? hasNewFixtureTargets(control)
@@ -833,25 +838,18 @@ export function levelMessages(
   return messages;
 }
 
-/** The first group target of a control that has groups and no single fixtures. */
-function onlyGroups(control: Control): Extract<Link, { type: "Group" }> | undefined {
-  const targets = targetsOf(control);
-  if (targets.some((t) => t.type === "Fixture")) return undefined;
-  return targets.find((t) => t.type === "Group");
-}
-
 function hasNewFixtureTargets(control: Control): boolean {
   return targetsOf(control).some((t) => t.type === "Group" || t.type === "Fixture");
 }
 
 /** The message that makes the server keep the position of a fader or knob for every device (FR-401, FR-009). */
-// @req FR-1228, FR-009
+// @req FR-1588, FR-009
 export function positionMessage(control: Control, level: number): ClientMessage {
   return { type: "SetControlLevel", control: control.name, level };
 }
 
 /** The last position of a fader or knob that any device moved, if the server has it. */
-// @req FR-1228, FR-009
+// @req FR-1588, FR-009
 export function rememberedLevel(control: Control, show: State): number | undefined {
   // The faders of a channel share its value, not their own positions (FR-722).
   if (behaviourOf(control) === "ChannelValue") return undefined;
@@ -867,7 +865,7 @@ export function rememberedLevel(control: Control, show: State): number | undefin
 /**
  * The position a fader or knob shows. A control with rows prefers the position
  * the server kept; one without rows follows what it drives where possible
- * (FR-401, FR-009, FR-1278, FR-1602).
+ * (FR-401, FR-009, FR-1590, FR-1602).
  */
 export function levelOf(control: Control, show: State, selection: number[]): number | undefined {
   // A control with rows is a source of its own: it shows its own position.
@@ -888,15 +886,9 @@ export function derivedLevel(
   if (behaviour === "Speed" || behaviour === "Size") return undefined;
   // @req FR-1122: a recall set this control; it shows where the recall put it.
   if (show.recalled_controls?.includes(control.name)) return undefined;
-  // A Level fader drives the group master of its groups (Q-302), so the
-  // intensity of their fixtures does not tell where it stands.
-  // @req FR-1228, FR-541, FR-009
-  const group = behaviour === "Level" ? onlyGroups(control) : undefined;
-  if (group !== undefined) {
-    const plain = !control.shape && sendOf(control, group) === 100;
-    const found = show.groups.find((g) => g.name === group.name);
-    return plain && found ? (found.master ?? 100) : undefined;
-  }
+  // @req FR-1588: a group source keeps its own position; the fixture mix can
+  // include other sources and does not reveal this control's position.
+  if (behaviour === "Level" && targetsOf(control).some((t) => t.type === "Group")) return undefined;
   if (hasNewFixtureTargets(control)) {
     const attribute =
       behaviour === "Attribute" ? (attributeOf(control) ?? "Intensity") : "Intensity";
@@ -936,7 +928,7 @@ const ATTRIBUTE_ORDER: Attribute[] = [
 ];
 
 /** The attributes a knob offers (FR-402); hue waits for the attribute model (Q-303). */
-// @req FR-1237, FR-708, FR-709
+// @req FR-1589, FR-708, FR-709
 const KNOB_ATTRIBUTES: Attribute[] = ["Zoom", "Focus", "Iris", "GoboRotation", "PrismRotation"];
 
 /**
@@ -944,7 +936,7 @@ const KNOB_ATTRIBUTES: Attribute[] = ["Zoom", "Focus", "Iris", "GoboRotation", "
  * fixtures has, each with the count "3 of 4 fixtures". A row offers every
  * attribute (`all`), raw channels included, on knobs as on faders.
  */
-// @req FR-1222
+// @req FR-1587
 export function attributeChoices(
   control: Control,
   show: State,

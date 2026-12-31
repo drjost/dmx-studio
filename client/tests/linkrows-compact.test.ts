@@ -33,13 +33,15 @@ function render(rows: LinkRow[], kind: Control["kind"] = "Fader") {
 }
 
 describe("link rows in the 340 px panel", () => {
-  // @req US-873, FR-1530
+  // @req US-891, FR-1592
   it("keeps system choices, amount and icon actions on one line", () => {
     const target = { type: "Group", name: "Pars" } as const;
-    const group = render([{ target, drive: { to: "GroupMaster" }, send: 75 }]);
+    const group = render([
+      { target, drive: { to: "Attribute", attribute: "Intensity" }, send: 75 },
+    ]);
     const line = must(group.querySelector<HTMLElement>(".line"));
     expect(must(line.querySelector<HTMLSelectElement>(".drive")).selectedOptions[0]?.text).toBe(
-      "Group master",
+      "Intensity",
     );
     expect(line.textContent).not.toContain("send");
     expect(must(line.querySelector<HTMLInputElement>(".send input")).value).toBe("75");
@@ -49,8 +51,8 @@ describe("link rows in the 340 px panel", () => {
     expect(actions.map((button) => button.textContent?.trim())).toEqual(["⧉", "×"]);
     expect(actions.map((button) => button.title)).toEqual(["Duplicate", "Remove"]);
     expect(actions.map((button) => button.getAttribute("aria-label"))).toEqual([
-      "Duplicate Pars · Group master",
-      "Remove Pars · Group master",
+      "Duplicate Pars · Intensity",
+      "Remove Pars · Intensity",
     ]);
     expect(source).toMatch(/\.line \{[^}]*flex-wrap: nowrap;/);
     expect(source).toMatch(/\.head \{[^}]*white-space: nowrap;/);
@@ -59,7 +61,7 @@ describe("link rows in the 340 px panel", () => {
     expect(source).toMatch(/\.send input::-webkit-inner-spin-button/);
   });
 
-  // @req US-873, FR-1530
+  // @req US-891, FR-1592
   it("shows Channel value in full without a send amount", () => {
     const target = { type: "Group", name: "Pars" } as const;
     const group = render([{ target, drive: { to: "ChannelValue" } }]);
@@ -70,7 +72,7 @@ describe("link rows in the 340 px panel", () => {
     expect(line.querySelector(".send")).toBeNull();
   });
 
-  // @req US-873, FR-1530
+  // @req US-891, FR-1592
   it("shortens an operator name and keeps its full text in tooltips", () => {
     const name = "Centre tilt of the big circle";
     const target = { type: "Effect", name: "Circle effect with a long name" } as const;

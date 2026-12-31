@@ -3702,7 +3702,7 @@ Source:: Q-248
 
 [#FR-541]
 === FR-541: Group master
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>, <<NEED-035>>
 Priority:: should
@@ -3716,6 +3716,8 @@ Under the highest-value rule (FR-372) a group channel cannot dim a scene; the
 group master does (Q-249).
 
 Source:: Q-249
+
+Replaced by:: <<FR-1584>>, <<FR-1596>>, <<FR-1597>>, <<ADR-0185>>
 
 [#FR-371]
 === FR-371: A value set by hand wins
@@ -3796,7 +3798,7 @@ Source:: Q-225, Q-226, prototype board Flow (rule labels BY HAND, HTP, LTP, ONE 
 
 [#FR-376]
 === FR-376: Signal flow: processing and masters
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-044>>, <<NEED-045>>, <<NEED-006>>
 
@@ -3806,6 +3808,8 @@ range of the link) and the masters that change it (muted, not soloed, solo,
 group master and grand master with their percentages, blackout).
 
 Source:: Q-226, prototype board Flow (columns PROCESSING and MASTERS); Q-249 (group master), Q-251 (one processing step)
+
+Replaced by:: <<FR-1585>>, <<ADR-0185>>
 
 [#FR-377]
 === FR-377: Signal flow: DMX address and output
@@ -9215,7 +9219,7 @@ Source:: Q-545 (answered "yes" by drjost, 2026-12-27, before the stacks were dro
 
 [#FR-1042]
 === FR-1042: Effects that read the mixed value and masters act after the mix
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-078>>, <<NEED-070>>, <<NEED-006>>
 Priority:: should
@@ -9227,6 +9231,8 @@ each fixture channel, never list them as rows of its order and never let a
 rule or an order change them.
 
 Source:: drjost, 2026-12-27 (decision 11 of the stack design, kept); order of ADR-0060 after its step Mix; wording from FR-1014 (obsolete)
+
+Replaced by:: <<FR-1586>>, <<ADR-0185>>
 
 [#FR-1043]
 === FR-1043: Reorder the sources of an output channel
@@ -11738,7 +11744,7 @@ Source:: drjost, 2026-12-27 (review remark 6: "it is no longer its own view"); t
 
 [#FR-1278]
 === FR-1278: A muted source contributes nothing
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-045>>, <<NEED-044>>
 Priority:: should
@@ -11760,6 +11766,8 @@ are not), FR-1541 (a channel value shared by several faders) and FR-1542
 (muted values stay out of a saved look) (decided by drjost, 2026-12-28)
 
 Source:: drjost, 2026-12-27 (review remark 7: "a muted source contributes nothing: it drops out of every channel stack as if not linked"); ADR-0137
+
+Replaced by:: <<FR-1590>>, <<ADR-0185>>
 
 [#FR-1279]
 === FR-1279: A muted source keeps its state
@@ -12198,7 +12206,7 @@ Source:: drjost, 2026-12-27 (interview: "Intensity (Recommended)"; "Intensity, c
 
 [#FR-1222]
 === FR-1222: Choose the attribute on the row
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-018>>
 Priority:: must
@@ -12216,6 +12224,8 @@ Takes the place of FR-411, which offered one attribute for the whole
 control.
 
 Source:: drjost, 2026-12-27 (interview: "All, mark partial ones"); prototype "New · choosing"
+
+Replaced by:: <<FR-1587>>, <<ADR-0185>>
 
 [#FR-1223]
 === FR-1223: Leave fixtures without the row's attribute alone
@@ -12307,7 +12317,7 @@ Source:: drjost, 2026-12-27 (interview; each row keeps its send %)
 
 [#FR-1228]
 === FR-1228: Each row is a source of the channels it drives
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-001>>, <<NEED-078>>
 Priority:: must
@@ -12325,6 +12335,8 @@ themselves; the group master is the separate choice Group master on a
 group row (FR-1222, Q-632).
 
 Source:: drjost, 2026-12-27 (bug: "how does it know to connect intensity with the fader?"; a group fader does not reach its fixtures and is missing in Signal flow)
+
+Replaced by:: <<FR-1588>>, <<ADR-0185>>
 
 [#FR-1229]
 === FR-1229: Rows in Signal flow and the connection matrix
@@ -12470,7 +12482,7 @@ Source:: drjost, 2026-12-27 (interview)
 
 [#FR-1237]
 === FR-1237: No behaviour switch on faders and knobs
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-015>>
 Priority:: must
@@ -12483,6 +12495,8 @@ FR-1231; a group master is the choice Group master), Channel value a choice of a
 Buttons keep their own settings (FR-1050).
 
 Source:: drjost, 2026-12-27 (interview: the global switch disappears for faders and knobs)
+
+Replaced by:: <<FR-1589>>, <<ADR-0185>>
 
 [#FR-1238]
 === FR-1238: What a fader shows with several rows
@@ -12886,7 +12900,7 @@ FR-1267) and its rows become compact so that nothing wraps or is cut.
 
 [#FR-1530]
 === FR-1530: Link rows fit the right panel on one line
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-082>>, <<NEED-015>>, <<NEED-002>>
 Priority:: should
@@ -12907,6 +12921,8 @@ the tooltip. The head of a target (name, type, Remove) stays on one line
 the same way. Refines FR-1220, FR-1227 and FR-1267.
 
 Source:: drjost, 2026-12-28 (PR #167: "Compact rows, removals OK", in chat with the coordinator); Q-810
+
+Replaced by:: <<FR-1592>>, <<ADR-0185>>
 
 [#FR-1400]
 === FR-1400: Output in percent with the DMX value below in By fixture
@@ -13337,7 +13353,7 @@ use none of the words of the column "Not for this" for that thing.
 |effect library |library (alone, outside Effects) |Definitions stored on the server for every project; "From library" and "Store in library" inside Effects (Q-771).
 |group |– |Named set of fixtures.
 |group channel |group attribute; "Group ch." only as a narrow column head with a tooltip |A channel of a group that passes its value on to the fixtures.
-|group master |group intensity, group level |The intensity scale of a group; also the name of the group target and its row.
+|master |group master (removed, FR-1585) |A fader, knob, group fader or effect output connected in Signal flow that scales the result of the mix (FR-1596).
 |grand master |GM, except in the phone masters bar with the aria-label "Grand master" |The master of the whole rig.
 |channel |raw channel, except for a channel without an attribute |One DMX channel of a fixture; "Channel" is the target type, "Channel value" its row.
 |Intensity |Dimmer, except where a fixture file names its own channel so (FR-1474) |The attribute.
@@ -14995,7 +15011,7 @@ muted values stay out of a newly saved look.
 
 [#FR-1540]
 === FR-1540: The Live controls that are sources for now
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-045>>, <<NEED-044>>
 Priority:: should
@@ -15024,6 +15040,8 @@ work. Refines FR-1278 and FR-1282.
 
 Source:: drjost, 2026-12-28 (PR #168: "Narrow for now", "No M on masters", in chat with the coordinator); Q-820, Q-821
 Source:: drjost, 2026-12-28 evening ("Greyed M with hint", in chat with the coordinator)
+
+Replaced by:: <<FR-1591>>, <<ADR-0185>>
 
 [#FR-1541]
 === FR-1541: A channel value shared by several faders
@@ -15159,7 +15177,8 @@ Source:: drjost, 2026-12-30 (chat: group faders are sources like Live faders, on
 
 [#FR-1585]
 === FR-1585: Signal flow: group faders, processing and masters
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-044>>, <<NEED-045>>, <<NEED-006>>
 Priority:: should
@@ -15171,13 +15190,14 @@ curve, smoothing, range of the link) and, in the order they act, the masters
 that change it (muted, not soloed, solo, each master input with its name and
 percentage, grand master with its percentage, blackout).
 
-Replaces:: FR-376 (when implemented)
+Replaces:: FR-376
 
 Source:: drjost, 2026-12-30 (chat: group faders are sources like Live faders, only masters multiply; ADR-0185).
 
 [#FR-1586]
 === FR-1586: Effects that read the mixed value and masters act after the mix
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-078>>, <<NEED-070>>, <<NEED-006>>
 Priority:: should
@@ -15188,11 +15208,12 @@ connected masters, grand master, blackout, freeze) to the output of the mix of
 each fixture channel, never list them as rows of its order and never let a
 rule or an order change them.
 
-Source:: Group fader decision, 2026-12-30. Proposed successor to FR-1042 (ADR-0185).
+Source:: Group fader decision, 2026-12-30. Successor to FR-1042 (ADR-0185).
 
 [#FR-1587]
 === FR-1587: Choose the attribute on the row
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-082>>, <<NEED-018>>
 Priority:: must
@@ -15205,11 +15226,12 @@ that not all of its fixtures have with the count in the form "3 of 4".
 A new group row starts with Intensity (FR-1221). There is no choice "Group
 master"; masters are connected in Signal flow (FR-1596).
 
-Source:: Group fader decision, 2026-12-30. Proposed successor to FR-1222 (ADR-0185).
+Source:: Group fader decision, 2026-12-30. Successor to FR-1222 (ADR-0185).
 
 [#FR-1588]
 === FR-1588: Each row is a source of the channels it drives
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-082>>, <<NEED-001>>, <<NEED-078>>
 Priority:: must
@@ -15220,11 +15242,12 @@ that each fixture of the target uses for this attribute (fine channels
 included, FR-412), in the priority order of each channel (FR-1033), and
 output there the value of the row by the mix rule of the channel.
 
-Source:: Group fader decision, 2026-12-30. Proposed successor to FR-1228 (ADR-0185).
+Source:: Group fader decision, 2026-12-30. Successor to FR-1228 (ADR-0185).
 
 [#FR-1589]
 === FR-1589: No behaviour switch on faders and knobs
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-082>>, <<NEED-015>>
 Priority:: must
@@ -15236,11 +15259,12 @@ Level, Attribute, Speed and Size become choices of rows (FR-1221, FR-1587,
 FR-1231), Channel value a choice of a channel row (FR-1230).
 Buttons keep their own settings (FR-1050).
 
-Source:: Group fader decision, 2026-12-30. Proposed successor to FR-1237 (ADR-0185).
+Source:: Group fader decision, 2026-12-30. Successor to FR-1237 (ADR-0185).
 
 [#FR-1590]
 === FR-1590: A muted source contributes nothing
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-045>>, <<NEED-044>>
 Priority:: should
@@ -15261,11 +15285,12 @@ picker sends to fixtures and rows that drive Speed or Size
 are not), FR-1541 (a channel value shared by two or more faders) and FR-1542
 (muted values stay out of a saved look) (decided by drjost, 2026-12-28)
 
-Source:: Group fader decision, 2026-12-30. Proposed successor to FR-1278 (ADR-0185).
+Source:: Group fader decision, 2026-12-30. Successor to FR-1278 (ADR-0185).
 
 [#FR-1591]
 === FR-1591: The Live controls that are sources for now
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-045>>, <<NEED-044>>
 Priority:: should
@@ -15294,11 +15319,12 @@ sources (Q-648); the Live cards spec (PR #176) gives them a mute that
 ignores their presses. Building the controls above as sources is later
 work. Refines FR-1590 and FR-1282.
 
-Source:: Group fader decision, 2026-12-30. Proposed successor to FR-1540 (ADR-0185).
+Source:: Group fader decision, 2026-12-30. Successor to FR-1540 (ADR-0185).
 
 [#FR-1592]
 === FR-1592: Link rows fit the right panel on one line
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-082>>, <<NEED-015>>, <<NEED-002>>
 Priority:: should
@@ -15318,7 +15344,7 @@ effect input, that does not fit is shortened with "…" and shown whole in
 the tooltip. The head of a target (name, type, Remove) stays on one line
 the same way. Refines FR-1220, FR-1227 and FR-1267.
 
-Source:: Group fader decision, 2026-12-30. Proposed successor to FR-1530 (ADR-0185).
+Source:: Group fader decision, 2026-12-30. Successor to FR-1530 (ADR-0185).
 
 [#FR-1593]
 === FR-1593: Release a group fader
@@ -15557,7 +15583,8 @@ Source:: drjost, 2026-12-31 (chat: "keep the fader position", answer to the revi
 
 [#FR-1604]
 === FR-1604: Refuse show files with group masters
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-30
 Process:: extended
 Traces to:: <<NEED-031>>
 Priority:: should

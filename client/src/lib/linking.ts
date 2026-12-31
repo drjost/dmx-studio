@@ -181,11 +181,7 @@ export function drivenAttributes(control: Control): Attribute[] {
   // @req FR-1229: the attributes of the rows.
   if (drivenByRows(control)) {
     const found = (control.rows ?? []).flatMap((r): Attribute[] =>
-      r.drive.to === "Attribute"
-        ? [r.drive.attribute]
-        : r.drive.to === "GroupMaster"
-          ? ["Intensity"]
-          : [],
+      r.drive.to === "Attribute" ? [r.drive.attribute] : [],
     );
     return [...new Set(found)];
   }
@@ -337,8 +333,8 @@ export function reaches(control: Control, show: State, selection: number[]): Rea
   for (const row of rows ?? []) {
     const { target, drive } = row;
     if (target.type !== "Group" && target.type !== "Fixture") continue;
-    if (drive.to !== "Attribute" && drive.to !== "GroupMaster" && drive.to !== "Output") continue;
-    const attribute = drive.to === "GroupMaster" ? "Intensity" : drive.attribute;
+    if (drive.to !== "Attribute" && drive.to !== "Output") continue;
+    const attribute = drive.attribute;
     const ids =
       target.type === "Fixture"
         ? [target.fixture]

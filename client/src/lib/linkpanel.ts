@@ -72,8 +72,6 @@ export function driveName(drive: RowDrive): string {
   switch (drive.to) {
     case "Attribute":
       return drive.attribute;
-    case "GroupMaster":
-      return "Group master";
     case "Input":
       return `Input · ${drive.name}`;
     case "ChannelValue":
@@ -145,7 +143,7 @@ const only = (control: Control, target: Link): Control => ({
 });
 
 /** The attributes the target has, each marked "3 of 4" where not all have it. */
-// @req FR-1222
+// @req FR-1587
 function attributeOptions(show: State, control: Control, target: Link): Choice[] {
   return attributeChoices(only(control, target), show, [], true).map(({ attribute, text }) => {
     const [count, , total] = text.split(" ");
@@ -196,10 +194,9 @@ function options(show: State, control: Control, row: LinkRow): Choice[] {
       text,
     }));
   }
-  if (row.drive.to !== "Attribute" && row.drive.to !== "GroupMaster") return [];
-  const master: Choice[] =
-    row.target.type === "Group" ? [{ drive: { to: "GroupMaster" }, text: "Group master" }] : [];
-  return [...attributeOptions(show, control, row.target), ...master];
+  if (row.drive.to !== "Attribute") return [];
+  // @req FR-1587: group rows offer attributes, starting with Intensity.
+  return attributeOptions(show, control, row.target);
 }
 
 /**
@@ -207,7 +204,7 @@ function options(show: State, control: Control, row: LinkRow): Choice[] {
  * has (Q-630) stands in the list all the same. A channel row offers Value,
  * and Channel value on a fader whose single row it is.
  */
-// @req FR-1222, FR-1230, FR-1231
+// @req FR-1587, FR-1230, FR-1231
 export function rowChoices(show: State, control: Control, row: LinkRow): Choice[] {
   if (row.drive.to === "Value" || row.drive.to === "ChannelValue") {
     const single = control.kind === "Fader" && control.rows?.length === 1;
@@ -298,9 +295,6 @@ function drivesChannel(show: State, row: LinkRow, fixture: number, channel: Flow
   const { target, drive } = row;
   if (drive.to === "Attribute" || drive.to === "Output") {
     return drive.attribute === channel.attribute && members(show, target).includes(fixture);
-  }
-  if (drive.to === "GroupMaster") {
-    return channel.attribute === "Intensity" && members(show, target).includes(fixture);
   }
   if (target.type === "Channel") {
     const f = show.fixtures.find((x) => x.id === fixture);

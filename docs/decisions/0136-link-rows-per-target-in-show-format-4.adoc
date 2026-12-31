@@ -7,6 +7,8 @@
 Status:: {status}
 Traces to:: <<FR-1220>>, <<FR-1224>>, <<FR-1227>>, <<FR-1228>>, <<FR-1232>>, <<FR-1239>>, <<FR-1246>>, <<ADR-0074>>, <<ADR-0127>>
 
+NOTE: <<ADR-0185>> removes the row choice Group master (show format 5).
+
 == Context and problem statement
 
 A control keeps one `behaviour`, one `attribute` and a list `targets`, with

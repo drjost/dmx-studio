@@ -65,7 +65,7 @@ impl Engine {
     /// Sends what the rows of the fader or knob `control` at the position
     /// `level` send. Speed and Size rows drive the effects, input rows are
     /// read by their instance.
-    // @req FR-1228, FR-1224, FR-1227, FR-1230, FR-416, FR-419
+    // @req FR-1588, FR-1224, FR-1227, FR-1230, FR-416, FR-419
     pub(super) fn drive_rows(
         &mut self,
         control: &Control,
@@ -92,9 +92,6 @@ impl Engine {
             let value = single * row.send.clamp(0.0, 100.0) / 100.0;
             // A target that is gone takes nothing.
             match (&row.drive, &row.target) {
-                (RowDrive::GroupMaster, Link::Group { name: group }) => {
-                    let _ = self.set_group_master(group, Percent(value));
-                }
                 (RowDrive::Value, Link::GroupChannel { group, channel }) => {
                     let _ = self.send_group_channel(name, group, channel, Percent(value), now);
                 }
@@ -113,7 +110,7 @@ impl Engine {
 
     /// Takes the values of outputs the operator moved on an XY pad or colour
     /// control: a fade of the control ends there (FR-1521).
-    // @req FR-1239, FR-1241, FR-1228, FR-1521
+    // @req FR-1239, FR-1241, FR-1588, FR-1521
     pub fn set_control_outputs(
         &mut self,
         control: &str,
@@ -127,7 +124,7 @@ impl Engine {
     /// Keeps the values of outputs and feeds the output rows of the control
     /// with them. A colour mixer also mixes white and amber for fixtures
     /// without such a channel (FR-407, FR-1240).
-    // @req FR-1239, FR-1241, FR-1228
+    // @req FR-1239, FR-1241, FR-1588
     pub(super) fn drive_outputs(
         &mut self,
         control: &str,
@@ -465,7 +462,7 @@ impl Engine {
     /// Brings what the rows send in line with the groups after a group
     /// changed or went: a fixture that left the group of a row is released,
     /// one that joined it gets the position of the fader or knob.
-    // @req FR-1228, FR-055, FR-056
+    // @req FR-1588, FR-055, FR-056
     pub(super) fn rebind_rows(&mut self) {
         let by_control = self.rows_by_control();
         for (name, rows) in &by_control {
@@ -792,7 +789,7 @@ impl Engine {
 
     /// Replaces the row `index` of a control: another attribute, output,
     /// effect setting, input or send amount.
-    // @req FR-1222, FR-1224, FR-1227, FR-1230, FR-1231, FR-1232, FR-1241
+    // @req FR-1587, FR-1224, FR-1227, FR-1230, FR-1231, FR-1232, FR-1241
     pub fn set_row(
         &mut self,
         layout: &str,
@@ -871,7 +868,7 @@ impl Engine {
     }
 
     /// What the choice of a row offers, in order.
-    // @req FR-1222, FR-1231, FR-1241
+    // @req FR-1587, FR-1231, FR-1241
     fn choices(&self, row: &LinkRow) -> Vec<RowDrive> {
         if let (Link::Effect { name }, &RowDrive::Feed { output, .. }) = (&row.target, &row.drive) {
             return self
@@ -905,15 +902,10 @@ impl Engine {
                 .into_iter()
                 .map(|attribute| RowDrive::Output { output, attribute })
                 .collect(),
-            RowDrive::Attribute { .. } | RowDrive::GroupMaster => {
-                let master =
-                    matches!(row.target, Link::Group { .. }).then_some(RowDrive::GroupMaster);
-                attributes
-                    .into_iter()
-                    .map(|attribute| RowDrive::Attribute { attribute })
-                    .chain(master)
-                    .collect()
-            }
+            RowDrive::Attribute { .. } => attributes
+                .into_iter()
+                .map(|attribute| RowDrive::Attribute { attribute })
+                .collect(),
             _ => Vec::new(),
         }
     }
@@ -984,7 +976,6 @@ impl Engine {
                 part && fixtures && self.row_attributes(&row.target).contains(attribute)
                     || part && fixtures && *attribute == output.usual()
             }
-            RowDrive::GroupMaster => level && matches!(row.target, Link::Group { .. }),
             RowDrive::Value => level && single_channel,
             RowDrive::ChannelValue => {
                 control.kind == ControlKind::Fader && single_channel && control.rows.len() == 1

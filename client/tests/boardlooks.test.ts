@@ -105,7 +105,7 @@ describe("Signal flow rows (prototype board Flow)", () => {
     expect(only[0]?.name).toBe("Scene Verse · overruled by Front warm");
   });
 
-  // @req FR-376
+  // @req US-885, FR-1585
   it("lists processing steps and masters as chips", () => {
     const c = channel({
       processing: {
@@ -115,15 +115,27 @@ describe("Signal flow rows (prototype board Flow)", () => {
       },
       masters: [
         { kind: "Muted" },
-        { kind: "GroupMaster", group: "Front", percent: 100 },
+        {
+          kind: "Input",
+          input: { from: "Control", control: "Front dim" },
+          name: "Front dim",
+          percent: 70,
+          target: { type: "Group", group: "Front" },
+          off: null,
+        },
         { kind: "GrandMaster", percent: 80 },
         { kind: "Blackout" },
       ],
     });
     expect(flowChain(c, false).map((d) => d.name)).toEqual(["Limit 90%", "Curve S-curve 50%"]);
     expect(flowChain(c, true)[0]?.name).toBe("direct");
-    // A group master at 100% is not worth a chip.
-    expect(flowMasters(c).map((m) => m.name)).toEqual(["Muted", "Grand master 80%", "Blackout"]);
+    // The masters contain mute, connected inputs, grand master and blackout.
+    expect(flowMasters(c).map((m) => m.name)).toEqual([
+      "Muted",
+      "Front dim 70%",
+      "Grand master 80%",
+      "Blackout",
+    ]);
     expect(flowMasters(c)[1]?.fg).toBe("var(--warn-ink)");
   });
 

@@ -156,7 +156,7 @@
     {/if}
   </svelte:element>
   {#if mute}
-    <!-- @req FR-1432, FR-1463, FR-1466, FR-1540, FR-1478 -->
+    <!-- @req FR-1432, FR-1463, FR-1466, FR-1591, FR-1478 -->
     {const hint = $derived(
       !mute.can
         ? "Mute is not available for this control yet"

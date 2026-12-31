@@ -1,6 +1,6 @@
 [#US-888]
 = US-888: A linked fader reaches its channels and shows in Signal flow
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1588>>, <<FR-1229>>
 
 As a lighting operator, I want a fader linked to a group to drive the

@@ -296,7 +296,7 @@ fn masters_of(state: &State) -> Vec<Value> {
 
 // @req US-894, FR-1596, FR-1597, FR-1599
 #[test]
-fn a_group_master_at_half_dims_all_eight_pars_after_the_mix() {
+fn a_connected_master_at_half_dims_all_eight_pars_after_the_mix() {
     let (desk, ids) = desk();
     desk.front_dim_at_half();
 
@@ -314,7 +314,7 @@ fn a_group_master_at_half_dims_all_eight_pars_after_the_mix() {
     });
 }
 
-// @req US-894, FR-1597
+// @req US-885, US-894, FR-1585, FR-1597
 #[test]
 fn two_masters_and_the_grand_master_multiply_in_series() {
     let (desk, ids) = desk();
@@ -331,11 +331,18 @@ fn two_masters_and_the_grand_master_multiply_in_series() {
         .as_array()
         .unwrap()
         .iter()
-        // FR-541's group master remains in this unit and has its own GroupMaster entry.
-        .filter(|m| m["kind"] != "GroupMaster")
         .map(|m| m["kind"].clone())
         .collect();
     assert_eq!(kinds, ["Input", "Input", "GrandMaster"]);
+    desk.ok(json!({"type": "SetMute", "target": {"kind": "Fixture", "id": ids[0]}, "on": true}));
+    let muted: Vec<Value> = serde_json::to_value(desk.channel(ids[0], INTENSITY).masters)
+        .unwrap()
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|m| m["kind"].clone())
+        .collect();
+    assert_eq!(muted, ["Muted", "Input", "Input", "GrandMaster"]);
 }
 
 // @req FR-1601, FR-1602
@@ -516,7 +523,7 @@ fn a_fader_never_moved_counts_with_the_position_it_shows() {
     desk.assert_out(ids[0], INTENSITY, 48.0, "80 % at 60 %");
 }
 
-// @req US-895, FR-1602
+// @req US-895, FR-1591, FR-1602
 #[test]
 fn a_muted_input_counts_as_full_and_dims_again_when_unmuted() {
     let (desk, ids) = desk();
@@ -591,7 +598,7 @@ fn a_fader_linked_on_two_pages_is_one_input() {
 
 // @req US-894, FR-1600
 #[test]
-fn removing_a_group_master_ends_it_for_the_group_and_leaves_other_links() {
+fn removing_a_connected_master_ends_it_for_the_group_and_leaves_other_links() {
     let (desk, ids) = desk();
     desk.front_dim_at_half();
     desk.add(control("Front dim"), front(), RED);
@@ -612,7 +619,7 @@ fn removing_a_group_master_ends_it_for_the_group_and_leaves_other_links() {
 
 // @req US-895, FR-1599, FR-1603
 #[test]
-fn a_group_master_follows_the_fixtures_that_join_and_leave() {
+fn a_connected_master_follows_the_fixtures_that_join_and_leave() {
     let (desk, ids) = desk();
     desk.front_dim_at_half();
     desk.ok(json!({"type": "SetByHand", "fixtures": [ids[8]],
@@ -719,6 +726,71 @@ fn a_deleted_group_takes_its_master_connections() {
 
     desk.assert_masters(&[]);
     desk.assert_out(ids[0], INTENSITY, 80.0, "no master left");
+}
+
+// @req US-895, FR-056, FR-1603
+#[test]
+fn deleting_a_group_names_the_controls_and_effects_that_are_its_masters() {
+    let (desk, ids) = with_beat();
+    // Connected in another order than the controls have on the page.
+    desk.add(effect_output("Beat"), front(), INTENSITY);
+    desk.add(control("All stage"), front(), INTENSITY);
+    desk.add(control("Front dim"), front(), INTENSITY);
+    desk.add(control("Front dim"), front(), RED);
+
+    let refused = desk.send(json!({"type": "DeleteGroup", "name": "Front PARs",
+        "confirmed": false}));
+
+    let error = refused.expect_err("deleting the target of a master needs a confirmation");
+    assert!(
+        error.contains("is used by Front dim, All stage, Beat;"),
+        "each user once, controls before effects: {error}"
+    );
+
+    desk.ok(json!({"type": "DeleteGroup", "name": "Front PARs", "confirmed": true}));
+
+    desk.assert_masters(&[]);
+    let state = desk.published("group deleted", |s| {
+        s.groups.iter().all(|g| g.name != "Front PARs")
+    });
+    let controls: Vec<_> = state.layouts[0].pages[0]
+        .controls
+        .iter()
+        .map(|c| c.name.as_str())
+        .collect();
+    assert_eq!(controls, ["Front dim", "All stage", "Back dim"]);
+    desk.assert_out(ids[0], INTENSITY, 80.0, "no master left");
+}
+
+// @req US-895, FR-056, FR-1603
+#[test]
+fn masters_of_fixtures_and_of_other_groups_do_not_use_a_group() {
+    let (desk, ids) = desk();
+    desk.add(control("Front dim"), only(ids[0]), INTENSITY);
+    desk.add(
+        control("All stage"),
+        json!({"type": "Group", "group": "Back"}),
+        INTENSITY,
+    );
+    // A group fader as input is neither a control nor an animation.
+    desk.add(group_fader("Back", "Intensity"), front(), INTENSITY);
+
+    desk.ok(json!({"type": "DeleteGroup", "name": "Front PARs", "confirmed": false}));
+}
+
+// @req US-895, FR-056, FR-1603
+#[test]
+fn a_user_of_a_group_by_a_row_or_target_and_a_master_is_named_once() {
+    let (desk, _) = with_beat();
+    let back = json!({"type": "Group", "group": "Back"});
+    desk.add(control("Back dim"), back.clone(), RED);
+    desk.add(effect_output("Beat"), back, RED);
+
+    let refused = desk.send(json!({"type": "DeleteGroup", "name": "Back",
+        "confirmed": false}));
+
+    let error = refused.expect_err("deleting a group in use needs a confirmation");
+    assert!(error.contains("is used by Back dim, Beat;"), "{error}");
 }
 
 // @req US-895, FR-1603
@@ -919,7 +991,7 @@ fn halve() -> EffectInstance {
     }
 }
 
-// @req FR-1597
+// @req FR-1586, FR-1597
 #[test]
 fn an_effect_after_the_mix_is_multiplied_by_the_master() {
     let (mut engine, ids) = rig();
@@ -1982,7 +2054,10 @@ fn changing_a_row_so_that_a_master_becomes_a_source_is_refused() {
 fn duplicating_a_row_so_that_a_master_becomes_a_source_is_refused() {
     let (mut engine, _) = rig();
     let mut front_dim = fader("Front dim", 1);
-    front_dim.rows = vec![row(group_link("Front PARs"), RowDrive::GroupMaster)];
+    front_dim.rows = vec![row(
+        group_link("Front PARs"),
+        RowDrive::Attribute { attribute: RED },
+    )];
     engine.set_layout(layout(vec![front_dim])).unwrap();
     let desk = start(engine);
     desk.add(control("Front dim"), front(), INTENSITY);
@@ -2121,21 +2196,6 @@ fn the_frame_follows_a_never_moved_master_when_a_recall_ends_a_value_set_by_hand
 
     desk.assert_shown(60.0);
     desk.assert_frame(PAR_1, 122, "80 % at 60 %");
-}
-
-// @req US-895, FR-1602
-#[test]
-fn the_frame_follows_a_never_moved_master_when_the_group_master_changes() {
-    let (mut engine, _) = rig();
-    let mut back = fader("Back dim", 3);
-    back.rows = vec![row(group_link("Back"), RowDrive::GroupMaster)];
-    engine.set_layout(layout(vec![back])).unwrap();
-    let desk = back_dim_as_master(engine, 100.0);
-
-    desk.ok(json!({"type": "SetGroupMaster", "group": "Back", "level": 50.0}));
-
-    desk.assert_shown(50.0);
-    desk.assert_frame(PAR_1, 102, "80 % at 50 %");
 }
 
 // @req US-895, FR-1602

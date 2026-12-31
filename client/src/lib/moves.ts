@@ -15,7 +15,6 @@ export function moveKey(message: ClientMessage): string | undefined {
     case "SetGroupChannelByHand":
     case "SetGrandMaster":
     case "SetSpeedMaster":
-    case "SetGroupMaster":
     case "SetControlLevel":
     case "SetChannelValue":
     case "SetEffectRate":
