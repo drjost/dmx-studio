@@ -5601,6 +5601,10 @@ impl Worker {
                 for universe in assigned {
                     self.unassign(universe);
                 }
+                // With no route assigned, so that nothing goes to the old or
+                // the new targets against the switch.
+                // @req FR-1632
+                self.set_enabled(project.output_enabled);
                 for (&universe, setting) in &project.outputs {
                     match Route::try_from(setting.clone()) {
                         Ok(route) => self.assign(universe, route),
@@ -5624,8 +5628,7 @@ impl Worker {
             }
             // @req FR-136
             Command::SetOutputEnabled { enabled } => {
-                self.enabled = enabled;
-                self.sender.change(Change::Enabled(enabled));
+                self.set_enabled(enabled);
                 Ok(())
             }
             // @req FR-133
@@ -5999,6 +6002,12 @@ impl Worker {
     fn assign(&mut self, universe: u16, route: Route) {
         self.routes.insert(universe, route.clone());
         self.sender.change(Change::Assign(universe, route));
+    }
+
+    /// Switches the DMX output on or off (FR-136).
+    fn set_enabled(&mut self, enabled: bool) {
+        self.enabled = enabled;
+        self.sender.change(Change::Enabled(enabled));
     }
 
     fn unassign(&mut self, universe: u16) {

@@ -21,7 +21,7 @@ pub struct Start {
 /// assignments into a new engine and output. Without a restorable state the
 /// engine starts with the fallback look, or zero on every channel; without
 /// any output assignment universe 1 is sent by Art-Net broadcast.
-// @req FR-029, FR-080, FR-1611, NFR-005
+// @req FR-029, FR-080, FR-1611, FR-1632, NFR-005
 pub fn restore(store: &ProjectStore) -> io::Result<Start> {
     let mut engine = Engine::new();
     let mut output = Output::new()?;
@@ -30,6 +30,9 @@ pub fn restore(store: &ProjectStore) -> io::Result<Start> {
     if let Some(project) = active_project(store) {
         let _ = engine.load_project(&project, Instant::now(), Duration::ZERO);
         engine.restore_master_positions(&store.master_positions(&project.name));
+        // Before any route, so that nothing is sent while it is off.
+        // @req FR-1632
+        output.set_enabled(project.output_enabled);
         for (&universe, setting) in &project.outputs {
             match Route::try_from(setting.clone()) {
                 Ok(route) => output.assign(universe, route),
