@@ -13,8 +13,8 @@ checks that it still opens without loss.
   channel (group "Strobes"), 2 Par 12 without a group; all on the stage plan.
 * Group channels: the automatic ones, an own channel "Warmth" on the PARs and a
   processed Intensity channel.
-* 5 scenes with fade times (Walk-in, Warm stage, Blue mood, Party, Blackout),
-  split fades on two of them, and a palette "Venue".
+* 6 scenes (Default, Walk-in, Warm stage, Blue mood, Party, Blackout) with
+  fade times, split fades on two of them, and a palette "Venue".
 * 3 effect definitions and 4 instances: "PAR chase", "Colour wave", "Mover
   circle" and "Wash pulse".
 * Session: columns per group, quantised to the bar, 120 BPM, with effect clips
@@ -46,8 +46,9 @@ The program has the demo venue built in, so no file and no network connection
 are needed.
 
 . Start dmx-studio (an empty data folder is fine) and open the user interface.
-. Projects → Add demo venue, then press "Switch" at "Demo Venue". (An older
-  or changed version of the file is imported as any project file.)
+. Projects → Add demo venue, then press "Switch" at "Demo Venue". (A
+  changed copy of the file is imported as any project file; files of an older
+  format are refused.)
 . Assign the universes to your outputs in Connections; the file keeps none.
 
 The tap tempo of Live and the Session page are part of the Live screen, not

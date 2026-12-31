@@ -1471,7 +1471,9 @@ mod demo_venue {
             names(&state["effects"]["definitions"]).len(),
             delivered(NAME).effects.definitions.len()
         );
-        for universe in state["universes"].as_array().unwrap() {
+        let universes = state["universes"].as_array().unwrap();
+        assert!(!universes.is_empty());
+        for universe in universes {
             assert!(universe["route"].is_null(), "{}", universe["route"]);
         }
     }
