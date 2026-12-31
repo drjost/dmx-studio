@@ -3210,6 +3210,7 @@
 `+client/src/screens/SettingsScreen.svelte+` +
 `+client/src/screens/setup/AddressView.svelte+`
 |<<FR-1482,FR-1482>> |One colour per meaning |implemented |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |`+client/tests/colours.test.ts+` +
+`+client/tests/messages-bar-fixes.test.ts+` +
 `+client/tests/phone.test.ts+` |`+client/src/Masters.svelte+` +
 `+client/src/app.css+` +
 `+client/src/components/MessageBar.svelte+`
@@ -3539,7 +3540,8 @@
 `+server/src/engine.rs+` +
 `+server/src/engine/link_rows.rs+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-1613,FR-1613>> |One message bar for all messages |implemented |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-screens.test.ts+` +
+|<<FR-1613,FR-1613>> |One message bar for all messages |implemented |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-narrow.test.ts+` +
+`+client/tests/messages-screens.test.ts+` +
 `+client/tests/messages.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/ControlPages.svelte+` +
 `+client/src/components/MessageBar.svelte+` +
@@ -3563,17 +3565,24 @@
 `+client/src/lib/midi.ts+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-1616,FR-1616>> |States stay as a message or a sign |implemented |<<NEED-006,NEED-006>>, <<NEED-023,NEED-023>>, <<NEED-024,NEED-024>>, <<NEED-035,NEED-035>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/effects-warnings.test.ts+` +
+`+client/tests/messages-bar-fixes.test.ts+` +
+`+client/tests/messages-narrow.test.ts+` +
 `+client/tests/messages-screens.test.ts+` +
 `+client/tests/messages.test.ts+` +
 `+client/tests/ui-terms.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/components/MessageBar.svelte+` +
 `+client/src/lib/messages.svelte.ts+`
-|<<FR-1617,FR-1617>> |Emergency states are never hidden |implemented |<<NEED-006,NEED-006>>, <<NEED-023,NEED-023>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages.test.ts+` |`+client/src/components/MessageBar.svelte+` +
-`+client/src/lib/messages.svelte.ts+`
-|<<FR-1618,FR-1618>> |History of the messages |implemented |<<NEED-002,NEED-002>>, <<NEED-044,NEED-044>> |<<US-900,US-900>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-screens.test.ts+` +
+|<<FR-1617,FR-1617>> |Emergency states are never hidden |implemented |<<NEED-006,NEED-006>>, <<NEED-023,NEED-023>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-bar-fixes.test.ts+` +
+`+client/tests/messages-narrow.test.ts+` +
 `+client/tests/messages.test.ts+` |`+client/src/components/MessageBar.svelte+` +
 `+client/src/lib/messages.svelte.ts+`
-|<<FR-1619,FR-1619>> |Message bar on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>> |<<US-901,US-901>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-screens.test.ts+` +
+|<<FR-1618,FR-1618>> |History of the messages |implemented |<<NEED-002,NEED-002>>, <<NEED-044,NEED-044>> |<<US-900,US-900>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-bar-fixes.test.ts+` +
+`+client/tests/messages-narrow.test.ts+` +
+`+client/tests/messages-screens.test.ts+` +
+`+client/tests/messages.test.ts+` |`+client/src/components/MessageBar.svelte+` +
+`+client/src/lib/messages.svelte.ts+`
+|<<FR-1619,FR-1619>> |Message bar on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>> |<<US-901,US-901>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-narrow.test.ts+` +
+`+client/tests/messages-screens.test.ts+` +
 `+client/tests/messages.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/components/MessageBar.svelte+` +
 `+client/src/lib/messages.svelte.ts+` +
