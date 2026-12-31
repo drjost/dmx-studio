@@ -1514,7 +1514,8 @@
 `+server/src/engine.rs+`
 |<<FR-535,FR-535>> |Property panel values count as set by hand |implemented |<<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+client/tests/channelsview.test.ts+` +
 `+client/tests/mixing.test.ts+` +
-`+server/tests/it/mixing.rs+` |`+client/src/FixtureProperties.svelte+` +
+`+server/tests/it/mixing.rs+` +
+`+server/tests/it/release_live.rs+` |`+client/src/FixtureProperties.svelte+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
@@ -1632,7 +1633,8 @@
 `+server/src/engine.rs+` +
 `+server/src/import.rs+`
 |<<FR-710,FR-710>> |Colour controls mix amber, lime, UV and CMY |implemented |<<NEED-057,NEED-057>> |<<US-372,US-372>> |– |`+client/tests/attributes.test.ts+` +
-`+server/tests/it/fixture_attributes.rs+` |`+client/src/lib/controls.ts+` +
+`+server/tests/it/fixture_attributes.rs+` +
+`+server/tests/it/release_live.rs+` |`+client/src/lib/controls.ts+` +
 `+client/src/lib/linking.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/link_rows.rs+`
@@ -2675,7 +2677,8 @@
 `+server/tests/it/colour_grid.rs+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/colourgrid.ts+`
 |<<FR-1162,FR-1162>> |A colour grid is a connected source |implemented |<<NEED-001,NEED-001>>, <<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-660,US-660>> |– |`+client/tests/colourgrid.test.ts+` +
-`+server/tests/it/colour_grid.rs+` |`+server/src/engine/rows.rs+`
+`+server/tests/it/colour_grid.rs+` +
+`+server/tests/it/release_live.rs+` |`+server/src/engine/rows.rs+`
 |<<FR-1163,FR-1163>> |Colour of the cells and the lit cell |implemented |<<NEED-001,NEED-001>>, <<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-660,US-660>> |– |`+client/tests/colourgrid.test.ts+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/colourgrid.ts+`
 |<<FR-1164,FR-1164>> |Lay the cells out as a matrix |implemented |<<NEED-001,NEED-001>>, <<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-660,US-660>> |– |`+client/tests/colourgrid.test.ts+` |`+client/src/components/ColourGrid.svelte+` +

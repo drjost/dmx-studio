@@ -246,4 +246,20 @@ describe("the phone", () => {
 
     expect(sent).toContainEqual({ type: "ReleaseChannel", universe: 1, channel: 2 });
   });
+
+  // @req US-898, FR-1612
+  it('names that button "LIVE" and, when the channel is also set by hand, "HAND"', () => {
+    open(PhoneChannels, rig([red]));
+    const live = button("Release Red 2");
+    expect(text(live)).toBe("LIVE");
+    expect(live.title).toBe("Sent live · Release");
+    void unmount(must(mounted));
+    document.body.innerHTML = "";
+
+    open(PhoneChannels, rig([red], { by_hand: [red] }));
+
+    const hand = button("Release Red 2");
+    expect(text(hand)).toBe("HAND");
+    expect(hand.title).toBe("Set by hand · Release");
+  });
 });
