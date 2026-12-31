@@ -237,24 +237,24 @@ describe("output state in a narrow top bar", () => {
   const sent = { route: {} } as State["universes"][number];
 
   // @req FR-553
-  it("keeps the output count short below 1360 px so the masters fit in the top bar", () => {
+  it("keeps the output count short below 1400 px so the masters fit in the top bar", () => {
     const two = state({ universes: [sent, sent] });
-    for (const width of [1024, 1279, 1280, 1311, 1359]) {
+    for (const width of [1024, 1279, 1280, 1311, 1359, 1360, 1366, 1385, 1399]) {
       expect(outputStateShort(two, width)).toBe("On · 2");
     }
-    for (const width of [1360, 1440]) {
+    for (const width of [1400, 1440]) {
       expect(outputStateShort(two, width)).toBe("Output on · 2 universes");
     }
     expect(outputState(two)).toBe("Output on · 2 universes");
   });
 
   // @req FR-553
-  it("keeps output off short below 1360 px and full from 1360 px", () => {
+  it("keeps output off short below 1400 px and full from 1400 px", () => {
     const off = state({ output_enabled: false });
-    for (const width of [1280, 1311, 1359]) {
+    for (const width of [1280, 1311, 1359, 1360, 1366, 1385, 1399]) {
       expect(outputStateShort(off, width)).toBe("Off");
     }
-    for (const width of [1360, 1440]) {
+    for (const width of [1400, 1440]) {
       expect(outputStateShort(off, width)).toBe("Output off");
     }
     expect(outputState(off)).toBe("Output off");
