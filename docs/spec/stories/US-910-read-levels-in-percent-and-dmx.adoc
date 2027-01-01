@@ -1,0 +1,14 @@
+[#US-910]
+= US-910: Read levels in percent and DMX
+Status:: draft
+Traces to:: <<FR-1560>>
+
+As a lighting operator, I want to compare a level with the DMX value it
+represents without switching views.
+
+== Acceptance criteria
+
+* Given a Live fader or knob at 50%, when I read the card, then I see 50% and a smaller 128 for an 8-bit level.
+* Given a master or Speed control, when I read its level, then it keeps its percentage without a DMX value.
+* Given a fixture channel, when I inspect its sources, then each sending source shows its own percentage and DMX value, even if another source wins.
+* Given quick attributes, when I change a level, then its percent and DMX value follow the change together. A 16-bit channel at 50% shows 128/0.
