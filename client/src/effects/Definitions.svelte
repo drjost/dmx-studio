@@ -17,8 +17,6 @@
     openInstance,
     select,
     moved,
-    stepLibrary = false,
-    closeStepLibrary = () => {},
   }: {
     ctx: ScreenContext;
     /** The definition whose editor is shown; `undefined` shows none. */
@@ -29,8 +27,6 @@
     select: (name: string) => void;
     /** A definition was renamed or, with `to` null, deleted. */
     moved: (from: string, to: string | null) => void;
-    stepLibrary?: boolean;
-    closeStepLibrary?: () => void;
   } = $props();
 
   const definitions = $derived(ctx.show.effects?.definitions ?? []);
@@ -172,8 +168,6 @@
             {definition}
             {values}
             {openInstance}
-            openLibrary={stepLibrary}
-            closeLibrary={closeStepLibrary}
             setValue={(input, value) =>
               (tested = { ...tested, [definition.name]: { ...values, [input]: value } })}
           />

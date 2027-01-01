@@ -22,7 +22,8 @@
     type LiveLevels,
     type TreeNode,
   } from "../lib/effectscreen";
-  import { newInstance, targetsText } from "../lib/effects";
+  import { MAX_STEPS, STEPS, addStep, newInstance, targetsText } from "../lib/effects";
+  import type { StepKind } from "../protocol/StepKind";
   import { valueWatch } from "../lib/valuewatch";
   import type { EffectDefinition } from "../protocol/EffectDefinition";
   import type { EffectTarget } from "../protocol/EffectTarget";
@@ -32,6 +33,7 @@
   import Definitions from "./Definitions.svelte";
   import EffectsTree, { type Selection } from "./EffectsTree.svelte";
   import InstanceRow from "./InstanceRow.svelte";
+  import StepLibrary from "./StepLibrary.svelte";
   import type { Popup, RowDrag } from "./popup";
   import { messages } from "../lib/messages.svelte";
 
@@ -98,7 +100,15 @@
     return { kind: "definition", name: definitions[0]?.name ?? "" };
   });
   const editing = $derived(marked.kind === "definition" ? marked.name : undefined);
+  const editingDefinition = $derived(definitions.find((d) => d.name === editing));
   const chosen = $derived(marked.kind === "instance" ? marked.name : undefined);
+  const libraryShown = $derived(editing !== undefined && stepLibrary && listShown);
+  // @req FR-1615, FR-1629
+  function addLibraryStep(kind: StepKind) {
+    if (!editingDefinition || (editingDefinition.steps?.length ?? 0) >= MAX_STEPS) return;
+    ctx.send({ type: "SetEffectDefinition", definition: addStep(editingDefinition, kind) });
+    messages.confirm(`Step “${STEPS[kind].title}” added.`);
+  }
 
   // The mark stays on a renamed instance.
   // @req FR-1298
@@ -289,6 +299,11 @@
   </nav>
 {/snippet}
 
+{#snippet libraryPanel()}
+  <!-- @req FR-1629 -->
+  <StepLibrary add={addLibraryStep} full={(editingDefinition?.steps?.length ?? 0) >= MAX_STEPS} />
+{/snippet}
+
 {#snippet status()}
   <span>{heading}</span>
 {/snippet}
@@ -380,15 +395,26 @@
       ? [
           {
             label: "Step library",
-            pressed: stepLibrary,
-            onToggle: () => (stepLibrary = !stepLibrary),
+            pressed: libraryShown,
+            onToggle: () => {
+              if (libraryShown) showPanel("right", false);
+              else {
+                stepLibrary = true;
+                showPanel("right", true);
+              }
+            },
           },
         ]
       : []),
     {
       label: "Groups and fixtures",
-      pressed: listShown,
-      onToggle: () => showPanel("right", !listShown),
+      pressed: listShown && !libraryShown,
+      onToggle: () => {
+        const back = libraryShown;
+        // Also after the library was closed, this toggle means the groups.
+        stepLibrary = false;
+        if (!back) showPanel("right", !listShown);
+      },
     },
   ]}
 />
@@ -411,8 +437,6 @@
       shown={editing}
       {openInstance}
       {moved}
-      {stepLibrary}
-      closeStepLibrary={() => (stepLibrary = false)}
       select={(name) => choose({ kind: "definition", name })}
     />
     {#if editing === undefined}
@@ -463,10 +487,14 @@
 
   {#if listShown}
     {#if side}
-      {@render targets()}
+      {#if libraryShown}{@render libraryPanel()}{:else}{@render targets()}{/if}
     {:else}
-      <Panel title="Groups and fixtures" mode={ctx.panels} onclose={() => (drawer = undefined)}>
-        {@render targets()}
+      <Panel
+        title={libraryShown ? "Step library" : "Groups and fixtures"}
+        mode={ctx.panels}
+        onclose={() => (drawer = undefined)}
+      >
+        {#if libraryShown}{@render libraryPanel()}{:else}{@render targets()}{/if}
       </Panel>
     {/if}
   {/if}

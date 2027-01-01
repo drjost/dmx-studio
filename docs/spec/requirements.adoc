@@ -9873,7 +9873,8 @@ Source:: drjost, 2026-12-27 (chat: "effect definition has left over ui elements 
 
 [#FR-1000]
 === FR-1000: Short list to add a step
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-1629>>
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -16101,7 +16102,7 @@ Source:: drjost, 2026-12-29 (review remark 34) and 2026-12-31 ("prototype is fin
 
 [#FR-1629]
 === FR-1629: Step library as a panel
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2027-01-01
 Traces to:: <<NEED-070>>, <<NEED-052>>, <<NEED-054>>
 Priority:: should
@@ -16120,7 +16121,7 @@ basic effects are a branch "Building a basic effect" at the end.
 * The window "Step library" and "+ Add step" with its short list go; the
 introduction of the editor names the panel instead.
 
-Replaces:: FR-1000 (when implemented)
+Replaces:: FR-1000
 
 Source:: drjost, 2026-12-29 (review remark 40) and 2026-12-31 ("prototype is fine")
 

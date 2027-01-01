@@ -48,7 +48,7 @@
 |<<NEED-054,NEED-054>> |Make own patterns with a formula |<<STK-001,STK-001>> |<<FR-832,FR-832>>, <<FR-833,FR-833>>, <<FR-1629,FR-1629>>, <<NFR-071,NFR-071>> (+13 obsolete)
 |<<NEED-056,NEED-056>> |Use the screen in a dark venue |<<STK-001,STK-001>> |<<FR-1482,FR-1482>>, <<FR-1484,FR-1484>>, <<NFR-056,NFR-056>>, <<NFR-057,NFR-057>>, <<NFR-120,NFR-120>>
 |<<NEED-057,NEED-057>> |Use every function of common fixtures |<<STK-001,STK-001>> |<<FR-701,FR-701>>, <<FR-702,FR-702>>, <<FR-703,FR-703>>, <<FR-704,FR-704>>, <<FR-705,FR-705>>, <<FR-706,FR-706>>, <<FR-707,FR-707>>, <<FR-708,FR-708>>, <<FR-709,FR-709>>, <<FR-710,FR-710>>, <<FR-711,FR-711>>, <<FR-727,FR-727>>
-|<<NEED-070,NEED-070>> |Design an effect once and use it on any lights |<<STK-001,STK-001>> |<<FR-800,FR-800>>, <<FR-801,FR-801>>, <<FR-802,FR-802>>, <<FR-803,FR-803>>, <<FR-804,FR-804>>, <<FR-805,FR-805>>, <<FR-806,FR-806>>, <<FR-807,FR-807>>, <<FR-808,FR-808>>, <<FR-809,FR-809>>, <<FR-810,FR-810>>, <<FR-811,FR-811>>, <<FR-815,FR-815>>, <<FR-816,FR-816>>, <<FR-817,FR-817>>, <<FR-818,FR-818>>, <<FR-820,FR-820>>, <<FR-821,FR-821>>, <<FR-822,FR-822>>, <<FR-825,FR-825>>, <<FR-826,FR-826>>, <<FR-827,FR-827>>, <<FR-828,FR-828>>, <<FR-831,FR-831>>, <<FR-832,FR-832>>, <<FR-833,FR-833>>, <<FR-834,FR-834>>, <<FR-837,FR-837>>, <<FR-838,FR-838>>, <<FR-845,FR-845>>, <<FR-846,FR-846>>, <<FR-916,FR-916>>, <<FR-917,FR-917>>, <<FR-918,FR-918>>, <<FR-932,FR-932>>, <<FR-960,FR-960>>, <<FR-961,FR-961>>, <<FR-962,FR-962>>, <<FR-963,FR-963>>, <<FR-964,FR-964>>, <<FR-965,FR-965>>, <<FR-966,FR-966>>, <<FR-967,FR-967>>, <<FR-968,FR-968>>, <<FR-969,FR-969>>, <<FR-970,FR-970>>, <<FR-971,FR-971>>, <<FR-972,FR-972>>, <<FR-973,FR-973>>, <<FR-974,FR-974>>, <<FR-975,FR-975>>, <<FR-976,FR-976>>, <<FR-977,FR-977>>, <<FR-978,FR-978>>, <<FR-979,FR-979>>, <<FR-980,FR-980>>, <<FR-981,FR-981>>, <<FR-982,FR-982>>, <<FR-983,FR-983>>, <<FR-984,FR-984>>, <<FR-985,FR-985>>, <<FR-986,FR-986>>, <<FR-987,FR-987>>, <<FR-988,FR-988>>, <<FR-989,FR-989>>, <<FR-990,FR-990>>, <<FR-991,FR-991>>, <<FR-992,FR-992>>, <<FR-993,FR-993>>, <<FR-994,FR-994>>, <<FR-995,FR-995>>, <<FR-996,FR-996>>, <<FR-997,FR-997>>, <<FR-998,FR-998>>, <<FR-999,FR-999>>, <<FR-1000,FR-1000>>, <<FR-1001,FR-1001>>, <<FR-1002,FR-1002>>, <<FR-1041,FR-1041>>, <<FR-1057,FR-1057>>, <<FR-1058,FR-1058>>, <<FR-1123,FR-1123>>, <<FR-1231,FR-1231>>, <<FR-1232,FR-1232>>, <<FR-1235,FR-1235>>, <<FR-1283,FR-1283>>, <<FR-1291,FR-1291>>, <<FR-1292,FR-1292>>, <<FR-1293,FR-1293>>, <<FR-1294,FR-1294>>, <<FR-1296,FR-1296>>, <<FR-1297,FR-1297>>, <<FR-1298,FR-1298>>, <<FR-1299,FR-1299>>, <<FR-1301,FR-1301>>, <<FR-1302,FR-1302>>, <<FR-1473,FR-1473>>, <<FR-1522,FR-1522>>, <<FR-1586,FR-1586>>, <<FR-1607,FR-1607>>, <<FR-1625,FR-1625>>, <<FR-1626,FR-1626>>, <<FR-1627,FR-1627>>, <<FR-1628,FR-1628>>, <<FR-1629,FR-1629>>, <<NFR-070,NFR-070>>, <<NFR-071,NFR-071>>, <<NFR-072,NFR-072>> (+19 obsolete)
+|<<NEED-070,NEED-070>> |Design an effect once and use it on any lights |<<STK-001,STK-001>> |<<FR-800,FR-800>>, <<FR-801,FR-801>>, <<FR-802,FR-802>>, <<FR-803,FR-803>>, <<FR-804,FR-804>>, <<FR-805,FR-805>>, <<FR-806,FR-806>>, <<FR-807,FR-807>>, <<FR-808,FR-808>>, <<FR-809,FR-809>>, <<FR-810,FR-810>>, <<FR-811,FR-811>>, <<FR-815,FR-815>>, <<FR-816,FR-816>>, <<FR-817,FR-817>>, <<FR-818,FR-818>>, <<FR-820,FR-820>>, <<FR-821,FR-821>>, <<FR-822,FR-822>>, <<FR-825,FR-825>>, <<FR-826,FR-826>>, <<FR-827,FR-827>>, <<FR-828,FR-828>>, <<FR-831,FR-831>>, <<FR-832,FR-832>>, <<FR-833,FR-833>>, <<FR-834,FR-834>>, <<FR-837,FR-837>>, <<FR-838,FR-838>>, <<FR-845,FR-845>>, <<FR-846,FR-846>>, <<FR-916,FR-916>>, <<FR-917,FR-917>>, <<FR-918,FR-918>>, <<FR-932,FR-932>>, <<FR-960,FR-960>>, <<FR-961,FR-961>>, <<FR-962,FR-962>>, <<FR-963,FR-963>>, <<FR-964,FR-964>>, <<FR-965,FR-965>>, <<FR-966,FR-966>>, <<FR-967,FR-967>>, <<FR-968,FR-968>>, <<FR-969,FR-969>>, <<FR-970,FR-970>>, <<FR-971,FR-971>>, <<FR-972,FR-972>>, <<FR-973,FR-973>>, <<FR-974,FR-974>>, <<FR-975,FR-975>>, <<FR-976,FR-976>>, <<FR-977,FR-977>>, <<FR-978,FR-978>>, <<FR-979,FR-979>>, <<FR-980,FR-980>>, <<FR-981,FR-981>>, <<FR-982,FR-982>>, <<FR-983,FR-983>>, <<FR-984,FR-984>>, <<FR-985,FR-985>>, <<FR-986,FR-986>>, <<FR-987,FR-987>>, <<FR-988,FR-988>>, <<FR-989,FR-989>>, <<FR-990,FR-990>>, <<FR-991,FR-991>>, <<FR-992,FR-992>>, <<FR-993,FR-993>>, <<FR-994,FR-994>>, <<FR-995,FR-995>>, <<FR-996,FR-996>>, <<FR-997,FR-997>>, <<FR-998,FR-998>>, <<FR-999,FR-999>>, <<FR-1001,FR-1001>>, <<FR-1002,FR-1002>>, <<FR-1041,FR-1041>>, <<FR-1057,FR-1057>>, <<FR-1058,FR-1058>>, <<FR-1123,FR-1123>>, <<FR-1231,FR-1231>>, <<FR-1232,FR-1232>>, <<FR-1235,FR-1235>>, <<FR-1283,FR-1283>>, <<FR-1291,FR-1291>>, <<FR-1292,FR-1292>>, <<FR-1293,FR-1293>>, <<FR-1294,FR-1294>>, <<FR-1296,FR-1296>>, <<FR-1297,FR-1297>>, <<FR-1298,FR-1298>>, <<FR-1299,FR-1299>>, <<FR-1301,FR-1301>>, <<FR-1302,FR-1302>>, <<FR-1473,FR-1473>>, <<FR-1522,FR-1522>>, <<FR-1586,FR-1586>>, <<FR-1607,FR-1607>>, <<FR-1625,FR-1625>>, <<FR-1626,FR-1626>>, <<FR-1627,FR-1627>>, <<FR-1628,FR-1628>>, <<FR-1629,FR-1629>>, <<NFR-070,NFR-070>>, <<NFR-071,NFR-071>>, <<NFR-072,NFR-072>> (+20 obsolete)
 |<<NEED-075,NEED-075>> |See on the Live page what the lights do |<<STK-001,STK-001>> |<<FR-900,FR-900>>, <<FR-901,FR-901>>, <<FR-906,FR-906>>, <<FR-907,FR-907>>, <<FR-908,FR-908>>, <<FR-909,FR-909>>, <<FR-910,FR-910>>, <<FR-911,FR-911>>, <<FR-912,FR-912>>, <<FR-913,FR-913>>, <<FR-914,FR-914>>, <<FR-915,FR-915>>, <<FR-1146,FR-1146>>, <<FR-1184,FR-1184>>, <<FR-1186,FR-1186>>, <<FR-1188,FR-1188>>, <<FR-1435,FR-1435>>, <<NFR-090,NFR-090>>, <<NFR-104,NFR-104>>
 |<<NEED-076,NEED-076>> |See on each fader what it drives |<<STK-001,STK-001>> |<<FR-900,FR-900>>, <<FR-904,FR-904>>, <<FR-905,FR-905>>, <<FR-915,FR-915>>, <<FR-1462,FR-1462>>, <<FR-1468,FR-1468>>, <<NFR-090,NFR-090>> (+2 obsolete)
 |<<NEED-077,NEED-077>> |Switch the whole colour look with one master palette |<<STK-001,STK-001>> |<<FR-930,FR-930>>, <<FR-931,FR-931>>, <<FR-932,FR-932>>, <<FR-933,FR-933>>, <<FR-934,FR-934>>, <<FR-935,FR-935>>, <<FR-936,FR-936>>, <<FR-937,FR-937>>, <<FR-938,FR-938>>, <<FR-939,FR-939>>, <<FR-940,FR-940>>, <<FR-941,FR-941>>, <<FR-942,FR-942>>, <<FR-943,FR-943>>, <<FR-944,FR-944>>, <<FR-945,FR-945>>, <<FR-946,FR-946>>, <<FR-947,FR-947>>, <<FR-948,FR-948>>, <<FR-949,FR-949>>, <<FR-950,FR-950>>, <<FR-951,FR-951>>, <<FR-952,FR-952>>, <<FR-953,FR-953>>, <<FR-954,FR-954>>, <<FR-1067,FR-1067>>, <<FR-1123,FR-1123>>, <<FR-1414,FR-1414>>, <<FR-1477,FR-1477>>, <<NFR-091,NFR-091>> (+1 obsolete)
@@ -2237,8 +2237,7 @@
 `+client/src/lib/effects.ts+` +
 `+server/src/effects/preview.rs+` +
 `+server/src/web.rs+`
-|<<FR-1000,FR-1000>> |Short list to add a step |implemented |<<NEED-070,NEED-070>> |<<US-500,US-500>> |– |`+client/tests/effects-editor-layout.test.ts+` |`+client/src/effects/DefinitionEditor.svelte+` +
-`+client/src/effects/StepList.svelte+`
+|<<FR-1000,FR-1000>> |Short list to add a step |obsolete |<<NEED-070,NEED-070>> |– |– |`+client/tests/effects-editor-layout.test.ts+` |–
 |<<FR-1001,FR-1001>> |Only the step columns scroll sideways |implemented |<<NEED-070,NEED-070>> |<<US-503,US-503>> |– |`+client/tests/effects-editor-layout.test.ts+` |`+client/src/effects/DefinitionEditor.svelte+`
 |<<FR-1002,FR-1002>> |Fold a single step |implemented |<<NEED-070,NEED-070>> |<<US-503,US-503>> |– |`+client/tests/effects-editor-layout.test.ts+` |`+client/src/effects/DefinitionEditor.svelte+` +
 `+client/src/effects/Definitions.svelte+` +
@@ -3564,8 +3563,8 @@
 `+client/tests/viewbar-live.test.ts+` +
 `+server/tests/it/state_slot.rs+` |`+client/src/ControlPages.svelte+` +
 `+client/src/Projects.svelte+` +
-`+client/src/effects/DefinitionEditor.svelte+` +
 `+client/src/effects/Definitions.svelte+` +
+`+client/src/effects/InstanceList.svelte+` +
 `+client/src/lib/messages.svelte.ts+` +
 `+client/src/lib/midi.ts+` +
 `+server/src/engine/scenes.rs+`
@@ -3616,15 +3615,16 @@
 |<<FR-1627,FR-1627>> |View bar of Effects |implemented |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-708,US-708>>, <<US-906,US-906>> |– |`+client/tests/effects-screen-render.test.ts+` +
 `+client/tests/effects-tree.test.ts+` +
 `+client/tests/effects-viewbar.test.ts+` +
-`+client/tests/viewbar-live.test.ts+` |`+client/src/effects/DefinitionEditor.svelte+` +
-`+client/src/effects/EffectsTree.svelte+` +
+`+client/tests/viewbar-live.test.ts+` |`+client/src/effects/EffectsTree.svelte+` +
 `+client/src/effects/InstanceList.svelte+` +
 `+client/src/screens/EffectsScreen.svelte+`
 |<<FR-1628,FR-1628>> |New definition without asking for a name |implemented |<<NEED-070,NEED-070>> |<<US-906,US-906>> |– |`+client/tests/effects-tree.test.ts+` +
 `+client/tests/effects-viewbar.test.ts+` |`+client/src/effects/Definitions.svelte+` +
 `+client/src/effects/InstanceList.svelte+`
-|<<FR-1629,FR-1629>> |Step library as a panel |approved |<<NEED-052,NEED-052>>, <<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-907,US-907>> |– |`+client/tests/step-library-panel.test.ts+` +
-`+client/tests/viewbar-live.test.ts+` |–
+|<<FR-1629,FR-1629>> |Step library as a panel |implemented |<<NEED-052,NEED-052>>, <<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-500,US-500>>, <<US-907,US-907>> |– |`+client/tests/step-library-panel.test.ts+` +
+`+client/tests/viewbar-live.test.ts+` |`+client/src/effects/DefinitionEditor.svelte+` +
+`+client/src/effects/InstanceList.svelte+` +
+`+client/src/effects/StepLibrary.svelte+`
 |<<FR-1630,FR-1630>> |Double-click a fader to set it to 100 % |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>>, <<NEED-035,NEED-035>> |<<US-908,US-908>> |– |`+client/tests/fader-doubleclick.test.ts+` |`+client/src/lib/controls.ts+` +
 `+client/src/lib/doubletap.ts+`
 |<<FR-1631,FR-1631>> |Demo venue in every release |implemented |<<NEED-013,NEED-013>>, <<NEED-031,NEED-031>> |<<US-909,US-909>> |– |`+client/tests/demo-venue.test.ts+` +
