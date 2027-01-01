@@ -390,8 +390,6 @@
         Math.abs(event.clientY - startAt.y) > Math.abs(event.clientX - startAt.x)
       )
         return;
-      // Uncover every cell as soon as the drag starts.
-      drawer = false;
       armed = undefined;
     }
     dragged = true;
@@ -408,16 +406,23 @@
     hover = undefined;
   }
 
+  // @req FR-1620: a drawer stays under the finger until the item's click, which
+  // would otherwise reach the page beneath. A key press sends a click only.
+  function clickItem(pick: Picked, keyboard: boolean) {
+    if (keyboard || (!docked && !dragged)) arm(pick);
+  }
+
   function finish(event: PointerEvent) {
     const d = drag;
     const moved = dragged;
     cancelDrag();
     if (!d || !layout) return;
     if (!moved) {
-      if (d.type === "item") arm(d);
-      else select(d.index);
+      if (d.type !== "item") select(d.index);
+      else if (docked) arm(d);
       return;
     }
+    if (d.type === "item") drawer = false;
     const cell = cellAt(event.clientX, event.clientY);
     if (!cell) return;
     if (d.type === "item") apply(dropItem(layout, current, cell.x, cell.y, d.item));
@@ -553,7 +558,8 @@
     right={toggles}
   />
 
-  <div class="under">
+  <!-- A drawer stays in the page while an item is dragged out of it. -->
+  <div class={["under", { lifting: drag?.type === "item" && ghost }]}>
     {#if editing && layout}
       <ControlsLibrary
         {show}
@@ -561,11 +567,20 @@
         open={libraryOpen}
         {armed}
         onclose={() => (drawer = false)}
-        onarm={arm}
+        onarm={clickItem}
         ongrab={(event, pick) => begin(event, { type: "item", ...pick })}
       />
     {/if}
     <div class="body">
+      {#if editing && armed}
+        <!-- @req FR-1620 -->
+        <div class="armed">
+          <span role="status">
+            “{armed.name}” is chosen. Press a cell to place it, or a control to add it as a target.
+          </span>
+          <button type="button" onclick={() => (armed = undefined)}>Cancel</button>
+        </div>
+      {/if}
       {#if show.layouts.length === 0}
         <section class="empty">
           <h2>Live</h2>
@@ -808,6 +823,31 @@
     flex: 1;
     min-height: 0;
     display: flex;
+  }
+  /* Invisible and open to pointers, so that every cell can be reached. */
+  .under.lifting > :global(.backdrop),
+  .under.lifting > :global(.sheet) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .armed {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap);
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--accent);
+    background: var(--accent-bg);
+    font-size: var(--fs-small);
+  }
+  .armed button {
+    flex: none;
+  }
+  @media (pointer: coarse) {
+    .armed button {
+      min-height: var(--touch);
+    }
   }
   .body {
     flex: 1;

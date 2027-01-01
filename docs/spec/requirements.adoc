@@ -508,6 +508,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-015>>
 Priority:: must
+Refined by:: FR-1624 (list of layouts in the view bar of Live)
 
 When the operator chooses a named layout on a device, the system shall show
 that layout on this device until another one is chosen there.
@@ -6987,7 +6988,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-050>>, <<NEED-002>>
 Priority:: should
-Refined by:: FR-1260 (no Session tab), FR-1263 (Tempo and launch in ⋯), FR-1267 and FR-1268 (one docked right panel like Setup), FR-1269 (Previous and Next page), FR-1276 (Connections opens Signal flow) (review 2026-12-27, ADR-0137)
+Refined by:: FR-1260 (no Session tab), FR-1263 (Tempo and launch in ⋯), FR-1267 and FR-1268 (one docked right panel like Setup), FR-1269 (Previous and Next page), FR-1276 (Connections opens Signal flow) (review 2026-12-27, ADR-0137); FR-1620 (Controls panel), FR-1621 (masters only outside the edit mode), FR-1624 (list of layouts)
 
 While the wide layout shows Live, the system shall show in its view bar the page tabs and the Session tab with "+" in edit mode, on the Session page the bar and beat, BPM and Launch, in edit mode the status "Editing page" with the hint of the edit mode in the ? popover, the action "Edit page" held to edit or Done, a ⋯ menu with Connections, and the toggles Scenes, "Palettes · name" and Position that open one right panel at a time, and keep the fixed strip of FR-380 at the left without a toggle and the drawer and the page or control properties of the edit mode at their places.
 

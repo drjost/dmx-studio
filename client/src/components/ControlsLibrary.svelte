@@ -22,7 +22,7 @@
     open: boolean;
     armed: Picked | undefined;
     onclose: () => void;
-    onarm: (pick: Picked) => void;
+    onarm: (pick: Picked, keyboard: boolean) => void;
     ongrab: (event: PointerEvent, pick: Picked) => void;
   } = $props();
 
@@ -77,9 +77,7 @@
               aria-pressed={armed?.item.type === pick.item.type && armed.name === pick.name}
               title={pick.description ?? `${pick.name} ${look.hint}`}
               onpointerdown={(event) => ongrab(event, pick)}
-              onclick={(event) => {
-                if (!event.detail) onarm(pick);
-              }}
+              onclick={(event) => onarm(pick, !event.detail)}
             >
               <span class="mark" style:background={look.colour}></span>
               <span class="name">{pick.name}</span>
@@ -200,9 +198,7 @@
   .description {
     grid-column: 2 / -1;
     min-width: 0;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    overflow: hidden;
+    overflow-wrap: anywhere;
     line-height: 1.4;
   }
   .none {
