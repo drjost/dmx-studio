@@ -1,0 +1,641 @@
+// The virtual Intensity of fixtures without an Intensity channel (US-897,
+// ADR-0186): how Channels, Signal flow and "Why this value?" show it, wide and
+// on a phone, and which choices of the client count it as Intensity.
+//
+// `fixture.channels` of the state stays as patched. In the flow report the
+// virtual Intensity is an Intensity channel without addresses whose
+// `virtual_output` is its level after the masters; each colour it scales has
+// a master of the kind "Intensity". The Channels report gives its levels in
+// `virtual_intensity`. These fields are new, so the reports are cast.
+import { flushSync, mount, unmount, type Component } from "svelte";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import WhySheet from "../src/WhySheet.svelte";
+import PhoneChannels from "../src/phone/PhoneChannels.svelte";
+import ChannelsScreen from "../src/screens/ChannelsScreen.svelte";
+import SignalFlow from "../src/SignalFlow.svelte";
+import { controlCards } from "../src/lib/bycontrol";
+import { bands, bandTitle } from "../src/lib/channelsview";
+import { gridPressMessages } from "../src/lib/colourgrid";
+import { attributeChoices, derivedLevel, leftAlone } from "../src/lib/controls";
+import { channelItems } from "../src/lib/effectscreen";
+import { linkRows, reaches } from "../src/lib/linking";
+import { leftAloneText } from "../src/lib/linkpanel";
+import { masterChoices, masterFixtures } from "../src/lib/masters";
+import { instanceChannels } from "../src/lib/mixing";
+import { attributesOf, levelOf } from "../src/lib/show";
+import { buildTree } from "../src/lib/targetpicker";
+import { forgetSearches } from "../src/lib/viewbar";
+import type { Attribute } from "../src/protocol/Attribute";
+import type { ChannelsReport } from "../src/protocol/ChannelsReport";
+import type { ClientMessage } from "../src/protocol/ClientMessage";
+import type { Control } from "../src/protocol/Control";
+import type { EffectInstance } from "../src/protocol/EffectInstance";
+import type { FlowChannel } from "../src/protocol/FlowChannel";
+import type { FlowReport } from "../src/protocol/FlowReport";
+import type { State } from "../src/protocol/State";
+import { all, must, text } from "./fixtures/dom";
+import { channel, source } from "./fixtures/flow";
+import { at, fixture, show } from "./fixtures/show";
+
+const PAR = 1;
+const BATTEN = 9;
+const WHEELS = 10;
+
+const mounted: Record<string, unknown>[] = [];
+beforeEach(() => {
+  localStorage.clear();
+  localStorage.setItem("dmxstudio.flow.hideUnassigned", "off");
+  forgetSearches();
+});
+afterEach(async () => {
+  for (const m of mounted.splice(0)) await unmount(m);
+  document.body.innerHTML = "";
+  localStorage.clear();
+  forgetSearches();
+});
+
+const front = { type: "Group", name: "Front" } as const;
+const intensity = { to: "Attribute", attribute: "Intensity" } as const;
+
+/** A fader with one row to the Intensity of the group "Front". */
+const dim: Control = {
+  name: "Dim",
+  kind: "Fader",
+  x: 1,
+  y: 1,
+  w: 1,
+  h: 3,
+  rows: [{ target: front, drive: intensity, send: 100 }],
+};
+
+/** "Par" with an Intensity channel, "Batten" without one but with colours, "Wheels" without both. */
+function rig(patch: Partial<State> = {}): State {
+  return show({
+    fixtures: [
+      fixture(PAR, "Par", ["Intensity", "Red"], 1),
+      { ...fixture(BATTEN, "Batten", ["Pan", "Red", "Amber"], 40), type_name: "Batten" },
+      { ...fixture(WHEELS, "Wheels", ["Cyan", "Magenta", "Yellow"], 60), type_name: "Wheels" },
+    ],
+    universes: [{ universe: 1, route: null, values: [], set_channels: [] }],
+    groups: [{ name: "Front", fixtures: [PAR, BATTEN, WHEELS] }],
+    scenes: [],
+    layouts: [
+      { name: "Desk", columns: 8, rows: 6, pages: [{ name: "Main", controls: [dim] }] },
+    ] as State["layouts"],
+    ...patch,
+  });
+}
+
+const factor = { kind: "Intensity", percent: 40 };
+const grandMaster = { kind: "GrandMaster", percent: 50 } as const;
+
+/** Everything from the fader "Dim" at 80% with the grand master at 50%. */
+function report(): FlowReport {
+  const sent = () => [source("Dim", "Counts", 80)];
+  const real = channel("Intensity", 1, 80, sent(), { masters: [grandMaster], dmx: [102] });
+  const virtual = {
+    ...channel("Intensity", 0, 80, sent(), { masters: [grandMaster], addresses: [], dmx: [] }),
+    virtual_output: 40,
+  };
+  const scaled = (attribute: Attribute, address: number) =>
+    ({
+      ...channel(attribute, address, 100, [source("Colour", "Counts", 100)]),
+      dmx: [102],
+      masters: [factor],
+    }) as unknown as FlowChannel;
+  return {
+    query: { Fixtures: { fixtures: [PAR, BATTEN, WHEELS] } },
+    fixtures: [
+      { fixture: PAR, name: "Par", channels: [real, channel("Red", 2, 100, [])] },
+      {
+        fixture: BATTEN,
+        name: "Batten",
+        channels: [virtual, channel("Pan", 40, 0, []), scaled("Red", 41), scaled("Amber", 42)],
+      },
+      { fixture: WHEELS, name: "Wheels", channels: [channel("Cyan", 60, 0, [])] },
+    ],
+  };
+}
+
+/** The values of universe 1 for the same moment. */
+function channels(): ChannelsReport {
+  const before = new Array<number>(512).fill(0);
+  const output = new Array<number>(512).fill(0);
+  before[0] = 204;
+  output[0] = 102;
+  for (const address of [41, 42]) {
+    before[address - 1] = 255;
+    output[address - 1] = 102;
+  }
+  return {
+    universe: 1,
+    before,
+    output,
+    sources: [{ address: 1, kind: "Control", name: "Dim", group: null }],
+    virtual_intensity: [
+      {
+        fixture: BATTEN,
+        before: 80,
+        output: 40,
+        source: { kind: "Control", name: "Dim", group: null },
+      },
+    ],
+  } as unknown as ChannelsReport;
+}
+
+/** The two forms of the Channels view; `rows` are the faders of a fixture, in order. */
+const VIEWS = [
+  {
+    form: "wide",
+    component: ChannelsScreen,
+    rows: (name: string) =>
+      all(".chan", must(document.querySelector(`section[aria-label="${name}"]`))),
+    why: ".src",
+  },
+  {
+    form: "phone",
+    component: PhoneChannels,
+    rows: (name: string) => {
+      const found: Element[] = [];
+      const head = all(".head").find((h) => text(h.querySelector("strong")) === name);
+      let next = must(head).nextElementSibling;
+      while (next?.classList.contains("row")) {
+        found.push(next);
+        next = next.nextElementSibling;
+      }
+      return found;
+    },
+    why: ".whybtn",
+  },
+] as const;
+type View = (typeof VIEWS)[number];
+
+function openChannels(view: View, state = rig()) {
+  const sent: ClientMessage[] = [];
+  mounted.push(
+    mount(view.component as unknown as Component<{ ctx: unknown }>, {
+      target: document.body,
+      props: {
+        ctx: {
+          show: state,
+          send: (m: ClientMessage) => sent.push(m),
+          layout: view.form,
+          width: 1440,
+          height: 900,
+          panels: "side",
+          selection: [],
+          select: () => {},
+          open: () => {},
+          flow: report(),
+          channels: channels(),
+          connected: true,
+        },
+      },
+    }),
+  );
+  flushSync();
+  return sent;
+}
+
+/** What an element says, on screen, as a title or as a label. */
+const says = (within: Element) =>
+  [within, ...all("*", within)]
+    .flatMap((e) => [e.getAttribute("title"), e.getAttribute("aria-label")])
+    .concat(text(within))
+    .join(" | ");
+
+const slider = (row: Element) => must(row.querySelector<HTMLInputElement>('input[type="range"]'));
+/** The commands, without the reports that the view asks for. */
+const commands = (sent: ClientMessage[]) => sent.filter((m) => !m.type.startsWith("Watch"));
+
+describe.each(VIEWS)("Channels, $form", (view) => {
+  // @req US-897, FR-1608
+  it('shows the virtual Intensity first, "virtual" in place of an address', () => {
+    openChannels(view);
+    const rows = view.rows("Batten");
+    expect(rows).toHaveLength(4);
+    expect(text(rows[0])).toContain("Intensity");
+    expect(text(at(rows, 0).querySelector(".addr"))).toBe("virtual");
+    expect(rows.slice(1).map((r) => text(r.querySelector(".addr")))).toEqual(["40", "41", "42"]);
+  });
+
+  // @req US-897, FR-1608, FR-330
+  it("shows its value before the masters", () => {
+    openChannels(view);
+    expect(text(view.rows("Batten")[0])).toContain("80%");
+  });
+
+  // @req US-897, FR-1608
+  it("names it as a factor on the colours and on nothing else", () => {
+    openChannels(view);
+    const [, pan, red, amber] = view.rows("Batten").map(says);
+    expect(red).toContain("Intensity 40%");
+    expect(amber).toContain("Intensity 40%");
+    expect(pan).not.toContain("Intensity");
+    expect(says(at(view.rows("Par"), 1))).not.toContain("Intensity");
+  });
+
+  // @req US-897, FR-1605, FR-1608
+  it("shows no virtual one for a real Intensity or a fixture without a light colour", () => {
+    openChannels(view);
+    const addresses = (name: string) => view.rows(name).map((r) => text(r.querySelector(".addr")));
+    expect(addresses("Par")).toEqual(["1", "2"]);
+    expect(text(view.rows("Par")[0])).toContain("Intensity");
+    expect(addresses("Wheels")).toEqual(["60", "61", "62"]);
+  });
+
+  // @req US-897, FR-1605, FR-1608
+  it("sets it by hand for the fixture, without a DMX channel", () => {
+    const sent = openChannels(view);
+    const input = slider(at(view.rows("Batten"), 0));
+    input.value = input.max;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    flushSync();
+    expect(commands(sent)).toEqual([
+      { type: "SetByHand", fixtures: [BATTEN], attribute: "Intensity", level: 100 },
+    ]);
+  });
+
+  // @req US-897, FR-1605, FR-1608
+  it("releases only its value set by hand", () => {
+    const by_hand: State["by_hand"] = [
+      { fixture: BATTEN, attribute: "Intensity" },
+      { fixture: BATTEN, attribute: "Red" },
+    ];
+    const sent = openChannels(view, rig({ by_hand }));
+    const release = all("button", at(view.rows("Batten"), 0)).find((b) =>
+      b.getAttribute("aria-label")?.startsWith("Release"),
+    );
+    must(release as HTMLButtonElement | undefined).click();
+    flushSync();
+    expect(commands(sent)).toEqual([
+      { type: "ReleaseByHand", fixtures: [BATTEN], attribute: "Intensity" },
+    ]);
+  });
+});
+
+describe("the block of a fixture with a virtual Intensity", () => {
+  // @req US-897, FR-1605, FR-1608
+  it("keeps its address range and leaves the other addresses free", () => {
+    const list = bands(rig(), 1, false);
+    const batten = must(
+      list.find((b) => b.kind === "fixtures" && b.fixtures.some((f) => f.id === BATTEN)),
+    );
+    expect(bandTitle(batten)).toBe("Batten · Batten · 40–42");
+    expect(batten.faders.map((f) => f.addresses)).toEqual([[], [40], [41], [42]]);
+    const free = list.filter((b) => b.kind === "free").map((b) => [b.first, b.last]);
+    expect(free).toEqual([
+      [3, 39],
+      [43, 59],
+      [63, 512],
+    ]);
+  });
+});
+
+/** The text of the open sheet "Why this value?" for a fader of the Batten. */
+function why(view: View, place: number): string {
+  openChannels(view);
+  const row = must(view.rows("Batten")[place]);
+  must(row.querySelector<HTMLButtonElement>(view.why)).click();
+  flushSync();
+  const sheet = must(
+    all('[role="dialog"]').find((e) => /Why/.test(text(e)) && /Masters|%/.test(text(e))),
+  );
+  return text(sheet);
+}
+
+describe.each(VIEWS)('"Why this value?", $form', (view) => {
+  // @req US-897, FR-1608
+  it('says "virtual" in place of an address, with the source and the value sent on', () => {
+    const sheet = why(view, 0);
+    expect(sheet).toMatch(/virtual/i);
+    expect(sheet).not.toMatch(/U1|address [·\d]/);
+    expect(sheet).toContain("Dim");
+    expect(sheet).toMatch(/grand master 50%/i);
+    expect(sheet).toContain("40%");
+    expect(sheet).not.toContain("DMX");
+  });
+
+  // @req US-897, FR-1608
+  it("names it as a factor of a colour", () => {
+    const sheet = why(view, 2);
+    expect(sheet).toContain("Intensity 40%");
+    expect(sheet).toContain("41");
+    expect(sheet).not.toContain("virtual");
+  });
+});
+
+describe('"Why this value?" of a real Intensity', () => {
+  // @req US-897, FR-1608
+  it("looks as before", () => {
+    mounted.push(
+      mount(WhySheet, {
+        target: document.body,
+        props: {
+          show: rig(),
+          universe: 1,
+          fader: { addresses: [1], attribute: "Intensity", max: 255, fixtures: [PAR] },
+          flow: report(),
+          report: channels(),
+          mode: "side",
+          send: () => {},
+          onsignalflow: () => {},
+          onclose: () => {},
+        },
+      }),
+    );
+    flushSync();
+    expect(text(document.body)).toContain("U1 · 1");
+    expect(text(document.body)).toContain("DMX 102");
+    expect(text(document.body)).not.toContain("virtual");
+  });
+});
+
+function openFlow(phone: boolean, state = rig()) {
+  mounted.push(
+    mount(SignalFlow, {
+      target: document.body,
+      props: {
+        show: state,
+        send: () => {},
+        report: report(),
+        connected: true,
+        phone,
+        open: () => {},
+      },
+    }),
+  );
+  flushSync();
+}
+const card = (fixtureName: string, name: string) =>
+  must(document.querySelector(`section[aria-label="${fixtureName} · ${name}"]`));
+const cards = (fixtureName: string) =>
+  all(`section[aria-label^="${fixtureName} · "]`).map((c) => c.getAttribute("aria-label"));
+
+describe.each([
+  ["wide", false],
+  ["phone", true],
+] as const)("Signal flow, %s", (_, phone) => {
+  // @req US-897, FR-1608
+  it('shows the virtual Intensity first and marks it "virtual"', () => {
+    openFlow(phone);
+    expect(cards("Batten")).toEqual([
+      "Batten · Intensity",
+      "Batten · Pan",
+      "Batten · Red",
+      "Batten · Amber",
+    ]);
+    expect(text(card("Batten", "Intensity"))).toContain("virtual");
+    expect(text(card("Batten", "Intensity"))).not.toContain("U1");
+    expect(text(card("Batten", "Red"))).not.toContain("virtual");
+  });
+
+  // @req US-897, FR-1608, FR-1020
+  it("shows it first too where the stored order of the type does not name it", () => {
+    openFlow(phone, rig({ channel_orders: { Batten: ["Red", "Amber", "Pan"] } }));
+    expect(cards("Batten")).toEqual([
+      "Batten · Intensity",
+      "Batten · Red",
+      "Batten · Amber",
+      "Batten · Pan",
+    ]);
+  });
+
+  // @req US-897, FR-1608
+  it("names it as a factor on the colours and on nothing else", () => {
+    openFlow(phone);
+    expect(text(card("Batten", "Red"))).toContain("Intensity 40%");
+    expect(text(card("Batten", "Amber"))).toContain("Intensity 40%");
+    expect(text(card("Batten", "Pan"))).not.toContain("Intensity");
+    expect(text(card("Par", "Red"))).not.toContain("Intensity");
+  });
+
+  // @req US-897, FR-1608
+  it("leaves a real Intensity without the mark", () => {
+    openFlow(phone);
+    expect(text(card("Par", "Intensity"))).not.toContain("virtual");
+  });
+
+  // @req US-897, FR-1607, FR-1229
+  it("names the row of a control behind its source as on a real Intensity", () => {
+    openFlow(phone);
+    if (phone) {
+      for (const name of ["Par", "Batten"]) {
+        must(card(name, "Intensity").querySelector<HTMLButtonElement>("button")).click();
+      }
+      flushSync();
+    }
+    const row = (name: string) => text(card(name, "Intensity").querySelector("li.source"));
+    expect(row("Par")).toContain("Front");
+    expect(row("Batten")).toBe(row("Par"));
+  });
+});
+
+describe("the output of the virtual Intensity in Signal flow", () => {
+  // @req US-897, FR-1608
+  it("is its level after the masters, without a DMX value", () => {
+    openFlow(false);
+    const out = must(card("Batten", "Intensity").querySelector(".out"));
+    expect(text(out.querySelector(".value"))).toBe("40%");
+    expect(text(out.querySelector(".dmxsub"))).toBe("");
+    const real = must(card("Par", "Intensity").querySelector(".out"));
+    expect(text(real.querySelector(".value"))).toBe("40%");
+    expect(text(real.querySelector(".dmxsub"))).toBe("102");
+  });
+
+  // @req US-897, FR-1608
+  it('is labelled "virtual" in By control', () => {
+    const found = must(controlCards(rig(), report().fixtures).find((c) => c.name === "Dim"));
+    expect(found.outputs.map((o) => [o.name, o.label, o.value])).toEqual([
+      ["Par · Intensity", "Ch 1 · U1 · 1", "40%"],
+      ["Batten · Intensity", "virtual", "40%"],
+    ]);
+  });
+});
+
+describe("the rows of Live controls", () => {
+  // @req US-897, FR-1607, FR-1587
+  it("count the fixture where they offer Intensity", () => {
+    const offered = attributeChoices(dim, rig(), []);
+    expect(offered.find((o) => o.attribute === "Intensity")?.text).toBe("2 of 3 fixtures");
+  });
+
+  // @req US-897, FR-1607, FR-1223
+  it("leave only the fixture without Intensity and light colour alone", () => {
+    expect(leftAlone(dim, rig(), [], "Intensity")).toEqual(["Wheels"]);
+    expect(leftAloneText(rig(), dim, at(dim.rows, 0))).toBe(
+      "Intensity: Wheels has none, left alone",
+    );
+  });
+
+  // @req US-897, FR-1607, FR-1229
+  it("reach the fixture, and take no channel of it", () => {
+    const reached = reaches(dim, rig(), []);
+    const batten = must(reached.find((r) => r.fixture.id === BATTEN));
+    expect(batten.note).toBeUndefined();
+    expect(batten.word).toBe("Dim");
+    const wheels = must(reached.find((r) => r.fixture.id === WHEELS));
+    expect(wheels.note).toBeDefined();
+    const line = must(linkRows(dim, rig(), [], 40).find((r) => r.fixture === BATTEN));
+    expect(line.note).toBeUndefined();
+    const addresses = line.channels.map((c) => c.address);
+    expect(addresses.filter((a) => a >= 40 && a <= 42)).toEqual([]);
+  });
+
+  // @req US-897, FR-1607
+  it("read the level of the fixture", () => {
+    const { rows: _, ...bare } = dim;
+    void _;
+    const fader: Control = {
+      ...bare,
+      behaviour: "Attribute",
+      attribute: "Intensity",
+      targets: [{ type: "Fixture", fixture: BATTEN }],
+    };
+    const batten = fixture(BATTEN, "Batten", ["Red"], 40, { Red: 100, Intensity: 40 });
+    expect(derivedLevel(fader, rig({ fixtures: [batten] }), [])).toBe(40);
+    expect(levelOf(rig({ fixtures: [batten] }), [BATTEN], "Intensity")).toBe(40);
+  });
+
+  // @req US-897, FR-1607, FR-1161
+  it("let a cell of a colour grid with Intensity dim the fixture too", () => {
+    const grid = { ...dim, kind: "ColourGrid", rows: [], grid_intensity: 60 } as Control;
+    const colour = { red: 255, green: 0, blue: 0, white: 0, amber: 0, uv: 0 };
+    const sent = gridPressMessages(grid, rig(), [PAR, BATTEN, WHEELS], colour as never);
+    expect(sent).toContainEqual({
+      type: "Set",
+      fixtures: [PAR, BATTEN],
+      attribute: "Intensity",
+      level: 60,
+      source: "Dim",
+    });
+  });
+});
+
+describe("the selected fixtures", () => {
+  // @req US-897, FR-1607, FR-1608
+  it("have Intensity first", () => {
+    expect(attributesOf(rig(), [BATTEN])).toEqual(["Intensity", "Pan", "Red", "Amber"]);
+    expect(attributesOf(rig(), [WHEELS])).toEqual(["Cyan", "Magenta", "Yellow"]);
+  });
+});
+
+describe("the pickers", () => {
+  // @req US-897, FR-1605
+  it("offer no DMX channel for the virtual Intensity", () => {
+    const nodes = buildTree(rig()).flatMap((s) => s.nodes);
+    const found: string[] = [];
+    const visit = (list: typeof nodes) =>
+      list.forEach((n) => {
+        if (n.link.type === "Channel") found.push(n.key);
+        visit(n.children);
+      });
+    visit(nodes);
+    const batten = new Set(found.filter((k) => /\.4\d$/.test(k)));
+    expect([...batten]).toEqual(["channel:1.40", "channel:1.41", "channel:1.42"]);
+  });
+});
+
+describe("effects", () => {
+  const pulse: EffectInstance = {
+    name: "Slow",
+    definition: "Pulse",
+    targets: [{ type: "Group", group: "Front" }],
+  };
+  const effects = (patch: Partial<State> = {}) =>
+    rig({
+      effects: {
+        definitions: [
+          { name: "Pulse", inputs: [], outputs: [{ name: "Intensity", lane: "Intensity" }] },
+        ],
+        instances: [pulse],
+      },
+      running_effects: ["Slow"],
+      ...patch,
+    });
+  const driven = (state: State, instance = pulse) =>
+    [PAR, BATTEN, WHEELS].map((id) =>
+      instanceChannels(state, instance, must(state.fixtures.find((f) => f.id === id)), [
+        "Intensity",
+      ]),
+    );
+
+  // @req US-897, FR-1607
+  it("drive it with an output of the name Intensity", () => {
+    expect(driven(effects())).toEqual([["Intensity"], ["Intensity"], []]);
+  });
+
+  // @req US-897, FR-1607
+  it("drive it with an output set to Intensity", () => {
+    const set: EffectInstance = {
+      ...pulse,
+      channels: { Intensity: [{ channels: [{ to: "Attribute", attribute: "Intensity" }] }] },
+    };
+    expect(driven(effects(), set)).toEqual([["Intensity"], ["Intensity"], []]);
+  });
+
+  // @req US-897, FR-1607, FR-963
+  it("offer it among the channels of an output", () => {
+    const only = { ...pulse, targets: [{ type: "Fixture", fixture: BATTEN }] } as EffectInstance;
+    const items = channelItems(effects(), only, "Intensity", undefined);
+    expect(at(items, 0)).toMatchObject({ label: "Same name", note: "Intensity" });
+    expect(items.map((i) => i.label)).toEqual([
+      "Same name",
+      "Intensity",
+      "Pan",
+      "Red",
+      "Amber",
+      "Nothing",
+    ]);
+    const group = channelItems(effects(), pulse, "Intensity", undefined);
+    expect(group.find((i) => i.label === "Intensity")?.note).toBe("2 of 3");
+  });
+
+  // @req US-897, FR-1607, FR-1596
+  it("count as a source of it in the chooser of masters", () => {
+    const choices = masterChoices(effects(), BATTEN, "Intensity", {
+      target: { type: "Fixture", fixture: BATTEN },
+    });
+    expect(choices.find((c) => c.label === "Slow · Intensity")?.disabled).toMatch(/source/);
+  });
+});
+
+describe("masters", () => {
+  // @req US-897, FR-1607, FR-1601
+  it("of the Intensity of a group dim the fixture", () => {
+    const state = rig({
+      masters: [
+        {
+          input: { from: "Control", control: "Dim" },
+          target: { type: "Group", group: "Front" },
+          attribute: "Intensity",
+        },
+      ],
+    });
+    expect([...masterFixtures(state, "Dim")]).toEqual([
+      [PAR, ["× master · Intensity"]],
+      [BATTEN, ["× master · Intensity"]],
+    ]);
+  });
+
+  // @req US-897, FR-1607, FR-1602
+  it("offer the group fader Intensity of a group without an Intensity channel", () => {
+    const labels = (id: number) =>
+      masterChoices(rig({ groups: [{ name: "Row", fixtures: [id] }] }), id, "Red")
+        .filter((c) => c.kind === "groupChannel")
+        .map((c) => c.label);
+    expect(labels(BATTEN)).toEqual(["Row › Intensity", "Row › Pan", "Row › Red", "Row › Amber"]);
+    expect(labels(WHEELS)).not.toContain("Row › Intensity");
+  });
+
+  // @req US-897, FR-1607, FR-1596
+  it("refuse what is a source of it already", () => {
+    const choices = masterChoices(rig(), BATTEN, "Intensity", {
+      target: { type: "Fixture", fixture: BATTEN },
+    });
+    for (const label of ["Dim", "Front › Intensity"]) {
+      expect(choices.find((c) => c.label === label)?.disabled, label).toMatch(/source/);
+    }
+    expect(choices.find((c) => c.label === "Front › Red")?.disabled).toBeUndefined();
+  });
+});

@@ -64,11 +64,11 @@ function groupChannel(
 
 const sending = (channel: string, level = 40) => ({ group: "Front", channel, level });
 
-/** The group "Front" of two pars and a batten without intensity, nothing by hand. */
+/** The group "Front" of two pars and a batten of cyan, magenta and yellow, which has no intensity. */
 function rig(patch: Partial<State> = {}): State {
   const base = show();
   return show({
-    fixtures: [...base.fixtures, fixture(9, "Batten", ["Red", "Green", "Blue"], 40)],
+    fixtures: [...base.fixtures, fixture(9, "Batten", ["Cyan", "Magenta", "Yellow"], 40)],
     universes: [{ universe: 1, route: null, values: [], set_channels: [] }],
     groups: [{ name: "Front", fixtures: [1, 2, 9] }],
     group_channels: [

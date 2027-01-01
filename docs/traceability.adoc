@@ -837,6 +837,7 @@
 `+client/src/screens/setup/PropertyPanel.svelte+`
 |<<FR-330,FR-330>> |Show every channel of a universe as a fader |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |<<ADR-0072,ADR-0072>> |<<TC-104,TC-104>> +
 `+client/tests/channelsview.test.ts+` +
+`+client/tests/virtual-intensity.test.ts+` +
 `+server/tests/it/channels_view.rs+` +
 `+server/tests/it/virtual_intensity.rs+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/phone/PhoneChannels.svelte+` +
@@ -883,7 +884,8 @@
 `+client/tests/flowbyfixture.test.ts+` +
 `+client/tests/groupfaders.test.ts+` +
 `+server/tests/it/channels_view.rs+` +
-`+server/tests/it/group_faders.rs+` |`+client/src/lib/channelsboard.ts+` +
+`+server/tests/it/group_faders.rs+` +
+`+server/tests/it/virtual_intensity.rs+` |`+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/channelsview.ts+` +
 `+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
@@ -902,7 +904,8 @@
 |<<FR-341,FR-341>> |Release one channel |implemented |<<NEED-020,NEED-020>> |<<US-147,US-147>> |– |`+client/tests/boardlooks.test.ts+` +
 `+client/tests/channelsview.test.ts+` +
 `+client/tests/release-live.test.ts+` +
-`+server/tests/it/release_live.rs+` |`+client/src/lib/channelsview.ts+` +
+`+server/tests/it/release_live.rs+` +
+`+server/tests/it/virtual_intensity.rs+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine.rs+`
@@ -2104,6 +2107,7 @@
 `+server/src/engine/effects.rs+`
 |<<FR-963,FR-963>> |Set the channels of an output lane by hand |implemented |<<NEED-070,NEED-070>> |<<US-625,US-625>> |<<ADR-0122,ADR-0122>> |`+client/tests/effects-screen.test.ts+` +
 `+client/tests/effects-targets.test.ts+` +
+`+client/tests/virtual-intensity.test.ts+` +
 `+server/tests/it/effects_protocol.rs+` +
 `+server/tests/it/effects_targets.rs+` |`+client/src/lib/effectscreen.ts+` +
 `+client/src/lib/mixing.ts+` +
@@ -2273,6 +2277,7 @@
 `+client/src/lib/flowfixture.ts+`
 |<<FR-1019,FR-1019>> |Collapse all and Expand all fixtures |implemented |<<NEED-044,NEED-044>> |<<US-637,US-637>> |– |`+client/tests/flowbyfixture.test.ts+` |`+client/src/SignalFlowByFixture.svelte+`
 |<<FR-1020,FR-1020>> |Reorder the channels of a fixture type for display |implemented |<<NEED-044,NEED-044>> |<<US-637,US-637>> |– |`+client/tests/flowbyfixture.test.ts+` +
+`+client/tests/virtual-intensity.test.ts+` +
 `+server/tests/it/mix_order.rs+` |`+client/src/SignalFlowByFixture.svelte+` +
 `+client/src/components/FlowChannelCard.svelte+` +
 `+client/src/lib/flowfixture.ts+` +
@@ -2671,6 +2676,7 @@
 `+client/src/lib/pages.ts+` +
 `+server/src/layouts.rs+`
 |<<FR-1161,FR-1161>> |Send the values of a pressed colour |implemented |<<NEED-001,NEED-001>>, <<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-660,US-660>> |– |`+client/tests/colourgrid.test.ts+` +
+`+client/tests/virtual-intensity.test.ts+` +
 `+server/tests/it/colour_grid.rs+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/colourgrid.ts+`
 |<<FR-1162,FR-1162>> |A colour grid is a connected source |implemented |<<NEED-001,NEED-001>>, <<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-660,US-660>> |– |`+client/tests/colourgrid.test.ts+` +
@@ -2754,6 +2760,7 @@
 |<<FR-1222,FR-1222>> |Choose the attribute on the row |obsolete |<<NEED-018,NEED-018>>, <<NEED-082,NEED-082>> |<<US-690,US-690>> (obsolete) |<<ADR-0185,ADR-0185>> |– |–
 |<<FR-1223,FR-1223>> |Leave fixtures without the row's attribute alone |implemented |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>>, <<NEED-082,NEED-082>> |<<US-690,US-690>> (obsolete), <<US-887,US-887>> |– |`+client/tests/controls.test.ts+` +
 `+client/tests/linkpanel.test.ts+` +
+`+client/tests/virtual-intensity.test.ts+` +
 `+server/tests/it/link_rows.rs+` |`+client/src/components/LinkRows.svelte+` +
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/linkpanel.ts+`
@@ -2783,7 +2790,8 @@
 |<<FR-1228,FR-1228>> |Each row is a source of the channels it drives |obsolete |<<NEED-001,NEED-001>>, <<NEED-078,NEED-078>>, <<NEED-082,NEED-082>> |<<US-692,US-692>> (obsolete) |<<ADR-0136,ADR-0136>>, <<ADR-0185,ADR-0185>> |– |–
 |<<FR-1229,FR-1229>> |Rows in Signal flow and the connection matrix |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>>, <<NEED-082,NEED-082>> |<<US-692,US-692>> (obsolete), <<US-888,US-888>> |– |<<TC-132,TC-132>> +
 `+client/tests/linkoutputs.test.ts+` +
-`+client/tests/linkpanel.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
+`+client/tests/linkpanel.test.ts+` +
+`+client/tests/virtual-intensity.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
 `+client/src/SignalFlowConnections.svelte+` +
 `+client/src/lib/bycontrol.ts+` +
 `+client/src/lib/flowfixture.ts+` +
@@ -3379,6 +3387,7 @@
 |<<FR-1587,FR-1587>> |Choose the attribute on the row |implemented |<<NEED-018,NEED-018>>, <<NEED-082,NEED-082>> |<<US-887,US-887>> |– |`+client/tests/controls.test.ts+` +
 `+client/tests/group-mixer-no-master.test.ts+` +
 `+client/tests/linkpanel.test.ts+` +
+`+client/tests/virtual-intensity.test.ts+` +
 `+server/tests/it/link_rows.rs+` |`+client/src/components/LinkRows.svelte+` +
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/linkpanel.ts+` +
@@ -3450,6 +3459,7 @@
 `+client/tests/masters.test.ts+` +
 `+client/tests/unit/masters-choices.test.ts+` +
 `+client/tests/unit/masters-routes.test.ts+` +
+`+client/tests/virtual-intensity.test.ts+` +
 `+server/tests/it/masters.rs+` |`+client/src/SignalFlowByFixture.svelte+` +
 `+client/src/components/FlowMasters.svelte+` +
 `+client/src/components/MasterChooser.svelte+` +
@@ -3487,6 +3497,7 @@
 |<<FR-1601,FR-1601>> |Show master connections in the Link panel |implemented |<<NEED-044,NEED-044>>, <<NEED-082,NEED-082>> |<<US-895,US-895>> |– |`+client/tests/masters-review.test.ts+` +
 `+client/tests/masters.test.ts+` +
 `+client/tests/unit/masters-routes.test.ts+` +
+`+client/tests/virtual-intensity.test.ts+` +
 `+server/tests/it/masters.rs+` |`+client/src/SignalFlowByControl.svelte+` +
 `+client/src/SignalFlowConnections.svelte+` +
 `+client/src/components/ControlProperties.svelte+` +
@@ -3501,6 +3512,7 @@
 `+client/tests/masters.test.ts+` +
 `+client/tests/source-mute.test.ts+` +
 `+client/tests/unit/masters-choices.test.ts+` +
+`+client/tests/virtual-intensity.test.ts+` +
 `+server/tests/it/demo_show.rs+` +
 `+server/tests/it/masters.rs+` |`+client/src/components/FlowMasters.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
@@ -3524,15 +3536,18 @@
 `+server/tests/it/golden.rs+` +
 `+server/tests/it/link_rows.rs+` +
 `+server/tests/it/projects.rs+` |`+server/src/projects.rs+`
-|<<FR-1605,FR-1605>> |Virtual Intensity for fixtures without Intensity |approved |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |`+server/tests/it/golden.rs+` +
+|<<FR-1605,FR-1605>> |Virtual Intensity for fixtures without Intensity |approved |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |`+client/tests/virtual-intensity.test.ts+` +
+`+server/tests/it/golden.rs+` +
 `+server/tests/it/virtual_intensity.rs+` +
 `+server/tests/it/virtual_intensity_timing.rs+` |–
 |<<FR-1606,FR-1606>> |Virtual Intensity scales the colours |approved |<<NEED-001,NEED-001>>, <<NEED-035,NEED-035>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |`+server/tests/it/grand_master.rs+` +
 `+server/tests/it/virtual_intensity.rs+` +
 `+server/tests/it/virtual_intensity_timing.rs+` |–
-|<<FR-1607,FR-1607>> |Use virtual Intensity like Intensity |approved |<<NEED-003,NEED-003>>, <<NEED-018,NEED-018>>, <<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |`+server/tests/it/group_faders.rs+` +
+|<<FR-1607,FR-1607>> |Use virtual Intensity like Intensity |approved |<<NEED-003,NEED-003>>, <<NEED-018,NEED-018>>, <<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |`+client/tests/virtual-intensity.test.ts+` +
+`+server/tests/it/group_faders.rs+` +
 `+server/tests/it/virtual_intensity.rs+` |–
-|<<FR-1608,FR-1608>> |Show virtual Intensity |approved |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |`+server/tests/it/virtual_intensity.rs+` |–
+|<<FR-1608,FR-1608>> |Show virtual Intensity |approved |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |`+client/tests/virtual-intensity.test.ts+` +
+`+server/tests/it/virtual_intensity.rs+` |–
 |<<FR-1609,FR-1609>> |A soloed group without fixtures has no effect |implemented |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |<<US-116,US-116>> |<<ADR-0060,ADR-0060>> |`+client/tests/mixing.test.ts+` +
 `+server/tests/it/mute_solo.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/SignalFlowByFixture.svelte+` +
