@@ -99,7 +99,8 @@
           <li class={{ wins: s.wins }}>
             <span class="grow">{s.text}</span>
             <span class="meta">{s.route}</span>
-            <span class="value">{s.value}</span>
+            <!-- @req FR-1560 -->
+            <span class="value">{s.value} <small>DMX {s.dmx}</small></span>
             {#if s.wins}<span class="tag">wins</span>{/if}
           </li>
         {/each}
@@ -150,6 +151,12 @@
   .outputline {
     font-variant-numeric: tabular-nums;
   }
+  .value {
+    display: grid;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .value small,
   .outputline small {
     color: var(--muted);
   }

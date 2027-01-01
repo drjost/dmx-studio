@@ -2,7 +2,7 @@
 // kind and behaviour sends for all of its targets. Free of the DOM.
 import { attributeOf, drivenByRows, hasOutputRows, rowBehaviour } from "./rows";
 import { DEFAULT_SCENE } from "./scenes";
-import { releaseAllMessages } from "./channelsview";
+import { attributeMax, releaseAllMessages } from "./channelsview";
 import type { Attribute } from "../protocol/Attribute";
 import type { Behaviour } from "../protocol/Behaviour";
 import type { ClientMessage } from "../protocol/ClientMessage";
@@ -879,6 +879,30 @@ export function levelOf(control: Control, show: State, selection: number[]): num
     return rememberedLevel(control, show) ?? derivedLevel(control, show, selection);
   }
   return derivedLevel(control, show, selection) ?? rememberedLevel(control, show);
+}
+
+/** Match the first applicable target of the control, independent of patch order. */
+// @req FR-1560
+export function controlMax(control: Control, show: State, selection: number[]): 255 | 65535 {
+  const target = targetsOf(control)[0];
+  if (target?.type === "GroupChannel") {
+    const channel = show.group_channels
+      ?.find((g) => g.group === target.group)
+      ?.channels.find((c) => c.name === target.channel);
+    const route = channel?.routes.find((r) => r.attribute !== null);
+    const attribute = route?.attribute ?? channel?.attribute ?? "Intensity";
+    const ids = route ? [route.fixture] : groupMembers(show, target.group);
+    const fixture = fixtureStates(show, ids).find((f) => f.channels.includes(attribute));
+    return fixture ? attributeMax(show, fixture, attribute) : 255;
+  }
+  if (target?.type !== "Fixture" && target?.type !== "Group" && target?.type !== "Attribute")
+    return 255;
+  const attribute =
+    attributeOf(control) ?? (target.type === "Attribute" ? target.attribute : "Intensity");
+  const fixture = fixtureStates(show, fixturesOf(control, show, selection)).find((f) =>
+    f.channels.includes(attribute),
+  );
+  return fixture ? attributeMax(show, fixture, attribute) : 255;
 }
 
 /** The position that follows from the fixtures a control drives, if it has one. */

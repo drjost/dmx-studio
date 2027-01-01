@@ -7,6 +7,8 @@
   import type { Control } from "../protocol/Control";
   import type { State } from "../protocol/State";
   import {
+    behaviourOf,
+    controlMax,
     buttonState,
     goboMessage,
     goboSlots,
@@ -50,6 +52,7 @@
     xyValue,
     type Value,
   } from "../lib/livecard";
+  import { levelDmx } from "../lib/channelsview";
   import { onlyMaster } from "../lib/mute";
   import { buttonLook, SYMBOLS } from "../lib/buttonlook";
   import { gridColours, screenColour } from "../lib/colourgrid";
@@ -454,6 +457,12 @@
       swatch: "colour" in swatch ? cssColour(swatch.colour) : screenColour(swatch),
     };
   });
+  // @req FR-1560: a source shows its own position, not the mixed output.
+  const levelMax = $derived.by(() => {
+    if (control.kind !== "Fader" && control.kind !== "Knob") return undefined;
+    if (onlyMaster(show, control) || behaviourOf(control) === "Speed") return undefined;
+    return controlMax(control, show, selection);
+  });
   /** The value of the card by kind (FR-1441 to FR-1451). */
   // @req FR-1441, FR-1442, FR-1443, FR-1444, FR-1445, FR-1450, FR-1451
   const value = $derived.by((): Value | undefined => {
@@ -462,7 +471,10 @@
     switch (control.kind) {
       case "Fader":
       case "Knob":
-        return nothing ?? percentValue(level);
+        if (nothing) return nothing;
+        return levelMax === undefined
+          ? percentValue(level)
+          : { ...percentValue(level), dmx: levelDmx(level, levelMax) };
       case "Button":
         return stateText ? { full: stateText } : undefined;
       case "PositionPad":
