@@ -63,6 +63,19 @@ describe("the two branches of the effects tree", () => {
   });
 
   // @req US-905, FR-1625
+  it("asks for the library once per connection, not at every change of the project", () => {
+    const { sent, receive } = open(two());
+    const asked = () => sent.filter((m) => m.type === "ListEffectLibrary").length;
+    expect(asked()).toBe(1);
+    receive({ show: withDefinitions(rainbow) });
+    receive({ show: two() });
+    expect(asked()).toBe(1);
+    receive({ connected: false });
+    receive({ connected: true });
+    expect(asked()).toBe(2);
+  });
+
+  // @req US-905, FR-1625
   it("shows In this project and then Library below All effects", () => {
     open(two(), { effectLibrary: LIBRARY });
     const project = branch("In this project");

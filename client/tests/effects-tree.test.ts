@@ -126,6 +126,7 @@ describe("the effects tree", () => {
   // @req US-708, FR-1292
   it("starts and stops an instance with the button before its name", () => {
     const { sent } = open(two({ running_effects: ["Wash chase"] }));
+    sent.length = 0;
     click("Stop Wash chase (tree)", tree());
     click("Start Back chase (tree)", tree());
     expect(sent).toEqual([
@@ -137,6 +138,7 @@ describe("the effects tree", () => {
   // @req US-708, FR-1293
   it("stops every running instance of an effect, else starts all", () => {
     const { sent, update } = open(two({ running_effects: ["Back chase"] }));
+    sent.length = 0;
     click("Stop all effects of Chase", tree());
     expect(sent).toEqual([{ type: "StopEffect", name: "Back chase" }]);
     sent.length = 0;

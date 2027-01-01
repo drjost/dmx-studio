@@ -261,8 +261,14 @@ describe("Effects", () => {
 
   // @req US-899, FR-1613, FR-1615
   it("confirms an added definition", () => {
-    open(EffectsScreen, { show: rig() });
+    const props = open(EffectsScreen, { show: rig() });
     press(named("button", "+ New definition"));
+    flushSync();
+    expect(messages.current, "nothing is added before the server answers").toBeNull();
+    const next = rig();
+    const defined = must(next.effects).definitions;
+    defined.push({ ...must(defined[0]), name: "Effect 1" });
+    props.ctx = { ...props.ctx, show: next };
     inBarOnly("confirm", /Definition “Effect 1” added\./);
   });
 
