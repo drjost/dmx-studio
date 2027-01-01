@@ -13,7 +13,6 @@
     storeTab,
   } from "../lib/viewbar";
   import Panel from "../screens/Panel.svelte";
-  import RunningChips from "./RunningChips.svelte";
   import {
     addTarget,
     definitionOf,
@@ -23,7 +22,7 @@
     type LiveLevels,
     type TreeNode,
   } from "../lib/effectscreen";
-  import { newInstance, runningInstances, targetsText } from "../lib/effects";
+  import { newInstance, targetsText } from "../lib/effects";
   import { valueWatch } from "../lib/valuewatch";
   import type { EffectDefinition } from "../protocol/EffectDefinition";
   import type { EffectTarget } from "../protocol/EffectTarget";
@@ -45,7 +44,6 @@
   const show = $derived(ctx.show);
   const instances = $derived(instancesIn(show));
   const definitions = $derived(show.effects?.definitions ?? []);
-  const running = $derived(runningInstances(show));
   const nodes = $derived(treeNodes(show));
 
   // @req FR-1083
@@ -75,6 +73,7 @@
   let folds: Record<string, Record<string, boolean>> = $state({});
   let drag: RowDrag = $state();
   let picking: { target?: EffectTarget | undefined } | undefined = $state();
+  let stepLibrary = $state(false);
 
   // ---- what the main area shows (FR-1297 to FR-1299)
   // @req FR-1299
@@ -120,6 +119,7 @@
 
   function choose(next: Selection) {
     selection = next;
+    if (next.kind !== "definition") stepLibrary = false;
     open = undefined;
     picking = undefined;
     drawer = undefined;
@@ -291,8 +291,20 @@
 
 {#snippet status()}
   <span>{heading}</span>
-  <!-- @req FR-991 -->
-  <RunningChips {running} stop={(name) => ctx.send({ type: "StopEffect", name })} />
+{/snippet}
+
+{#snippet newDefinition()}
+  <!-- @req FR-1627, FR-1628 -->
+  <button
+    type="button"
+    class="vb-btn"
+    onclick={() => {
+      stepLibrary = false;
+      editor?.newEffect();
+    }}
+  >
+    + New definition
+  </button>
 {/snippet}
 
 <!-- @req FR-986 -->
@@ -344,12 +356,11 @@
       if (definition) create(definition, true);
     }}
     onAction={(action, name) => editor?.run(action, name)}
-    onNewEffect={() => editor?.newEffect()}
     onLibrary={() => editor?.browse()}
   />
 {/snippet}
 
-<!-- @req FR-1090, FR-1300 -->
+<!-- @req FR-1090, FR-1627 -->
 <ViewBar
   label="Effects"
   left={{
@@ -357,12 +368,22 @@
     pressed: treeShown,
     onToggle: () => showPanel("left", !treeShown),
   }}
+  afterLeft={newDefinition}
   search={{ label: "Filter effects", placeholder: "Filter effects", value: find, oninput: search }}
   {status}
   stretch
   actions={[{ label: "Stop all effects", run: () => ctx.send({ type: "StopAllEffects" }) }]}
   primary={newEffect}
   right={[
+    ...(editing !== undefined
+      ? [
+          {
+            label: "Step library",
+            pressed: stepLibrary,
+            onToggle: () => (stepLibrary = !stepLibrary),
+          },
+        ]
+      : []),
     {
       label: "Groups and fixtures",
       pressed: listShown,
@@ -389,6 +410,8 @@
       shown={editing}
       {openInstance}
       {moved}
+      {stepLibrary}
+      closeStepLibrary={() => (stepLibrary = false)}
       select={(name) => choose({ kind: "definition", name })}
     />
     {#if editing === undefined}

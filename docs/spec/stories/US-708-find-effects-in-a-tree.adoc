@@ -1,7 +1,7 @@
 [#US-708]
 = US-708: Find, start and stop effects in a tree
 Status:: implemented
-Traces to:: <<FR-1291>>, <<FR-1292>>, <<FR-1293>>, <<FR-1294>>, <<FR-1295>>, <<FR-1296>>, <<FR-1297>>, <<FR-1298>>, <<FR-1299>>, <<FR-1300>>, <<FR-1301>>, <<FR-1302>>
+Traces to:: <<FR-1291>>, <<FR-1292>>, <<FR-1293>>, <<FR-1294>>, <<FR-1295>>, <<FR-1296>>, <<FR-1297>>, <<FR-1298>>, <<FR-1299>>, <<FR-1301>>, <<FR-1302>>
 
 As a lighting operator, I want my effects and their instances in one tree
 with start and stop at hand, so that I find an effect and run it without

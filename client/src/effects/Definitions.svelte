@@ -17,6 +17,8 @@
     openInstance,
     select,
     moved,
+    stepLibrary = false,
+    closeStepLibrary = () => {},
   }: {
     ctx: ScreenContext;
     /** The definition whose editor is shown; `undefined` shows none. */
@@ -27,6 +29,8 @@
     select: (name: string) => void;
     /** A definition was renamed or, with `to` null, deleted. */
     moved: (from: string, to: string | null) => void;
+    stepLibrary?: boolean;
+    closeStepLibrary?: () => void;
   } = $props();
 
   const definitions = $derived(ctx.show.effects?.definitions ?? []);
@@ -36,6 +40,12 @@
   /** The definition that an action of the tree works on. */
   let target = $state("");
   const names = $derived(definitions.map((d) => d.name));
+  let pending: string[] = $state([]);
+  // A server answer claims a pending name; a later deletion frees it again.
+  $effect(() => {
+    const received = names;
+    pending = untrack(() => pending.filter((name) => !received.includes(name)));
+  });
 
   // A definition renamed on the server takes the choice and the test sliders
   // with it; a deleted one is told.
@@ -105,9 +115,15 @@
           ? freeName(names, `${on} copy`)
           : on;
   }
-  // @req FR-800, FR-821, FR-1295, FR-1296
+  // @req FR-800, FR-821, FR-1295, FR-1296, FR-1628
   export function newEffect() {
-    start("New");
+    let number = 1;
+    while (names.includes(`Effect ${number}`) || pending.includes(`Effect ${number}`)) number++;
+    const to = `Effect ${number}`;
+    pending = [...pending, to];
+    ctx.send({ type: "NewEffectDefinition", name: to });
+    added(to);
+    select(to);
   }
   export function run(chosen: NodeAction, on: string) {
     if (chosen === "Store in library") store(on);
@@ -143,6 +159,8 @@
             {definition}
             {values}
             {openInstance}
+            openLibrary={stepLibrary}
+            closeLibrary={closeStepLibrary}
             setValue={(input, value) =>
               (tested = { ...tested, [definition.name]: { ...values, [input]: value } })}
           />

@@ -83,6 +83,7 @@
   let {
     label,
     left,
+    afterLeft,
     name,
     tabs,
     filters,
@@ -99,6 +100,8 @@
     /** The view, as the accessible name of the bar. */
     label: string;
     left?: PanelToggle;
+    /** An action immediately after the left panel toggle. */
+    afterLeft?: Snippet;
     name?: string;
     tabs?: ViewTabs;
     filters?: Snippet;
@@ -433,6 +436,9 @@
   {:else}
     {#if left}
       <div class="vb-zone" data-zone="left">{@render panel("left", left)}</div>
+    {/if}
+    {#if afterLeft}
+      <div class="vb-zone" data-zone="after-left">{@render afterLeft()}</div>
     {/if}
     {#if name}
       <div class="vb-zone" data-zone="name"><h1>{name}</h1></div>

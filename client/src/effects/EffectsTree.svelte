@@ -24,7 +24,6 @@
     onSelect,
     onNew,
     onAction,
-    onNewEffect,
     onLibrary,
   }: {
     ctx: ScreenContext;
@@ -38,7 +37,6 @@
     /** "+" on an effect node. */
     onNew: (definition: string) => void;
     onAction: (action: NodeAction, definition: string) => void;
-    onNewEffect: () => void;
     onLibrary: () => void;
   } = $props();
 
@@ -65,7 +63,7 @@
       .filter((node) => node.found),
   );
 
-  // @req FR-1292
+  // @req FR-991, FR-1292, FR-1627
   const toggle = (name: string) =>
     ctx.send({ type: running.has(name) ? "StopEffect" : "StartEffect", name });
 
@@ -217,9 +215,8 @@
       </li>
     {/each}
   </ul>
-  <!-- @req FR-1295 -->
+  <!-- @req FR-1295, FR-1627 -->
   <div class="foot">
-    <button type="button" onclick={onNewEffect}>+ New definition</button>
     <button type="button" onclick={onLibrary}>From library</button>
   </div>
 </nav>

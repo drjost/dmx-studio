@@ -12106,7 +12106,8 @@ Source:: drjost, 2026-12-27 (review remark 8, prototype); Q-653; refines FR-981
 
 [#FR-1300]
 === FR-1300: One view bar for Effects
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-1627>>
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
@@ -16059,7 +16060,7 @@ Source:: drjost, 2026-12-31 ("prototype is fine"); equal names as built today
 
 [#FR-1627]
 === FR-1627: View bar of Effects
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2027-01-01
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
@@ -16083,7 +16084,7 @@ Source:: drjost, 2026-12-29 (review remark 33), 2026-12-30 (review remark 41) an
 
 [#FR-1628]
 === FR-1628: New definition without asking for a name
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2027-01-01
 Traces to:: <<NEED-070>>
 Priority:: should

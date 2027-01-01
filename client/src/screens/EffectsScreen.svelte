@@ -8,7 +8,7 @@
   let { ctx }: { ctx: ScreenContext } = $props();
 </script>
 
-<!-- @req FR-981, FR-1103, FR-1300 -->
+<!-- @req FR-981, FR-1103, FR-1627 -->
 <div class="effect-screen">
   <InstanceList {ctx} />
 </div>

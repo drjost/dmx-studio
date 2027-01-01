@@ -45,6 +45,8 @@
     values,
     setValue,
     openInstance,
+    openLibrary = false,
+    closeLibrary = () => {},
   }: {
     ctx: ScreenContext;
     definition: EffectDefinition;
@@ -52,6 +54,8 @@
     values: Record<string, number>;
     setValue: (input: string, value: number) => void;
     openInstance: (name: string, panel: "menu" | "targets") => void;
+    openLibrary?: boolean;
+    closeLibrary?: () => void;
   } = $props();
 
   const show = $derived(ctx.show);
@@ -202,6 +206,7 @@
   function add(kind: StepKind) {
     open = "";
     library = false;
+    closeLibrary();
     if (full) refuse(`An effect has at most ${MAX_STEPS} steps.`);
     else {
       save(addStep(definition, kind));
@@ -246,16 +251,6 @@
     <!-- @req FR-811 -->
     <button type="button" class="fx-sb solid" aria-expanded={!collapsed} onclick={toggleLanes}>
       {collapsed ? "Show lanes" : "Collapse lanes"}
-    </button>
-    <button
-      type="button"
-      class="fx-sb"
-      onclick={() => {
-        open = "";
-        library = true;
-      }}
-    >
-      Step library
     </button>
     <!-- @req FR-1000 -->
     <span class="add-step">
@@ -521,8 +516,16 @@
   </Dialog>
 {/if}
 
-{#if library}
-  <StepLibrary {add} {full} close={() => (library = false)} />
+{#if library || openLibrary}
+  <!-- @req FR-1627: the bar toggle opens today's step library window. -->
+  <StepLibrary
+    {add}
+    {full}
+    close={() => {
+      library = false;
+      closeLibrary();
+    }}
+  />
 {/if}
 
 {#if mapStep !== undefined && steps[mapStep]?.kind === "Map"}
