@@ -325,7 +325,8 @@ describe("page-specific grid sizes", () => {
     const copied = duplicatePage(desk, 0).layout;
     expect(at(copied.pages, 1)).toMatchObject({ columns: 12, rows: 8 });
     const added = addPage(copied);
-    for (const index of [2, added.page]) {
+    expect(added.page).toBe(3);
+    for (const index of [2, 3]) {
       const page = at(added.layout.pages, index);
       expect(fits(page, { x: 8, y: 6, w: 1, h: 1 })).toBe(true);
       expect(fits(page, { x: 9, y: 6, w: 1, h: 1 })).toBe(false);
