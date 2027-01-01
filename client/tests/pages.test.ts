@@ -31,7 +31,7 @@ import { at, layout, show } from "./fixtures/show";
 const controls = (l: Layout, page = 0) => at(l.pages, page).controls;
 
 describe("the 8 × 6 grid", () => {
-  // @req US-156, FR-382
+  // @req US-156, FR-1622
   it("places controls on 8 columns and 6 rows, each cell held by one control at most", () => {
     const page = at(layout().pages, 0);
     expect([COLUMNS, ROWS]).toEqual([8, 6]);
@@ -264,7 +264,7 @@ describe("moving and resizing controls", () => {
     }
   });
 
-  // @req US-158, FR-395
+  // @req US-158, FR-1622
   it("resizes a control by one cell only if it stays at least 1 × 1, inside and off other controls", () => {
     expect(controls(resizeControlBy(layout(), 0, 1, 1, 0).layout)[1]).toMatchObject({ w: 2, h: 3 });
     expect(controls(resizeControlBy(layout(), 0, 1, 0, -1).layout)[1]).toMatchObject({

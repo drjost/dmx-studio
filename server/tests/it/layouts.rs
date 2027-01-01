@@ -85,7 +85,7 @@ fn a_moved_and_resized_control_replaces_the_layout_of_the_same_name() {
     assert_eq!(engine.layouts(), &[changed]);
 }
 
-// @req US-014, US-156, FR-039, FR-382
+// @req US-014, US-156, FR-039, FR-1622
 #[test]
 fn a_control_beyond_the_columns_or_rows_of_the_page_is_refused() {
     let mut engine = Engine::new();
@@ -122,7 +122,7 @@ fn overlapping_controls_are_refused_and_named() {
     assert!(engine.layouts().is_empty());
 }
 
-// @req US-014, US-156, FR-039, FR-382
+// @req US-014, US-156, FR-039, FR-1622
 #[test]
 fn a_layout_needs_a_name() {
     let mut engine = Engine::new();
@@ -136,7 +136,7 @@ fn a_layout_needs_a_name() {
     assert!(engine.layouts().is_empty());
 }
 
-// @req US-156, FR-382
+// @req US-156, FR-1622
 #[test]
 fn every_page_has_8_columns_and_6_rows() {
     assert_eq!((COLUMNS, ROWS), (8, 6));
