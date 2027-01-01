@@ -19,7 +19,9 @@ Only the orchestrator completes steps 6–8.
 
 Steps:
 1. Read `python tools/sdd_context.py <ID> --skill implement` and check any unlinked constraints.
-2. Write the smallest code that makes the failing tests pass. Follow the
+2. Work through the committed red tests one observable behaviour at a time.
+   Keep the entire approved baseline intact. Route gaps back to the tester.
+   Write the smallest code that makes the failing tests pass. Follow the
    architecture; if it does not fit, stop and use `sdd-architecture` first.
 3. Mark implementing functions or classes once: `@req FR-012` in a comment.
 4. Iterate with focused tests. Format before running

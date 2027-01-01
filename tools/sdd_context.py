@@ -44,6 +44,26 @@ def architecture(root: Path, ids: set[str]) -> list[str]:
     return sections
 
 
+def glossary(root: Path, context: str) -> list[str]:
+    """Select single-line term/meaning rows from the template's arc42 table."""
+    path = root / "docs/architecture.adoc"
+    if not path.exists():
+        return []
+    active = False
+    rows = []
+    for line in tr._strip(path.read_text(encoding="utf-8")).splitlines():
+        if line.startswith("== "):
+            active = line.strip().casefold() == "== glossary"
+        elif active and line.startswith("|") and line.count("|") >= 2:
+            _, term, meaning = line.split("|", 2)
+            term = term.strip()
+            if not term or (term == "Term" and meaning.strip() == "Meaning"):
+                continue
+            if re.search(rf"(?<!\w){re.escape(term)}(?!\w)", context, re.I):
+                rows.append(line)
+    return rows
+
+
 def build(root: Path, model: tr.Model, ident: str, skill: str) -> str:
     if ident not in model.items:
         raise ValueError(f"{ident}: not found")
@@ -76,6 +96,13 @@ def build(root: Path, model: tr.Model, ident: str, skill: str) -> str:
         parts.append(f"{item.path}:{item.line}\n{source(root, item)}")
     if sections:
         parts.append("docs/architecture.adoc\n" + "\n".join(sections))
+    if not any(s.startswith("== Glossary\n") for s in sections):
+        rows = glossary(root, "\n".join(parts))
+        if rows:
+            parts.append("docs/architecture.adoc - Glossary\n" + "\n".join(rows))
+    for story in stories:
+        for ref in story.blockers:
+            parts.append(f"{story.id} blocked by {ref}: {model.items[ref].status or 'unset'}")
     for label, is_test in (("Tests", True), ("Code", False)):
         if not is_test and skill == "tests":
             continue

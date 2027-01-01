@@ -24,7 +24,9 @@ description: Use when product gaps or open questions need answers.
    - a fact → edit drafts directly. For approved or implemented behaviour,
      use `sdd-change` and link the answer to the replacement
    - an assumption, trade-off or scope cut → ADR via `sdd-decision`
-   - a new term → glossary in `docs/architecture.adoc`
+   - a new term → one `|Term |Meaning` row in the arc42 glossary in
+     `docs/architecture.adoc`. Qualify overloaded names. Trace any
+     behavioural invariant to a requirement and test its boundary
 5. Complete the Q item: `Status:: answered`, `Answer::`, `Answered by::
    <name>, <date>` (the person, not you), `Applied in::` the item(s) changed
    in step 4. Never delete a question; one that no longer matters becomes

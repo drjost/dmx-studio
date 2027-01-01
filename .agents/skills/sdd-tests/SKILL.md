@@ -9,6 +9,9 @@ Use an independent tester, including for regressions. Hand the orchestrator
 the red evidence to commit with the approved baseline before implementation.
 
 1. Read `python tools/sdd_context.py <ID> --skill tests` for the whole unit.
+   Check story prerequisites on this branch. Use the existing public
+   interface that exposes the outcome. Agree material contract changes
+   through the design process before testing.
 2. Get the profile (`python tools/sdd_profile.py current`) and read
    [references/markers.md](references/markers.md) for its marker syntax and
    test locations.
@@ -20,9 +23,14 @@ the red evidence to commit with the approved baseline before implementation.
    ```
    NFRs: measurable tests where feasible, otherwise a manual `TC-xxx` in
    `docs/test-plan.adoc` ([assets/manual-test.adoc](assets/manual-test.adoc)).
+   Derive expected results from the spec or a worked example. Never use
+   production logic to compute them. Prefer real collaborators. Fake only
+   external boundaries using verified contracts. Assert observable state
+   or output so internal refactoring leaves the tests valid.
 4. Run `python tools/sdd_check.py --code` once. Confirm existing tests
-   pass and new tests fail for missing behaviour. Report test names,
-   requirement IDs and reasons. Fix setup errors before proceeding.
+   pass and new tests fail for missing behaviour. For each criterion report the
+   test name, ID, interface, expected and actual result. Fix setup errors
+   before proceeding.
 5. Delegated testers hand off here. Otherwise group eligible requirements
    for approval. Record only explicit approvals with `Status:: approved`
    and `Approved by:: <name>, <YYYY-MM-DD>`.

@@ -247,6 +247,76 @@ class TraceTest(unittest.TestCase):
     def model(self):
         return tr.load(self.root, ["src"], ["tests"])
 
+    def dependency_spec(self, blockers="<<US-002>>", parent="Status:: draft"):
+        self.approved_spec()
+        self.write(".sdd/workflow.toml", "".join(
+            f'[[phase]]\nid = "{phase}"\nactor = "agent"\nparallel = true\n' for phase in ("tests", "implement")))
+        self.write("docs/spec/stories/US-001.adoc", f"""= US-001: Export
+Traces to:: <<FR-001>>
+Blocked by:: {blockers}
+Given a report, when exporting, then CSV.
+""")
+        self.write("docs/spec/stories/US-002.adoc", f"""= US-002: Prepare
+Traces to:: <<NFR-001>>
+{parent}
+Given a report, when preparing, then ready.
+""")
+
+    def test_story_dependencies_gate_tests_and_implementation(self):
+        self.dependency_spec()
+        for ident in ("US-001", "FR-001"):
+            self.assertTrue(any(c.ok is False for c in tr.readiness(self.model(), ident)))
+        self.assertIn("US-001", tr.impact(self.model(), "US-002"))
+        self.assertEqual(self.steps()["implement"]["units"], {"US-002": ["NFR-001"]})
+        self.write("tests/test_x.py", "")
+        self.assertEqual(self.steps()["tests"]["units"], {"US-002": ["NFR-001"]})
+        self.dependency_spec(parent="Status:: implemented")
+        self.write("src/app.py", "# @req NFR-001")
+        self.assertEqual(self.steps()["implement"]["units"], {"US-001": ["FR-001"]})
+
+    def test_dependency_errors(self):
+        for blockers, parent in [("US-001", ""), ("US-002", "Blocked by:: US-001"),
+                                 ("US-002", "Status:: obsolete"), ("US-404", ""),
+                                 ("FR-001", ""), ("US-002, typo", ""), ("", "")]:
+            with self.subTest(blockers=blockers, parent=parent):
+                self.dependency_spec(blockers, parent)
+                self.assertTrue(any(f.level == "error" and "block" in f.message.lower()
+                                    for f in tr.check(self.model())))
+                self.assertTrue(any(c.ok is False for c in tr.readiness(self.model(), "US-001")))
+
+    def test_ready_alternative_to_blocked_story(self):
+        self.dependency_spec()
+        self.write("docs/spec/stories/US-003.adoc", "= US-003: Preview\nTraces to:: FR-001\nGiven x when y then z")
+        self.assertEqual(self.steps()["implement"]["units"]["US-003"], ["FR-001"])
+
+    def test_parallel_units_reserve_the_whole_story(self):
+        self.approved_spec()
+        self.write(".sdd/workflow.toml", '[[phase]]\nid = "implement"\nactor = "agent"\nparallel = true\n')
+        self.write("docs/spec/stories/US-002.adoc", "= US-002: Preview\nTraces to:: FR-001, NFR-001\n"
+                   "Given a report, when previewed, then CSV.\n")
+        self.assertEqual(self.steps()["implement"]["units"], {"US-001": ["FR-001"]})
+        self.write("src/app.py", "# @req FR-001")
+        self.assertEqual(self.steps()["implement"]["units"], {"US-002": ["NFR-001"]})
+
+    def test_all_prerequisites_must_be_implemented(self):
+        self.dependency_spec("<<US-002>>, US-003", "Status:: implemented")
+        self.write("docs/spec/stories/US-003.adoc", "= US-003: Validate\nStatus:: draft\nTraces to:: NFR-001")
+        self.assertFalse(self.model().findings)
+        self.assertNotIn("US-001", self.steps()["implement"]["units"])
+        self.assertIn("US-003", tr.show(self.model(), "US-001", brief=True))
+
+    def test_testers_and_implementers_cannot_claim_shared_work(self):
+        self.dependency_spec()
+        self.write("docs/spec/stories/US-001.adoc", "= US-001: Export\nTraces to:: FR-001\nGiven x when y then z")
+        self.write("docs/spec/stories/US-002.adoc", "= US-002: Preview\nTraces to:: FR-001, NFR-001\n"
+                   "Given a report, when previewed, then CSV.\n")
+        self.write("tests/test_x.py", "# @req FR-001")
+        steps = self.steps()
+        self.assertEqual(steps["tests"]["units"], {"US-002": ["NFR-001"]})
+        self.assertNotIn("implement", steps)
+        self.write("tests/test_x.py", "# @req FR-001, NFR-001")
+        self.assertEqual(self.steps()["implement"]["units"], {"US-001": ["FR-001"]})
+
     def test_next_groups_parallel_work_by_story(self):
         self.approved_spec()
         self.write(".sdd/workflow.toml", '[[phase]]\nid = "implement"\nactor = "agent"\nparallel = true\n'

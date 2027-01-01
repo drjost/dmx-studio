@@ -9,8 +9,13 @@ Read before delegating more than one unit at a time.
 - One branch per unit, named `feat/US-NNN-short-name` (or `test/...` for
   the tests phase). With one checkout per sub-agent, use worktrees:
   `git worktree add ../wt-US-003 -b feat/US-003-export`.
-- Units are independent only if they change different code. If two stories
-  touch the same module, run them one after the other.
+- Treat units as candidates. Compare whole story scopes, including shared
+  requirements, interfaces, fixtures, migrations and writable paths. Serialize
+  conflicts even across phases. Give each worker a base SHA, owned paths,
+  IDs and check command. Stop and report unexpected overlap.
+- Confirm prerequisite changes are integrated on the assigned base. Refresh
+  `next` after each merge and repeat readiness and red evidence on changed
+  inputs. Never transfer approval or review evidence to changed behaviour.
 
 ## IDs and decisions
 
@@ -19,7 +24,7 @@ Read before delegating more than one unit at a time.
   own numbers. Sub-agents never call `next-id` on a parallel branch.
 - ADR numbers likewise: a sub-agent describes a choice in its hand-off note
   under `Decisions`; the orchestrator writes the ADRs one by one with
-  `sdd-decision` after the merge.
+  `sdd-decision` before dependent work proceeds. Wait for human approval.
 
 ## Generated files
 

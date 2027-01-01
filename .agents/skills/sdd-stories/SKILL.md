@@ -9,7 +9,11 @@ description: Use to derive stories and Given/When/Then criteria.
    FRs and all extended requirements. Preserve linked stories for minimal
    work and repair missing acceptance criteria in place on drafts.
 2. Group requirements that one user action delivers into one story. A story
-   fits in one pull request; split it otherwise.
+   fits in one pull request and demonstrates one outcome across the
+   necessary layers. Split by behaviour. Record only genuine prerequisites
+   as `Blocked by:: <<US-001>>, <<US-002>>`. Check for cycles and shared
+   work. Use optional Out of scope notes for agreed exclusions. Route
+   scope decisions through `sdd-decision`.
 3. Copy [assets/story.adoc](assets/story.adoc) to
    `docs/spec/stories/US-NNN-short-title.adoc`
    (`python tools/sdd_trace.py next-id US`) and fill it.

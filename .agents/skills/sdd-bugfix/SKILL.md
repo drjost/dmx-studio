@@ -5,7 +5,8 @@ description: Use for regressions against implemented requirements.
 
 # Fix a bug
 
-1. Reproduce it. Note the exact steps and expected versus actual result.
+1. Reproduce it. For intermittent or complex failures use the
+   [diagnosis guide](references/diagnosis.md). Note the exact steps and expected versus actual result.
 2. Find the requirement it violates (search spec and `@req` markers).
    - Found: retain the ID and its process. For a local regression use
      the minimal workflow without drafting a new story. Check critical

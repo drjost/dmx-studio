@@ -17,6 +17,18 @@ JavaScript).
 |Non-functional |performance, security, reliability checks for NFRs |`tests/nfr/`
 |===
 
+== Behaviour and evidence
+
+For each acceptance criterion name the public interface and the observable
+result. Derive examples independently from the approved behaviour or draft
+under review. Include boundary values and failure paths. For a maximum
+length of 100, check 100 and 101 through the same public operation.
+Use contract examples for external fakes. Keep clocks and inputs reproducible.
+
+Record the criterion, ID, test, expected and observed failure in the tester
+hand-off. Confirm the same test passes on the final revision. Review a
+potential false positive by asking which wrong behaviour would still pass.
+
 == Entry and exit criteria
 
 * A test exists for every requirement before it moves to `approved`.
