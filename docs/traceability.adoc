@@ -2197,7 +2197,6 @@
 `+client/src/lib/controlname.ts+` +
 `+client/src/lib/effects.ts+`
 |<<FR-991,FR-991>> |Show and stop the running instances |implemented |<<NEED-006,NEED-006>>, <<NEED-070,NEED-070>> |<<US-510,US-510>>, <<US-631,US-631>> |– |`+client/tests/effects-screen-render.test.ts+` +
-`+client/tests/effects-steps.test.ts+` +
 `+client/tests/shell.test.ts+` +
 `+server/tests/it/effects_modify.rs+` +
 `+server/tests/it/effects_scheduling.rs+` +
@@ -2958,7 +2957,7 @@
 |<<FR-1292,FR-1292>> |Start and stop an instance in the effects tree |implemented |<<NEED-050,NEED-050>>, <<NEED-070,NEED-070>> |<<US-708,US-708>> |– |`+client/tests/effects-tree.test.ts+` |`+client/src/effects/EffectsTree.svelte+`
 |<<FR-1293,FR-1293>> |Start and stop all instances of an effect |implemented |<<NEED-050,NEED-050>>, <<NEED-070,NEED-070>> |<<US-708,US-708>> |– |`+client/tests/effects-tree.test.ts+` |`+client/src/effects/EffectsTree.svelte+`
 |<<FR-1294,FR-1294>> |New instance from the effects tree |implemented |<<NEED-070,NEED-070>> |<<US-708,US-708>> |– |`+client/tests/effects-tree.test.ts+` |`+client/src/effects/EffectsTree.svelte+`
-|<<FR-1295,FR-1295>> |New effect and library at the foot of the tree |obsolete |<<NEED-052,NEED-052>>, <<NEED-070,NEED-070>> |– |– |`+client/tests/effects-tree.test.ts+` |–
+|<<FR-1295,FR-1295>> |New effect and library at the foot of the tree |obsolete |<<NEED-052,NEED-052>>, <<NEED-070,NEED-070>> |– |– |– |–
 |<<FR-1296,FR-1296>> |Menu of an effect node |implemented |<<NEED-052,NEED-052>>, <<NEED-070,NEED-070>> |<<US-708,US-708>> |– |`+client/tests/effects-tree.test.ts+` |`+client/src/effects/Definitions.svelte+` +
 `+client/src/effects/EffectsTree.svelte+`
 |<<FR-1297,FR-1297>> |An effect node opens its definition |implemented |<<NEED-070,NEED-070>> |<<US-708,US-708>> |– |`+client/tests/effects-tree.test.ts+` |`+client/src/effects/Definitions.svelte+` +
@@ -2967,7 +2966,7 @@
 `+client/src/effects/InstanceList.svelte+`
 |<<FR-1299,FR-1299>> |All instances |implemented |<<NEED-070,NEED-070>> |<<US-708,US-708>> |– |`+client/tests/effects-tree.test.ts+` |`+client/src/effects/EffectsTree.svelte+` +
 `+client/src/effects/InstanceList.svelte+`
-|<<FR-1300,FR-1300>> |One view bar for Effects |obsolete |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |– |<<ADR-0137,ADR-0137>> |`+client/tests/effects-tree.test.ts+` |–
+|<<FR-1300,FR-1300>> |One view bar for Effects |obsolete |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |– |<<ADR-0137,ADR-0137>> |– |–
 |<<FR-1301,FR-1301>> |Groups and fixtures as the right panel of Effects |implemented |<<NEED-018,NEED-018>>, <<NEED-070,NEED-070>> |<<US-708,US-708>> |– |`+client/tests/effects-tree.test.ts+` +
 `+client/tests/viewbar-live.test.ts+` |`+client/src/effects/InstanceList.svelte+`
 |<<FR-1302,FR-1302>> |Search effects and instances |implemented |<<NEED-070,NEED-070>> |<<US-708,US-708>> |– |`+client/tests/effects-tree.test.ts+` +
@@ -3609,19 +3608,24 @@
 |<<FR-1624,FR-1624>> |See and choose the layouts |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-904,US-904>> |– |`+client/tests/messages-screens.test.ts+` +
 `+client/tests/viewbar-live.test.ts+` |`+client/src/ControlPages.svelte+`
 |<<FR-1625,FR-1625>> |Project and library in the effects tree |implemented |<<NEED-052,NEED-052>>, <<NEED-070,NEED-070>> |<<US-708,US-708>>, <<US-905,US-905>> |– |`+client/tests/effects-library-tree.test.ts+` +
-`+client/tests/effects-tree.test.ts+` |`+client/src/effects/EffectsTree.svelte+`
-|<<FR-1626,FR-1626>> |Add a definition from the library |implemented |<<NEED-070,NEED-070>> |<<US-905,US-905>> |– |`+client/tests/effects-library-tree.test.ts+` |`+client/src/effects/Definitions.svelte+` +
+`+client/tests/effects-tree.test.ts+` +
+`+client/tests/effects-view-review.test.ts+` |`+client/src/effects/EffectsTree.svelte+`
+|<<FR-1626,FR-1626>> |Add a definition from the library |implemented |<<NEED-070,NEED-070>> |<<US-905,US-905>> |– |`+client/tests/effects-library-tree.test.ts+` +
+`+client/tests/effects-view-review.test.ts+` |`+client/src/effects/Definitions.svelte+` +
 `+client/src/effects/EffectsTree.svelte+`
 |<<FR-1627,FR-1627>> |View bar of Effects |implemented |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-708,US-708>>, <<US-906,US-906>> |– |`+client/tests/effects-screen-render.test.ts+` +
 `+client/tests/effects-tree.test.ts+` +
+`+client/tests/effects-view-review.test.ts+` +
 `+client/tests/effects-viewbar.test.ts+` +
 `+client/tests/viewbar-live.test.ts+` |`+client/src/effects/EffectsTree.svelte+` +
 `+client/src/effects/InstanceList.svelte+` +
 `+client/src/screens/EffectsScreen.svelte+`
 |<<FR-1628,FR-1628>> |New definition without asking for a name |implemented |<<NEED-070,NEED-070>> |<<US-906,US-906>> |– |`+client/tests/effects-tree.test.ts+` +
+`+client/tests/effects-view-review.test.ts+` +
 `+client/tests/effects-viewbar.test.ts+` |`+client/src/effects/Definitions.svelte+` +
 `+client/src/effects/InstanceList.svelte+`
-|<<FR-1629,FR-1629>> |Step library as a panel |implemented |<<NEED-052,NEED-052>>, <<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-500,US-500>>, <<US-907,US-907>> |– |`+client/tests/step-library-panel.test.ts+` +
+|<<FR-1629,FR-1629>> |Step library as a panel |implemented |<<NEED-052,NEED-052>>, <<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-500,US-500>>, <<US-907,US-907>> |– |`+client/tests/effects-view-review.test.ts+` +
+`+client/tests/step-library-panel.test.ts+` +
 `+client/tests/viewbar-live.test.ts+` |`+client/src/effects/DefinitionEditor.svelte+` +
 `+client/src/effects/InstanceList.svelte+` +
 `+client/src/effects/StepLibrary.svelte+`

@@ -762,7 +762,7 @@ describe("no message band outside the bar", () => {
     "effects/DefinitionEditor.svelte p.hint",
     "effects/DefinitionEditor.svelte span.sr",
     "effects/DefinitionEditor.svelte span.warn",
-    "effects/Definitions.svelte div.fx-row",
+    "effects/EffectsTree.svelte div.fx-row",
     "effects/InstanceRow.svelte span.error",
     "effects/InstanceRow.svelte span.warn",
     "effects/StepHeader.svelte span.error",
