@@ -460,8 +460,8 @@ describe("percent first, DMX value small", () => {
 
 describe("percent and subordinate DMX values", () => {
   const meter: Control = { name: "Wash", kind: "Fader", x: 1, y: 1, w: 1, h: 3 };
-  const live = (control: Control, state: State) => {
-    render(LiveControl, { control, show: state, selection: [], send: () => {} });
+  const live = (control: Control, state: State, selection: number[] = []) => {
+    render(LiveControl, { control, show: state, selection, send: () => {} });
     return one(".cardfoot .val");
   };
   const secondary = (row: Element) =>
@@ -486,6 +486,92 @@ describe("percent and subordinate DMX values", () => {
       expect(secondary(must(value.closest(".cardfoot")))).toEqual(["156"]);
     },
   );
+
+  function mixedWidths(level = 50) {
+    const narrow = fixture(1, "Narrow", ["Intensity", "Pan"], 1);
+    const wide = fixture(2, "Wide", ["Intensity", "Intensity", "Pan", "Pan"], 3);
+    wide.mode = "Fine";
+    const state = show({
+      fixtures: [narrow, wide],
+      groups: [{ name: "Heads", fixtures: [2] }],
+      group_channels: [
+        {
+          group: "Heads",
+          offered: [],
+          channels: [
+            {
+              name: "Pan",
+              kind: "Automatic",
+              changed: false,
+              attribute: "Pan",
+              routes: [{ fixture: 2, attribute: "Pan", scale: 100, invert: false }],
+              processing: { limit: 100, curve: "Linear", strength: 0, smooth_ms: 0 },
+            },
+          ],
+        },
+      ],
+      control_levels: [{ control: "Wash", level }],
+    });
+    must(state.fixture_types[0]).modes = [narrow, wide].map((head) => ({
+      name: head.mode,
+      channels: head.channels,
+      details: head.channels.map((_, i) => ({
+        default: 0,
+        fine_of: head === wide && i % 2 === 1 ? i - 1 : null,
+        ranges: [],
+      })),
+    }));
+    return state;
+  }
+
+  // @req US-910, FR-1560
+  it("keeps a single DMX channel at one byte even with a 16-bit fixture selected", () => {
+    const value = live(
+      {
+        ...meter,
+        rows: [{ target: { type: "Channel", universe: 1, channel: 20 }, drive: { to: "Value" } }],
+      },
+      mixedWidths(),
+      [2],
+    );
+    expect(text(value)).toBe("50%");
+    expect(secondary(must(value.closest(".cardfoot")))).toEqual(["128"]);
+  });
+
+  // @req US-910, FR-1560
+  it("reads the Pan width from the fixture in the linked group channel", () => {
+    const value = live(
+      {
+        ...meter,
+        rows: [
+          {
+            target: { type: "GroupChannel", group: "Heads", channel: "Pan" },
+            drive: { to: "Value" },
+          },
+        ],
+      },
+      mixedWidths(),
+    );
+    expect(text(value)).toBe("50%");
+    expect(secondary(must(value.closest(".cardfoot")))).toEqual(["128/0"]);
+  });
+
+  // @req US-910, FR-1560
+  it("uses the first linked fixture's Pan width even when it comes last in the patch", () => {
+    const value = live(
+      {
+        ...meter,
+        rows: [2, 1].map((id) => ({
+          target: { type: "Fixture", fixture: id },
+          drive: { to: "Attribute", attribute: "Pan" },
+        })),
+      },
+      // The engine rounds this f32 half-step to 3118, the double would give 3117.
+      mixedWidths(4.757),
+    );
+    expect(text(value)).toBe("5%");
+    expect(secondary(must(value.closest(".cardfoot")))).toEqual(["12/46"]);
+  });
 
   // @req US-910, FR-1560
   it("keeps a master-only fader in percent without a DMX value", () => {
