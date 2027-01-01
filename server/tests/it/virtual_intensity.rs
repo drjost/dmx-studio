@@ -960,6 +960,66 @@ fn the_channels_report_keeps_the_mixed_colour_before_the_factor() {
     assert_levels(&report.output[..3], &[40.0, 0.0, 20.0], "output");
 }
 
+// The Channels view has no address to read the virtual Intensity from, so the
+// report names it per fixture, in percent, with the source that counts.
+// @req US-897, FR-1608, FR-330, FR-338
+#[test]
+fn the_channels_report_gives_the_value_of_each_virtual_intensity() {
+    let (mut engine, ids) = wash();
+    let (dimmer, other) = (
+        fixture_type("Dimmer", &[Intensity]),
+        fixture_type("Par", &RGB),
+    );
+    engine
+        .add_fixture("Real", &dimmer, "Standard", 1, 20)
+        .unwrap();
+    engine.add_fixture("Far", &other, "Standard", 2, 1).unwrap();
+    engine.set_from("Fader", &ids[..1], Intensity, Percent(80.0));
+    engine.set_grand_master(Percent(50.0));
+
+    let report = serde_json::to_value(engine.channels(1, Instant::now())).unwrap();
+
+    let found = report["virtual_intensity"]
+        .as_array()
+        .expect("the virtual Intensity of the fixtures of the universe");
+    let fixtures: Vec<Value> = found.iter().map(|v| v["fixture"].clone()).collect();
+    assert_eq!(serde_json::json!(fixtures), serde_json::json!(ids));
+    assert_near(&found[0]["before"], 80.0, "before the masters");
+    assert_near(&found[0]["output"], 40.0, "after them");
+    assert_eq!(found[0]["source"]["kind"], "Control");
+    assert_eq!(found[0]["source"]["name"], "Fader");
+    assert_near(&found[1]["before"], 100.0, "nothing sends");
+    assert_near(&found[1]["output"], 50.0, "the grand master");
+    assert!(found[1].get("source").is_none(), "{}", found[1]);
+}
+
+// A fader with an address is released by its address (FR-341); the virtual one
+// by its attribute, and the colours set by hand stay.
+// @req US-897, FR-1605, FR-341
+#[test]
+fn releasing_the_virtual_intensity_keeps_the_colours_set_by_hand() {
+    let (engine, ids) = wash();
+    let desk = start(engine);
+    let by_hand = |attribute: &str, level: f32| {
+        desk.ok(
+            serde_json::json!({"type": "SetByHand", "fixtures": ids[..1],
+            "attribute": attribute, "level": level}),
+        );
+    };
+    by_hand("Red", 80.0);
+    by_hand("Intensity", 40.0);
+    desk.published("both by hand", |state| state.by_hand.len() == 2);
+
+    desk.ok(
+        serde_json::json!({"type": "ReleaseByHand", "fixtures": ids[..1],
+        "attribute": "Intensity"}),
+    );
+
+    desk.published("only red by hand", |state| {
+        state.by_hand.len() == 1 && state.by_hand[0].attribute == Red
+    });
+}
+
 // --- Life of a fixture and of a project ---
 
 fn two_modes() -> FixtureType {
