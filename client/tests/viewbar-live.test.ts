@@ -344,9 +344,9 @@ describe("the controls library of Live", () => {
     props.ctx.show = show({ layouts: [message.layout] });
     flushSync();
     expect(text(document.querySelector('[aria-label="Selected control"]'))).toContain("Fader");
-    expect(document.querySelector(".control.selected")?.getAttribute("style")).toMatch(
-      /grid-column:\s*3\b/,
-    );
+    const selected = must(document.querySelector<HTMLElement>(".control.selected"));
+    expect(selected.style.gridColumnStart).toBe("3");
+    expect(selected.style.gridRowStart).toBe("2");
   });
 
   // @req US-902, FR-1620, FR-392
