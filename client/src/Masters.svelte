@@ -2,7 +2,7 @@
   // The masters (ADR-0063, look ADR-0090): grand master, Blackout and Freeze in the top bar
   // of the wide layout (FR-553); with Stop all and Tap in the masters bar of
   // the phone (FR-503) and its strip on the right of a sideways phone
-  // (FR-552); with the speed master in the fixed strip of Live (FR-380).
+  // (FR-552); with the speed master in the fixed strip of Live (FR-1621).
   // Tap sets the one show tempo (FR-381).
   import type { ClientMessage } from "./protocol/ClientMessage";
   import type { State } from "./protocol/State";
@@ -58,7 +58,7 @@
   }
 </script>
 
-<!-- @req FR-026, FR-028, FR-202, FR-203, FR-503, FR-552, FR-553, FR-380 -->
+<!-- @req FR-026, FR-028, FR-202, FR-203, FR-503, FR-552, FR-553, FR-1621 -->
 {#if place === "strip"}
   <!-- The fixed strip of Live and Session as on the board: a tall grand master, big Blackout and
        Freeze, Stop all with its count, and at the bottom Tap and Speed (ADR-0090). -->

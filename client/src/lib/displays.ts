@@ -74,9 +74,9 @@ export function displayItems(): { name: string; description: string; item: Drawe
 export function standardControlsHint(): string {
   const names = DISPLAY_KINDS.map((k) => k.name.toLowerCase());
   return (
-    "Drawer › Controls: fader, button, colour picker, colour mixer, XY pad, positions, knob, " +
-    `crossfader, gobo wheel, label, and the displays ${names.slice(0, -1).join(", ")} and ` +
-    `${names[names.length - 1]}. Drop one on the page; give a control its targets here, ` +
+    "Controls offers fader, button, colour picker, colour mixer, XY pad, positions, knob, " +
+    `crossfader, gobo wheel and label. Displays offers ${names.slice(0, -1).join(", ")} and ` +
+    `${names[names.length - 1]}. Drop one on the page. Give a control its targets here, ` +
     "and a display what it shows."
   );
 }

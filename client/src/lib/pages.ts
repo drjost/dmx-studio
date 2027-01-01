@@ -32,7 +32,7 @@ export interface Edit {
   selected?: number;
 }
 
-/** Something the drawer offers to drag onto a page (FR-388). */
+/** Something the Controls library offers to drag onto a page (FR-1620). */
 export type DrawerItem =
   | { type: "Kind"; kind: ControlKind }
   | { type: "Scene"; name: string }
@@ -43,7 +43,7 @@ export type DrawerItem =
 
 export type DrawerTab = "Controls" | "Scenes" | "Effects" | "Groups" | "Palettes" | "Functions";
 
-/** The tabs of the drawer of the edit mode, in this order (FR-388). */
+/** Library branches apart from Displays, which accompanies Controls (FR-1620). */
 export const DRAWER_TABS: DrawerTab[] = [
   "Controls",
   "Scenes",
@@ -105,8 +105,8 @@ export const STATE_FUNCTIONS: { function: ControlFunction; name: string }[] = [
   { function: "NoScene", name: "No scene" },
 ];
 
-/** The items of a drawer tab, each with the name it shows (FR-388). */
-// @req FR-388
+/** The items of a Controls library branch, each with the name it shows (FR-1620). */
+// @req FR-1620
 export function drawerItems(show: State, tab: DrawerTab): { name: string; item: DrawerItem }[] {
   switch (tab) {
     case "Controls":
@@ -546,7 +546,7 @@ export function linkOf(item: Exclude<DrawerItem, { type: "Kind" }>): Link {
 }
 
 /** Kind, size and behaviour of the control a drawer item creates (FR-390, FR-391). */
-function created(item: DrawerItem): Pick<Control, "kind" | "w" | "h" | "behaviour"> {
+export function created(item: DrawerItem): Pick<Control, "kind" | "w" | "h" | "behaviour"> {
   switch (item.type) {
     case "Kind": {
       const info = kindInfo(item.kind);

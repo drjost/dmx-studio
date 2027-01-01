@@ -2,8 +2,8 @@
   import Confirm from "./components/Confirm.svelte";
   // Control pages on the fixed 8 × 6 grid (ADR-0064), reflowed to 4 columns
   // on the phone (FR-504). Edit mode starts only by holding the lock
-  // (FR-545); then a drawer offers control kinds and project items to drag
-  // onto the page (FR-388), and controls move and resize by dragging.
+  // (FR-545); then the Controls library offers control kinds and project items to drag
+  // onto the page (FR-1620), and controls move and resize by dragging.
   import { untrack, type Snippet } from "svelte";
   import type { ClientMessage } from "./protocol/ClientMessage";
   import type { Control } from "./protocol/Control";
@@ -19,7 +19,6 @@
   } from "./lib/controlpages";
   import {
     COLUMNS,
-    DRAWER_TABS,
     ROWS,
     addPage,
     canDeletePage,
@@ -27,7 +26,6 @@
     deleteNeedsConfirmation,
     deletePage,
     dismissLeftOut,
-    drawerItems,
     dropItem,
     duplicatePage,
     freeCells,
@@ -40,11 +38,10 @@
     renamePage,
     resizeControlBy,
     type DrawerItem,
-    type DrawerTab,
     type Edit,
   } from "./lib/pages";
-  import { chipLook } from "./lib/livecard";
-  import { displayItems, standardControlsHint } from "./lib/displays";
+  import ControlsLibrary from "./components/ControlsLibrary.svelte";
+  import { standardControlsHint } from "./lib/displays";
   import { linkedCopy, placementCount, shareEdit } from "./lib/placements";
   import { rememberedLevel } from "./lib/controls";
   import { messages } from "./lib/messages.svelte";
@@ -53,13 +50,14 @@
   import ControlProperties from "./components/ControlProperties.svelte";
   import LiveControl from "./components/LiveControl.svelte";
   import ViewBar, { CLOSE_MENU, type PanelToggle } from "./components/ViewBar.svelte";
-  import { storedTab, storeTab } from "./lib/viewbar";
+  import { panelOpen, storePanel, storedTab, storeTab } from "./lib/viewbar";
 
   let {
     show,
     selection,
     send,
     phone = false,
+    editing = $bindable(false),
     toggles = [],
     panel,
     docked = false,
@@ -72,6 +70,7 @@
     send: (message: ClientMessage) => void;
     /** The phone layout: controls in 4 columns in page order (FR-504). */
     phone?: boolean;
+    editing?: boolean;
     /** The toggles of the right panels (Scenes, Palettes, Position). */
     toggles?: PanelToggle[];
     /** The open right panel, beside the page. */
@@ -106,11 +105,25 @@
       );
     }),
   );
-  let editing = $state(false);
   let selected: number | undefined = $state();
-  let tab: DrawerTab = $state("Controls");
-  // A drawer item chosen by a tap; the next tap on a cell drops it there.
-  let armed: DrawerItem | undefined = $state();
+  // @req FR-1620, FR-1087: only the panel beside the page remembers its state.
+  let beside = $state(panelOpen("Live", "left", true));
+  let drawer = $state(false);
+  const libraryOpen = $derived(docked ? beside : drawer);
+  function toggleLibrary() {
+    if (docked) {
+      beside = !beside;
+      storePanel("Live", "left", beside);
+    } else drawer = !drawer;
+  }
+
+  // A library item chosen by a tap. The next tap on a cell drops it there.
+  type Picked = { item: DrawerItem; name: string };
+  let armed: Picked | undefined = $state();
+  function arm(pick: Picked) {
+    armed = armed?.item.type === pick.item.type && armed.name === pick.name ? undefined : pick;
+    drawer = false;
+  }
   let confirmDelete = $state(false);
 
   // @req FR-1268: one right panel at a time; an opened panel ends the selection.
@@ -160,28 +173,31 @@
     });
   });
 
+  // @req FR-1624, FR-042
   function choose(name: string) {
     chooseLayout(localStorage, name);
     choice += 1;
     page = 0;
-    selected = undefined;
-  }
-
-  function uniqueName(base: string, taken: string[]): string {
-    if (!taken.includes(base)) return base;
-    let n = 2;
-    while (taken.includes(`${base} ${n}`)) n += 1;
-    return `${base} ${n}`;
-  }
-
-  function createLayout() {
-    const name = uniqueName(
-      phone ? "Phone" : "Desk",
-      show.layouts.map((l) => l.name),
+    storeTab(
+      "Live",
+      `page:${show.layouts.find((l) => l.name === name)?.pages[0]?.name ?? "Page 1"}`,
     );
+    selected = undefined;
+    armed = undefined;
+    confirmDelete = false;
+  }
+
+  // @req FR-1624, FR-1615
+  function createLayout() {
+    const previous = layout;
+    let n = show.layouts.length + 1;
+    while (show.layouts.some((l) => l.name === `Layout ${n}`)) n++;
+    const name = `Layout ${n}`;
     send({ type: "SetLayout", layout: newLayout(name) });
-    // @req FR-1615
-    messages.confirm(`Layout “${name}” added.`);
+    messages.confirm(
+      `Layout “${name}” added.` +
+        (previous ? ` “${previous.name}” is still in the list of layouts.` : ""),
+    );
     choose(name);
     editing = true;
   }
@@ -292,6 +308,7 @@
 
   function stopEditing() {
     editing = false;
+    drawer = false;
     holdHint = false;
     selected = undefined;
     armed = undefined;
@@ -331,7 +348,7 @@
   // ---- Dragging (FR-390 to FR-395) ----
   let grid: HTMLDivElement | undefined = $state();
   type Drag =
-    | { type: "item"; item: DrawerItem; name: string }
+    | ({ type: "item" } & Picked)
     | { type: "move"; index: number; dx: number; dy: number }
     | { type: "resize"; index: number };
   let drag: Drag | undefined = $state();
@@ -366,6 +383,17 @@
   function follow(event: PointerEvent) {
     if (!drag) return;
     if (!dragged && Math.hypot(event.clientX - startAt.x, event.clientY - startAt.y) < 6) return;
+    if (!dragged && drag.type === "item") {
+      // A vertical swipe on the library scrolls its list.
+      if (
+        event.pointerType === "touch" &&
+        Math.abs(event.clientY - startAt.y) > Math.abs(event.clientX - startAt.x)
+      )
+        return;
+      // Uncover every cell as soon as the drag starts.
+      drawer = false;
+      armed = undefined;
+    }
     dragged = true;
     ghost = { x: event.clientX, y: event.clientY };
     hover = cellAt(event.clientX, event.clientY);
@@ -374,6 +402,7 @@
   function cancelDrag() {
     window.removeEventListener("pointermove", follow);
     window.removeEventListener("pointerup", finish);
+    window.removeEventListener("pointercancel", cancelDrag);
     drag = undefined;
     ghost = undefined;
     hover = undefined;
@@ -385,8 +414,7 @@
     cancelDrag();
     if (!d || !layout) return;
     if (!moved) {
-      // A tap: arm a drawer item, or select a control.
-      if (d.type === "item") armed = armed === d.item ? undefined : d.item;
+      if (d.type === "item") arm(d);
       else select(d.index);
       return;
     }
@@ -416,7 +444,7 @@
   // @req FR-390, FR-391, FR-392: a tap on a cell or control drops the armed item.
   function dropArmed(x: number, y: number): boolean {
     if (!layout || !armed) return false;
-    apply(dropItem(layout, current, x, y, armed));
+    apply(dropItem(layout, current, x, y, armed.item));
     armed = undefined;
     return true;
   }
@@ -438,14 +466,21 @@
         : moveControlTo(layout, current, index, control.x + d[0], control.y + d[1]),
     );
   }
-
-  function armKey(event: KeyboardEvent, item: DrawerItem) {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      armed = armed === item ? undefined : item;
-    }
-  }
 </script>
+
+{#snippet layouts()}
+  <!-- @req FR-1624 -->
+  <select
+    class="layouts"
+    aria-label="Layout"
+    value={layout?.name}
+    onchange={(event) => choose(event.currentTarget.value)}
+  >
+    {#each show.layouts as option (option.name)}
+      <option value={option.name}>{option.name}</option>
+    {/each}
+  </select>
+{/snippet}
 
 {#snippet addPageTab()}
   {#if editing && layout}
@@ -474,8 +509,8 @@
 {#snippet editHint()}
   <!-- @req FR-545, FR-1086 -->
   <span>
-    Drag from the drawer onto an empty cell to add a control, or onto a control to add a target.
-    Drag controls to move them.
+    Drag from the Controls panel onto an empty cell to add a control, or onto a control to add a
+    target. Drag controls to move them.
   </span>
 {/snippet}
 
@@ -483,6 +518,10 @@
   <!-- @req FR-505, FR-386, FR-1080, FR-1090, FR-1094 -->
   <ViewBar
     label="Live"
+    left={editing && layout
+      ? { label: "Controls", pressed: libraryOpen, onToggle: toggleLibrary }
+      : undefined}
+    filters={show.layouts.length > 1 ? layouts : undefined}
     tabs={{
       label: "Pages",
       items: tabs,
@@ -515,6 +554,17 @@
   />
 
   <div class="under">
+    {#if editing && layout}
+      <ControlsLibrary
+        {show}
+        {docked}
+        open={libraryOpen}
+        {armed}
+        onclose={() => (drawer = false)}
+        onarm={arm}
+        ongrab={(event, pick) => begin(event, { type: "item", ...pick })}
+      />
+    {/if}
     <div class="body">
       {#if show.layouts.length === 0}
         <section class="empty">
@@ -597,78 +647,6 @@
                 {/each}
               </div>
             </div>
-
-            {#if editing}
-              <!-- @req FR-388 -->
-              <aside class="drawer" aria-label="Drawer">
-                <div class="drawer-tabs" role="tablist" aria-label="Drawer">
-                  {#each DRAWER_TABS as t (t)}
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={tab === t}
-                      onclick={() => (tab = t)}
-                    >
-                      {t}
-                    </button>
-                  {/each}
-                </div>
-                <ul class="items">
-                  {#each drawerItems(show, tab) as { name, item } (name)}
-                    {const look = $derived(
-                      chipLook(tab, item.type === "Kind" ? kindInfo(item.kind) : undefined),
-                    )}
-                    <li>
-                      <button
-                        type="button"
-                        class={["item", { armed: armed === item }]}
-                        aria-pressed={armed === item}
-                        title="Drag onto the page, or press and then press a cell"
-                        onpointerdown={(e) => begin(e, { type: "item", item, name })}
-                        onkeydown={(e) => armKey(e, item)}
-                      >
-                        <span class="mark" style:background={look.colour}></span>
-                        {name}
-                        <small>{look.hint}</small>
-                      </button>
-                    </li>
-                  {:else}
-                    <li class="none">No {tab.toLowerCase()} in this project yet.</li>
-                  {/each}
-                  {#if tab === "Controls"}
-                    <!-- @req FR-906 -->
-                    <li class="group">Displays</li>
-                    {#each displayItems() as { name, description, item } (name)}
-                      <li>
-                        <button
-                          type="button"
-                          class={[
-                            "item",
-                            {
-                              armed:
-                                armed?.type === "Kind" &&
-                                armed.kind === (item.type === "Kind" ? item.kind : undefined),
-                            },
-                          ]}
-                          title={description}
-                          onpointerdown={(e) => begin(e, { type: "item", item, name })}
-                          onkeydown={(e) => armKey(e, item)}
-                        >
-                          <span class="mark"></span>
-                          {name}
-                          <small>{description}</small>
-                        </button>
-                      </li>
-                    {/each}
-                  {/if}
-                </ul>
-                {#if armed}
-                  <p class="hint-line">
-                    Press a cell to place it, or a control to add it as a target.
-                  </p>
-                {/if}
-              </aside>
-            {/if}
           </div>
 
           {#if editing && !(docked && panel)}
@@ -938,77 +916,10 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .drawer {
-    flex: none;
-    border-top: 1px solid var(--line);
-    background: var(--surface);
-    display: flex;
-    flex-direction: column;
-    max-height: 160px;
-  }
-  .drawer-tabs {
-    display: flex;
-    gap: 4px;
-    padding: 8px 12px 0;
-    overflow-x: auto;
-  }
-  .drawer-tabs button {
-    height: 36px;
-    padding: 0 14px;
-    border: 0;
-    border-radius: 8px 8px 0 0;
-    background: transparent;
-    color: var(--muted);
-    font-size: var(--fs-button);
-  }
-  .drawer-tabs button[aria-selected="true"] {
-    background: var(--surface-2);
-    color: var(--text);
-  }
-  .items {
-    list-style: none;
-    margin: 0;
-    padding: 12px;
-    display: flex;
-    flex-wrap: wrap;
-    align-content: flex-start;
-    gap: 8px;
-    background: var(--surface-2);
-    overflow: auto;
-    min-height: 64px;
-  }
-  .item {
-    height: 40px;
-    gap: 8px;
-    padding: 0 14px;
-    background: var(--bg);
-    border-color: var(--line-strong);
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-    cursor: grab;
-  }
-  .item .mark {
-    width: 10px;
-    height: 10px;
-    border-radius: 3px;
-    flex: none;
-  }
-  .item.armed {
-    border-color: var(--accent);
-    color: var(--accent-text);
-  }
-  .item small,
-  .none {
-    font-size: var(--fs-label);
-    font-weight: 500;
-    color: var(--muted);
-  }
-  .hint-line {
-    margin: 0;
-    padding: 0 12px 8px;
-    font-size: var(--fs-small);
-    color: var(--muted);
+  .layouts {
+    max-width: 12rem;
+    min-height: 40px;
+    font-size: 13px;
   }
   .side {
     flex: none;
@@ -1111,11 +1022,5 @@
       border-left: 0;
       border-top: 1px solid var(--line);
     }
-  }
-  .items .group {
-    align-self: center;
-    font-size: var(--fs-small);
-    font-weight: 700;
-    color: var(--muted);
   }
 </style>

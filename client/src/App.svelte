@@ -261,7 +261,8 @@
     phoneHeader(phoneTab, $phoneSubtitle, show?.project, phoneItem, section),
   );
   // @req FR-503, FR-552, FR-553, NFR-012
-  const placed = $derived(frame(width, height, view));
+  let liveEditing = $state(false);
+  const placed = $derived(frame(width, height, view, liveEditing));
   // Some views of More have a phone layout of their own.
   const forcedWide = $derived(layout === "phone" && drawnWide(phoneMore));
   /** Setup and Effects are drawn edge to edge in the wide layout: their panels reach the top bar. */
@@ -287,6 +288,7 @@
           section,
           navigation,
           consumeSection: () => (section = undefined),
+          onLiveEdit: (editing) => (liveEditing = editing),
           open,
           master: { status: master, previous: previousMaster },
           flow: flowReport,
