@@ -1,7 +1,7 @@
 [#US-158]
 = US-158: Edit a page by dragging from Controls
 Status:: draft
-Traces to:: <<FR-545>>, <<FR-1620>>, <<FR-389>>, <<FR-390>>, <<FR-391>>, <<FR-392>>, <<FR-394>>, <<FR-395>>
+Traces to:: <<FR-545>>, <<FR-1620>>, <<FR-389>>, <<FR-390>>, <<FR-391>>, <<FR-392>>, <<FR-394>>, <<FR-1622>>
 
 As a lighting operator preparing a show, I want to drag scenes, animations,
 groups, palettes, functions and control kinds onto a page and move and resize

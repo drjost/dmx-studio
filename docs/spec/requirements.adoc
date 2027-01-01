@@ -3928,7 +3928,8 @@ Source:: Q-222, Q-229 ("start on the beat"), prototype boards Live and Session (
 
 [#FR-382]
 === FR-382: Control pages on an 8 × 6 grid
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-1622>> (ADR-0188)
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 
@@ -4133,7 +4134,8 @@ Source:: Q-220, prototype board Live
 
 [#FR-395]
 === FR-395: Resize a control
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-1622>> (ADR-0188)
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 
@@ -15960,7 +15962,7 @@ Source:: drjost, 2026-12-29 (review remark 28) and 2026-12-31 ("prototype is fin
 
 [#FR-1622]
 === FR-1622: Every page has its own grid size
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2027-01-01
 Process:: extended
 Traces to:: <<NEED-015>>
@@ -15979,13 +15981,13 @@ without a size has 8 × 6 (ADR-0188).
 * 16 × 12 is the upper limit. The page scrolls where a cell would
 get smaller than 44 × 44 CSS pixels (NFR-020).
 
-Replaces:: FR-382 and FR-395 (when implemented)
+Replaces:: FR-382 and FR-395
 
 Source:: drjost, 2026-12-29 (review remark 29: edit rows and columns, at least 3 × 3) and 2026-12-31 ("prototype is fine"); ADR-0188
 
 [#FR-1623]
 === FR-1623: Change the grid size of a page
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2027-01-01
 Process:: extended
 Traces to:: <<NEED-015>>
