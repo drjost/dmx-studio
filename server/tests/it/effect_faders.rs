@@ -43,6 +43,8 @@ fn faders(engine: &mut Engine, targets: &[&str]) {
             columns: COLUMNS,
             rows: ROWS,
             pages: vec![Page {
+                columns: None,
+                rows: None,
                 name: "Show".into(),
                 controls: vec![
                     control("Tempo", ControlKind::Fader, 1, Behaviour::Speed),

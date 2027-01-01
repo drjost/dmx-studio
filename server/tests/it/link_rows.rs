@@ -64,6 +64,8 @@ fn layout(control: Control) -> Layout {
         columns: COLUMNS,
         rows: ROWS,
         pages: vec![Page {
+            columns: None,
+            rows: None,
             name: "Show".into(),
             controls: vec![control],
             left_out: Vec::new(),
@@ -512,12 +514,12 @@ fn a_speed_row_maps_the_travel_to_0_to_200_percent() {
 // @req US-698, FR-1246
 #[test]
 fn a_show_file_of_format_3_is_refused() {
-    assert_eq!(FORMAT_VERSION, 5);
+    assert_eq!(FORMAT_VERSION, 6);
     let old = br#"{"format": "dmx-studio-project", "version": 3, "name": "Old"}"#;
 
     let error = projects::from_file(old).unwrap_err();
 
-    assert_eq!(error, ProjectError::OlderVersion { file: 3, server: 5 });
+    assert_eq!(error, ProjectError::OlderVersion { file: 3, server: 6 });
 }
 
 // @req US-887, FR-1220, FR-1227

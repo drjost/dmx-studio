@@ -1,12 +1,12 @@
 [#ADR-0188]
-= ADR-0188: The grid size belongs to each page, as optional fields of project format 5
-:status: proposed
-:date: 2026-12-31
-:decision-makers: proposed by agent, for drjost
+= ADR-0188: The grid size belongs to each page, as optional fields of project format 6
+:status: accepted
+:date: 2027-01-01
+:decision-makers: drjost
 
 Status:: {status}
 Traces to:: <<FR-1622>>, <<FR-1623>>, <<ADR-0064>>, <<Q-858>>
-Affects existing items:: <<FR-382>>, <<FR-395>> (replaced by FR-1622 when implemented); <<FR-504>>, <<FR-544>> (stay valid)
+Affects existing items:: <<FR-382>>, <<FR-395>> (replaced by FR-1622 when implemented); <<FR-1075>> (read format 5 too); <<FR-504>>, <<FR-544>> (stay valid)
 
 == Context and problem statement
 
@@ -30,10 +30,10 @@ The page gets the optional numbers `columns` and `rows`; without them it has
 not touched. The server refuses a page outside 3 × 3 to 16 × 12 and a control
 outside its page.
 
-The format number stays 5 as long as no program with format 5 has been
-released: projects of today open unchanged and nothing is converted. After a
-release the same change would need number 6, because the released program would
-ignore the size and show controls outside its grid (Q-858).
+After the v0.2.0 release (Q-858), write format 6. Read format 5 with the
+original 8 × 6 grid on every page, ignoring any unknown page dimensions.
+Refuse earlier versions and versions newer than 6. This keeps existing shows
+usable and prevents older software from opening a larger grid incorrectly.
 
 === Consequences
 
@@ -45,4 +45,4 @@ fader is not in the same place on every page.
 === Confirmation
 
 US-903, and a test that a project of format 5 without page sizes opens and is
-saved without a change of its pages.
+saved as format 6 without moving controls.

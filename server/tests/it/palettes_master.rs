@@ -113,6 +113,8 @@ fn layout(control: Control) -> Layout {
         columns: 8,
         rows: 6,
         pages: vec![Page {
+            columns: None,
+            rows: None,
             name: "Show".into(),
             left_out: Vec::new(),
             controls: vec![control],

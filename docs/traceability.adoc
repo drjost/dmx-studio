@@ -3603,8 +3603,13 @@
 `+client/tests/viewbar-live.test.ts+` |`+client/src/Masters.svelte+` +
 `+client/src/lib/shell.ts+` +
 `+client/src/screens/LiveScreen.svelte+`
-|<<FR-1622,FR-1622>> |Every page has its own grid size |draft |<<NEED-015,NEED-015>> |<<US-903,US-903>> |<<ADR-0188,ADR-0188>> |– |–
-|<<FR-1623,FR-1623>> |Change the grid size of a page |draft |<<NEED-015,NEED-015>> |<<US-903,US-903>> |<<ADR-0188,ADR-0188>> |– |–
+|<<FR-1622,FR-1622>> |Every page has its own grid size |approved |<<NEED-015,NEED-015>> |<<US-903,US-903>> |<<ADR-0188,ADR-0188>> |`+client/tests/controlpages.test.ts+` +
+`+client/tests/messages-screens.test.ts+` +
+`+client/tests/pages.test.ts+` +
+`+server/tests/it/layouts.rs+` +
+`+server/tests/it/projects.rs+` |–
+|<<FR-1623,FR-1623>> |Change the grid size of a page |approved |<<NEED-015,NEED-015>> |<<US-903,US-903>> |<<ADR-0188,ADR-0188>> |`+client/tests/messages-screens.test.ts+` +
+`+server/tests/it/layouts.rs+` |–
 |<<FR-1624,FR-1624>> |See and choose the layouts |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-904,US-904>> |– |`+client/tests/messages-screens.test.ts+` +
 `+client/tests/viewbar-live.test.ts+` |`+client/src/ControlPages.svelte+`
 |<<FR-1625,FR-1625>> |Project and library in the effects tree |implemented |<<NEED-052,NEED-052>>, <<NEED-070,NEED-070>> |<<US-708,US-708>>, <<US-905,US-905>> |– |`+client/tests/effects-library-tree.test.ts+` +

@@ -89,6 +89,8 @@ fn layout(controls: Vec<Control>) -> Layout {
         columns: COLUMNS,
         rows: ROWS,
         pages: vec![Page {
+            columns: None,
+            rows: None,
             name: "Show".into(),
             controls,
             left_out: Vec::new(),
@@ -583,6 +585,8 @@ fn a_fader_linked_on_two_pages_is_one_input() {
     let (mut engine, ids) = rig();
     let mut desk_layout = engine.layouts()[0].clone();
     desk_layout.pages.push(Page {
+        columns: None,
+        rows: None,
         name: "Again".into(),
         controls: vec![Control::new("Front dim", ControlKind::Fader, 1, 1, 1, 3)],
         left_out: Vec::new(),
@@ -1343,6 +1347,8 @@ fn paged(pages: Vec<Vec<Control>>) -> Layout {
         .into_iter()
         .enumerate()
         .map(|(i, controls)| Page {
+            columns: None,
+            rows: None,
             name: format!("P{}", i + 1),
             controls,
             left_out: Vec::new(),

@@ -29,6 +29,8 @@ fn rig(control: &str) -> Engine {
             columns: COLUMNS,
             rows: ROWS,
             pages: vec![Page {
+                columns: None,
+                rows: None,
                 name: "Show".into(),
                 controls: vec![
                     button("Hit", 1, Behaviour::Flash),
