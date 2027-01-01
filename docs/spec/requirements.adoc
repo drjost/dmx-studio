@@ -6841,6 +6841,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
+Refined by:: FR-1627 (Effects: "+ New definition" stands directly after the left-panel toggle) (drjost, 2026-12-31)
 
 The system shall arrange the view bar from left to right as the left-panel toggle, the sub-view switch, the filters, the search field, the count or status, a gap, the actions, the primary action, the ? button, the ⋯ button and the right-panel toggle, and leave out each zone that a view or sub-view does not have without moving the others out of this order.
 
@@ -6852,7 +6853,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
-Refined by:: FR-1273 (Signal flow: Connections) and FR-1300 (Effects without sub-views) (review 2026-12-27)
+Refined by:: FR-1273 (Signal flow: Connections) and FR-1627 (Effects without sub-views) (review 2026-12-27)
 
 When the operator picks a sub-view in the segmented control of the view bar, the system shall show that sub-view, mark it as chosen and show it again the next time the view opens on this device.
 
@@ -6942,7 +6943,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: must
-Refined by:: FR-1260, FR-1277 and FR-1300 (Session tab, Connections view and the Effects tabs go at drjost's request; their functions stay reachable) (review 2026-12-27)
+Refined by:: FR-1260, FR-1277 and FR-1627 (Session tab, Connections view and the Effects tabs go at drjost's request; their functions stay reachable) (review 2026-12-27)
 
 The system shall keep every control, filter, count, hint, legend and panel that Setup, Live, Channels, Signal flow, Effects and Connections offered before the view bar reachable in the view bar, its ⋯ menu, its ? popover, a panel or its old place in the content, as the inventory of this section lists it.
 
@@ -7421,7 +7422,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-007>>
 Priority:: should
-Refined by:: FR-1100 (From library and Store in library sit in the view bar of Definitions; ADR-0126)
+Refined by:: FR-1100 (From library and Store in library sit in the view bar of Definitions; ADR-0126), FR-1625 (the library is a branch of the effects tree) and FR-1626 ("+ Add" copies from it) (drjost, 2026-12-31)
 
 The system shall save each definition used by a show in its show file, and
 let the operator store a definition in a library on the server from which
@@ -9753,7 +9754,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-006>>
 Priority:: should
-Refined by:: FR-1099 (the running chips and Stop all effects sit in the view bar; ADR-0126)
+Refined by:: FR-1099 (the running chips and Stop all effects sit in the view bar; ADR-0126) and FR-1627 (the tree lists the running effects and stops each of them, in place of the chips) (drjost, 2026-12-31)
 
 The system shall list the running instances with their targets and a stop
 button each, stop every one of them, however it was started, with one Stop
@@ -13473,6 +13474,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
+Refined by:: FR-1625 and FR-1627 (the library is a branch of the tree and "+ New definition" stands in the view bar, in place of the foot of the tree) (drjost, 2026-12-31)
 
 The system shall call an effect definition "definition" and an effect
 instance "effect" in every UI text of the wide and the phone layout, and
@@ -16037,7 +16039,7 @@ go.
 definition gets there ("Store in library").
 * The search of FR-1302 covers both branches.
 
-Replaces:: FR-1295 (when implemented)
+Replaces:: FR-1295
 
 Source:: drjost, 2026-12-29 (review remark 38) and 2026-12-31 ("prototype is fine")
 
@@ -16080,7 +16082,7 @@ running effects of FR-991 is the tree. "Step library" shows only while a
 definition is open. The warnings under the bar go to the message bar
 (FR-1616). The phone layout of Effects does not change.
 
-Replaces:: FR-1300 (when implemented)
+Replaces:: FR-1300
 
 Source:: drjost, 2026-12-29 (review remark 33), 2026-12-30 (review remark 41) and 2026-12-31 ("prototype is fine")
 

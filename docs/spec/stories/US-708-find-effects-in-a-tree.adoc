@@ -12,6 +12,6 @@ switching between Effects and Definitions.
 * Given Effects with "Chase" holding two instances, then the left panel shows the node "Chase 2", which expands to the two instances, indented further and in smaller text, each with a play/pause button before its name.
 * Given both instances of "Chase" stopped, when the operator presses play on the node, then both start; when one runs and the operator presses the node button, then every running one stops.
 * Given the node "Chase", when the operator selects it, then the definition editor shows Chase exactly as today; when the operator presses "+" on it, then a third instance appears under the node and is selected in the instance rows.
-* Given the ⋯ menu of the node "Chase", then it offers Rename, Copy, Store in library and Delete, and "+ New effect" and "From library" are at the foot of the tree.
+* Given the ⋯ menu of the node "Chase", then it offers Rename, Copy, Store in library and Delete, "+ New definition" is in the view bar, and the library is the branch "Library" of the tree.
 * Given the operator selects the second instance, then the main area shows the instance rows of Chase as today with the second one marked and scrolled into view; "All instances" shows every instance; the view bar stays the same throughout and has no tabs.
 * Given the search "front", then the tree shows only effects and instances whose name or target holds "front", and "Groups and fixtures" opens as the right panel with its dragging unchanged.
