@@ -8,6 +8,7 @@ import SignalFlow from "../src/SignalFlow.svelte";
 import type { ScreenContext } from "../src/screens/context";
 import type { ClientMessage } from "../src/protocol/ClientMessage";
 import type { State } from "../src/protocol/State";
+import { messages } from "../src/lib/messages.svelte";
 import { forgetSearches } from "../src/lib/viewbar";
 import { liveProps } from "./fixtures/props.svelte";
 import { layout, show } from "./fixtures/show";
@@ -21,9 +22,11 @@ let mounted: ReturnType<typeof mount> | undefined;
 beforeEach(() => {
   window.localStorage.clear();
   forgetSearches();
+  messages.reset();
 });
 afterEach(async () => {
   await leave();
+  messages.reset();
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
@@ -94,7 +97,7 @@ describe("the view bar of Live", () => {
     expect(names("tabs")).toEqual(["‹", "Show", "Page 2", "›"]);
     expect(names("actions")).toEqual(["Edit page"]);
     expect(names("right")).toEqual(["Scenes · No scene", "Palettes · Brand", "Position"]);
-    // The masters stay in their strip, without a toggle (FR-380).
+    // The masters stay in their strip, without a toggle (FR-1621).
     expect(document.body.textContent).toContain("Blackout");
     expect(bar().textContent).not.toContain("Blackout");
     press(must(menu().find((m) => text(m) === "Connections")));
@@ -153,11 +156,11 @@ describe("the view bar of Live", () => {
     expect(text(zone("status"))).toBe("Editing page");
     expect(names("tabs")).toEqual(["‹", "Show", "Page 2", "+", "›"]);
     expect(names("primary")).toEqual(["Done"]);
-    expect(help()).toContain("Drag from the drawer onto an empty cell to add a control");
-    expect(document.querySelector('[aria-label="Drawer"]')).not.toBeNull();
+    expect(help()).toMatch(/Drag from .*Controls .*onto an empty cell to add a control/i);
+    expect(library()).not.toBeNull();
     expect(document.querySelector('[aria-label="Page"]')).not.toBeNull();
     click("Done", bar());
-    expect(document.querySelector('[aria-label="Drawer"]')).toBeNull();
+    expect(library()).toBeNull();
   });
 
   // @req US-644, FR-1088, FR-1094
@@ -176,9 +179,377 @@ describe("the view bar of Live", () => {
     pointer(edit, "pointerdown");
     vi.advanceTimersByTime(700);
     flushSync();
-    expect(document.querySelector('[aria-label="Drawer"]')).not.toBeNull();
+    expect(library()).not.toBeNull();
     // The menu closes with the hold.
     expect(bar().querySelector('[role="menu"]')).toBeNull();
+  });
+});
+
+function startEdit() {
+  vi.useFakeTimers();
+  pointer(button("Hold to edit this page", bar()), "pointerdown");
+  vi.advanceTimersByTime(700);
+  flushSync();
+}
+
+const library = () => dialog("Controls") ?? document.querySelector('aside[aria-label="Controls"]');
+
+describe("the controls library of Live", () => {
+  function edit(patch: Partial<ScreenContext> = {}) {
+    const view = open(LiveScreen, {
+      show: show({
+        layouts: [layout()],
+        scenes: [
+          { name: "Intro", fade_ms: 0, values: [] },
+          { name: "Chorus", fade_ms: 0, values: [] },
+          { name: "Spark", fade_ms: 0, values: [] },
+        ],
+        effects: {
+          instances: [
+            { name: "Strobe", definition: "Ramp", targets: [{ type: "Group", group: "Pars" }] },
+          ],
+        },
+      }),
+      ...patch,
+    });
+    startEdit();
+    return view;
+  }
+  const branch = (label: string) =>
+    must(
+      all("button[aria-expanded]", must(library())).find((b) =>
+        (b.getAttribute("aria-label") ?? text(b)).includes(label),
+      ),
+    );
+  const item = (name: string) =>
+    must(all("button:not([aria-expanded])", must(library())).find((b) => text(b).includes(name)));
+  function search(value: string) {
+    expect(library(), "Controls panel").toBeTruthy();
+    const field = must(must(library()).querySelector<HTMLInputElement>("input[type=search]"));
+    field.value = value;
+    pointer(field, "input");
+  }
+
+  // @req US-902, FR-1620, FR-1621, FR-906
+  it("replaces the strip with seven branches showing sizes and display descriptions before the page", () => {
+    edit();
+    expect(document.querySelector('[aria-label="Masters"]')).toBeNull();
+    const panel = must(library());
+    expect(
+      panel.compareDocumentPosition(button("Empty cell, column 3, row 1")) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    for (const [label, name, size] of [
+      ["Controls", "Fader", "1×3"],
+      ["Displays", "Fixture plan", "3×2"],
+      ["Scenes", "Intro", "1×1"],
+      ["Effects", "Strobe", "1×1"],
+      ["Groups", "Pars", "1×3"],
+      ["Palettes", "Brand", "3×1"],
+      ["Functions", "Next scene", "1×1"],
+    ] as const) {
+      if (branch(label).getAttribute("aria-expanded") !== "true") press(branch(label));
+      expect(text(item(name)).replaceAll(" ", "")).toContain(size);
+    }
+    expect(text(panel)).toContain("The same tiles placed by stage position.");
+    expect(text(panel)).toContain("One tile per fixture of a group");
+    expect(text(panel)).toContain("Read-only bars for channels");
+    expect(text(panel)).toContain("Tempo and beat, current scene");
+  });
+
+  // @req US-902, FR-1620
+  it("finds par inside names across expanded branches and reports an empty search result", () => {
+    edit();
+    search("par");
+    for (const label of ["Scenes", "Groups"])
+      expect(branch(label).getAttribute("aria-expanded")).toBe("true");
+    const results = () =>
+      all("button:not([aria-expanded])", must(library()))
+        .map(text)
+        .filter((t) => /\d\s*×\s*\d/.test(t));
+    expect(results().sort()).toEqual([
+      expect.stringContaining("Pars"),
+      expect.stringContaining("Spark"),
+    ]);
+    expect(text(library())).not.toMatch(/Spots|Intro|Fader/);
+    search("absent-xyz");
+    expect(results()).toEqual([]);
+    expect(text(library())).toMatch(/no(?:thing| .*)? (?:found|match|results|items)/i);
+    search("");
+    expect(item("Fader")).toBeTruthy();
+  });
+
+  // @req US-902, FR-1620, FR-1087
+  it("closes Controls from the left toggle, remembers the choice and opens it again", async () => {
+    edit();
+    expect(zones()).toContain("left");
+    expect(names("left")).toContain("Controls");
+    expect(button("Controls", bar()).getAttribute("aria-pressed")).toBe("true");
+    click("Controls", bar());
+    expect(library()).toBeNull();
+    expect(button("Controls", bar()).getAttribute("aria-pressed")).toBe("false");
+    expect(button("Empty cell, column 3, row 1")).toBeTruthy();
+    await leave();
+    edit();
+    expect(library()).toBeNull();
+    click("Controls", bar());
+    expect(library()).toBeTruthy();
+    click("Done", bar());
+    expect(library()).toBeNull();
+  });
+
+  // @req US-902, FR-1620, FR-1087
+  it("opens Controls as a drawer below 1280 pixels", () => {
+    edit({ width: 1100, panels: "drawer" });
+    if (!library()) click("Controls", bar());
+    expect(dialog("Controls")?.getAttribute("aria-modal")).toBe("true");
+    expect(item("Fader")).toBeTruthy();
+  });
+
+  // Give the jsdom grid eight columns and six rows of 100 pixels each.
+  function drag(source: Element, x: number, y: number) {
+    const grid = must(button("Empty cell, column 3, row 1").parentElement);
+    vi.spyOn(grid, "getBoundingClientRect").mockReturnValue(new DOMRect(200, 100, 800, 600));
+    source.dispatchEvent(
+      new PointerEvent("pointerdown", { bubbles: true, clientX: 10, clientY: 10 }),
+    );
+    for (const type of ["pointermove", "pointerup"]) {
+      window.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y }));
+    }
+    flushSync();
+  }
+
+  // @req US-902, FR-1620, FR-391
+  it.each(["drag", "tap"])("creates and selects a Fader at the chosen cell by %s", (operation) => {
+    const { sent, props } = edit();
+    expect(library(), "Controls panel").toBeTruthy();
+    const fader = item("Fader");
+    if (operation === "drag") drag(fader, 450, 250);
+    else {
+      fader.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      window.dispatchEvent(new PointerEvent("pointerup"));
+      flushSync();
+      click("Empty cell, column 3, row 2");
+    }
+    expect(sent).toHaveLength(1);
+    const message = must(sent[0]);
+    if (message.type !== "SetLayout") throw new Error("expected SetLayout");
+    expect(must(message.layout.pages[0]).controls[2]).toMatchObject({
+      kind: "Fader",
+      x: 3,
+      y: 2,
+      w: 1,
+      h: 3,
+    });
+    props.ctx.show = show({ layouts: [message.layout] });
+    flushSync();
+    expect(text(document.querySelector('[aria-label="Selected control"]'))).toContain("Fader");
+    const selected = must(document.querySelector<HTMLElement>(".control.selected"));
+    expect(selected.style.gridColumnStart).toBe("3");
+    expect(selected.style.gridRowStart).toBe("2");
+  });
+
+  // @req US-902, FR-1620, FR-392
+  it("adds a dragged scene to the button's existing targets", () => {
+    const { sent } = edit();
+    search("Chorus");
+    drag(item("Chorus"), 250, 150);
+    expect(sent).toHaveLength(1);
+    const message = must(sent[0]);
+    if (message.type !== "SetLayout") throw new Error("expected SetLayout");
+    expect(must(message.layout.pages[0]).controls[0]?.targets).toEqual([
+      { type: "Scene", name: "Intro" },
+      { type: "Scene", name: "Chorus" },
+    ]);
+  });
+  // The pointer events of a finger on an element; they bubble to the window.
+  function touch(target: Element, type: string, x = 10, y = 10) {
+    target.dispatchEvent(
+      new PointerEvent(type, { bubbles: true, pointerType: "touch", clientX: x, clientY: y }),
+    );
+    flushSync();
+  }
+
+  // A tap as the browser does it: when the touched element has left the page
+  // at the release, the click goes to the element beneath it.
+  function tap(target: Element, beneath: Element = target) {
+    touch(target, "pointerdown");
+    touch(target, "pointerup");
+    (target.isConnected ? target : beneath).dispatchEvent(
+      new MouseEvent("click", { bubbles: true, detail: 1 }),
+    );
+    flushSync();
+  }
+
+  const cell = (row: number) => button(`Empty cell, column 3, row ${row}`);
+  const drawerEdit = () => {
+    const view = edit({ width: 1100, panels: "drawer" });
+    click("Controls", bar());
+    return view;
+  };
+
+  // @req US-902, FR-1620, FR-391, FR-392
+  it.each([
+    ["an empty cell", "Fader", () => cell(2)],
+    ["a button with a scene", "Chorus", () => must(document.querySelector(".control .pick"))],
+  ] as const)(
+    "arms an item tapped in the drawer without placing it on %s beneath",
+    (_, name, beneath) => {
+      const { sent } = drawerEdit();
+      if (name === "Chorus") search(name);
+      tap(item(name), beneath());
+      expect(sent).toEqual([]);
+      expect(library()).toBeNull();
+      tap(cell(2));
+      expect(sent).toHaveLength(1);
+      const message = must(sent[0]);
+      if (message.type !== "SetLayout") throw new Error("expected SetLayout");
+      const controls = must(message.layout.pages[0]).controls;
+      expect(controls).toHaveLength(3);
+      expect(controls[0]?.targets).toEqual([{ type: "Scene", name: "Intro" }]);
+      expect(controls[2]).toMatchObject({ x: 3, y: 2 });
+      tap(cell(5));
+      expect(sent).toHaveLength(1);
+    },
+  );
+
+  // @req US-902, FR-1620
+  it.each([
+    ["drawer", 1100],
+    ["docked panel", 1440],
+  ] as const)("names the armed item of the %s and disarms it with Cancel", (panels, width) => {
+    const { sent } = panels === "drawer" ? drawerEdit() : edit({ width });
+    const notice = () =>
+      all('[role="status"]')
+        .map(text)
+        .find((t) => t.includes("Chorus"));
+    // The click of the tap is left out where it would land beneath the drawer.
+    const armChorus = () => {
+      if (!library()) click("Controls", bar());
+      search("Chorus");
+      tap(item("Chorus"), document.body);
+    };
+    expect(notice()).toBeUndefined();
+    armChorus();
+    if (panels === "drawer") expect(library()).toBeNull();
+    expect(notice()).toMatch(/cell/i);
+    expect(notice()).toMatch(/control/i);
+    expect(notice()).toMatch(/target/i);
+    click("Cancel");
+    expect(notice()).toBeUndefined();
+    tap(cell(2));
+    expect(sent).toEqual([]);
+    armChorus();
+    expect(notice()).toBeTruthy();
+    tap(cell(2));
+    expect(sent).toHaveLength(1);
+    expect(notice()).toBeUndefined();
+  });
+
+  // @req US-902, FR-1620, FR-391
+  it.each(["pointerup", "pointercancel"])(
+    "keeps an item dragged out of the drawer in the page until %s",
+    (release) => {
+      const { sent } = drawerEdit();
+      vi.spyOn(must(cell(1).parentElement), "getBoundingClientRect").mockReturnValue(
+        new DOMRect(200, 100, 800, 600),
+      );
+      const fader = item("Fader");
+      touch(fader, "pointerdown");
+      touch(fader, "pointermove", 100, 40);
+      expect(fader.isConnected).toBe(true);
+      touch(fader, "pointermove", 450, 250);
+      expect(fader.isConnected).toBe(true);
+      expect(sent).toEqual([]);
+      touch(fader, release, 450, 250);
+      if (release === "pointercancel") {
+        expect(sent).toEqual([]);
+        return;
+      }
+      expect(sent).toHaveLength(1);
+      const message = must(sent[0]);
+      if (message.type !== "SetLayout") throw new Error("expected SetLayout");
+      expect(must(message.layout.pages[0]).controls[2]).toMatchObject({
+        kind: "Fader",
+        x: 3,
+        y: 2,
+      });
+      expect(library()).toBeNull();
+    },
+  );
+});
+
+describe("layout selection in the Live view bar", () => {
+  const main = () => ({ ...layout(), name: "Main" });
+  const second = () => ({
+    ...layout(),
+    name: "Layout 2",
+    pages: [{ name: "Page 1", controls: [] }],
+  });
+  const picker = () => bar().querySelector<HTMLSelectElement>('select[aria-label="Layout"]');
+  const choose = (name: string) => {
+    const list = must(picker());
+    list.value = name;
+    pointer(list, "change");
+  };
+
+  // @req US-904, FR-1624, FR-1615
+  it("adds and shows an empty Layout 2 and confirms Main is still available unchanged", () => {
+    const { sent, props } = open(LiveScreen, { show: show({ layouts: [main()] }) });
+    startEdit();
+    click("+ New layout");
+    expect(sent).toEqual([{ type: "SetLayout", layout: second() }]);
+    expect(messages.current).toMatchObject({
+      kind: "confirm",
+      text: "Layout “Layout 2” added. “Main” is still in the list of layouts.",
+    });
+    expect(props.ctx.show.layouts).toEqual([main()]);
+    props.ctx.show = show({ layouts: [main(), second()] });
+    flushSync();
+    expect(must(picker()).value).toBe("Layout 2");
+    expect(all(".control")).toHaveLength(0);
+    expect(button("Page 1").getAttribute("aria-selected")).toBe("true");
+    choose("Main");
+    expect(all(".control")).toHaveLength(2);
+    expect(sent).toHaveLength(1);
+  });
+
+  // @req US-904, FR-1624
+  it("skips a layout number already in use", () => {
+    const { sent } = open(LiveScreen, {
+      show: show({ layouts: [main(), { ...second(), name: "Layout 3" }] }),
+    });
+    startEdit();
+    click("+ New layout");
+    expect(sent).toMatchObject([{ type: "SetLayout", layout: { name: "Layout 4" } }]);
+  });
+
+  // @req US-904, FR-1624, FR-042
+  it("lists all layouts and switches from Layout 2 to Main on this device only", async () => {
+    const project = show({ layouts: [second(), main(), { ...second(), name: "Other" }] });
+    const { sent } = open(LiveScreen, { show: project });
+    expect(picker(), "Layout list").toBeTruthy();
+    expect(all("option", must(picker())).map(text).sort()).toEqual(["Layout 2", "Main", "Other"]);
+    expect(must(picker()).value).toBe("Layout 2");
+    choose("Main");
+    expect(must(picker()).value).toBe("Main");
+    expect(button("Show", bar()).getAttribute("aria-selected")).toBe("true");
+    expect(sent).toEqual([]);
+    await leave();
+    open(LiveScreen, { show: project });
+    expect(must(picker()).value).toBe("Main");
+    await leave();
+    localStorage.clear();
+    open(LiveScreen, { show: project });
+    expect(must(picker()).value).toBe("Layout 2");
+  });
+
+  // @req US-904, FR-1624
+  it("hides the layout list for a single layout", () => {
+    open(LiveScreen, { show: show({ layouts: [main()] }) });
+    expect(picker()).toBeNull();
+    startEdit();
+    expect(picker()).toBeNull();
   });
 });
 

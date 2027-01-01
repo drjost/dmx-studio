@@ -1,6 +1,6 @@
 [#US-902]
 = US-902: Build a page from the controls library
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1620>>, <<FR-1621>>
 
 As a lighting operator, I want the controls beside the page I edit, so that I

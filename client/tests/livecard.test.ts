@@ -62,7 +62,7 @@ describe("live control cards (UI prototype 2, board Live)", () => {
     expect(wheelColour(0, 0)).toBe("hsl(0,0%,100%)");
   });
 
-  // @req FR-388
+  // @req FR-1620
   it("gives each drawer tab its colour and hint", () => {
     expect(chipLook("Scenes").hint).toBe("→ button");
     expect(chipLook("Groups").hint).toBe("→ fader");

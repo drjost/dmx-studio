@@ -1,0 +1,34 @@
+[#ADR-0189]
+= ADR-0189: Give the master strip's space to Controls while editing Live
+:status: accepted
+:date: 2027-01-01
+:decision-makers: drjost
+
+Status:: {status}
+Approved by:: drjost, 2027-01-01
+Traces to:: <<FR-380>>, <<FR-388>>, <<FR-1620>>, <<FR-1621>>, <<FR-1087>>, <<FR-1094>>, <<ADR-0063>>, <<ADR-0064>>
+
+== Context and problem statement
+
+Operators need to find controls while keeping the page in view.
+The fixed strip occupies the left edge, and the tabbed drawer takes height from the grid.
+
+== Considered options
+
+* Keep the fixed strip and tabbed drawer throughout editing.
+* Give Controls the left side in edit mode and reuse the top bar masters.
+
+== Decision outcome
+
+Choose the second option on wide Live. FR-1620 replaces FR-388 and
+FR-1621 replaces FR-380. Follow the panel rules of FR-1087. Keep existing
+drop actions, the strip outside editing and the phone interface.
+
+=== Consequences
+
+* Operators can search across branches and still reach grand master, Freeze and Blackout.
+* The panel takes horizontal space until closed. The strip's other controls return with Done.
+
+=== Confirmation
+
+US-902 checks the panel, placement, working top bar controls and restoration of the strip.

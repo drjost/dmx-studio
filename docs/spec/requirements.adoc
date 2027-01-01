@@ -508,6 +508,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-015>>
 Priority:: must
+Refined by:: FR-1624 (list of layouts in the view bar of Live)
 
 When the operator chooses a named layout on a device, the system shall show
 that layout on this device until another one is chosen there.
@@ -3891,7 +3892,8 @@ Source:: Q-226, NFR-001
 
 [#FR-380]
 === FR-380: Fixed strip on the Live screen
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-1621>>, <<ADR-0189>>
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-006>>, <<NEED-035>>, <<NEED-004>>, <<NEED-015>>
 
@@ -4034,7 +4036,8 @@ Source:: Q-253, ADR-0064 (guarded entry kept from ADR-0022)
 
 [#FR-388]
 === FR-388: Drawer of the edit mode
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-1620>>, <<ADR-0189>>
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 
@@ -6985,7 +6988,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-050>>, <<NEED-002>>
 Priority:: should
-Refined by:: FR-1260 (no Session tab), FR-1263 (Tempo and launch in ⋯), FR-1267 and FR-1268 (one docked right panel like Setup), FR-1269 (Previous and Next page), FR-1276 (Connections opens Signal flow) (review 2026-12-27, ADR-0137)
+Refined by:: FR-1260 (no Session tab), FR-1263 (Tempo and launch in ⋯), FR-1267 and FR-1268 (one docked right panel like Setup), FR-1269 (Previous and Next page), FR-1276 (Connections opens Signal flow) (review 2026-12-27, ADR-0137); FR-1620 (Controls panel), FR-1621 (masters only outside the edit mode), FR-1624 (list of layouts)
 
 While the wide layout shows Live, the system shall show in its view bar the page tabs and the Session tab with "+" in edit mode, on the Session page the bar and beat, BPM and Launch, in edit mode the status "Editing page" with the hint of the edit mode in the ? popover, the action "Edit page" held to edit or Done, a ⋯ menu with Connections, and the toggles Scenes, "Palettes · name" and Position that open one right panel at a time, and keep the fixed strip of FR-380 at the left without a toggle and the drawer and the page or control properties of the edit mode at their places.
 
@@ -15905,7 +15908,8 @@ Source:: drjost, 2026-12-30 (one bar on every screen); layout proposed by the sp
 
 [#FR-1620]
 === FR-1620: Controls library beside the page
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2027-01-01
 Traces to:: <<NEED-015>>
 Priority:: should
 
@@ -15927,7 +15931,8 @@ Source:: drjost, 2026-12-29 (review remark 28) and 2026-12-31 ("prototype is fin
 
 [#FR-1621]
 === FR-1621: Master column only outside the edit mode
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2027-01-01
 Traces to:: <<NEED-006>>, <<NEED-035>>, <<NEED-004>>, <<NEED-015>>
 Priority:: should
 
@@ -15988,7 +15993,8 @@ Source:: drjost, 2026-12-29 (review remark 29) and 2026-12-31 ("prototype is fin
 
 [#FR-1624]
 === FR-1624: See and choose the layouts
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2027-01-01
 Traces to:: <<NEED-015>>, <<NEED-002>>
 Priority:: should
 

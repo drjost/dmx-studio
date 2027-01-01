@@ -1,6 +1,6 @@
 [#US-904]
 = US-904: Switch between layouts
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1624>>
 
 As a lighting operator, I want to see which layouts there are and change

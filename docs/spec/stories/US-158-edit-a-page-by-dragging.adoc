@@ -1,7 +1,7 @@
 [#US-158]
-= US-158: Edit a page by dragging from the drawer
+= US-158: Edit a page by dragging from Controls
 Status:: draft
-Traces to:: <<FR-545>>, <<FR-388>>, <<FR-389>>, <<FR-390>>, <<FR-391>>, <<FR-392>>, <<FR-394>>, <<FR-395>>
+Traces to:: <<FR-545>>, <<FR-1620>>, <<FR-389>>, <<FR-390>>, <<FR-391>>, <<FR-392>>, <<FR-394>>, <<FR-395>>
 
 As a lighting operator preparing a show, I want to drag scenes, animations,
 groups, palettes, functions and control kinds onto a page and move and resize
@@ -10,11 +10,11 @@ accident during the show.
 
 == Acceptance criteria
 
-* Given a page outside edit mode, when I tap the lock, then nothing changes;
-when I hold the lock, then the page enters edit mode and a bar across the page
+* Given a page outside edit mode, when I tap Edit page, then nothing changes;
+when I hold Edit page, then the page enters edit mode and a bar across the page
 names the edit mode.
-* Given edit mode, when I open the drawer, then it has the tabs Controls,
-Scenes, Animations, Groups, Palettes and Functions, each listing its items.
+* Given edit mode, when I open the Controls panel, then it has the branches Controls,
+Displays, Scenes, Effects, Groups, Palettes and Functions, each listing its items.
 * Given edit mode, when I press a control, then it is selected and its label,
 targets, behaviour, colour and size are shown instead of operating it.
 * Given an empty cell, when I drop a scene, animation, group, palette or

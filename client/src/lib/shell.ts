@@ -85,10 +85,14 @@ export interface Frame {
 }
 
 /** Where tabs and masters are for a screen of `width` by `height` showing `view`. */
-// @req FR-500, FR-501, FR-503, FR-552, FR-553, NFR-012
-export function frame(width: number, height: number, view: View): Frame {
+// @req FR-500, FR-501, FR-503, FR-552, FR-553, FR-1621, NFR-012
+export function frame(width: number, height: number, view: View, liveEditing = false): Frame {
   if (layoutFor(width) === "wide") {
-    return { layout: "wide", tabs: "top", masters: view === "Live" ? "strip" : "top" };
+    return {
+      layout: "wide",
+      tabs: "top",
+      masters: view === "Live" && !liveEditing ? "strip" : "top",
+    };
   }
   const tabs = tabPlacement(width, height);
   return { layout: "phone", tabs, masters: tabs === "rail" ? "right" : "bar" };

@@ -34,6 +34,8 @@ export interface ScreenContext {
   height: number;
   /** How side panels open (FR-502). */
   panels: "sheet" | "drawer" | "side";
+  /** Live tells the shell when to move the masters to the top bar (FR-1621). */
+  onLiveEdit?: (editing: boolean) => void;
   /** The fixtures selected for setting by hand, shared by Live and Channels. */
   selection: number[];
   select: (ids: number[]) => void;

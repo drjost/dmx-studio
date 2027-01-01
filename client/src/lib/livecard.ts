@@ -134,8 +134,8 @@ export function wheelColour(hue: number, radius: number): string {
   return `hsl(${String(Math.round(hue))},${String(Math.round(radius * 100))}%,${String(Math.round(100 - radius * 50))}%)`;
 }
 
-/** The colour mark and the hint of a drawer chip: what a drop of it creates (FR-388, FR-390, FR-391). */
-// @req FR-388
+/** The colour mark and the hint of a library item: what a drop of it creates (FR-1620, FR-390, FR-391). */
+// @req FR-1620
 export function chipLook(
   tab: DrawerTab,
   size?: { w: number; h: number },

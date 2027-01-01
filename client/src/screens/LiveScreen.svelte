@@ -23,6 +23,14 @@
   setContext<OpenView>(OPEN_VIEW, (view, section) => ctx.open(view, section));
 
   const wide = $derived(ctx.layout === "wide");
+  // @req FR-1621: leaving Live while editing also ends the top bar override.
+  let editing = $state(false);
+  $effect(() => {
+    if (!editing) return;
+    const notify = untrack(() => ctx.onLiveEdit);
+    notify?.(true);
+    return () => notify?.(false);
+  });
   // @req FR-1087: the panel beside the page is open again as it was left.
   let panel: LivePanel | undefined = $state(
     untrack(() =>
@@ -117,13 +125,14 @@
 {/snippet}
 
 <div class={["live", { wide }]}>
-  {#if wide}
-    <!-- @req FR-553, FR-380: the fixed strip beside every page, also in edit mode. -->
+  {#if wide && !editing}
+    <!-- @req FR-553, FR-1621 -->
     <Masters show={ctx.show} send={ctx.send} place="strip" />
   {/if}
   <div class="pages">
     <!-- @req FR-435, FR-545 -->
     <ControlPages
+      bind:editing
       show={ctx.show}
       selection={ctx.selection}
       send={ctx.send}

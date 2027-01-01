@@ -108,7 +108,7 @@ describe("control pages", () => {
 });
 
 describe("the drawer of the edit mode", () => {
-  // @req US-158, FR-388
+  // @req US-158, FR-1620
   it("has the tabs Controls, Scenes, Effects, Groups, Palettes and Functions", () => {
     expect(DRAWER_TABS).toEqual([
       "Controls",
