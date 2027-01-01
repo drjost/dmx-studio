@@ -1,6 +1,6 @@
 [#US-906]
 = US-906: Start a new definition at once
-Status:: draft
+Status:: approved
 Traces to:: <<FR-1627>>, <<FR-1628>>
 
 As a lighting operator, I want a short view bar and a new definition with one

@@ -122,7 +122,8 @@ describe("terms", () => {
       found(/\+ New effect["“<]|All instances|No effect instance|and their instances/),
     ).toEqual([]);
     expect(found(/["'`>][^"'`<>{}]*\b(No|an|this|effect) instance\b/)).toEqual([]);
-    expect(sources["../src/effects/EffectsTree.svelte"]).toContain("+ New definition");
+    // "+ New definition" stands in the view bar, no longer in the tree (FR-1627).
+    expect(found(/\+ New definition/)).not.toEqual([]);
     expect(sources["../src/effects/EffectsTree.svelte"]).toContain("All effects");
   });
 

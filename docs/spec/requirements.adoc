@@ -16015,7 +16015,8 @@ Source:: drjost, 2026-12-29 (review remark 27: "+ New layout" seems to clear the
 
 [#FR-1625]
 === FR-1625: Project and library in the effects tree
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2027-01-01
 Traces to:: <<NEED-070>>, <<NEED-052>>
 Priority:: should
 
@@ -16038,7 +16039,8 @@ Source:: drjost, 2026-12-29 (review remark 38) and 2026-12-31 ("prototype is fin
 
 [#FR-1626]
 === FR-1626: Add a definition from the library
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2027-01-01
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -16056,7 +16058,8 @@ Source:: drjost, 2026-12-31 ("prototype is fine"); equal names as built today
 
 [#FR-1627]
 === FR-1627: View bar of Effects
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2027-01-01
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
 
@@ -16079,7 +16082,8 @@ Source:: drjost, 2026-12-29 (review remark 33), 2026-12-30 (review remark 41) an
 
 [#FR-1628]
 === FR-1628: New definition without asking for a name
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2027-01-01
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -16094,7 +16098,8 @@ Source:: drjost, 2026-12-29 (review remark 34) and 2026-12-31 ("prototype is fin
 
 [#FR-1629]
 === FR-1629: Step library as a panel
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2027-01-01
 Traces to:: <<NEED-070>>, <<NEED-052>>, <<NEED-054>>
 Priority:: should
 

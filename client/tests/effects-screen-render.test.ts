@@ -56,13 +56,16 @@ describe("the effects screen", () => {
     expect(html).toContain("PAR 3");
   });
 
-  // @req FR-986, FR-991, US-631
+  // @req FR-986, FR-991, FR-1627, US-631, US-906
   it("offers + Effect, and lists the running instances with targets and Stop all", () => {
     const html = page();
     expect(html).toContain("+ Effect");
     expect(html).toContain("Stop all effects");
-    const list = html.slice(html.indexOf('aria-label="Running effects"'));
-    expect(list).toContain("Wash, PAR 1");
+    // The tree is the list of the running effects.
+    expect(html).not.toContain('aria-label="Running effects"');
+    const list = html.slice(html.indexOf('aria-label="Definitions and effects"'));
+    expect(list).toContain('aria-label="Stop Wash chase (tree)"');
+    expect(list).toContain('title="Wash, PAR 1"');
   });
 });
 

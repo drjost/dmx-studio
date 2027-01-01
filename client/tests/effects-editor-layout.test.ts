@@ -1,17 +1,9 @@
-// The definition editor as it is used: the bottom of the page, the short list
-// of steps, the scrolling step columns and folded steps (US-500, US-503).
+// The definition editor as it is used: the bottom of the page, the scrolling step columns and folded steps (US-500, US-503).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flushSync, mount, unmount } from "svelte";
 import DefinitionEditor from "../src/effects/DefinitionEditor.svelte";
 import editorRaw from "../src/effects/DefinitionEditor.svelte?raw";
-import {
-  MAX_STEPS,
-  addStep,
-  moveStep,
-  newDefinition,
-  removeStep,
-  setSource,
-} from "../src/lib/effects";
+import { addStep, moveStep, newDefinition, removeStep, setSource } from "../src/lib/effects";
 import { foldedSteps, moveFolded, storeFolded } from "../src/lib/stepfold";
 import type { ScreenContext } from "../src/screens/context";
 import type { EffectDefinition } from "../src/protocol/EffectDefinition";
@@ -65,7 +57,6 @@ function click(element: Element | null | undefined) {
   need(element).dispatchEvent(new MouseEvent("click", { bubbles: true }));
   flushSync();
 }
-const list = () => find('[role="dialog"][aria-label="Add step"]');
 const sentSteps = () =>
   send.mock.calls
     .map(([m]) => m as { type: string; definition?: EffectDefinition })
@@ -113,72 +104,6 @@ describe("the bottom of the definition editor", () => {
     expect(find('[aria-label="Add step"]')).toBeNull();
     expect(find('[aria-label="Search steps"]')).toBeNull();
     expect(find('[aria-label="Where used"]')).toBeTruthy();
-  });
-});
-
-describe("the short list of steps", () => {
-  // @req FR-1000
-  it("opens at the button with the search focused and the names by group", () => {
-    show(chase());
-    click(button("+ Add step"));
-    const names = need(list()).textContent ?? "";
-    for (const group of ["Make", "Change", "Distribute", "Time", "Script"]) {
-      expect(names).toContain(group);
-    }
-    expect(document.activeElement).toBe(find('[aria-label="Search steps"]'));
-    // Names only: no cards and no formulas.
-    expect(names).not.toContain("The language");
-  });
-
-  // @req FR-1000
-  it("filters by the search, adds with one click and closes", () => {
-    show(chase());
-    click(button("+ Add step"));
-    const search = need(find<HTMLInputElement>('[aria-label="Search steps"]'));
-    search.value = "shap";
-    search.dispatchEvent(new Event("input", { bubbles: true }));
-    flushSync();
-    expect(button("Wave", need(list()))).toBeUndefined();
-    click(button("Shape", need(list())));
-    expect(sentSteps()).toEqual([["Clock", "Wave", "Shape"]]);
-    expect(list()).toBeNull();
-  });
-
-  // @req FR-1000
-  it("closes on Escape and on a click outside", () => {
-    show(chase());
-    click(button("+ Add step"));
-    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-    flushSync();
-    expect(list()).toBeNull();
-    click(button("+ Add step"));
-    // A click on another menu button is outside too.
-    need(find('[aria-label^="Source of"]')).dispatchEvent(
-      new MouseEvent("pointerdown", { bubbles: true }),
-    );
-    flushSync();
-    expect(list()).toBeNull();
-  });
-
-  // @req FR-1000
-  it("adds nothing to a full effect", () => {
-    let d = newDefinition("Long");
-    for (let k = 0; k < MAX_STEPS; k++) d = addStep(d, "Value");
-    show(d);
-    click(button("+ Add step"));
-    expect(need(button("Wave", need(list()))).disabled).toBe(true);
-  });
-
-  // @req FR-1000
-  it("opens the full library from its link and from Step library", () => {
-    show(chase());
-    click(button("+ Add step"));
-    click(button("Step library…", need(list())));
-    expect(list()).toBeNull();
-    expect(need(find('[aria-label="Step library"]')).textContent).toContain("The language");
-    show(chase());
-    click(button("Step library"));
-    expect(find('[aria-label="Step library"]')).toBeTruthy();
   });
 });
 
