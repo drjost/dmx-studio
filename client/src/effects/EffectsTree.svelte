@@ -13,6 +13,7 @@
   // The tree of Effects (ADR-0137): one node per definition, its instances
   // below it, each with its play/pause button.
   import { targetsText } from "../lib/effects";
+  import { untrack } from "svelte";
   import type { ScreenContext } from "../screens/context";
 
   let {
@@ -48,8 +49,9 @@
   const holds = (value: string) => value.toLowerCase().includes(text);
   // @req FR-1625
   const library = $derived((ctx.effectLibrary ?? []).filter(holds));
+  const connected = $derived(ctx.connected);
   $effect(() => {
-    if (ctx.connected) ctx.send({ type: "ListEffectLibrary" });
+    if (connected) untrack(() => ctx.send({ type: "ListEffectLibrary" }));
   });
 
   // @req FR-1291, FR-1302
