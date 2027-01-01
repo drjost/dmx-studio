@@ -192,8 +192,7 @@ function startEdit() {
   flushSync();
 }
 
-const library = () =>
-  dialog("Controls") ?? document.querySelector('aside[aria-label="Controls"]');
+const library = () => dialog("Controls") ?? document.querySelector('aside[aria-label="Controls"]');
 
 describe("the controls library of Live", () => {
   function edit(patch: Partial<ScreenContext> = {}) {
