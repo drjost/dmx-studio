@@ -6865,8 +6865,11 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
+Refined by:: the field may shrink to 150 CSS pixels on a full bar (drjost, 2027-01-01)
 
 Where a view or sub-view has a search, the system shall show it in the view bar after the filters as one field 260 CSS pixels wide with a magnifier, a placeholder that names what it searches and a × button that clears it, clear it on Escape, and keep its text per sub-view until the operator clears it.
+
+When the view bar is still too full after its actions moved into the ⋯ menu (FR-1088), the field gives way first and shrinks, down to 150 CSS pixels.
 
 Source:: ADR-0126; the matching rules of each search stay as in FR-346, FR-1021, FR-1030 and FR-987
 
