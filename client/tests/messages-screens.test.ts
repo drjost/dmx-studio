@@ -266,7 +266,7 @@ describe("Effects", () => {
     flushSync();
     expect(messages.current, "nothing is added before the server answers").toBeNull();
     const next = rig();
-    const defined = must(next.effects).definitions;
+    const defined = must(must(next.effects).definitions);
     defined.push({ ...must(defined[0]), name: "Effect 1" });
     props.ctx = { ...props.ctx, show: next };
     inBarOnly("confirm", /Definition “Effect 1” added\./);
