@@ -83,6 +83,7 @@
   let {
     label,
     left,
+    afterLeft,
     name,
     tabs,
     filters,
@@ -93,12 +94,13 @@
     help,
     menu = [],
     right = [],
-    stretch = false,
     phone = false,
   }: {
     /** The view, as the accessible name of the bar. */
     label: string;
     left?: PanelToggle;
+    /** An action immediately after the left panel toggle. */
+    afterLeft?: Snippet;
     name?: string;
     tabs?: ViewTabs;
     filters?: Snippet;
@@ -109,8 +111,6 @@
     help?: Snippet;
     menu?: ViewAction[];
     right?: PanelToggle[];
-    /** The status takes the free width and scrolls or shortens in it. */
-    stretch?: boolean;
     /** The phone layout (FR-1089). */
     phone?: boolean;
   } = $props();
@@ -434,6 +434,9 @@
     {#if left}
       <div class="vb-zone" data-zone="left">{@render panel("left", left)}</div>
     {/if}
+    {#if afterLeft}
+      <div class="vb-zone" data-zone="after-left">{@render afterLeft()}</div>
+    {/if}
     {#if name}
       <div class="vb-zone" data-zone="name"><h1>{name}</h1></div>
     {/if}
@@ -445,7 +448,7 @@
       {@render field(search)}
     {/if}
     {#if status}
-      <div class={["vb-zone", "vb-status", { stretch }]} data-zone="status">{@render status()}</div>
+      <div class="vb-zone vb-status" data-zone="status">{@render status()}</div>
     {/if}
     <div class="vb-gap"></div>
     {#if level === 0 && actions.length > 0}
@@ -521,6 +524,16 @@
   .tight .vb-status {
     flex: 0 1 auto;
     min-width: 0;
+  }
+  .tight .vb-status > :global(*) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* The search field gives way first, down to a width that still shows a word. */
+  .tight .vb-search:not(.wide) {
+    flex-shrink: 1000;
+    min-width: 150px;
   }
   h1 {
     margin: 0;
@@ -623,11 +636,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     color: var(--muted);
-  }
-  .vb-status.stretch {
-    flex: 100 1 0;
-    min-width: 12rem;
-    overflow: visible;
   }
   .vb-anchor {
     position: relative;

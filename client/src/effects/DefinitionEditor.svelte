@@ -7,16 +7,10 @@
   import LaneGrid from "./LaneGrid.svelte";
   import MapDialog from "./MapDialog.svelte";
   import StepHeader from "./StepHeader.svelte";
-  import StepLibrary from "./StepLibrary.svelte";
-  import StepList from "./StepList.svelte";
-  import { messages } from "../lib/messages.svelte";
   import {
     FLASH_WARNING,
-    MAX_STEPS,
     addBuiltin,
     addInput,
-    STEPS,
-    addStep,
     bareBoard,
     dropSettings,
     instancesOf,
@@ -35,7 +29,6 @@
   import type { ScreenContext } from "../screens/context";
   import type { EffectDefinition } from "../protocol/EffectDefinition";
   import type { LaneType } from "../protocol/LaneType";
-  import type { StepKind } from "../protocol/StepKind";
   import type { Drag } from "./drag";
   import "./effects.css";
 
@@ -197,18 +190,11 @@
   }
 
   // ---- steps
-  let library = $state(false);
-  const full = $derived(steps.length >= MAX_STEPS);
-  function add(kind: StepKind) {
-    open = "";
-    library = false;
-    if (full) refuse(`An effect has at most ${MAX_STEPS} steps.`);
-    else {
-      save(addStep(definition, kind));
-      // @req FR-1615
-      messages.confirm(`Step “${STEPS[kind].title}” added.`);
-    }
-  }
+  // A step added from the panel answers an earlier refusal, too.
+  const stepCount = $derived(steps.length);
+  $effect(() => {
+    if (stepCount >= 0) message = "";
+  });
   let mapStep: number | undefined = $state();
 
   // ---- instances (FR-986, FR-990)
@@ -224,8 +210,7 @@
   // A click outside closes the open menu.
   function outside(event: PointerEvent) {
     const target = event.target as Element;
-    const inside = open === "add" ? ".add-step" : ".fx-menu, [aria-expanded]";
-    if (open && !target.closest(inside)) open = "";
+    if (open && !target.closest(".fx-menu, [aria-expanded]")) open = "";
   }
 </script>
 
@@ -235,10 +220,10 @@
   <div class="heading">
     <div class="fx-grow">
       <h1>{definition.name} · effect definition</h1>
-      <!-- @req FR-1000: names only what the editor shows today. -->
+      <!-- @req FR-1629: name the panel used to add steps. -->
       <p>
         Each row is a lane, from Input through the steps to Output. Add an input with + Channel or +
-        Built-in and a step with + Add step. Choose what a setting reads with its ▾ menu, drag the
+        Built-in and a step from Step library. Choose what a setting reads with its ▾ menu, drag the
         dot of a lane onto a setting, or drag a → label to another lane. Publish gives a lane to the
         fixtures; its name can be changed in place. A lane nobody uses folds away.
       </p>
@@ -247,38 +232,6 @@
     <button type="button" class="fx-sb solid" aria-expanded={!collapsed} onclick={toggleLanes}>
       {collapsed ? "Show lanes" : "Collapse lanes"}
     </button>
-    <button
-      type="button"
-      class="fx-sb"
-      onclick={() => {
-        open = "";
-        library = true;
-      }}
-    >
-      Step library
-    </button>
-    <!-- @req FR-1000 -->
-    <span class="add-step">
-      <button
-        type="button"
-        class="fx-sb"
-        aria-haspopup="dialog"
-        aria-expanded={open === "add"}
-        onclick={() => setOpen(open === "add" ? "" : "add")}
-      >
-        + Add step
-      </button>
-      {#if open === "add"}
-        <StepList
-          {add}
-          {full}
-          library={() => {
-            open = "";
-            library = true;
-          }}
-        />
-      {/if}
-    </span>
   </div>
 
   <!-- @req FR-838 -->
@@ -296,7 +249,7 @@
   {/if}
 
   <!-- @req FR-1001 -->
-  <div class={["board", { "menu-open": open !== "" && open !== "add" }]}>
+  <div class={["board", { "menu-open": open !== "" }]}>
     <div class={["grid", { bare: bareBoard(definition) }]} style:grid-template-columns={columns}>
       <div class="hdc input">
         <div class="t">Input</div>
@@ -521,10 +474,6 @@
   </Dialog>
 {/if}
 
-{#if library}
-  <StepLibrary {add} {full} close={() => (library = false)} />
-{/if}
-
 {#if mapStep !== undefined && steps[mapStep]?.kind === "Map"}
   <MapDialog {definition} place={mapStep} {save} close={() => (mapStep = undefined)} />
 {/if}
@@ -564,11 +513,10 @@
     color: var(--danger);
     font-size: 13px;
   }
-  .add-step {
-    position: relative;
-  }
   /* The steps scroll; Input and Output stay at the two sides. */
   .board {
+    /* Its layers stay below a drawer over the editor. */
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     overflow-x: auto;

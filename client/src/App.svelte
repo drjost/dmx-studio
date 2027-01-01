@@ -69,6 +69,7 @@
   let effectPreview: EffectPreviewReport | undefined = $state();
   let effectMoved: { from: string; to: string | null } | undefined = $state();
   let effectLibrary: string[] | undefined = $state();
+  let lastError: { message: string; at: number } | undefined = $state();
   let selection: number[] = $state([]);
   let width = $state(360);
   let height = $state(640);
@@ -110,7 +111,10 @@
       state: (s) => (show = s),
       // @req FR-1613
       error: (e) => {
-        if (e) messages.error(e);
+        if (e) {
+          lastError = { message: e, at: Date.now() };
+          messages.error(e);
+        }
       },
       status: (s) => {
         status = s;
@@ -296,6 +300,7 @@
           effectPreview,
           effectMoved,
           effectLibrary,
+          lastError,
           nodes,
           traffic,
           network: { status: network, at: networkAt, unreachable: newPortUnreachable },

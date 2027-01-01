@@ -1515,14 +1515,6 @@ export function instancesOf(show: State, definition: string): Used[] {
     });
 }
 
-/** The running instances with their targets, in the order they started (FR-991). */
-export function runningInstances(show: State): { name: string; group: string }[] {
-  return (show.running_effects ?? []).map((name) => {
-    const found = show.effects?.instances?.find((i) => i.name === name);
-    return { name, group: found ? targetsText(show, found) : "" };
-  });
-}
-
 /**
  * An instance with the fade time typed into its field, in whole milliseconds;
  * what is not a positive number means no fade (FR-818).

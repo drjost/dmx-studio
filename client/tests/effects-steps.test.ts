@@ -1,5 +1,5 @@
-// The Spread, Pattern and time steps in the editor, the value before the
-// effect and the list of running instances (US-506, US-507, US-509, US-510).
+// The Spread, Pattern and time steps in the editor and the value before the
+// effect (US-506, US-507, US-509).
 import { describe, expect, it } from "vitest";
 import {
   STEPS,
@@ -8,11 +8,9 @@ import {
   laneGrid,
   lanesAt,
   newDefinition,
-  runningInstances,
   setSource,
   type Result,
 } from "../src/lib/effects";
-import type { State } from "../src/protocol/State";
 import type { StepKind } from "../src/protocol/StepKind";
 
 function ok<T>(result: Result<T>): T {
@@ -77,25 +75,5 @@ describe("the steps per fixture and over time", () => {
     });
     // Its value differs from fixture to fixture.
     expect(laneGrid(d).find((r) => r.lane === "Position")?.spreadFrom).toBe(0);
-  });
-});
-
-describe("the running instances", () => {
-  // @req FR-991
-  it("lists them with their group in the order they started", () => {
-    const instance = (name: string, group: string) => ({
-      name,
-      definition: "A",
-      targets: [{ type: "Group", group }],
-    });
-    const show = {
-      effects: { instances: [instance("Chase", "Front"), instance("Wave", "Back")] },
-      running_effects: ["Wave", "Chase"],
-    } as unknown as State;
-    expect(runningInstances(show)).toEqual([
-      { name: "Wave", group: "Back" },
-      { name: "Chase", group: "Front" },
-    ]);
-    expect(runningInstances({} as State)).toEqual([]);
   });
 });

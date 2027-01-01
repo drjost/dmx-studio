@@ -261,18 +261,26 @@ describe("Effects", () => {
 
   // @req US-899, FR-1613, FR-1615
   it("confirms an added definition", () => {
-    open(EffectsScreen, { show: rig() });
+    const props = open(EffectsScreen, { show: rig() });
     press(named("button", "+ New definition"));
-    press(must(document.querySelector('form button[type="submit"]')));
-    inBarOnly("confirm", /Definition “Effect” added\./);
+    flushSync();
+    expect(messages.current, "nothing is added before the server answers").toBeNull();
+    const next = rig();
+    const defined = must(must(next.effects).definitions);
+    defined.push({ ...must(defined[0]), name: "Effect 1" });
+    props.ctx = { ...props.ctx, show: next };
+    inBarOnly("confirm", /Definition “Effect 1” added\./);
   });
 
   // @req US-899, FR-1615
   it("confirms an added step", () => {
     open(EffectsScreen, { show: rig() });
     inTree("Chase");
-    press(named("button", "+ Add step"));
-    press(must(document.querySelector('[aria-label="Add step"] button.fx-mi:not(.link)')));
+    click("Step library");
+    const panel = must(document.querySelector('nav[aria-label="Step library"]'));
+    const make = must(panel.querySelector('button[aria-label$="old Make"]'));
+    if (make.getAttribute("aria-expanded") === "false") press(make);
+    click("Add Wave", panel);
     inBarOnly("confirm", /Step [^.]{0,40}added\./);
   });
 
@@ -651,8 +659,9 @@ describe("Escape, the lost master role and a sheet", () => {
   it("closes only the history when a dialog is open below it", () => {
     mounted.push(mount(MessageBar, { target: document.body, props: { layout: "wide" } }));
     open(EffectsScreen, { show: effects([make()]) });
-    press(named("button", "+ New definition"));
-    const dialog = () => document.querySelector('[role="dialog"][aria-label="New definition"]');
+    click("More for Chase");
+    press(named('[role="menuitem"]', "Rename"));
+    const dialog = () => document.querySelector('[role="dialog"][aria-label="Rename definition"]');
     expect(dialog()).not.toBeNull();
     messages.openHistory();
     flushSync();
@@ -753,7 +762,7 @@ describe("no message band outside the bar", () => {
     "effects/DefinitionEditor.svelte p.hint",
     "effects/DefinitionEditor.svelte span.sr",
     "effects/DefinitionEditor.svelte span.warn",
-    "effects/Definitions.svelte div.fx-row",
+    "effects/EffectsTree.svelte div.fx-row",
     "effects/InstanceRow.svelte span.error",
     "effects/InstanceRow.svelte span.warn",
     "effects/StepHeader.svelte span.error",

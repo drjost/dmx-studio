@@ -126,6 +126,7 @@ describe("the effects tree", () => {
   // @req US-708, FR-1292
   it("starts and stops an instance with the button before its name", () => {
     const { sent } = open(two({ running_effects: ["Wash chase"] }));
+    sent.length = 0;
     click("Stop Wash chase (tree)", tree());
     click("Start Back chase (tree)", tree());
     expect(sent).toEqual([
@@ -137,6 +138,7 @@ describe("the effects tree", () => {
   // @req US-708, FR-1293
   it("stops every running instance of an effect, else starts all", () => {
     const { sent, update } = open(two({ running_effects: ["Back chase"] }));
+    sent.length = 0;
     click("Stop all effects of Chase", tree());
     expect(sent).toEqual([{ type: "StopEffect", name: "Back chase" }]);
     sent.length = 0;
@@ -166,17 +168,16 @@ describe("the effects tree", () => {
     expect(button("Choose targets of Chase").getAttribute("aria-expanded")).toBe("true");
   });
 
-  // @req US-708, FR-1295
-  it("has + New definition and From library at its foot", () => {
+  // @req US-905, US-906, FR-1625, FR-1627, FR-1628
+  it("has the library in the tree and + New definition in the view bar", () => {
     const { sent } = open(two(), { effectLibrary: [] });
-    click("From library", tree());
     expect(sent).toContainEqual({ type: "ListEffectLibrary" });
-    expect(document.body.textContent).toContain("Store in library” in the ⋯ menu");
-    click("+ New definition", tree());
-    const form = must(document.querySelector("form"));
-    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-    flushSync();
-    expect(sent).toContainEqual({ type: "NewEffectDefinition", name: "Effect" });
+    expect(text(tree())).toContain("Store in library");
+    const foot = all("button", tree()).map(text);
+    expect(foot).not.toContain("From library");
+    expect(foot).not.toContain("+ New definition");
+    click("+ New definition", bar());
+    expect(sent).toContainEqual({ type: "NewEffectDefinition", name: "Effect 1" });
   });
 
   // @req US-708, FR-1296
@@ -266,14 +267,14 @@ describe("the effects tree", () => {
     expect(chosenRow()).toBe("Wash chase");
   });
 
-  // @req US-708, FR-1300
+  // @req US-708, FR-1627
   it("has one view bar without sub-views whatever the main area shows", () => {
     open(two({ running_effects: ["Wash chase"] }));
     const expected = ["left", "search", "status", "actions", "primary", "right"];
     for (const choose of ["All effects", "Chase 2", "Still"]) {
       pick(choose);
       expect(all(".viewbar")).toHaveLength(1);
-      expect(zones()).toEqual(expected);
+      expect(zones().filter((z) => expected.includes(z ?? ""))).toEqual(expected);
       expect(bar().querySelector('[role="tablist"]')).toBeNull();
       expect(text(bar())).toContain("in this project");
       expect(button("+ Effect", bar())).toBeTruthy();

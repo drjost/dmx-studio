@@ -699,43 +699,25 @@ const running = () =>
   });
 
 describe("the view bar of Effects", () => {
-  // @req US-708, FR-1081, FR-1084, FR-1090, FR-1103, FR-1300
+  // @req US-708, US-906, FR-1081, FR-1084, FR-1090, FR-1103, FR-1627
   it("holds everything of the old rows in one bar, without a title", () => {
     const { sent } = open(EffectsScreen, { show: running() });
     expect(all(".viewbar")).toHaveLength(1);
     expect(all("h1")).toEqual([]);
-    expect(zones()).toEqual(["left", "search", "status", "actions", "primary", "right"]);
+    const kept = ["left", "search", "status", "actions", "primary", "right"];
+    expect(zones().filter((z) => kept.includes(z ?? ""))).toEqual(kept);
     expect(names("left")).toEqual(["Effects"]);
     expect(names("right")).toEqual(["Groups and fixtures"]);
     expect(text(zone("status"))).toContain("3 of 3 in this project");
-    expect(all('[aria-label$="(running list)"]', zone("status"))).toHaveLength(3);
+    expect(all('[aria-label$="(running list)"]', bar())).toEqual([]);
     expect(names("primary")).toEqual(["+ Effect"]);
     expect(button("+ Effect").classList.contains("vb-primary")).toBe(true);
-    click("Stop Second (running list)", bar());
+    click("Stop Second (tree)");
     click("Stop all effects", bar());
     expect(sent).toContainEqual({ type: "StopEffect", name: "Second" });
     expect(sent).toContainEqual({ type: "StopAllEffects" });
     click("+ Effect", bar());
     expect(bar().querySelector('[aria-label="Definitions"][role="menu"]')).not.toBeNull();
-  });
-
-  // @req US-708, FR-1300
-  it("opens the chips that do not fit from +N", async () => {
-    vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(function (this: Element) {
-      return this.classList.contains("chips") ? 100 : 0;
-    });
-    vi.spyOn(Element.prototype, "scrollWidth", "get").mockImplementation(function (this: Element) {
-      return this.classList.contains("chips") ? this.querySelectorAll(".chip").length * 90 : 0;
-    });
-    const { sent } = open(EffectsScreen, { show: running() });
-    await Promise.resolve();
-    flushSync();
-    const status = zone("status");
-    expect(all(".chip", status)).toHaveLength(1);
-    click("+2", status);
-    expect(all(".chip", status)).toHaveLength(3);
-    click("Stop Third (running list)", status);
-    expect(sent).toContainEqual({ type: "StopEffect", name: "Third" });
   });
 
   // @req US-708, FR-1087, FR-1301
@@ -772,15 +754,16 @@ describe("the editor of a definition in Effects", () => {
   };
 
   // The hint names only buttons that the editor has.
-  // @req FR-1000
+  // @req US-907, FR-1629
   it("describes the editor by the names of its buttons", () => {
     open(EffectsScreen, { show: running() });
     chase();
     const hint = text(must(document.querySelector(".editor .heading p")));
     const buttons = all(".editor button").map(text);
-    for (const name of ["+ Channel", "+ Built-in", "+ Add step", "Publish"]) {
+    for (const name of ["+ Channel", "+ Built-in", "Step library", "Publish"]) {
       expect(hint).toContain(name);
     }
-    for (const name of ["+ Channel", "+ Built-in", "+ Add step"]) expect(buttons).toContain(name);
+    for (const name of ["+ Channel", "+ Built-in"]) expect(buttons).toContain(name);
+    expect(names("right")).toContain("Step library");
   });
 });

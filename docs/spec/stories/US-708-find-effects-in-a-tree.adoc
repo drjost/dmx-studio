@@ -1,7 +1,7 @@
 [#US-708]
 = US-708: Find, start and stop effects in a tree
 Status:: implemented
-Traces to:: <<FR-1291>>, <<FR-1292>>, <<FR-1293>>, <<FR-1294>>, <<FR-1295>>, <<FR-1296>>, <<FR-1297>>, <<FR-1298>>, <<FR-1299>>, <<FR-1300>>, <<FR-1301>>, <<FR-1302>>
+Traces to:: <<FR-1291>>, <<FR-1292>>, <<FR-1293>>, <<FR-1294>>, <<FR-1625>>, <<FR-1627>>, <<FR-1296>>, <<FR-1297>>, <<FR-1298>>, <<FR-1299>>, <<FR-1301>>, <<FR-1302>>
 
 As a lighting operator, I want my effects and their instances in one tree
 with start and stop at hand, so that I find an effect and run it without
@@ -12,6 +12,6 @@ switching between Effects and Definitions.
 * Given Effects with "Chase" holding two instances, then the left panel shows the node "Chase 2", which expands to the two instances, indented further and in smaller text, each with a play/pause button before its name.
 * Given both instances of "Chase" stopped, when the operator presses play on the node, then both start; when one runs and the operator presses the node button, then every running one stops.
 * Given the node "Chase", when the operator selects it, then the definition editor shows Chase exactly as today; when the operator presses "+" on it, then a third instance appears under the node and is selected in the instance rows.
-* Given the ⋯ menu of the node "Chase", then it offers Rename, Copy, Store in library and Delete, and "+ New effect" and "From library" are at the foot of the tree.
+* Given the ⋯ menu of the node "Chase", then it offers Rename, Copy, Store in library and Delete, "+ New definition" is in the view bar, and the library is the branch "Library" of the tree.
 * Given the operator selects the second instance, then the main area shows the instance rows of Chase as today with the second one marked and scrolled into view; "All instances" shows every instance; the view bar stays the same throughout and has no tabs.
 * Given the search "front", then the tree shows only effects and instances whose name or target holds "front", and "Groups and fixtures" opens as the right panel with its dragging unchanged.

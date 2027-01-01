@@ -1,6 +1,6 @@
 [#US-907]
 = US-907: Add steps from a panel
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1629>>
 
 As a lighting operator, I want the step library beside the definition, so that

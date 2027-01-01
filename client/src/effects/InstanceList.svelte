@@ -13,7 +13,6 @@
     storeTab,
   } from "../lib/viewbar";
   import Panel from "../screens/Panel.svelte";
-  import RunningChips from "./RunningChips.svelte";
   import {
     addTarget,
     definitionOf,
@@ -23,7 +22,8 @@
     type LiveLevels,
     type TreeNode,
   } from "../lib/effectscreen";
-  import { newInstance, runningInstances, targetsText } from "../lib/effects";
+  import { MAX_STEPS, STEPS, addStep, newInstance, targetsText } from "../lib/effects";
+  import type { StepKind } from "../protocol/StepKind";
   import { valueWatch } from "../lib/valuewatch";
   import type { EffectDefinition } from "../protocol/EffectDefinition";
   import type { EffectTarget } from "../protocol/EffectTarget";
@@ -33,6 +33,7 @@
   import Definitions from "./Definitions.svelte";
   import EffectsTree, { type Selection } from "./EffectsTree.svelte";
   import InstanceRow from "./InstanceRow.svelte";
+  import StepLibrary from "./StepLibrary.svelte";
   import type { Popup, RowDrag } from "./popup";
   import { messages } from "../lib/messages.svelte";
 
@@ -45,7 +46,6 @@
   const show = $derived(ctx.show);
   const instances = $derived(instancesIn(show));
   const definitions = $derived(show.effects?.definitions ?? []);
-  const running = $derived(runningInstances(show));
   const nodes = $derived(treeNodes(show));
 
   // @req FR-1083
@@ -61,9 +61,8 @@
     left: panelOpen("Effects", "left", true),
     right: panelOpen("Effects", "right", true),
   });
-  let drawer: "left" | "right" | undefined = $state();
+  let drawer: "left" | "right" | "steps" | undefined = $state();
   const treeShown = $derived(side ? beside.left : drawer === "left");
-  const listShown = $derived(side ? beside.right : drawer === "right");
   function showPanel(edge: "left" | "right", shown: boolean) {
     if (side) {
       beside = { ...beside, [edge]: shown };
@@ -75,6 +74,8 @@
   let folds: Record<string, Record<string, boolean>> = $state({});
   let drag: RowDrag = $state();
   let picking: { target?: EffectTarget | undefined } | undefined = $state();
+  /** Whether the step library stands beside the editor; not stored. */
+  let stepLibrary = $state(false);
 
   // ---- what the main area shows (FR-1297 to FR-1299)
   // @req FR-1299
@@ -99,7 +100,49 @@
     return { kind: "definition", name: definitions[0]?.name ?? "" };
   });
   const editing = $derived(marked.kind === "definition" ? marked.name : undefined);
+  const editingDefinition = $derived(definitions.find((d) => d.name === editing));
   const chosen = $derived(marked.kind === "instance" ? marked.name : undefined);
+
+  // ---- the right panel: the step library in place of Groups and fixtures
+  // @req FR-1629
+  const libraryShown = $derived(editing !== undefined && (side ? stepLibrary : drawer === "steps"));
+  const listShown = $derived(!libraryShown && (side ? beside.right : drawer === "right"));
+  function toggleLibrary() {
+    if (side) stepLibrary = !stepLibrary;
+    else drawer = libraryShown ? undefined : "steps";
+  }
+
+  /** Definitions sent with an added step and not answered yet; "+" builds on the last. */
+  let unanswered: EffectDefinition[] = $state.raw([]);
+  const latest = $derived(unanswered.at(-1) ?? editingDefinition);
+  const full = $derived((latest?.steps?.length ?? 0) >= MAX_STEPS);
+  // @req FR-1615, FR-1629
+  function addLibraryStep(kind: StepKind) {
+    if (!latest || full) return;
+    const definition = addStep(latest, kind);
+    unanswered = [...unanswered, definition];
+    ctx.send({ type: "SetEffectDefinition", definition });
+    messages.confirm(`Step “${STEPS[kind].title}” added.`);
+  }
+  // The server's definition counts again once it holds the last step sent, or
+  // when something else changed it.
+  const stepsOf = (d: EffectDefinition | undefined) =>
+    JSON.stringify([d?.name, (d?.steps ?? []).map((s) => [s.id, s.kind])]);
+  const answer = $derived(JSON.stringify(editingDefinition));
+  $effect(() => {
+    void answer;
+    untrack(() => {
+      const place = unanswered.findIndex((d) => stepsOf(d) === stepsOf(editingDefinition));
+      unanswered = place < 0 ? [] : unanswered.slice(place + 1);
+    });
+  });
+  // A refusal or a lost connection may have dropped any of them.
+  const error = $derived(ctx.lastError);
+  const connected = $derived(ctx.connected);
+  $effect(() => {
+    void [error, connected];
+    unanswered = [];
+  });
 
   // The mark stays on a renamed instance.
   // @req FR-1298
@@ -118,11 +161,17 @@
     });
   });
 
+  /** What the operator chooses; a definition still on its way no longer opens. */
   function choose(next: Selection) {
+    editor?.stay();
+    go(next);
+  }
+  function go(next: Selection) {
     selection = next;
+    if (next.kind !== "definition") stepLibrary = false;
     open = undefined;
     picking = undefined;
-    drawer = undefined;
+    if (next.kind !== "definition" || drawer !== "steps") drawer = undefined;
     if (next.kind === "instance") filter = undefined;
   }
   function moved(from: string, to: string | null) {
@@ -277,7 +326,10 @@
           filter = filter?.key === node.key ? undefined : node;
           open = undefined;
           // Its effects are rows, which the editor does not show.
-          if (selection.kind !== "all") selection = { kind: "all" };
+          if (selection.kind !== "all") {
+            editor?.stay();
+            selection = { kind: "all" };
+          }
         }}
       >
         <span class="grow">{node.label}</span>
@@ -289,10 +341,20 @@
   </nav>
 {/snippet}
 
+{#snippet libraryPanel()}
+  <!-- @req FR-1629 -->
+  <StepLibrary add={addLibraryStep} {full} />
+{/snippet}
+
 {#snippet status()}
-  <span>{heading}</span>
-  <!-- @req FR-991 -->
-  <RunningChips {running} stop={(name) => ctx.send({ type: "StopEffect", name })} />
+  <span title={heading}>{heading}</span>
+{/snippet}
+
+{#snippet newDefinition()}
+  <!-- @req FR-1627, FR-1628 -->
+  <button type="button" class="vb-btn" onclick={() => editor?.newEffect()}>
+    + New definition
+  </button>
 {/snippet}
 
 <!-- @req FR-986 -->
@@ -344,12 +406,12 @@
       if (definition) create(definition, true);
     }}
     onAction={(action, name) => editor?.run(action, name)}
-    onNewEffect={() => editor?.newEffect()}
-    onLibrary={() => editor?.browse()}
+    onCopyLibrary={(name) => editor?.copy(name)}
+    onDeleteLibrary={(name) => editor?.removeFromLibrary(name)}
   />
 {/snippet}
 
-<!-- @req FR-1090, FR-1300 -->
+<!-- @req FR-1090, FR-1627 -->
 <ViewBar
   label="Effects"
   left={{
@@ -357,16 +419,29 @@
     pressed: treeShown,
     onToggle: () => showPanel("left", !treeShown),
   }}
+  afterLeft={newDefinition}
   search={{ label: "Filter effects", placeholder: "Filter effects", value: find, oninput: search }}
   {status}
-  stretch
   actions={[{ label: "Stop all effects", run: () => ctx.send({ type: "StopAllEffects" }) }]}
   primary={newEffect}
   right={[
+    ...(editing !== undefined
+      ? [
+          {
+            label: "Step library",
+            pressed: libraryShown,
+            onToggle: toggleLibrary,
+          },
+        ]
+      : []),
     {
       label: "Groups and fixtures",
       pressed: listShown,
-      onToggle: () => showPanel("right", !listShown),
+      onToggle: () => {
+        const shown = !listShown;
+        stepLibrary = false;
+        showPanel("right", shown);
+      },
     },
   ]}
 />
@@ -389,7 +464,11 @@
       shown={editing}
       {openInstance}
       {moved}
-      select={(name) => choose({ kind: "definition", name })}
+      select={(name, added) => {
+        // @req FR-1626, FR-1628: a search does not hide the added definition.
+        if (added && !name.toLowerCase().includes(find.trim().toLowerCase())) search("");
+        go({ kind: "definition", name });
+      }}
     />
     {#if editing === undefined}
       <div class="scroll">
@@ -437,12 +516,16 @@
     {/if}
   </section>
 
-  {#if listShown}
+  {#if listShown || libraryShown}
     {#if side}
-      {@render targets()}
+      {#if libraryShown}{@render libraryPanel()}{:else}{@render targets()}{/if}
     {:else}
-      <Panel title="Groups and fixtures" mode={ctx.panels} onclose={() => (drawer = undefined)}>
-        {@render targets()}
+      <Panel
+        title={libraryShown ? "Step library" : "Groups and fixtures"}
+        mode={ctx.panels}
+        onclose={() => (drawer = undefined)}
+      >
+        {#if libraryShown}{@render libraryPanel()}{:else}{@render targets()}{/if}
       </Panel>
     {/if}
   {/if}
