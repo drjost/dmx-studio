@@ -34,6 +34,7 @@
   let search = $state("");
   let folded: Record<string, boolean> = $state({});
   let selected: StepKind | undefined = $state();
+  const searching = $derived(search.trim() !== "");
   const matches = (kind: StepKind) =>
     STEPS[kind].title.toLowerCase().includes(search.trim().toLowerCase());
 </script>
@@ -45,20 +46,22 @@
   <p class="hint">A setting marked ← can also come from a lane.</p>
   {#if full}<p class="limit">This effect has its 16 steps; remove one to add another.</p>{/if}
   {#each groups as { name: group, colour, hint } (group)}
+    {const found = $derived(kinds.filter((kind) => STEPS[kind].group === group && matches(kind)))}
+    {const open = $derived(searching ? found.length > 0 : !folded[group])}
     <section>
       <button
         type="button"
         class="branch"
-        aria-label={`${folded[group] ? "Unfold" : "Fold"} ${group}`}
-        aria-expanded={!folded[group]}
+        aria-label={`${open ? "Fold" : "Unfold"} ${group}`}
+        aria-expanded={open}
         onclick={() => (folded[group] = !folded[group])}
       >
-        {folded[group] ? "▸" : "▾"}
+        {open ? "▾" : "▸"}
         <span class="key" style:background={colour}></span>
         {group} <span class="group-hint">{hint}</span>
       </button>
-      {#if !folded[group] || search.trim()}
-        {#each kinds.filter((kind) => STEPS[kind].group === group && matches(kind)) as kind (kind)}
+      {#if open}
+        {#each found as kind (kind)}
           <div class="entry">
             <div class="row">
               <button
@@ -193,6 +196,7 @@
   }
   .pick {
     flex: 1;
+    justify-content: flex-start;
     min-width: 0;
     min-height: 36px;
     padding: 4px 8px;

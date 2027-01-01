@@ -23,8 +23,8 @@
     shown: string | undefined;
     /** Shows an instance in the list, e.g. to choose its targets (FR-990). */
     openInstance: (name: string, panel: "menu" | "targets") => void;
-    /** Selects a new definition in the tree. */
-    select: (name: string) => void;
+    /** Selects a definition in the tree; an added one is shown there. */
+    select: (name: string, added: boolean) => void;
     /** A definition was renamed or, with `to` null, deleted. */
     moved: (from: string, to: string | null) => void;
   } = $props();
@@ -36,36 +36,42 @@
   /** The definition that an action of the tree works on. */
   let target = $state("");
   const names = $derived(definitions.map((d) => d.name));
-  let pending: string[] = $state([]);
-  let pendingCopies: string[] = $state([]);
-  // A server answer claims a pending name; a later deletion frees it again.
+  /** Names asked for and not answered yet, so that the next one differs. */
+  let taken: string[] = [];
+  /** New definitions to confirm when they arrive, also after an error. */
+  let awaited: string[] = [];
+  /** Whether the next one that arrives is opened. */
+  let follow = false;
+  // @req FR-1626, FR-1628
+  function expect(name: string) {
+    taken = [...taken, name];
+    awaited = [...awaited.filter((other) => other !== name), name];
+    follow = true;
+  }
+  /** The operator chose something else: what arrives later does not replace it. */
+  export function stay() {
+    follow = false;
+  }
+  // @req FR-1626, FR-1628
   $effect(() => {
     const received = names;
     untrack(() => {
-      const created = pending.filter((name) => received.includes(name));
-      pending = pending.filter((name) => !received.includes(name));
-      if (created.length) {
-        added(created[created.length - 1]!);
-        select(created[created.length - 1]!);
-      }
-      const copied = pendingCopies.filter((name) => received.includes(name));
-      pendingCopies = pendingCopies.filter((name) => !received.includes(name));
-      if (copied.length) {
-        added(copied[copied.length - 1]!);
-        select(copied[copied.length - 1]!);
-      }
+      const arrived = awaited.filter((name) => received.includes(name));
+      taken = taken.filter((name) => !received.includes(name));
+      awaited = awaited.filter((name) => !received.includes(name));
+      arrived.forEach(added);
+      const last = arrived.at(-1);
+      if (last !== undefined && follow) select(last, true);
     });
   });
-  // @req FR-1628: the server's Error has no request ID, so release outstanding names.
-  let handledError = untrack(() => ctx.lastError);
+  // @req FR-1628: an error does not say which request it is about. Every name is
+  // free again, but one that arrives after all is still confirmed and opened.
+  const error = $derived(ctx.lastError);
+  const connected = $derived(ctx.connected);
   $effect(() => {
-    const error = ctx.lastError;
-    const connected = ctx.connected;
-    if (error !== handledError || !connected) {
-      handledError = error;
-      pending = [];
-      pendingCopies = [];
-    }
+    void error;
+    taken = [];
+    if (!connected) awaited = [];
   });
 
   // A definition renamed on the server takes the choice and the test sliders
@@ -94,8 +100,8 @@
   }
   // @req FR-1626
   export function copy(from: string) {
-    const to = freeName([...names, ...pendingCopies], from);
-    pendingCopies = [...pendingCopies, to];
+    const to = freeName([...names, ...taken], from);
+    expect(to);
     ctx.send({ type: "CopyEffectFromLibrary", name: from, to });
   }
 
@@ -108,7 +114,7 @@
   }
 
   // ---- create, copy, rename, delete (FR-800)
-  type Action = "New" | "Copy" | "Rename" | "Delete";
+  type Action = "Copy" | "Rename" | "Delete";
   let action: Action | undefined = $state();
   let name = $state("");
   // The test sliders by definition; they move with a rename (FR-999).
@@ -116,22 +122,17 @@
   const users = $derived(
     (ctx.show.effects?.instances ?? []).filter((i) => i.definition === target),
   );
-  function start(next: Action, on = "") {
+  function start(next: Action, on: string) {
     action = next;
     target = on;
-    name =
-      next === "New"
-        ? freeName(names, "Effect")
-        : next === "Copy"
-          ? freeName(names, `${on} copy`)
-          : on;
+    name = next === "Copy" ? freeName(names, `${on} copy`) : on;
   }
   // @req FR-800, FR-821, FR-1296, FR-1628
   export function newEffect() {
     let number = 1;
-    while (names.includes(`Effect ${number}`) || pending.includes(`Effect ${number}`)) number++;
+    while ([...names, ...taken].includes(`Effect ${number}`)) number++;
     const to = `Effect ${number}`;
-    pending = [...pending, to];
+    expect(to);
     ctx.send({ type: "NewEffectDefinition", name: to });
   }
   export function run(chosen: NodeAction, on: string) {
@@ -145,12 +146,14 @@
     if (action === "Delete") {
       ctx.send({ type: "DeleteEffectDefinition", name: from, confirmed: true });
     } else if (to) {
-      if (action === "New") ctx.send({ type: "NewEffectDefinition", name: to });
-      else if (action === "Copy") ctx.send({ type: "CopyEffectDefinition", from, to });
+      if (action === "Copy") ctx.send({ type: "CopyEffectDefinition", from, to });
       else ctx.send({ type: "RenameEffectDefinition", from, to });
       if (action !== "Rename") added(to);
       // A rename of another effect keeps what is shown.
-      if (action !== "Rename" || from === shown) select(to);
+      if (action !== "Rename" || from === shown) {
+        stay();
+        select(to, action !== "Rename");
+      }
     }
     action = undefined;
   }

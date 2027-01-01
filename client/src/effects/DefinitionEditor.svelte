@@ -515,6 +515,8 @@
   }
   /* The steps scroll; Input and Output stay at the two sides. */
   .board {
+    /* Its layers stay below a drawer over the editor. */
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     overflow-x: auto;

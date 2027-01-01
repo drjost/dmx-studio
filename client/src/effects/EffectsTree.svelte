@@ -13,7 +13,7 @@
   // The tree of Effects (ADR-0137): one node per definition, its instances
   // below it, each with its play/pause button.
   import { targetsText } from "../lib/effects";
-  import { untrack } from "svelte";
+  import { tick, untrack } from "svelte";
   import type { ScreenContext } from "../screens/context";
 
   let {
@@ -99,11 +99,39 @@
       libraryMenu = "";
     }
   }
+  // ---- the delete question of the library, below its entry
+  let nav: HTMLElement;
+  const entryMenu = (name: string | undefined) =>
+    [...nav.querySelectorAll<HTMLElement>("[data-library]")]
+      .find((entry) => entry.dataset.library === name)
+      ?.querySelector<HTMLElement>('[aria-haspopup="menu"]');
+  // @req FR-1625
+  function ask(name: string) {
+    libraryMenu = "";
+    discard = name;
+    void tick().then(() => nav.querySelector<HTMLElement>(".keep")?.focus());
+  }
+  // @req FR-1625
+  function keep() {
+    entryMenu(discard)?.focus();
+    discard = "";
+  }
   // @req FR-1625
   function remove() {
+    // The entry goes, so the focus moves to the one beside it.
+    const place = library.indexOf(discard);
+    const beside = entryMenu(library[place + 1] ?? library[place - 1]);
+    (beside ?? nav.querySelector<HTMLElement>(".every"))?.focus();
     onDeleteLibrary(discard);
     discard = "";
   }
+
+  // @req FR-1626, FR-1628: a definition chosen elsewhere is scrolled into view.
+  const opened = $derived(selection.kind === "definition" ? selection.name : undefined);
+  $effect(() => {
+    if (opened === undefined) return;
+    void tick().then(() => nav?.querySelector(".node.on")?.scrollIntoView?.({ block: "nearest" }));
+  });
 </script>
 
 <svelte:window
@@ -122,7 +150,7 @@
   </svg>
 {/snippet}
 
-<nav aria-label="Definitions and effects">
+<nav aria-label="Definitions and effects" bind:this={nav}>
   <!-- @req FR-1299 -->
   <button
     type="button"
@@ -252,59 +280,53 @@
       <p class="library-help">Definitions stored for every project.</p>
       <ul>
         {#each library as entry (entry)}
-          <li class="library-node">
-            <span class="library-name">{entry}</span>
-            <!-- @req FR-1626 -->
-            <button
-              type="button"
-              class="library-add"
-              aria-label={`Add ${entry} from the library`}
-              onclick={() => onCopyLibrary(entry)}
-            >
-              + Add
-            </button>
-            <span class="more">
+          <li data-library={entry}>
+            <div class="library-node">
+              <span class="library-name">{entry}</span>
+              <!-- @req FR-1626 -->
               <button
                 type="button"
-                class="small"
-                aria-label={`More for ${entry} in the library`}
-                aria-haspopup="menu"
-                aria-expanded={libraryMenu === entry}
-                onclick={() => (libraryMenu = libraryMenu === entry ? "" : entry)}
+                class="library-add"
+                aria-label={`Add ${entry} from the library`}
+                onclick={() => onCopyLibrary(entry)}
               >
-                ⋯
+                + Add
               </button>
-              {#if libraryMenu === entry}
-                <div class="pop" role="menu">
-                  <button
-                    type="button"
-                    role="menuitem"
-                    class="danger"
-                    onclick={() => {
-                      libraryMenu = "";
-                      discard = entry;
-                    }}
-                  >
-                    Delete
-                  </button>
-                </div>
-              {/if}
-            </span>
+              <span class="more">
+                <button
+                  type="button"
+                  class="small"
+                  aria-label={`More for ${entry} in the library`}
+                  aria-haspopup="menu"
+                  aria-expanded={libraryMenu === entry}
+                  onclick={() => (libraryMenu = libraryMenu === entry ? "" : entry)}
+                >
+                  ⋯
+                </button>
+                {#if libraryMenu === entry}
+                  <div class="pop" role="menu">
+                    <button type="button" role="menuitem" class="danger" onclick={() => ask(entry)}>
+                      Delete
+                    </button>
+                  </div>
+                {/if}
+              </span>
+            </div>
+            {#if discard === entry}
+              <div class="fx-row" role="alert">
+                <span>Delete “{entry}” from the library? Projects keep their copies.</span>
+                <button type="button" class="danger" onclick={remove}>Delete from library</button>
+                <button type="button" class="keep" onclick={keep}>Keep</button>
+              </div>
+            {/if}
           </li>
         {:else}
-          {#if !text}<li class="library-help">
+          {#if !text && ctx.effectLibrary}<li class="library-help">
               The library is empty. Choose “Store in library” from a project definition's menu to
               add one.
             </li>{/if}
         {/each}
       </ul>
-      {#if discard}
-        <div class="fx-row">
-          <span>Delete “{discard}” from the library? Projects keep their copies.</span>
-          <button type="button" class="danger" onclick={remove}>Delete from library</button>
-          <button type="button" onclick={() => (discard = "")}>Keep</button>
-        </div>
-      {/if}
     </li>
   </ul>
 </nav>
