@@ -362,6 +362,121 @@ describe("the controls library of Live", () => {
       { type: "Scene", name: "Chorus" },
     ]);
   });
+  // The pointer events of a finger on an element; they bubble to the window.
+  function touch(target: Element, type: string, x = 10, y = 10) {
+    target.dispatchEvent(
+      new PointerEvent(type, { bubbles: true, pointerType: "touch", clientX: x, clientY: y }),
+    );
+    flushSync();
+  }
+
+  // A tap as the browser does it: when the touched element has left the page
+  // at the release, the click goes to the element beneath it.
+  function tap(target: Element, beneath: Element = target) {
+    touch(target, "pointerdown");
+    touch(target, "pointerup");
+    (target.isConnected ? target : beneath).dispatchEvent(
+      new MouseEvent("click", { bubbles: true, detail: 1 }),
+    );
+    flushSync();
+  }
+
+  const cell = (row: number) => button(`Empty cell, column 3, row ${row}`);
+  const drawerEdit = () => {
+    const view = edit({ width: 1100, panels: "drawer" });
+    click("Controls", bar());
+    return view;
+  };
+
+  // @req US-902, FR-1620, FR-391, FR-392
+  it.each([
+    ["an empty cell", "Fader", () => cell(2)],
+    ["a button with a scene", "Chorus", () => must(document.querySelector(".control .pick"))],
+  ] as const)(
+    "arms an item tapped in the drawer without placing it on %s beneath",
+    (_, name, beneath) => {
+      const { sent } = drawerEdit();
+      if (name === "Chorus") search(name);
+      tap(item(name), beneath());
+      expect(sent).toEqual([]);
+      expect(library()).toBeNull();
+      tap(cell(2));
+      expect(sent).toHaveLength(1);
+      const message = must(sent[0]);
+      if (message.type !== "SetLayout") throw new Error("expected SetLayout");
+      const controls = must(message.layout.pages[0]).controls;
+      expect(controls).toHaveLength(3);
+      expect(controls[0]?.targets).toEqual([{ type: "Scene", name: "Intro" }]);
+      expect(controls[2]).toMatchObject({ x: 3, y: 2 });
+      tap(cell(5));
+      expect(sent).toHaveLength(1);
+    },
+  );
+
+  // @req US-902, FR-1620
+  it.each([
+    ["drawer", 1100],
+    ["docked panel", 1440],
+  ] as const)("names the armed item of the %s and disarms it with Cancel", (panels, width) => {
+    const { sent } = panels === "drawer" ? drawerEdit() : edit({ width });
+    const notice = () =>
+      all('[role="status"]')
+        .map(text)
+        .find((t) => t.includes("Chorus"));
+    // The click of the tap is left out where it would land beneath the drawer.
+    const armChorus = () => {
+      if (!library()) click("Controls", bar());
+      search("Chorus");
+      tap(item("Chorus"), document.body);
+    };
+    expect(notice()).toBeUndefined();
+    armChorus();
+    if (panels === "drawer") expect(library()).toBeNull();
+    expect(notice()).toMatch(/cell/i);
+    expect(notice()).toMatch(/control/i);
+    expect(notice()).toMatch(/target/i);
+    click("Cancel");
+    expect(notice()).toBeUndefined();
+    tap(cell(2));
+    expect(sent).toEqual([]);
+    armChorus();
+    expect(notice()).toBeTruthy();
+    tap(cell(2));
+    expect(sent).toHaveLength(1);
+    expect(notice()).toBeUndefined();
+  });
+
+  // @req US-902, FR-1620, FR-391
+  it.each(["pointerup", "pointercancel"])(
+    "keeps an item dragged out of the drawer in the page until %s",
+    (release) => {
+      const { sent } = drawerEdit();
+      vi.spyOn(must(cell(1).parentElement), "getBoundingClientRect").mockReturnValue(
+        new DOMRect(200, 100, 800, 600),
+      );
+      const fader = item("Fader");
+      touch(fader, "pointerdown");
+      touch(fader, "pointermove", 100, 40);
+      expect(fader.isConnected).toBe(true);
+      touch(fader, "pointermove", 450, 250);
+      expect(fader.isConnected).toBe(true);
+      expect(sent).toEqual([]);
+      touch(fader, release, 450, 250);
+      if (release === "pointercancel") {
+        expect(sent).toEqual([]);
+        return;
+      }
+      expect(sent).toHaveLength(1);
+      const message = must(sent[0]);
+      if (message.type !== "SetLayout") throw new Error("expected SetLayout");
+      expect(must(message.layout.pages[0]).controls[2]).toMatchObject({
+        kind: "Fader",
+        x: 3,
+        y: 2,
+      });
+      expect(library()).toBeNull();
+    },
+  );
 });
 
 describe("layout selection in the Live view bar", () => {
