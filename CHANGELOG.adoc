@@ -7,15 +7,6 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 == [Unreleased]
 
-=== Changed
-
-* The step library opens beside an effect definition, with searchable step descriptions and Add controls; the old window and short list are gone (US-907, FR-1629; replaces FR-1000).
-* The Effects tree shows project and shared library definitions together, with Add and Delete in the library branch (US-905, FR-1625, FR-1626; replaces FR-1295).
-* The Effects view bar now creates numbered definitions at once, shows the Step library toggle while editing, and leaves running effects in the tree (US-906, FR-1627, FR-1628; replaces FR-1300).
-* On narrow windows the search field of the view bar shrinks from 260 to at least 150 pixels, so that the buttons and the count of every view stay visible (FR-1083).
-* While editing Live on wide screens, search the Controls panel to add items to the page. Grand master, Freeze and Blackout move to the top bar until you press Done (US-902, FR-1620 and FR-1621 replace FR-388 and FR-380).
-* Choose a layout for this device in the Live view bar. New layouts get numbered names and the message bar confirms that the previous layout is still available (US-904, FR-1624).
-
 == [0.2.0] - 2027-01-01
 
 === Added
@@ -37,6 +28,12 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Changed
 
+* The step library opens beside an effect definition, with searchable step descriptions and Add controls; the old window and short list are gone (US-907, FR-1629; replaces FR-1000).
+* The Effects tree shows project and shared library definitions together, with Add and Delete in the library branch (US-905, FR-1625, FR-1626; replaces FR-1295).
+* The Effects view bar now creates numbered definitions at once, shows the Step library toggle while editing, and leaves running effects in the tree (US-906, FR-1627, FR-1628; replaces FR-1300).
+* On narrow windows the search field of the view bar shrinks from 260 to at least 150 pixels, so that the buttons and the count of every view stay visible (FR-1083).
+* While editing Live on wide screens, search the Controls panel to add items to the page. Grand master, Freeze and Blackout move to the top bar until you press Done (US-902, FR-1620 and FR-1621 replace FR-388 and FR-380).
+* Choose a layout for this device in the Live view bar. New layouts get numbered names and the message bar confirms that the previous layout is still available (US-904, FR-1624).
 * "State saved", "State recalled" and "No state saved" show for 4 seconds in the message bar in place of 2 seconds (FR-1615; replaces FR-1409).
 * The notice of universes without a node shows on every screen, not only after adding fixtures in Setup, and the warnings of refused and flashing effects moved from Effects into the message bar (FR-1616).
 
