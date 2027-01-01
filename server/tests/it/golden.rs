@@ -312,3 +312,119 @@ fn a_rig_with_effects_groups_and_mix_rules_gives_the_recorded_frames() {
 
     check("rig.frames", &played);
 }
+
+/// 96 fixtures with red, green, blue and white and no intensity in 6 groups.
+fn rgbw_rig(base: Instant) -> (Engine, Vec<FixtureId>) {
+    let mut engine = Engine::new();
+    let par = fixture_type(
+        "RGBW",
+        &[
+            Attribute::Red,
+            Attribute::Green,
+            Attribute::Blue,
+            Attribute::White,
+        ],
+    );
+    let ids: Vec<FixtureId> = (0..96u16)
+        .map(|i| {
+            engine
+                .add_fixture(&format!("P{i}"), &par, "Standard", 1, 1 + 4 * i)
+                .unwrap()
+        })
+        .collect();
+    engine.set_effect_definition(sawtooth("Ramp", 1.3)).unwrap();
+    for (g, members) in ids.chunks(16).enumerate() {
+        let name = format!("G{g}");
+        engine.save_group(&name, members).unwrap();
+        let colour = [Attribute::Red, Attribute::White][g % 2];
+        let mut instance = on_group(&format!("I{g}"), "Ramp", &name, colour);
+        instance.fade_ms = 400;
+        engine.set_effect_instance(instance).unwrap();
+    }
+    engine.create_group_channel("G1", "Dim").unwrap();
+    engine
+        .add_master(Master {
+            input: MasterInput::GroupChannel {
+                group: "G1".into(),
+                channel: "Dim".into(),
+            },
+            target: MasterTarget::Group { group: "G1".into() },
+            attribute: Attribute::Red,
+        })
+        .unwrap();
+    engine.set_show_tempo(128.0, true, base);
+    (engine, ids)
+}
+
+// Recorded before the virtual Intensity was built: as long as nothing sends
+// to it, the light of RGB fixtures does not change (R-54). Nothing in this
+// script may set Intensity; amber, lime and UV are left out, as the grand
+// master did not reach them before (FR-1606).
+// @req US-897, FR-1605, NFR-100
+#[test]
+fn a_rig_without_intensity_gives_the_recorded_frames() {
+    let base = Instant::now();
+    let (mut engine, ids) = rgbw_rig(base);
+    let played = play(&mut engine, base, 700, |e, i, now| match i {
+        5 => {
+            e.set(&ids, Attribute::Red, Percent(81.0));
+            e.set(&ids, Attribute::Blue, Percent(37.0));
+            e.save_scene("Warm", &ids, Duration::from_secs(2)).unwrap();
+            e.set(&ids, Attribute::Red, Percent(12.0));
+            e.set(&ids, Attribute::Green, Percent(95.0));
+            e.save_scene("Cold", &ids[..60], Duration::from_secs(1))
+                .unwrap();
+        }
+        20 => e.recall_scene("Warm", now).unwrap(),
+        60 => e.recall_scene("Cold", now).unwrap(),
+        120 => {
+            for g in 0..6 {
+                e.start_effect(&format!("I{g}"), now).unwrap();
+            }
+        }
+        160 => e.set_from("Fader", &ids[20..50], Attribute::White, Percent(63.0)),
+        180 => e
+            .set_group_channel_by_hand("G3", "Blue", Percent(75.0), now)
+            .unwrap(),
+        200 => e.set_grand_master(Percent(70.0)),
+        230 => e
+            .set_group_channel_by_hand("G1", "Dim", Percent(45.0), now)
+            .unwrap(),
+        260 => e.set_mute(MuteTarget::Group { name: "G2".into() }, true),
+        290 => e.set_solo(MuteTarget::Fixture { id: ids[0] }, true),
+        310 => e.set_solo(MuteTarget::Fixture { id: ids[0] }, false),
+        320 => e.set_mute(MuteTarget::Group { name: "G2".into() }, false),
+        340 => e
+            .press_flash(
+                1,
+                FlashTarget::Scene {
+                    name: "Warm".into(),
+                },
+            )
+            .unwrap(),
+        360 => e.release_flashes(1),
+        380 => e
+            .press_flash(
+                1,
+                FlashTarget::Fixtures {
+                    fixtures: ids[..30].to_vec(),
+                },
+            )
+            .unwrap(),
+        400 => e.release_flashes(1),
+        420 => e.set_blackout(true),
+        435 => e.set_blackout(false),
+        450 => e.set_freeze(true, now),
+        470 => e.recall_scene("Warm", now).unwrap(),
+        480 => e.set_freeze(false, now),
+        520 => e.locate(&ids[5..9]),
+        540 => e.locate(&[]),
+        560 => e.set_by_hand(&ids[40..70], Attribute::Green, Percent(21.0)),
+        600 => e.release_by_hand(&ids[40..70]),
+        620 => e.release_effect("I2", now).unwrap(),
+        650 => e.set_grand_master(Percent(100.0)),
+        _ => {}
+    });
+
+    check("rgbw.frames", &played);
+}

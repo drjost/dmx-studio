@@ -281,23 +281,31 @@ fn a_renamed_group_keeps_its_fader_which_follows_its_fixtures() {
     assert!(former.sources.is_empty(), "{:?}", former.sources);
 }
 
-// @req US-884, FR-1584
+// A fixture with an additive colour has a virtual Intensity (FR-1605) and
+// follows the fader, so the one left alone here mixes cyan.
+// @req US-884, FR-1584, FR-1607
 #[test]
 fn a_group_fader_of_an_attribute_of_some_fixtures_leaves_the_others_alone() {
     let (mut engine, ids) = rig();
+    let mixer = fixture_type("CMY", &[Attribute::Cyan, Attribute::Magenta]);
+    let cmy = engine
+        .add_fixture("CMY", &mixer, "Standard", 1, 20)
+        .unwrap();
     engine
-        .set_group_fixtures("Front", &[ids[0], ids[3]])
+        .set_group_fixtures("Front", &[ids[0], ids[3], cmy])
         .unwrap();
     engine.add_group_channel("Front", INTENSITY).unwrap();
     engine.set(&ids[3..], RED, Percent(70.0));
+    engine.set(&[cmy], Attribute::Cyan, Percent(70.0));
 
     group_fader(&mut engine, "Front", "Intensity", 40.0);
 
     assert_eq!(output(&engine, 1), dmx(40.0), "PAR 1");
-    assert_eq!(output(&engine, 7), dmx(70.0), "the batten keeps its colour");
+    assert_eq!(output(&engine, 20), dmx(70.0), "cyan is left alone");
     fader_row(&engine, ids[0], INTENSITY, "Intensity");
-    let red = channel(&engine, ids[3], RED);
-    assert!(fader_source(&red, "Front", "Intensity").is_none());
+    let cyan = channel(&engine, cmy, Attribute::Cyan);
+    assert!(fader_source(&cyan, "Front", "Intensity").is_none());
+    assert_eq!(output(&engine, 7), dmx(28.0), "the batten is dimmed");
 }
 
 // @req US-884, FR-1584

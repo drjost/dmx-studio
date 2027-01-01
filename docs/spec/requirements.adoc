@@ -15617,7 +15617,8 @@ Source:: drjost, 2026-12-30 (chat: group faders are sources like Live faders, on
 
 [#FR-1605]
 === FR-1605: Virtual Intensity for fixtures without Intensity
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2027-01-01
 Process:: extended
 Traces to:: <<NEED-018>>, <<NEED-035>>
 Priority:: should
@@ -15631,7 +15632,8 @@ Source:: drjost, 2026-12-30 (chat: Intensity for fixtures without it, as a secon
 
 [#FR-1606]
 === FR-1606: Virtual Intensity scales the colours
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2027-01-01
 Process:: extended
 Traces to:: <<NEED-035>>, <<NEED-001>>
 Priority:: should
@@ -15650,7 +15652,8 @@ Source:: drjost, 2026-12-30 (chat: Intensity for fixtures without it, as a secon
 
 [#FR-1607]
 === FR-1607: Use virtual Intensity like Intensity
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2027-01-01
 Process:: extended
 Traces to:: <<NEED-018>>, <<NEED-082>>, <<NEED-070>>, <<NEED-003>>
 Priority:: should
@@ -15666,7 +15669,8 @@ Source:: drjost, 2026-12-30 (chat: Intensity for fixtures without it, as a secon
 
 [#FR-1608]
 === FR-1608: Show virtual Intensity
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2027-01-01
 Process:: extended
 Traces to:: <<NEED-020>>, <<NEED-044>>
 Priority:: should

@@ -170,7 +170,8 @@
 `+server/src/web.rs+`
 |<<FR-026,FR-026>> |Blackout |implemented |<<NEED-006,NEED-006>> |<<US-008,US-008>> |<<ADR-0040,ADR-0040>> |`+client/tests/look.test.ts+` +
 `+client/tests/shell.test.ts+` +
-`+server/tests/it/blackout.rs+` |`+client/src/App.svelte+` +
+`+server/tests/it/blackout.rs+` +
+`+server/tests/it/virtual_intensity.rs+` |`+client/src/App.svelte+` +
 `+client/src/Masters.svelte+` +
 `+client/src/lib/shell.ts+` +
 `+server/src/engine.rs+`
@@ -667,10 +668,12 @@
 `+server/src/web.rs+`
 |<<FR-206,FR-206>> |Flash a scene |implemented |<<NEED-015,NEED-015>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+client/tests/controlpages.test.ts+` +
 `+server/tests/it/flash.rs+` +
-`+server/tests/it/moving_heads.rs+` |`+client/src/lib/controlpages.ts+` +
+`+server/tests/it/moving_heads.rs+` +
+`+server/tests/it/virtual_intensity.rs+` |`+client/src/lib/controlpages.ts+` +
 `+server/src/engine.rs+`
 |<<FR-207,FR-207>> |Flash fixtures at full |implemented |<<NEED-015,NEED-015>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+client/tests/controlpages.test.ts+` +
-`+server/tests/it/flash.rs+` |`+client/src/lib/controlpages.ts+` +
+`+server/tests/it/flash.rs+` +
+`+server/tests/it/virtual_intensity.rs+` |`+client/src/lib/controlpages.ts+` +
 `+server/src/engine.rs+`
 |<<FR-208,FR-208>> |Release a flash |implemented |<<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+client/tests/controlpages.test.ts+` +
 `+server/tests/it/flash.rs+` |`+client/src/lib/controlpages.ts+` +
@@ -834,7 +837,8 @@
 `+client/src/screens/setup/PropertyPanel.svelte+`
 |<<FR-330,FR-330>> |Show every channel of a universe as a fader |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |<<ADR-0072,ADR-0072>> |<<TC-104,TC-104>> +
 `+client/tests/channelsview.test.ts+` +
-`+server/tests/it/channels_view.rs+` |`+client/src/lib/channelsview.ts+` +
+`+server/tests/it/channels_view.rs+` +
+`+server/tests/it/virtual_intensity.rs+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
@@ -931,7 +935,8 @@
 `+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/channelsview.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+`
-|<<FR-350,FR-350>> |Automatic group channels for shared attributes |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/it/group_channels.rs+` |`+client/src/screens/ChannelsScreen.svelte+` +
+|<<FR-350,FR-350>> |Automatic group channels for shared attributes |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/it/group_channels.rs+` +
+`+server/tests/it/virtual_intensity.rs+` |`+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-351,FR-351>> |Keep automatic group channels up to date |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/it/group_channels.rs+` |`+server/src/engine/mixing.rs+`
 |<<FR-352,FR-352>> |Offer attributes that only some fixtures have |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+client/tests/mixing.test.ts+` +
@@ -1760,7 +1765,8 @@
 `+server/src/engine/effects.rs+`
 |<<FR-816,FR-816>> |A definition that reads the value before it acts after the mix |implemented |<<NEED-070,NEED-070>> |<<US-509,US-509>> |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>> |`+client/tests/effects-steps.test.ts+` +
 `+server/tests/it/effects_instances.rs+` +
-`+server/tests/it/effects_modify.rs+` |`+client/src/lib/effects.ts+` +
+`+server/tests/it/effects_modify.rs+` +
+`+server/tests/it/virtual_intensity.rs+` |`+client/src/lib/effects.ts+` +
 `+server/src/effects.rs+` +
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/mixing.rs+`
@@ -3461,7 +3467,8 @@
 `+server/src/engine/masters.rs+`
 |<<FR-1598,FR-1598>> |Channels that take masters |implemented |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-894,US-894>> |– |`+client/tests/masters.test.ts+` +
 `+client/tests/unit/masters-choices.test.ts+` +
-`+server/tests/it/masters.rs+` |`+client/src/components/FlowChannelCard.svelte+` +
+`+server/tests/it/masters.rs+` +
+`+server/tests/it/virtual_intensity.rs+` |`+client/src/components/FlowChannelCard.svelte+` +
 `+client/src/lib/masters.ts+` +
 `+server/src/engine/masters.rs+`
 |<<FR-1599,FR-1599>> |Connect a master for the whole group |implemented |<<NEED-018,NEED-018>>, <<NEED-044,NEED-044>> |<<US-894,US-894>> |– |`+client/tests/masters-review.test.ts+` +
@@ -3517,10 +3524,15 @@
 `+server/tests/it/golden.rs+` +
 `+server/tests/it/link_rows.rs+` +
 `+server/tests/it/projects.rs+` |`+server/src/projects.rs+`
-|<<FR-1605,FR-1605>> |Virtual Intensity for fixtures without Intensity |draft |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |– |–
-|<<FR-1606,FR-1606>> |Virtual Intensity scales the colours |draft |<<NEED-001,NEED-001>>, <<NEED-035,NEED-035>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |– |–
-|<<FR-1607,FR-1607>> |Use virtual Intensity like Intensity |draft |<<NEED-003,NEED-003>>, <<NEED-018,NEED-018>>, <<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |– |–
-|<<FR-1608,FR-1608>> |Show virtual Intensity |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |– |–
+|<<FR-1605,FR-1605>> |Virtual Intensity for fixtures without Intensity |approved |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |`+server/tests/it/golden.rs+` +
+`+server/tests/it/virtual_intensity.rs+` +
+`+server/tests/it/virtual_intensity_timing.rs+` |–
+|<<FR-1606,FR-1606>> |Virtual Intensity scales the colours |approved |<<NEED-001,NEED-001>>, <<NEED-035,NEED-035>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |`+server/tests/it/grand_master.rs+` +
+`+server/tests/it/virtual_intensity.rs+` +
+`+server/tests/it/virtual_intensity_timing.rs+` |–
+|<<FR-1607,FR-1607>> |Use virtual Intensity like Intensity |approved |<<NEED-003,NEED-003>>, <<NEED-018,NEED-018>>, <<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |`+server/tests/it/group_faders.rs+` +
+`+server/tests/it/virtual_intensity.rs+` |–
+|<<FR-1608,FR-1608>> |Show virtual Intensity |approved |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |`+server/tests/it/virtual_intensity.rs+` |–
 |<<FR-1609,FR-1609>> |A soloed group without fixtures has no effect |implemented |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |<<US-116,US-116>> |<<ADR-0060,ADR-0060>> |`+client/tests/mixing.test.ts+` +
 `+server/tests/it/mute_solo.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/SignalFlowByFixture.svelte+` +
@@ -3647,6 +3659,7 @@
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/it/large_patch.rs+` +
 `+server/tests/it/masters_timing.rs+` +
+`+server/tests/it/virtual_intensity_timing.rs+` +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-002,NFR-002>> |Reaction time |implemented |<<NEED-001,NEED-001>>, <<NEED-012,NEED-012>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>>, <<ADR-0014,ADR-0014>>, <<ADR-0018,ADR-0018>> |<<TC-002,TC-002>> +
 `+server/tests/it/large_patch.rs+` +
@@ -3775,7 +3788,8 @@
 |<<NFR-091,NFR-091>> |A switch of the master palette reaches every output in time |approved |<<NEED-077,NEED-077>> |<<US-620,US-620>> |<<ADR-0121,ADR-0121>> |`+server/tests/it/palettes_timing.rs+` |–
 |<<NFR-092,NFR-092>> |Mixing by order and rule keeps the output steady |implemented |<<NEED-001,NEED-001>>, <<NEED-044,NEED-044>>, <<NEED-078,NEED-078>> |<<US-634,US-634>> (obsolete), <<US-636,US-636>>, <<US-639,US-639>> (obsolete), <<US-886,US-886>> |<<ADR-0123,ADR-0123>>, <<ADR-0124,ADR-0124>> |<<TC-116,TC-116>> +
 `+server/tests/it/mix_timing.rs+` |–
-|<<NFR-100,NFR-100>> |The same output as before |draft |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-670,US-670>> |<<ADR-0129,ADR-0129>> |– |–
+|<<NFR-100,NFR-100>> |The same output as before |draft |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-670,US-670>> |<<ADR-0129,ADR-0129>> |`+server/tests/it/golden.rs+` +
+`+server/tests/it/virtual_intensity_timing.rs+` |–
 |<<NFR-101,NFR-101>> |Frame time on the dev PC |draft |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-670,US-670>> |<<ADR-0129,ADR-0129>> |– |–
 |<<NFR-102,NFR-102>> |Frame time on a Raspberry Pi 4 |approved |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>>, <<NEED-017,NEED-017>> |<<US-670,US-670>> |<<ADR-0128,ADR-0128>>, <<ADR-0129,ADR-0129>> |<<TC-130,TC-130>> +
 <<TC-351,TC-351>> |`+server/src/engine.rs+` +
