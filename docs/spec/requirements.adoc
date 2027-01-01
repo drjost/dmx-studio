@@ -15905,7 +15905,8 @@ Source:: drjost, 2026-12-30 (one bar on every screen); layout proposed by the sp
 
 [#FR-1620]
 === FR-1620: Controls library beside the page
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2027-01-01
 Traces to:: <<NEED-015>>
 Priority:: should
 
@@ -15927,7 +15928,8 @@ Source:: drjost, 2026-12-29 (review remark 28) and 2026-12-31 ("prototype is fin
 
 [#FR-1621]
 === FR-1621: Master column only outside the edit mode
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2027-01-01
 Traces to:: <<NEED-006>>, <<NEED-035>>, <<NEED-004>>, <<NEED-015>>
 Priority:: should
 
@@ -15988,7 +15990,8 @@ Source:: drjost, 2026-12-29 (review remark 29) and 2026-12-31 ("prototype is fin
 
 [#FR-1624]
 === FR-1624: See and choose the layouts
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2027-01-01
 Traces to:: <<NEED-015>>, <<NEED-002>>
 Priority:: should
 

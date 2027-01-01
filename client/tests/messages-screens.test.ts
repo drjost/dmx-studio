@@ -223,11 +223,11 @@ describe("Live page", () => {
     inBarOnly("confirm", /Page “Page 3” added\./);
   });
 
-  // @req US-899, FR-1615
-  it("confirms an added layout", () => {
+  // @req US-899, FR-1615, US-904, FR-1624
+  it("confirms the first layout as Layout 1", () => {
     live([]);
     click("+ New layout");
-    inBarOnly("confirm", /Layout “Desk” added\./);
+    inBarOnly("confirm", /^Layout “Layout 1” added\.$/);
   });
 });
 
@@ -340,7 +340,10 @@ class FakeSocket {
   constructor(public url: string) {
     FakeSocket.last = this;
   }
-  send() {}
+  sent: unknown[] = [];
+  send(data: string) {
+    this.sent.push(JSON.parse(data));
+  }
   close() {}
   get(message: unknown) {
     this.onmessage?.({ data: JSON.stringify(message) });
@@ -389,6 +392,61 @@ const noBand = () =>
   expect(
     all(".shell .notice, .shell .toast, .shell p.error").filter((e) => !bar().contains(e)),
   ).toEqual([]);
+
+describe("the masters while editing Live", () => {
+  const masters = '[role="group"][aria-label="Masters"]';
+  const strip = () => {
+    const group = must(document.querySelector(`main ${masters}`));
+    expect(all(masters)).toEqual([group]);
+    expect(group.querySelector('[aria-label="Grand master"]')).toBeTruthy();
+    expect(group.querySelector('[aria-label="Scene"]')).toBeTruthy();
+    expect(button("Freeze", group)).toBeTruthy();
+    expect(button("Blackout", group)).toBeTruthy();
+    expect(text(group)).toContain("Stop all");
+    expect(group.querySelector('[aria-label^="Tap the show tempo"]')).toBeTruthy();
+    expect(group.querySelector('[aria-label="Speed master"]')).toBeTruthy();
+    expect(text(group)).not.toMatch(/flash all/i);
+  };
+
+  const edit = async () => {
+    await app(1440, 900, { layouts: [layout(2)] });
+    strip();
+    click("Page 2");
+    strip();
+    button("Hold to edit this page").dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    await settle(700);
+    expect(document.querySelector(`main ${masters}`)).toBeNull();
+  };
+
+  // @req US-902, FR-1621
+  it("keeps grand master, Freeze and Blackout working in the top bar during edit", async () => {
+    await edit();
+    const top = must(document.querySelector(`header ${masters}`));
+    expect(all(masters)).toEqual([top]);
+    expect(all("button", top).map(text).sort()).toEqual(["Blackout", "Freeze"]);
+    expect(all("input, select", top)).toHaveLength(1);
+    change(must(top.querySelector<HTMLInputElement>('[aria-label="Grand master"]')), "42");
+    await settle();
+    click("Freeze", top);
+    click("Blackout", top);
+    await settle();
+    expect(FakeSocket.last.sent).toEqual(
+      expect.arrayContaining([
+        { type: "SetGrandMaster", level: 42 },
+        { type: "SetFreeze", active: true },
+        { type: "SetBlackout", active: true },
+      ]),
+    );
+  });
+
+  // @req US-902, FR-1621
+  it("restores the full strip with Scene, Stop all, Tap and Speed on Done", async () => {
+    await edit();
+    click("Done");
+    await settle();
+    strip();
+  });
+});
 
 describe("the shell", () => {
   // @req US-899, FR-1613

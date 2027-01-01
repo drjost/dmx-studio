@@ -73,7 +73,7 @@ describe("sizes of live controls and rows", () => {
     expect(app).toMatch(/\.tabs button[^{]*\{[^}]*var\(--live-h\)/);
   });
 
-  // @req FR-553, FR-380, FR-026, FR-028
+  // @req FR-553, FR-1621, FR-026, FR-028
   it("builds the masters strip of Live like the board: tall grand master, big buttons, Tap and Speed", () => {
     expect(masters).toMatch(/\.gmbox \.vf \{[^}]*writing-mode: vertical-lr/);
     expect(masters).toMatch(/\.strip \.blackout \{\s*min-height: 64px/);

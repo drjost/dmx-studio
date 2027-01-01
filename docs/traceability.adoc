@@ -252,7 +252,8 @@
 |<<FR-040,FR-040>> |Link an on-screen control |implemented |<<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0016,ADR-0016>> |`+client/tests/controlpages.test.ts+` |`+client/src/lib/controlpages.ts+`
 |<<FR-041,FR-041>> |Protect a layout during the event |implemented |<<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0022,ADR-0022>> |<<TC-023,TC-023>> +
 `+client/tests/controlpages.test.ts+` |`+client/src/lib/controlpages.ts+`
-|<<FR-042,FR-042>> |Choose a layout per device |implemented |<<NEED-015,NEED-015>> |<<US-015,US-015>> |<<ADR-0022,ADR-0022>> |`+client/tests/controlpages.test.ts+` |`+client/src/lib/controlpages.ts+`
+|<<FR-042,FR-042>> |Choose a layout per device |implemented |<<NEED-015,NEED-015>> |<<US-015,US-015>> |<<ADR-0022,ADR-0022>> |`+client/tests/controlpages.test.ts+` +
+`+client/tests/viewbar-live.test.ts+` |`+client/src/lib/controlpages.ts+`
 |<<FR-043,FR-043>> |Warn about flashing light |obsolete |<<NEED-004,NEED-004>> |<<US-011,US-011>> (obsolete), <<US-047,US-047>> (obsolete) |– |<<TC-040,TC-040>> (obsolete) |–
 |<<FR-044,FR-044>> |Assign a universe to an output |implemented |<<NEED-016,NEED-016>> |<<US-021,US-021>> |– |`+client/tests/settings.test.ts+` +
 `+server/tests/it/settings.rs+` |`+client/src/lib/settings.ts+` +
@@ -1067,8 +1068,7 @@
 `+client/tests/groups.test.ts+` +
 `+server/tests/it/signal_flow.rs+` |–
 |<<FR-379,FR-379>> |Set a group channel in the Channels view |obsolete |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |– |<<ADR-0060,ADR-0060>>, <<ADR-0185,ADR-0185>> |– |–
-|<<FR-380,FR-380>> |Fixed strip on the Live screen |implemented |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>>, <<NEED-015,NEED-015>>, <<NEED-035,NEED-035>> |<<US-155,US-155>> |<<ADR-0063,ADR-0063>> |<<TC-106,TC-106>> +
-`+client/tests/look.test.ts+` |`+client/src/Masters.svelte+` +
+|<<FR-380,FR-380>> |Fixed strip on the Live screen |implemented |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>>, <<NEED-015,NEED-015>>, <<NEED-035,NEED-035>> |<<US-155,US-155>> |<<ADR-0063,ADR-0063>>, <<ADR-0189,ADR-0189>> |<<TC-106,TC-106>> |`+client/src/Masters.svelte+` +
 `+client/src/screens/LiveScreen.svelte+`
 |<<FR-381,FR-381>> |Tap the show tempo in the fixed strip |implemented |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>>, <<NEED-050,NEED-050>> |<<US-155,US-155>> |<<ADR-0061,ADR-0061>> |<<TC-106,TC-106>> +
 `+client/tests/tempo.test.ts+` +
@@ -1092,9 +1092,7 @@
 |<<FR-387,FR-387>> |Delete a control page after confirmation |implemented |<<NEED-015,NEED-015>> |<<US-157,US-157>> |<<ADR-0064,ADR-0064>> |<<TC-105,TC-105>> +
 `+client/tests/pages.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/pages.ts+`
-|<<FR-388,FR-388>> |Drawer of the edit mode |implemented |<<NEED-015,NEED-015>> |<<US-158,US-158>> |<<ADR-0064,ADR-0064>> |<<TC-105,TC-105>> +
-`+client/tests/livecard.test.ts+` +
-`+client/tests/pages.test.ts+` |`+client/src/ControlPages.svelte+` +
+|<<FR-388,FR-388>> |Drawer of the edit mode |implemented |<<NEED-015,NEED-015>> |<<US-158,US-158>> |<<ADR-0064,ADR-0064>>, <<ADR-0189,ADR-0189>> |<<TC-105,TC-105>> |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/livecard.ts+` +
 `+client/src/lib/pages.ts+`
 |<<FR-389,FR-389>> |Select a control in edit mode |implemented |<<NEED-015,NEED-015>> |<<US-158,US-158>> |– |<<TC-105,TC-105>> +
@@ -1104,10 +1102,12 @@
 |<<FR-390,FR-390>> |Create a control by dropping an item on an empty cell |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-015,NEED-015>>, <<NEED-018,NEED-018>>, <<NEED-019,NEED-019>> |<<US-158,US-158>> |– |<<TC-105,TC-105>> +
 `+client/tests/pages.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/pages.ts+`
-|<<FR-391,FR-391>> |Create an unlinked control of a chosen kind |implemented |<<NEED-015,NEED-015>> |<<US-158,US-158>> |– |`+client/tests/pages.test.ts+` |`+client/src/ControlPages.svelte+` +
+|<<FR-391,FR-391>> |Create an unlinked control of a chosen kind |implemented |<<NEED-015,NEED-015>> |<<US-158,US-158>> |– |`+client/tests/pages.test.ts+` +
+`+client/tests/viewbar-live.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/pages.ts+`
 |<<FR-392,FR-392>> |Add a target by dropping an item on a control |implemented |<<NEED-015,NEED-015>> |<<US-158,US-158>> |– |<<TC-105,TC-105>> +
-`+client/tests/pages.test.ts+` |`+client/src/ControlPages.svelte+` +
+`+client/tests/pages.test.ts+` +
+`+client/tests/viewbar-live.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/pages.ts+`
 |<<FR-393,FR-393>> |Operate several targets with one behaviour |implemented |<<NEED-015,NEED-015>> |<<US-160,US-160>> |– |`+client/tests/controls.test.ts+` +
@@ -1894,6 +1894,7 @@
 |<<FR-905,FR-905>> |Turn the stripe of a fader off |implemented |<<NEED-076,NEED-076>> |<<US-601,US-601>> |– |`+client/tests/knobstripe.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/knobstripe.ts+`
 |<<FR-906,FR-906>> |Add a display to a control page |implemented |<<NEED-015,NEED-015>>, <<NEED-075,NEED-075>> |<<US-602,US-602>> |– |`+client/tests/displays.test.ts+` +
+`+client/tests/viewbar-live.test.ts+` +
 `+server/tests/it/displays.rs+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/displays.ts+` +
 `+client/src/lib/pages.ts+` +
@@ -2511,7 +2512,7 @@
 `+client/src/components/FlowHelp.svelte+` +
 `+client/src/components/ViewBar.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+`
-|<<FR-1087,FR-1087>> |Panel toggles remembered per view |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>>, <<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/signalflow-connections.test.ts+` +
+|<<FR-1087,FR-1087>> |Panel toggles remembered per view |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>>, <<US-644,US-644>> |<<ADR-0126,ADR-0126>>, <<ADR-0189,ADR-0189>> |`+client/tests/signalflow-connections.test.ts+` +
 `+client/tests/viewbar-live.test.ts+` +
 `+client/tests/viewbar-screens.test.ts+` +
 `+client/tests/viewbar.test.ts+` |`+client/src/SignalFlow.svelte+` +
@@ -2543,7 +2544,7 @@
 |<<FR-1092,FR-1092>> |Search the patch list in Setup |implemented |<<NEED-018,NEED-018>>, <<NEED-040,NEED-040>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PatchTree.svelte+`
 |<<FR-1093,FR-1093>> |Panels of Setup |implemented |<<NEED-002,NEED-002>>, <<NEED-040,NEED-040>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>>, <<ADR-0184,ADR-0184>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/SetupScreen.svelte+`
-|<<FR-1094,FR-1094>> |View bar of Live |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` |`+client/src/ControlPages.svelte+` +
+|<<FR-1094,FR-1094>> |View bar of Live |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-644,US-644>> |<<ADR-0126,ADR-0126>>, <<ADR-0189,ADR-0189>> |`+client/tests/viewbar-live.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/viewbar.ts+` +
 `+client/src/screens/LiveScreen.svelte+`
 |<<FR-1095,FR-1095>> |View bar of Channels |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/ChannelsScreen.svelte+`
@@ -3566,6 +3567,7 @@
 `+client/tests/messages-screens.test.ts+` +
 `+client/tests/messages.test.ts+` +
 `+client/tests/state-slot.test.ts+` +
+`+client/tests/viewbar-live.test.ts+` +
 `+server/tests/it/state_slot.rs+` |`+client/src/ControlPages.svelte+` +
 `+client/src/Projects.svelte+` +
 `+client/src/effects/DefinitionEditor.svelte+` +
@@ -3596,11 +3598,16 @@
 `+client/src/components/MessageBar.svelte+` +
 `+client/src/lib/messages.svelte.ts+` +
 `+client/src/phone/PhoneMore.svelte+`
-|<<FR-1620,FR-1620>> |Controls library beside the page |draft |<<NEED-015,NEED-015>> |<<US-902,US-902>> |– |– |–
-|<<FR-1621,FR-1621>> |Master column only outside the edit mode |draft |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>>, <<NEED-015,NEED-015>>, <<NEED-035,NEED-035>> |<<US-902,US-902>> |– |– |–
+|<<FR-1620,FR-1620>> |Controls library beside the page |approved |<<NEED-015,NEED-015>> |<<US-902,US-902>> |<<ADR-0189,ADR-0189>> |`+client/tests/livecard.test.ts+` +
+`+client/tests/pages.test.ts+` +
+`+client/tests/viewbar-live.test.ts+` |–
+|<<FR-1621,FR-1621>> |Master column only outside the edit mode |approved |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>>, <<NEED-015,NEED-015>>, <<NEED-035,NEED-035>> |<<US-902,US-902>> |<<ADR-0189,ADR-0189>> |`+client/tests/look.test.ts+` +
+`+client/tests/messages-screens.test.ts+` +
+`+client/tests/viewbar-live.test.ts+` |–
 |<<FR-1622,FR-1622>> |Every page has its own grid size |draft |<<NEED-015,NEED-015>> |<<US-903,US-903>> |<<ADR-0188,ADR-0188>> |– |–
 |<<FR-1623,FR-1623>> |Change the grid size of a page |draft |<<NEED-015,NEED-015>> |<<US-903,US-903>> |<<ADR-0188,ADR-0188>> |– |–
-|<<FR-1624,FR-1624>> |See and choose the layouts |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-904,US-904>> |– |– |–
+|<<FR-1624,FR-1624>> |See and choose the layouts |approved |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-904,US-904>> |– |`+client/tests/messages-screens.test.ts+` +
+`+client/tests/viewbar-live.test.ts+` |–
 |<<FR-1625,FR-1625>> |Project and library in the effects tree |draft |<<NEED-052,NEED-052>>, <<NEED-070,NEED-070>> |<<US-905,US-905>> |– |– |–
 |<<FR-1626,FR-1626>> |Add a definition from the library |draft |<<NEED-070,NEED-070>> |<<US-905,US-905>> |– |– |–
 |<<FR-1627,FR-1627>> |View bar of Effects |draft |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-906,US-906>> |– |– |–
