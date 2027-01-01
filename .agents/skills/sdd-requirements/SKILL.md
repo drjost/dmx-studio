@@ -7,6 +7,9 @@ description: Use to derive EARS and quality requirements from approved needs.
 
 1. Find needs without requirements: `python tools/sdd_trace.py check`
    (warnings). Read each with `python tools/sdd_trace.py show NEED-xxx`.
+   Check terms against the glossary in `docs/architecture.adoc`. Use one
+   name per concept within a domain. Probe ambiguous roles and state
+   transitions with a concrete counterexample. Route gaps to `sdd-clarify`.
 2. Write the smallest set of requirements that satisfies each need.
    - FR: one EARS sentence. Patterns: [references/ears.md](references/ears.md).
    - NFR: one ISO/IEC 25010 characteristic plus a number. Read

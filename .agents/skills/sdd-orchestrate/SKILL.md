@@ -17,14 +17,14 @@ Explain the first match. Honour overrides. Reassess changes. Set
 ## Loop
 
 1. Run `python tools/sdd_trace.py next --first --json`. Keep selected IDs
-   in scope. Expand with `--limit N` or omit limits if needed. Group eligible
+   in scope. Use `--limit N` to find independent units. Group eligible
    approval requests. Never cross gates or retry blocked steps. Continue
    independent work until only blockers or gates remain.
 2. Resolve `python tools/sdd_quality.py select <skill> <tool>` per task.
    Read [routing](references/models.md) for code, risk and retries.
    Stop on unavailable tiers. Run or delegate the skill in a fresh context
    with IDs, process, role, branch, tier and [hand-off](assets/handoff.md).
-   Reserve IDs centrally per [parallel rules](references/parallel.md).
+   Check conflicts and reserve IDs per [parallel rules](references/parallel.md).
 3. Use an independent tester. Commit approved baseline. Check
    `python tools/sdd_check.py --ready <ID>` per unit. Confirm DOR-5/6,
    including actual risks and design. Only testers hand off expected failures.

@@ -164,7 +164,19 @@ Roles:: specifier (needs, requirements, clarification, stories), architect
 Parallel work:: one unit per user story, one branch (or worktree) per unit.
 Before assigning implementation, `next` checks the automatic ready
 criteria for the whole story. If several stories share a requirement, it
-assigns that requirement once, to the first ready story in ID order.
+assigns that requirement once, to the first eligible story in ID order.
+Each pass reserves the full requirement set of each selected story, tests
+first. Overlapping units wait for another pass. Refresh after integration.
+Check shared files, interfaces and fixtures before starting workers.
+A story may list prerequisites on one line, e.g.
+`Blocked by:: <<US-001>>, <<US-002>>`. Omit the field for independent
+work. Keep requirement links in `Traces to::`. Both tests and implementation
+wait for all listed stories to have `Status:: implemented` on the working
+branch. Check the actual integrated revision before delegating. A status
+cannot prove merge approval. `impact` follows downstream dependencies.
+`check` rejects cycles, malformed links and missing or obsolete prerequisites.
+For a shared requirement run readiness on the chosen story. Checking the
+requirement directly considers all its active stories.
 IDs and ADR numbers are assigned by the orchestrator before the fan-out;
 generated files are regenerated after each merge, never merged by hand.
 Hand-off notes:: each delegated step ends with a short note (result,
@@ -229,6 +241,10 @@ Run `python tools/sdd_context.py US-012 --skill implement` for a story
 or standalone FR/NFR. Use `tests`, `review` or `bugfix` for those tasks.
 Read the original requirements and criteria, linked needs, questions,
 manual tests, ADRs and linked architecture sections in the output.
+The context includes prerequisite status and matching glossary rows.
+Use one plain `|Term |Meaning` row per term under `== Glossary`.
+Matching ignores case and respects word boundaries. Look up synonyms,
+inflected forms and complex tables separately.
 Code paths are omitted for test design. The tool follows explicit links.
 Check global constraints, indirect dependencies, unlinked changes and
 included files separately. Never decide from a truncated `show --brief`.

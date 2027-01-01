@@ -117,3 +117,24 @@ Traces to:: <<FR-002>>
             self.assertEqual(ck.main(["--done", "--verbose"]), 1)
         self.assertIn("Definition of done for FR-001", full.getvalue())
         self.assertNotIn("Definition of done for FR-001", out.getvalue())
+
+    def test_scoped_glossary_without_id_links(self):
+        self.write("docs/architecture.adoc", """== Glossary
+[cols="1,3",options="header"]
+|===
+|Term |Meaning
+|Length |Number of Unicode characters
+|Edit |Change to a record
+|Len |Substring only
+|Invoice |An unrelated definition
+|===
+== Other
+Unrelated architecture
+""")
+        for role in ("tests", "implement", "review", "bugfix"):
+            text = ctx.build(self.root, self.model, "US-001", role)
+            self.assertIn("Number of Unicode characters", text)
+            self.assertIn("Change to a record", text)
+            self.assertNotIn("Substring only", text)
+            self.assertNotIn("unrelated definition", text)
+            self.assertNotIn("Unrelated architecture", text)

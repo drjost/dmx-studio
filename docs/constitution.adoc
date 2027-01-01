@@ -67,7 +67,7 @@ implementation.
 |ID |Criterion |Check
 |DOR-1 |Each requirement is approved or implemented and traces to approved needs. Both record named approvals |automatic
 |DOR-2 |No open question (`Q-` item) concerns the story, requirements or their needs |automatic
-|DOR-3 |Standard FRs, extended requirements and minimal FRs with a story have a Given/When/Then criterion |automatic
+|DOR-3 |Standard FRs, extended requirements and minimal FRs with a story have a Given/When/Then criterion. Declared story prerequisites are implemented |automatic
 |DOR-4 |Every requirement has an `@req` test or active manual case |automatic
 |DOR-5 |The new tests fail for the missing behaviour, not for a setup error |manual (`sdd-tests`)
 |DOR-6 |Assess risk and design when relevant. Extended work always requires both links and review |automatic links for extended, manual review

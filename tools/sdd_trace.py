@@ -21,6 +21,7 @@ import sys
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date
+from graphlib import CycleError, TopologicalSorter
 from pathlib import Path, PurePosixPath
 
 # --------------------------------------------------------------------------
@@ -51,7 +52,7 @@ HEADING_RE = re.compile(rf"^(#{{1,6}}|={{1,6}})\s+({ID_RE})\b[\s:.\-]*(.*)$")
 ANY_HEADING_RE = re.compile(r"^(#{1,6}|={1,6})\s")
 FIELD_RE = re.compile(r"^\s*[-*]?\s*\**([A-Za-z ]+?)\**\s*::?\s*\**\s*(.*?)\s*$")
 ATTR_RE = re.compile(r"^:([\w-]+):\s*(.*?)\s*$")
-FIELDS = {"process", "status", "traces to", "quality", "priority", "owner", "approved by",
+FIELDS = {"blocked by", "process", "status", "traces to", "quality", "priority", "owner", "approved by",
           "asked", "recommended", "answer", "answered by", "applied in"}
 REF_RE = re.compile(ID_RE)
 MARKER_RE = re.compile(rf"@req\s+((?:{ID_RE})(?:\s*,\s*{ID_RE})*)")
@@ -133,6 +134,10 @@ class Item:
         return {ref for ref in self.traces if ref.startswith("NEED-")}
 
     @property
+    def blockers(self) -> list[str]:
+        return REF_RE.findall(self.fields.get("blocked by", ""))
+
+    @property
     def traces(self) -> list[str]:
         return REF_RE.findall(self.fields.get("traces to", ""))
 
@@ -191,7 +196,11 @@ def parse_markdown(path: Path, root: Path) -> list[Item]:
             continue
         f = FIELD_RE.match(line)
         if f and f.group(1).strip().lower() in FIELDS:
-            current.fields[f.group(1).strip().lower()] = f.group(2)
+            key = f.group(1).strip().lower()
+            if key == "blocked by" and key in current.fields:
+                current.fields[key] += ", " + f.group(2)
+            else:
+                current.fields[key] = f.group(2)
         else:
             current.body += line + "\n"
     for it in items:  # the anchor of the next item is not part of this one
@@ -283,6 +292,36 @@ def architecture_refs(path: Path) -> tuple[set[str], set[str]]:
     return risks, design
 
 
+def dependency_errors(items: dict[str, Item]) -> list[Finding]:
+    """Scheduling links are independent of normative trace links."""
+    graph = TopologicalSorter()
+    errors = []
+    for item in items.values():
+        if "blocked by" not in item.fields or item.status == "obsolete":
+            continue
+        where = f"{item.path}:{item.line} {item.id}"
+        refs = item.fields["blocked by"].split(",")
+        if item.prefix != "US" or not all(re.fullmatch(r"(?:US-\d+|<<US-\d+>>)", r.strip()) for r in refs):
+            errors.append(Finding("error", where, "Blocked by requires a story and comma-separated US IDs"))
+            continue
+        for ref in item.blockers:
+            if ref not in items or items[ref].status == "obsolete":
+                errors.append(Finding("error", where, f"unknown or obsolete blocker {ref}"))
+            elif item.status == "implemented" and items[ref].status != "implemented":
+                errors.append(Finding("error", where, f"implemented before blocker {ref}"))
+            graph.add(item.id, ref)
+    try:
+        graph.prepare()
+    except CycleError as exc:
+        errors.append(Finding("error", "stories", "Blocked by cycle: " + " -> ".join(exc.args[1])))
+    return errors
+
+
+def pending(model: Model, stories: list[Item]) -> list[str]:
+    return sorted({ref for story in stories for ref in story.blockers
+                   if ref not in model.items or model.items[ref].status != "implemented"}, key=_sort_key)
+
+
 def load(root: Path, code_dirs: list[str], test_dirs: list[str]) -> Model:
     findings: list[Finding] = []
     items: dict[str, Item] = {}
@@ -305,6 +344,7 @@ def load(root: Path, code_dirs: list[str], test_dirs: list[str]) -> Model:
                                     f"duplicate ID {it.id} (first at {other.path}:{other.line})"))
             continue
         items[it.id] = it
+    findings.extend(dependency_errors(items))
     model = Model(items, scan_markers(root, code_dirs, test_dirs), findings)
     model.warn_only = set(load_config(root).get("checks", {}).get("warn_only", [])) & WARN_ONLY_RULES
     if any(i.process == "extended" for i in items.values()):
@@ -562,7 +602,7 @@ def impact(model: Model, ident: str) -> str:
     while todo:
         cur = todo.pop()
         for o in model.items.values():
-            if cur in o.traces and o.id not in seen and o.id != ident:
+            if (cur in o.traces or cur in o.blockers) and o.id not in seen and o.id != ident:
                 seen.add(o.id)
                 todo.append(o.id)
     affected = sorted(seen, key=_sort_key)
@@ -602,6 +642,8 @@ def show(model: Model, ident: str, brief: bool = False) -> str:
         mode = f", {it.process}" if it.prefix in REQ_PREFIXES else ""
         parts = [f"{it.id} [{it.status or '-'}{mode}] {it.title}", f"up: {', '.join(it.traces) or '-'}",
                  f"down: {', '.join(down) or '-'}", f"files: {', '.join(files) or '-'}"]
+        if it.blockers:
+            parts.append("blocked by: " + ", ".join(it.blockers))
         return " | ".join(parts) + (f"\n  {text}" if text else "")
     out = [f"{it.id}: {it.title}  ({it.path}:{it.line})"]
     out += [f"  {k}: {v}" for k, v in it.fields.items()]
@@ -694,7 +736,7 @@ def _open_work(model: Model, root: Path) -> dict[str, list[str] | None]:
               and any(c.ok is False for c in doneness(model, root, r.id, generated_files=False))]
     for story in of("US"):
         linked = [ref for ref in story.traces if ref.split("-")[0] in REQ_PREFIXES]
-        if story.status != "implemented" and linked and all(
+        if story.status != "implemented" and not pending(model, [story]) and linked and all(
             ref in model.items and model.items[ref].status == "implemented" for ref in linked
         ):
             verify.append(story)
@@ -781,6 +823,7 @@ def readiness(model: Model, ident: str) -> list[Criterion]:
     open_q = open_questions(model)
     asked = sorted({q for i in ids for q in open_q.get(i, [])}, key=_sort_key)
     covered = {ref for story in stories if GWT_RE.search(story.body) for ref in story.traces}
+    waiting = pending(model, stories)
     bad3 = [r.id for r in reqs if (r.needs_story or (stories and r.prefix == "FR")) and r.id not in covered]
     tested = _tested(model)
     bad4 = [r.id for r in reqs if r.id not in tested]
@@ -789,7 +832,9 @@ def readiness(model: Model, ident: str) -> list[Criterion]:
                   "requirements approved with 'Approved by' and traced to approved needs"
                   + (f" - missing for {', '.join(bad1)}" if bad1 else "" if reqs else " - no requirement in scope")),
         Criterion("DOR-2", not asked, "no open questions" + (f" - open: {', '.join(asked)}" if asked else "")),
-        Criterion("DOR-3", not bad3, "Given/When/Then for required stories and linked FRs"
+        Criterion("DOR-3", not bad3 and not waiting and not model.findings,
+                  "Given/When/Then for required stories and linked FRs" + _miss("blocked by", waiting)
+                  + (" - invalid specification: run sdd_trace.py check" if model.findings else "")
                   + (f" - missing for {', '.join(bad3)}" if bad3 else "")),
         Criterion("DOR-4", not bad4, "@req tests or active manual cases exist" + _miss("missing for", bad4)),
         Criterion("DOR-5", None, f"new tests for {names} fail for the missing behaviour (run the tests)"),
@@ -824,7 +869,9 @@ def doneness(model: Model, root: Path, ident: str, generated_files: bool = True,
         Criterion("DOD-1", not bad1, "@req tests or active manual cases exist (--code runs automated tests)"
                   + (f" - missing for {', '.join(bad1)}" if bad1 else "")),
         Criterion("DOD-2", not bad2, "@req in code for every FR" + _miss("missing for", bad2)),
-        Criterion("DOD-3", not bad3 and not missing_story, "status implemented" + _miss("not yet:", bad3)
+        Criterion("DOD-3", not bad3 and not missing_story and not model.findings,
+                  "status implemented" + _miss("not yet:", bad3)
+                  + (" - invalid specification: run sdd_trace.py check" if model.findings else "")
                   + _miss("missing extended story for", missing_story)),
         Criterion("DOD-4", in_log, "CHANGELOG.adoc names the story or a requirement"),
     ]
@@ -867,17 +914,32 @@ def next_steps(model: Model, root: Path) -> list[dict]:
             for ref in it.traces:
                 stories.setdefault(ref, []).append(it.id)
     steps = []
+    reserved: set[str] = set()
     cfg = load_config(root)
     for ph in load_workflow(root):
         todo = work.get(ph.get("id", ""))
         if todo is None:
             continue
         choices = {i: stories.get(i, [i]) for i in todo}
-        if ph["id"] == "implement":
+        if ph["id"] in {"tests", "implement"}:
             # A shared requirement can have a blocked story and a ready one.
             candidates = {unit for options in choices.values() for unit in options}
-            ready = {unit for unit in candidates if all(c.ok is not False for c in readiness(model, unit))}
-            choices = {i: [unit for unit in options if unit in ready] for i, options in choices.items()}
+            if model.findings:
+                continue
+            if ph["id"] == "tests":
+                ready = {u for u in candidates if not pending(model, [model.items[u]])}
+            else:
+                ready = {u for u in candidates if all(c.ok is not False for c in readiness(model, u))}
+            # Each worker reads the whole story, even if only one member is open.
+            # Reserve that scope across both phases for this scheduling pass.
+            selected = set()
+            for unit in sorted(ready, key=_sort_key):
+                story = model.items[unit]
+                members = {r for r in story.traces if r.startswith(("FR-", "NFR-"))} if story.prefix == "US" else {unit}
+                if members.isdisjoint(reserved):
+                    selected.add(unit)
+                    reserved.update(members)
+            choices = {i: [unit for unit in options if unit in selected] for i, options in choices.items()}
             todo = [i for i in todo if choices[i]]
             if not todo:
                 continue
@@ -1065,6 +1127,10 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(summary(model), separators=(",", ":")))
         return 0
     if a.cmd == "next":
+        if model.findings:
+            for finding in model.findings:
+                print(finding, file=sys.stderr)
+            return 1
         steps = next_steps(model, root)
         if a.limit is not None:
             steps = window(steps, a.limit)
