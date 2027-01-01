@@ -3,7 +3,7 @@
 // everything but position and size; being named alike they are one source.
 import type { Control } from "../protocol/Control";
 import type { Layout } from "../protocol/Layout";
-import { COLUMNS, ROWS, fits, labelOf } from "./pages";
+import { pageSize, fits, labelOf } from "./pages";
 
 interface Placement {
   layout: Layout;
@@ -93,8 +93,9 @@ export function linkedCopy(
   const refuse = (error: string): LinkedCopy => ({ layouts: [], error, name: source?.name ?? "" });
   if (!source || !target) return refuse("There is no such control or page.");
   let rect: { x: number; y: number; w: number; h: number } | undefined;
-  for (let y = 1; y <= ROWS && !rect; y++) {
-    for (let x = 1; x <= COLUMNS && !rect; x++) {
+  const { columns, rows } = pageSize(target);
+  for (let y = 1; y <= rows && !rect; y++) {
+    for (let x = 1; x <= columns && !rect; x++) {
       if (fits(target, { x, y, w: source.w, h: source.h })) {
         rect = { x, y, w: source.w, h: source.h };
       }

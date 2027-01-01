@@ -6,11 +6,9 @@ import type { ControlKind } from "../protocol/ControlKind";
 import type { Layout } from "../protocol/Layout";
 import type { Link } from "../protocol/Link";
 import type { State } from "../protocol/State";
-import { kindInfo, targetsOf } from "./pages";
+import { freeCells, inside, kindInfo, targetsOf } from "./pages";
 
-/** Rows and columns of every page (FR-382, ADR-0064). */
-export const ROWS = 6;
-export const COLUMNS = 8;
+export { COLUMNS, ROWS } from "./pages";
 
 /** Size of a new control in cells (FR-391). */
 export const DEFAULT_SIZE: Record<ControlKind, { w: number; h: number }> = {
@@ -54,17 +52,13 @@ function overlaps(a: Control, b: Control): boolean {
 }
 
 /** Why `control` cannot stand on the page among `others`, or null. */
-// @req FR-382
-function problem(layout: Layout, control: Control, others: Control[]): string | null {
-  void layout;
-  const inside =
-    control.x >= 1 &&
-    control.y >= 1 &&
-    control.w >= 1 &&
-    control.h >= 1 &&
-    control.x + control.w - 1 <= COLUMNS &&
-    control.y + control.h - 1 <= ROWS;
-  if (!inside) return `“${control.name}” would leave the page.`;
+// @req FR-1622
+function problem(
+  page: Layout["pages"][number],
+  control: Control,
+  others: Control[],
+): string | null {
+  if (!inside(page, control)) return `“${control.name}” would leave the page.`;
   const hit = others.find((other) => overlaps(control, other));
   return hit ? `“${control.name}” would cover “${hit.name}”.` : null;
 }
@@ -75,7 +69,7 @@ function replace(layout: Layout, page: number, index: number, control: Control |
   if (!target || !target.controls[index]) return { layout, error: "There is no such control." };
   const others = target.controls.filter((_, i) => i !== index);
   if (control) {
-    const error = problem(layout, control, others);
+    const error = problem(target, control, others);
     if (error) return { layout, error };
   }
   const controls = target.controls.flatMap((c, i) =>
@@ -109,7 +103,7 @@ export function addControl(
     y,
     ...DEFAULT_SIZE[kind],
   };
-  const error = problem(layout, control, target.controls);
+  const error = problem(target, control, target.controls);
   if (error) return { layout, error };
   const controls = [...target.controls, control];
   return {
@@ -164,15 +158,8 @@ export function linkControl(
 /** The cells of a page that no control covers; edit mode offers "add" there. */
 // @req FR-039
 export function emptyCells(layout: Layout, page: number): { x: number; y: number }[] {
-  const controls = layout.pages[page]?.controls ?? [];
-  const cells: { x: number; y: number }[] = [];
-  for (let y = 1; y <= ROWS; y++) {
-    for (let x = 1; x <= COLUMNS; x++) {
-      const cell = { name: "", kind: "Button" as const, x, y, w: 1, h: 1 };
-      if (!controls.some((c) => overlaps(cell, c))) cells.push({ x, y });
-    }
-  }
-  return cells;
+  const target = layout.pages[page];
+  return target ? freeCells(target) : [];
 }
 
 /** The message that saves an edit for every device; none outside edit mode or after a refused edit. */
