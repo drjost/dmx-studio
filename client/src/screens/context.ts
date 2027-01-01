@@ -62,6 +62,8 @@ export interface ScreenContext {
   effectMoved?: { from: string; to: string | null };
   /** The definitions of the shared effect library (FR-821). */
   effectLibrary?: string[];
+  /** Latest server refusal; the protocol does not identify its request. */
+  lastError?: { message: string; at: number };
   /** The node list of the server (ADR-0031). */
   nodes: NodeList | undefined;
   /** What the server sends to each device (FR-1507). */

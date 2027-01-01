@@ -9,6 +9,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Changed
 
+* The Effects tree shows project and shared library definitions together, with Add and Delete in the library branch (US-905, FR-1625, FR-1626; replaces FR-1295).
 * The Effects view bar now creates numbered definitions at once, shows the Step library toggle while editing, and leaves running effects in the tree (US-906, FR-1627, FR-1628; replaces FR-1300).
 * While editing Live on wide screens, search the Controls panel to add items to the page. Grand master, Freeze and Blackout move to the top bar until you press Done (US-902, FR-1620 and FR-1621 replace FR-388 and FR-380).
 * Choose a layout for this device in the Live view bar. New layouts get numbered names and the message bar confirms that the previous layout is still available (US-904, FR-1624).

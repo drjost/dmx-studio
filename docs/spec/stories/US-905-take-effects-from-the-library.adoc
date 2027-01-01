@@ -1,6 +1,6 @@
 [#US-905]
 = US-905: Take effects from the library
-Status:: approved
+Status:: implemented
 Traces to:: <<FR-1625>>, <<FR-1626>>
 
 As a lighting operator, I want to see the definitions of the project and of

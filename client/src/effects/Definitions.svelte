@@ -41,10 +41,35 @@
   let target = $state("");
   const names = $derived(definitions.map((d) => d.name));
   let pending: string[] = $state([]);
+  let pendingCopies: string[] = $state([]);
   // A server answer claims a pending name; a later deletion frees it again.
   $effect(() => {
     const received = names;
-    pending = untrack(() => pending.filter((name) => !received.includes(name)));
+    untrack(() => {
+      const created = pending.filter((name) => received.includes(name));
+      pending = pending.filter((name) => !received.includes(name));
+      if (created.length) {
+        added(created[created.length - 1]!);
+        select(created[created.length - 1]!);
+      }
+      const copied = pendingCopies.filter((name) => received.includes(name));
+      pendingCopies = pendingCopies.filter((name) => !received.includes(name));
+      if (copied.length) {
+        added(copied[copied.length - 1]!);
+        select(copied[copied.length - 1]!);
+      }
+    });
+  });
+  // @req FR-1628: the server's Error has no request ID, so release outstanding names.
+  let handledError = untrack(() => ctx.lastError);
+  $effect(() => {
+    const error = ctx.lastError;
+    const connected = ctx.connected;
+    if (error !== handledError || !connected) {
+      handledError = error;
+      pending = [];
+      pendingCopies = [];
+    }
   });
 
   // A definition renamed on the server takes the choice and the test sliders
@@ -67,33 +92,23 @@
   });
 
   // ---- the shared library (FR-821)
-  let browsing = $state(false);
   function store(name: string) {
     messages.confirm(`“${name}” is stored in the library.`);
     ctx.send({ type: "SaveEffectToLibrary", name });
   }
-  // @req FR-1295
-  export function browse() {
-    browsing = true;
-    ctx.send({ type: "ListEffectLibrary" });
-  }
-  function copy(from: string) {
-    const to = freeName(names, from);
+  // @req FR-1626
+  export function copy(from: string) {
+    const to = freeName([...names, ...pendingCopies], from);
+    pendingCopies = [...pendingCopies, to];
     ctx.send({ type: "CopyEffectFromLibrary", name: from, to });
-    added(to);
-    select(to);
-    browsing = false;
   }
 
   // @req FR-1615
   const added = (definition: string) => messages.confirm(`Definition “${definition}” added.`);
 
   // @req FR-845
-  let discard: string | undefined = $state();
-  function remove() {
-    if (discard === undefined) return;
-    ctx.send({ type: "DeleteEffectFromLibrary", name: discard, confirmed: true });
-    discard = undefined;
+  export function removeFromLibrary(name: string) {
+    ctx.send({ type: "DeleteEffectFromLibrary", name, confirmed: true });
   }
 
   // ---- create, copy, rename, delete (FR-800)
@@ -115,15 +130,13 @@
           ? freeName(names, `${on} copy`)
           : on;
   }
-  // @req FR-800, FR-821, FR-1295, FR-1296, FR-1628
+  // @req FR-800, FR-821, FR-1296, FR-1628
   export function newEffect() {
     let number = 1;
     while (names.includes(`Effect ${number}`) || pending.includes(`Effect ${number}`)) number++;
     const to = `Effect ${number}`;
     pending = [...pending, to];
     ctx.send({ type: "NewEffectDefinition", name: to });
-    added(to);
-    select(to);
   }
   export function run(chosen: NodeAction, on: string) {
     if (chosen === "Store in library") store(on);
@@ -173,56 +186,6 @@
       {/if}
     </div>
   </div>
-{/if}
-
-{#if browsing}
-  <!-- @req FR-821 -->
-  <Dialog
-    title="Effect library"
-    close={() => {
-      browsing = false;
-      discard = undefined;
-    }}
-  >
-    <p>
-      Definitions stored on this server for every project. A copy belongs to the project and changes
-      on its own.
-    </p>
-    {#each ctx.effectLibrary ?? [] as entry (entry)}
-      <div class="fx-row">
-        <span class="fx-grow">{entry}</span>
-        <button
-          type="button"
-          aria-label={`Copy ${entry} into the project`}
-          onclick={() => copy(entry)}
-        >
-          Copy into project
-        </button>
-        <!-- @req FR-845 -->
-        <button
-          type="button"
-          class="danger"
-          aria-label={`Delete ${entry}`}
-          onclick={() => (discard = entry)}
-        >
-          Delete
-        </button>
-      </div>
-      {#if discard === entry}
-        <div class="fx-row" role="alert">
-          <span class="fx-grow">
-            Delete “{entry}” from the library? Projects keep their copies.
-          </span>
-          <button type="button" class="danger solid" onclick={remove}>Delete from library</button>
-          <button type="button" onclick={() => (discard = undefined)}>Keep</button>
-        </div>
-      {/if}
-    {:else}
-      <p class="empty">
-        The library is empty. “Store in library” in the ⋯ menu adds the chosen effect.
-      </p>
-    {/each}
-  </Dialog>
 {/if}
 
 {#if action}

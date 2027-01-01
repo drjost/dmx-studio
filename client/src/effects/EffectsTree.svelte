@@ -24,7 +24,8 @@
     onSelect,
     onNew,
     onAction,
-    onLibrary,
+    onCopyLibrary,
+    onDeleteLibrary,
   }: {
     ctx: ScreenContext;
     selection: Selection;
@@ -37,13 +38,19 @@
     /** "+" on an effect node. */
     onNew: (definition: string) => void;
     onAction: (action: NodeAction, definition: string) => void;
-    onLibrary: () => void;
+    onCopyLibrary: (name: string) => void;
+    onDeleteLibrary: (name: string) => void;
   } = $props();
 
   const show = $derived(ctx.show);
   const running = $derived(new Set(show.running_effects ?? []));
   const text = $derived(find.trim().toLowerCase());
   const holds = (value: string) => value.toLowerCase().includes(text);
+  // @req FR-1625
+  const library = $derived((ctx.effectLibrary ?? []).filter(holds));
+  $effect(() => {
+    if (ctx.connected) ctx.send({ type: "ListEffectLibrary" });
+  });
 
   // @req FR-1291, FR-1302
   const nodes = $derived(
@@ -78,16 +85,34 @@
   // ---- the ⋯ menu of a node
   // @req FR-1296
   let menu = $state("");
+  let libraryMenu = $state("");
+  let discard = $state("");
   function choose(action: NodeAction, definition: string) {
     menu = "";
     onAction(action, definition);
   }
   function outside(event: PointerEvent) {
-    if (!(event.target as Element).closest(".more")) menu = "";
+    if (!(event.target as Element).closest(".more")) {
+      menu = "";
+      libraryMenu = "";
+    }
+  }
+  // @req FR-1625
+  function remove() {
+    onDeleteLibrary(discard);
+    discard = "";
   }
 </script>
 
-<svelte:window onpointerdown={outside} onkeydown={(e) => e.key === "Escape" && (menu = "")} />
+<svelte:window
+  onpointerdown={outside}
+  onkeydown={(e) => {
+    if (e.key === "Escape") {
+      menu = "";
+      libraryMenu = "";
+    }
+  }}
+/>
 
 {#snippet icon(on: boolean)}
   <svg aria-hidden="true" width="10" height="10" viewBox="0 0 12 12" fill="currentColor">
@@ -106,119 +131,180 @@
     All effects
   </button>
   <ul class="scroll">
-    {#each nodes as node (node.name)}
-      {const on = $derived(selection.kind === "definition" && selection.name === node.name)}
-      <li data-effect={node.name}>
-        <div class={["node", { on }]}>
-          <button
-            type="button"
-            class="fold"
-            aria-expanded={node.open}
-            aria-label={`${node.open ? "Fold" : "Unfold"} ${node.name}`}
-            onclick={() => onFold(node.name, node.open)}
-          >
-            {node.open ? "▾" : "▸"}
-          </button>
-          <button
-            type="button"
-            class={["run", { running: node.on }]}
-            aria-label={`${node.on ? "Stop" : "Start"} all effects of ${node.name}`}
-            disabled={!node.all.length}
-            onclick={() => toggleAll(node.all)}
-          >
-            {@render icon(node.on)}
-          </button>
-          <!-- @req FR-1297 -->
-          <button
-            type="button"
-            class="pick"
-            aria-current={on ? "true" : undefined}
-            onclick={() => onSelect({ kind: "definition", name: node.name })}
-          >
-            <b>{node.name}</b>
-            <small>{node.all.length}</small>
-          </button>
-          <span class="more">
+    <!-- @req FR-1625 -->
+    <li aria-label="In this project">
+      <div class="branch">In this project</div>
+      <ul>
+        {#each nodes as node (node.name)}
+          {const on = $derived(selection.kind === "definition" && selection.name === node.name)}
+          <li data-effect={node.name}>
+            <div class={["node", { on }]}>
+              <button
+                type="button"
+                class="fold"
+                aria-expanded={node.open}
+                aria-label={`${node.open ? "Fold" : "Unfold"} ${node.name}`}
+                onclick={() => onFold(node.name, node.open)}
+              >
+                {node.open ? "▾" : "▸"}
+              </button>
+              <button
+                type="button"
+                class={["run", { running: node.on }]}
+                aria-label={`${node.on ? "Stop" : "Start"} all effects of ${node.name}`}
+                disabled={!node.all.length}
+                onclick={() => toggleAll(node.all)}
+              >
+                {@render icon(node.on)}
+              </button>
+              <!-- @req FR-1297 -->
+              <button
+                type="button"
+                class="pick"
+                aria-current={on ? "true" : undefined}
+                onclick={() => onSelect({ kind: "definition", name: node.name })}
+              >
+                <b>{node.name}</b>
+                <small>{node.all.length}</small>
+              </button>
+              <span class="more">
+                <button
+                  type="button"
+                  class="small"
+                  aria-label={`More for ${node.name}`}
+                  aria-haspopup="menu"
+                  aria-expanded={menu === node.name}
+                  onclick={() => (menu = menu === node.name ? "" : node.name)}
+                >
+                  ⋯
+                </button>
+                {#if menu === node.name}
+                  <div class="pop" role="menu">
+                    {#each ACTIONS as action (action)}
+                      <button
+                        type="button"
+                        role="menuitem"
+                        class={{ danger: action === "Delete" }}
+                        onclick={() => choose(action, node.name)}
+                      >
+                        {action}
+                      </button>
+                    {/each}
+                  </div>
+                {/if}
+              </span>
+              <!-- @req FR-1294 -->
+              <button
+                type="button"
+                class="small add"
+                aria-label={`New effect of ${node.name}`}
+                onclick={() => onNew(node.name)}
+              >
+                +
+              </button>
+            </div>
+            {#if node.open}
+              <ul>
+                {#each node.listed as instance (instance.name)}
+                  {const chosen = $derived(
+                    selection.kind === "instance" && selection.name === instance.name,
+                  )}
+                  {const on = $derived(running.has(instance.name))}
+                  <li
+                    class={["instance", { on: chosen, muted: instance.muted }]}
+                    data-instance={instance.name}
+                    aria-current={chosen ? "true" : undefined}
+                  >
+                    <button
+                      type="button"
+                      class={["run", { running: on }]}
+                      aria-label={`${on ? "Stop" : "Start"} ${instance.name} (tree)`}
+                      onclick={() => toggle(instance.name)}
+                    >
+                      {@render icon(on)}
+                    </button>
+                    <!-- @req FR-1298 -->
+                    <button
+                      type="button"
+                      class="pick"
+                      title={targetsText(show, instance)}
+                      onclick={() =>
+                        onSelect({ kind: "instance", name: instance.name, definition: node.name })}
+                    >
+                      {instance.name}
+                    </button>
+                    <!-- @req FR-1284 -->
+                    {#if instance.muted}
+                      <span class="mbadge" role="img" aria-label="muted">M</span>
+                    {/if}
+                  </li>
+                {/each}
+              </ul>
+            {/if}
+          </li>
+        {/each}
+      </ul>
+    </li>
+    <li aria-label="Library">
+      <div class="branch">Library</div>
+      <p class="library-help">Definitions stored for every project.</p>
+      <ul>
+        {#each library as entry (entry)}
+          <li class="library-node">
+            <span class="library-name">{entry}</span>
+            <!-- @req FR-1626 -->
             <button
               type="button"
-              class="small"
-              aria-label={`More for ${node.name}`}
-              aria-haspopup="menu"
-              aria-expanded={menu === node.name}
-              onclick={() => (menu = menu === node.name ? "" : node.name)}
+              class="library-add"
+              aria-label={`Add ${entry} from the library`}
+              onclick={() => onCopyLibrary(entry)}
             >
-              ⋯
+              + Add
             </button>
-            {#if menu === node.name}
-              <div class="pop" role="menu">
-                {#each ACTIONS as action (action)}
+            <span class="more">
+              <button
+                type="button"
+                class="small"
+                aria-label={`More for ${entry} in the library`}
+                aria-haspopup="menu"
+                aria-expanded={libraryMenu === entry}
+                onclick={() => (libraryMenu = libraryMenu === entry ? "" : entry)}
+              >
+                ⋯
+              </button>
+              {#if libraryMenu === entry}
+                <div class="pop" role="menu">
                   <button
                     type="button"
                     role="menuitem"
-                    class={{ danger: action === "Delete" }}
-                    onclick={() => choose(action, node.name)}
+                    class="danger"
+                    onclick={() => {
+                      libraryMenu = "";
+                      discard = entry;
+                    }}
                   >
-                    {action}
+                    Delete
                   </button>
-                {/each}
-              </div>
-            {/if}
-          </span>
-          <!-- @req FR-1294 -->
-          <button
-            type="button"
-            class="small add"
-            aria-label={`New effect of ${node.name}`}
-            onclick={() => onNew(node.name)}
-          >
-            +
-          </button>
+                </div>
+              {/if}
+            </span>
+          </li>
+        {:else}
+          {#if !text}<li class="library-help">
+              The library is empty. Choose “Store in library” from a project definition's menu to
+              add one.
+            </li>{/if}
+        {/each}
+      </ul>
+      {#if discard}
+        <div class="fx-row">
+          <span>Delete “{discard}” from the library? Projects keep their copies.</span>
+          <button type="button" class="danger" onclick={remove}>Delete from library</button>
+          <button type="button" onclick={() => (discard = "")}>Keep</button>
         </div>
-        {#if node.open}
-          <ul>
-            {#each node.listed as instance (instance.name)}
-              {const chosen = $derived(
-                selection.kind === "instance" && selection.name === instance.name,
-              )}
-              {const on = $derived(running.has(instance.name))}
-              <li
-                class={["instance", { on: chosen, muted: instance.muted }]}
-                data-instance={instance.name}
-                aria-current={chosen ? "true" : undefined}
-              >
-                <button
-                  type="button"
-                  class={["run", { running: on }]}
-                  aria-label={`${on ? "Stop" : "Start"} ${instance.name} (tree)`}
-                  onclick={() => toggle(instance.name)}
-                >
-                  {@render icon(on)}
-                </button>
-                <!-- @req FR-1298 -->
-                <button
-                  type="button"
-                  class="pick"
-                  title={targetsText(show, instance)}
-                  onclick={() =>
-                    onSelect({ kind: "instance", name: instance.name, definition: node.name })}
-                >
-                  {instance.name}
-                </button>
-                <!-- @req FR-1284 -->
-                {#if instance.muted}
-                  <span class="mbadge" role="img" aria-label="muted">M</span>
-                {/if}
-              </li>
-            {/each}
-          </ul>
-        {/if}
-      </li>
-    {/each}
+      {/if}
+    </li>
   </ul>
-  <!-- @req FR-1295, FR-1627 -->
-  <div class="foot">
-    <button type="button" onclick={onLibrary}>From library</button>
-  </div>
 </nav>
 
 <style>
@@ -373,16 +459,57 @@
     text-align: left;
     font-size: 13px;
   }
-  .foot {
-    display: flex;
-    gap: 6px;
-    padding-top: 8px;
-    border-top: 1px solid var(--line);
+  .branch {
+    padding: 8px 4px 3px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
   }
-  .foot button {
+  .library-help {
+    margin: 2px 4px 8px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .library-node {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 4px;
+  }
+  .library-name {
     flex: 1;
-    min-height: 34px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .library-add {
+    min-height: 30px;
+    padding: 0 7px;
     border-color: var(--line-strong);
-    font-size: 13px;
+    white-space: nowrap;
+  }
+  .fx-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px;
+    font-size: 12px;
+  }
+  .fx-row span {
+    flex-basis: 100%;
+  }
+  .fx-row button {
+    min-height: 34px;
+    padding: 0 8px;
+    border-color: var(--line-strong);
+  }
+  @media (pointer: coarse) {
+    .library-add,
+    .library-node .small,
+    .fx-row button,
+    .pop button {
+      min-width: 44px;
+      min-height: 44px;
+    }
   }
 </style>

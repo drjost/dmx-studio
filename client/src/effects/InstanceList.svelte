@@ -356,7 +356,8 @@
       if (definition) create(definition, true);
     }}
     onAction={(action, name) => editor?.run(action, name)}
-    onLibrary={() => editor?.browse()}
+    onCopyLibrary={(name) => editor?.copy(name)}
+    onDeleteLibrary={(name) => editor?.removeFromLibrary(name)}
   />
 {/snippet}
 

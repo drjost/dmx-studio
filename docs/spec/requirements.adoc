@@ -12028,8 +12028,9 @@ Source:: drjost, 2026-12-27 (review remark 8: "a plus symbol in the treeview to 
 
 [#FR-1295]
 === FR-1295: New effect and library at the foot of the tree
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-27
+Replaced by:: <<FR-1625>>, <<FR-1627>>
 Traces to:: <<NEED-070>>, <<NEED-052>>
 Priority:: should
 
@@ -16017,7 +16018,7 @@ Source:: drjost, 2026-12-29 (review remark 27: "+ New layout" seems to clear the
 
 [#FR-1625]
 === FR-1625: Project and library in the effects tree
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2027-01-01
 Traces to:: <<NEED-070>>, <<NEED-052>>
 Priority:: should
@@ -16041,7 +16042,7 @@ Source:: drjost, 2026-12-29 (review remark 38) and 2026-12-31 ("prototype is fin
 
 [#FR-1626]
 === FR-1626: Add a definition from the library
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2027-01-01
 Traces to:: <<NEED-070>>
 Priority:: should
