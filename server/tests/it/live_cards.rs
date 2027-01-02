@@ -15,6 +15,8 @@ fn layout(controls: Vec<Control>) -> Layout {
         columns: COLUMNS,
         rows: ROWS,
         pages: vec![Page {
+            columns: None,
+            rows: None,
             name: "Show".into(),
             controls,
             left_out: Vec::new(),
@@ -43,7 +45,7 @@ fn controls(engine: &Engine) -> &[Control] {
 
 // @req US-811, US-812, FR-1465
 #[test]
-fn the_description_colours_and_symbols_are_kept_in_format_5() {
+fn the_description_colours_and_symbols_are_kept_in_format_6() {
     let mut engine = Engine::new();
     engine.set_layout(layout(vec![full_button()])).unwrap();
 
@@ -55,7 +57,7 @@ fn the_description_colours_and_symbols_are_kept_in_format_5() {
     let bytes = projects::to_file(&project).unwrap();
     let read = projects::from_file(&bytes).unwrap();
 
-    assert_eq!(projects::FORMAT_VERSION, 5);
+    assert_eq!(projects::FORMAT_VERSION, 6);
     assert_eq!(read.layouts[0].pages[0].controls[0], full_button());
 }
 

@@ -3928,7 +3928,8 @@ Source:: Q-222, Q-229 ("start on the beat"), prototype boards Live and Session (
 
 [#FR-382]
 === FR-382: Control pages on an 8 × 6 grid
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-1622>> (ADR-0188)
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 
@@ -4133,7 +4134,8 @@ Source:: Q-220, prototype board Live
 
 [#FR-395]
 === FR-395: Resize a control
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-1622>> (ADR-0188)
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 
@@ -10361,8 +10363,8 @@ Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-030>>
 Priority:: must
 
-When the operator opens a show file or stored project of an older format
-version, the system shall refuse it with a message naming its format version
+When the operator opens a show file or stored project of a format older
+than 5 (see ADR-0188), the system shall refuse it with a message naming its format version
 and the supported one, leaving the file unchanged.
 
 Source:: drjost, 2026-12-27 ("drop the conversion for now, just update the example project"; "do nothing for older shows, just update the example, discard old file versions")
@@ -15962,7 +15964,9 @@ Source:: drjost, 2026-12-29 (review remark 28) and 2026-12-31 ("prototype is fin
 
 [#FR-1622]
 === FR-1622: Every page has its own grid size
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2027-01-01
+Process:: extended
 Traces to:: <<NEED-015>>
 Priority:: should
 
@@ -15973,19 +15977,21 @@ cell.
 
 * A new page has 8 columns and 6 rows; a copy of a page has the size of the
 page.
-* Project files of today open unchanged: a page without a size has 8 × 6
-(ADR-0188).
+* Read format 5 projects with every page at 8 × 6. Write format 6. A page
+without a size has 8 × 6 (ADR-0188).
 * The phone keeps its 4 columns (FR-504).
-* Proposal: 16 × 12 is the upper limit. The page scrolls where a cell would
+* 16 × 12 is the upper limit. The page scrolls where a cell would
 get smaller than 44 × 44 CSS pixels (NFR-020).
 
-Replaces:: FR-382 and FR-395 (when implemented)
+Replaces:: FR-382 and FR-395
 
 Source:: drjost, 2026-12-29 (review remark 29: edit rows and columns, at least 3 × 3) and 2026-12-31 ("prototype is fine"); ADR-0188
 
 [#FR-1623]
 === FR-1623: Change the grid size of a page
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2027-01-01
+Process:: extended
 Traces to:: <<NEED-015>>
 Priority:: should
 

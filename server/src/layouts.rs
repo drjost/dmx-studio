@@ -1,5 +1,4 @@
-//! Control pages: layouts of pages with controls on a fixed grid of 8 × 6
-//! cells (ADR-0064, successor of ADR-0022).
+//! Control pages: layouts of pages with controls on individual grids (ADR-0188).
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -8,10 +7,10 @@ use crate::engine::{
     Attribute, EngineError, FixtureId, FlashTarget, PaletteChange, PaletteColour, ResponseCurve,
 };
 
-/// Columns of every page on the wide layout (FR-382).
+/// Default columns on the wide layout.
 pub const COLUMNS: u8 = 8;
 
-/// Rows of every page on the wide layout (FR-382).
+/// Default rows on the wide layout.
 pub const ROWS: u8 = 6;
 
 /// What a control looks like and how it is operated (FR-391).
@@ -1187,6 +1186,12 @@ pub struct Page {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<String>>")]
     pub left_out: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub columns: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub rows: Option<u8>,
 }
 
 /// A named set of control pages. `rows` is 6 for a layout on the 8 × 6 grid;
@@ -1202,13 +1207,23 @@ pub struct Layout {
     pub pages: Vec<Page>,
 }
 
+/// Page-specific dimensions never appeared in the old layout-wide format.
+/// Do not reflow those pages if a malformed layout has nonstandard defaults.
+pub(crate) fn legacy_grid(layout: &Layout) -> bool {
+    (layout.columns != COLUMNS || layout.rows != ROWS)
+        && layout
+            .pages
+            .iter()
+            .all(|page| page.columns.is_none() && page.rows.is_none())
+}
+
 /// Brings a layout to the 8 × 6 grid: a layout of the column choice
 /// of ADR-0022 has its controls placed in their order, row by row by their
 /// top-left cell, each where it stands if it fits there, else on the first
 /// free place where it fits; every control that fits nowhere is named in
 /// `left_out` of its page. The one link of every control becomes its first
 /// target.
-// @req FR-544, FR-382
+// @req FR-544, FR-1622
 pub fn convert(layout: &mut Layout) {
     for page in &mut layout.pages {
         for control in &mut page.controls {
@@ -1222,7 +1237,7 @@ pub fn convert(layout: &mut Layout) {
             control.write_rows();
         }
     }
-    if layout.columns == COLUMNS && layout.rows == ROWS {
+    if !legacy_grid(layout) {
         return;
     }
     layout.columns = COLUMNS;
@@ -1234,7 +1249,7 @@ pub fn convert(layout: &mut Layout) {
             control.w = control.w.clamp(1, COLUMNS);
             control.h = control.h.clamp(1, ROWS);
             let fits = |c: &Control, placed: &[Control]| {
-                inside(c) && !placed.iter().any(|p| overlap(c, p))
+                inside(c, COLUMNS, ROWS) && !placed.iter().any(|p| overlap(c, p))
             };
             if !fits(&control, &page.controls) {
                 let spot = (1..=ROWS)
@@ -1264,13 +1279,13 @@ pub fn convert(layout: &mut Layout) {
     }
 }
 
-fn inside(control: &Control) -> bool {
+fn inside(control: &Control, columns: u8, rows: u8) -> bool {
     control.x >= 1
         && control.y >= 1
         && control.w >= 1
         && control.h >= 1
-        && u16::from(control.x) + u16::from(control.w) - 1 <= u16::from(COLUMNS)
-        && u16::from(control.y) + u16::from(control.h) - 1 <= u16::from(ROWS)
+        && u16::from(control.x) + u16::from(control.w) - 1 <= u16::from(columns)
+        && u16::from(control.y) + u16::from(control.h) - 1 <= u16::from(rows)
 }
 
 /// The colours and the badge number of a button are ones the client can
@@ -1303,22 +1318,30 @@ fn check_look(control: &Control) -> Result<(), EngineError> {
     Ok(())
 }
 
-/// Checks that the layout has a name, lies on the 8 × 6 grid, and that every
+/// Checks that the layout has a name, uses the current layout format, and every
 /// control lies inside its page and overlaps no other control.
-// @req FR-039, FR-382
+// @req FR-039, FR-1622, FR-1623
 pub fn check(layout: &Layout) -> Result<(), EngineError> {
     if layout.name.trim().is_empty() {
         return Err(EngineError("a layout needs a name".into()));
     }
     if layout.columns != COLUMNS || layout.rows != ROWS {
         return Err(EngineError(format!(
-            "layout '{}' has {} × {} cells; every page has 8 × 6",
+            "layout '{}' has {} × {} cells; expected layout defaults 8 × 6",
             layout.name, layout.columns, layout.rows
         )));
     }
     for page in &layout.pages {
+        let columns = page.columns.unwrap_or(COLUMNS);
+        let rows = page.rows.unwrap_or(ROWS);
+        if !(3..=16).contains(&columns) || !(3..=12).contains(&rows) {
+            return Err(EngineError(format!(
+                "page '{}' needs 3–16 columns and 3–12 rows",
+                page.name
+            )));
+        }
         for control in &page.controls {
-            if !inside(control) {
+            if !inside(control, columns, rows) {
                 return Err(EngineError(format!(
                     "control '{}' lies outside page '{}'",
                     control.name, page.name

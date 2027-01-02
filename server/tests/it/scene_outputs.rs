@@ -94,6 +94,8 @@ fn rig() -> (Engine, FixtureId, FixtureId) {
             columns: COLUMNS,
             rows: ROWS,
             pages: vec![Page {
+                columns: None,
+                rows: None,
                 name: "Show".into(),
                 controls: vec![pad(1), mixer(), picker(), loose()],
                 left_out: Vec::new(),

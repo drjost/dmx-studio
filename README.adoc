@@ -13,7 +13,10 @@ toc::[]
 
 * *Live:* control pages with faders, knobs, buttons, XY pads, colour
   mixers, colour pickers, colour grids, position and palette buttons, a grand
-  master and scenes as snapshots of the Live controls.
+  master and scenes as snapshots of the Live controls. Hold *Edit page* and
+  use *Page → Size* to add or remove columns on the right and rows at the
+  bottom. Each page starts at 8 × 6 and can range from 3 × 3 to 16 × 12.
+  Phone playback still uses four columns.
 * *Setup:* patch fixtures by drag and drop, groups, and a stage plan.
 * *Channels* and *Signal flow:* every output channel, which inputs drive it,
   and the priority and mix rule of each channel.

@@ -999,7 +999,7 @@
       </div>
     {/if}
 
-    <!-- @req FR-395 -->
+    <!-- @req FR-1622 -->
     <div class="two sizes">
       <div class="field">
         <span>Width</span>

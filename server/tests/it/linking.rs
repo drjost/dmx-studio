@@ -35,6 +35,8 @@ fn shaped() -> Layout {
         columns: COLUMNS,
         rows: ROWS,
         pages: vec![Page {
+            columns: None,
+            rows: None,
             name: "Show".into(),
             controls: vec![fader],
             left_out: Vec::new(),
