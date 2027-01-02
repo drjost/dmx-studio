@@ -1636,7 +1636,15 @@ impl Engine {
             if !self.level_controls().contains_key(control) {
                 continue;
             }
-            let from = self.control_start(control);
+            // A control on its way goes on from where it is, not from where
+            // it was going.
+            // @req FR-1122
+            let gliding = self.scene_state.glides.contains_key(control);
+            let from = if gliding {
+                self.sent_level(control)
+            } else {
+                self.control_start(control)
+            };
             self.scene_state.recalled.insert(control.to_string());
             let turning = self.control_sent.contains_key(control);
             let (from, position_only) = match (from, to) {
@@ -1652,7 +1660,8 @@ impl Engine {
             };
             self.scene_state.glides.remove(control);
             let goal = to.filter(|_| !position_only);
-            if let Some(level) = goal.filter(|&level| close(from, level)) {
+            // One that was on its way has not driven its goal yet.
+            if let Some(level) = goal.filter(|&level| !gliding && close(from, level)) {
                 self.place_control(control, level);
             } else if !fade.is_zero() {
                 if position_only {
@@ -1682,12 +1691,13 @@ impl Engine {
             if !self.output_controls().contains_key(control.as_str()) {
                 continue;
             }
+            // Without its fade, the outputs are where they are now.
+            let gliding = self.scene_state.output_glides.remove(control).is_some();
             let from = self.output_setting(control);
-            self.scene_state.output_glides.remove(control);
             // Outputs the scene does not hold stay.
             let mut to_all = from.clone();
             to_all.extend(to.iter().map(|(&o, &level)| (o, level)));
-            if all_close(&from, &to_all) {
+            if !gliding && all_close(&from, &to_all) {
                 self.control_outputs.insert(control.clone(), to_all);
             } else if fade.is_zero() {
                 self.feed_outputs(control, &to_all);
@@ -1713,9 +1723,10 @@ impl Engine {
                 .get(&fader_key(group, channel))
                 .copied()
                 .unwrap_or(to);
-            self.end_group_fade(group, channel);
+            let sent = self.fader_send(group, channel);
+            let gliding = sent.is_some_and(|s| s.fade.take().is_some());
             let sending = self.group_fader_level(group, channel).is_some();
-            if sending && close(from, to) {
+            if sending && !gliding && close(from, to) {
                 continue;
             }
             self.start_group_fader(group, channel, from, now);
