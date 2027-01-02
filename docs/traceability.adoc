@@ -3778,9 +3778,13 @@
 `+server/src/engine/scenes.rs+` +
 `+server/src/engine/session.rs+` +
 `+server/src/engine/virtual_intensity.rs+`
-|<<FR-1637,FR-1637>> |Reset the current scene from the scene picker |approved |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-912,US-912>> |– |`+client/tests/scenes-live.test.ts+` +
+|<<FR-1637,FR-1637>> |Reset the current scene from the scene picker |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-912,US-912>> |– |`+client/tests/scenes-live.test.ts+` +
 `+client/tests/state-slot.test.ts+` +
-`+server/tests/it/scene_reset.rs+` |–
+`+server/tests/it/scene_reset.rs+` |`+client/src/components/SceneBlock.svelte+` +
+`+client/src/lib/scenes.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/palettes.rs+` +
+`+server/src/engine/scenes.rs+`
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/it/large_patch.rs+` +
 `+server/tests/it/masters_timing.rs+` +

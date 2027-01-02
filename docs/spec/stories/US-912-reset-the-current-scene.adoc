@@ -1,6 +1,6 @@
 [#US-912]
 = US-912: Reset the current scene
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1637>>, <<FR-1122>>
 
 As a lighting operator, I want to choose the current scene again in the scene

@@ -16289,7 +16289,7 @@ Source:: drjost, 2026-12-31 (review of the demo venue: "a normal project but wit
 
 [#FR-1637]
 === FR-1637: Reset the current scene from the scene picker
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2027-01-02
 Traces to:: <<NEED-081>>, <<NEED-015>>
 Priority:: should
