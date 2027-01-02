@@ -359,8 +359,8 @@
     <h3>Direktzugriff</h3>
     <div id="options"></div>
     <p>
-      „Auto“ blendet nach 5 Sekunden Ruhe aus. Die Reglertaste oben zeigt alle
-      drei Funktionen wieder an.
+      „Auto“ blendet nach 5 Sekunden Ruhe aus. Die Krone oben zeigt alle drei
+      Funktionen wieder an.
     </p>
     <hr />
     <h3>Meldungen testen</h3>
@@ -488,7 +488,7 @@
             )
           : "") +
         (show[2] ? btn("FRZ", "toggle('Freeze')", active.has("Freeze")) : "");
-      $("#controls").classList.toggle("on", expanded);
+      $("#status").classList.toggle("on", panel === "Status");
     }
     function record(s) {
       log.unshift(new Date().toLocaleTimeString("de-DE") + " · " + s);
@@ -503,7 +503,7 @@
     function info() {
       if (panel !== "Status") unread++;
       record("Demo Venue · Scene saved");
-      $("#status").innerHTML = unread ? "● " + unread : "●";
+      $("#badge").textContent = unread || "";
     }
     function fault() {
       error = !error;
@@ -589,14 +589,10 @@
             ),
           )
           .join("") +
-        icon(
-          "Master controls",
-          "M3 6l5 4 4-6 4 6 5-4-2 11H5zM6 20h12",
-          "expanded=!expanded;dock();wake()",
-          false,
-          "controls",
-        ) +
-        `<button id=status title="Status" aria-label="Status" onclick="openPanel('Status')">●${unread ? " " + unread : ""}</button>`;
+        `<button id="status" title="Master controls & status" aria-label="Master controls & status" aria-expanded="${panel === "Status"}" onclick="expanded=true;openPanel('Status');wake()">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6l5 4 4-6 4 6 5-4-2 11H5zM6 20h12"/></svg>
+          <span id="badge">${unread || ""}</span>
+        </button>`;
       dock();
       if (panel) {
         work.innerHTML =
@@ -860,8 +856,17 @@
       overflow-wrap: anywhere;
     }
     #status {
-      font-size: 16px;
-      min-width: 40px;
+      position: relative;
+      min-width: 44px;
+      color: #e6e9ee;
+    }
+    #status svg {width:15px;height:15px;fill:currentColor;stroke-width:1}
+    #badge {
+      position:absolute; bottom:calc(50% + 4px);left:calc(50% + 6px);
+      border-radius:12px;background:#ffc447;color:#12151b;
+      font:bold 10px/14px system-ui;min-width:14px;
+    }
+    #badge:empty {min-width:7px;height:7px}
     }
     article > button {
       flex: 1;
@@ -952,19 +957,19 @@
       }
     }
     @container (width < 360px) {
-      #flow,
+      nav.named #flow,
       nav.named #Setup {
         display: none;
       }
     }
     @container (width < 316px) {
-      #Setup,
+      #flow,
       nav.named #Editor {
         display: none;
       }
     }
     @container (width < 296px) {
-      #Editor {
+      #Setup {
         display: none;
       }
     }

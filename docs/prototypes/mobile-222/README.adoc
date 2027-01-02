@@ -5,7 +5,7 @@ The sample controls use the Demo Venue layout. Channels are illustrative.
 Buttons simulate local state only. There is no DMX output or mixing engine.
 
 * In portrait, compare the four-column layout with the scrollable eight-column landscape grid by rotating the device.
-* Open the menu and choose Entwurf · Einstellungen. Set each master control to always visible, automatic or hidden. Leave automatic controls untouched for five seconds. Use the sliders icon to recall all three.
+* Open the menu and choose Entwurf · Einstellungen. Set each master control to always visible, automatic or hidden. Leave automatic controls untouched for five seconds. Tap the crown with the yellow dot to recall all three and open status history.
 * Toggle Freeze or Blackout and hide it. Check the status dot for the change history.
 * Trigger a notice and a connection fault. Only the fault stays on screen until restored.
 
@@ -16,4 +16,4 @@ The channel faders icon opens Channels. The crown recalls master controls.
 
 Live and Channels retain the original interactive mock data. Setup, Signal flow, Effects definitions, Page editor, Fixture library, Projects and Settings use embedded static captures from the local Demo Venue phone client. The two wide tools scroll sideways. Navigation, status and master controls remain interactive throughout.
 
-The toolbar shows Menu, Live, Channels, Setup, Signal flow, Effects definitions, master controls and status. Toggle Live-Seitenname in the design settings to show the last Live page name. On narrow screens the menu retains access to shortcuts that no longer fit.
+The toolbar shows Menu, Live, Channels, Setup, Signal flow, Effects definitions, a combined master and status button. Toggle Live-Seitenname in the design settings to show the last Live page name. On narrow screens the menu retains access to shortcuts that no longer fit.
