@@ -103,7 +103,10 @@
             <span class="grow">{s.text}</span>
             <span class="meta">{s.route}</span>
             <!-- @req FR-1560 -->
-            <span class="value">{s.value} <small>DMX {s.dmx}</small></span>
+            <span class="value">
+              {s.value}
+              {#if s.dmx}<small>DMX {s.dmx}</small>{/if}
+            </span>
             {#if s.wins}<span class="tag">wins</span>{/if}
           </li>
         {/each}

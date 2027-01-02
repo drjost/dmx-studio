@@ -95,11 +95,10 @@
 <!-- @req FR-1560 -->
 {#snippet reading(attribute: Attribute, name: string)}
   {#if fixture}
+    {const max = $derived(attributeMax(show, fixture, attribute))}
     <span class="reading">
       {name} <span class="mono amber">{Math.round(shown(attribute))}%</span>
-      <small class="mono">
-        {levelDmx(shown(attribute), attributeMax(show, fixture, attribute))}
-      </small>
+      {#if max}<small class="mono">{levelDmx(shown(attribute), max)}</small>{/if}
     </span>
   {/if}
 {/snippet}

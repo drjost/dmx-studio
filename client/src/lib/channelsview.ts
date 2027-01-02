@@ -277,12 +277,14 @@ export function levelDmx(level: number, max: Fader["max"] = 255): string {
   return dmxText(Math.round(Math.fround(share * max)), max);
 }
 
-// @req FR-1560
+/** The DMX value at full; none for a virtual Intensity, which has no address. */
+// @req FR-1560, FR-1605
 export function attributeMax(
   show: State,
   fixture: FixtureState,
   attribute: Attribute,
-): 255 | 65535 {
+): 255 | 65535 | undefined {
+  if (attribute === "Intensity" && hasVirtualIntensity(fixture)) return undefined;
   const details = channelDetails(show, fixture);
   const coarse = fixture.channels.findIndex(
     (a, i) => a === attribute && details[i]?.fine_of == null,
@@ -599,6 +601,7 @@ export function groupGhost(
 export interface Why {
   function: string;
   address: string;
+  /** `dmx` is empty for a virtual Intensity. */
   sources: { text: string; value: string; dmx: string; route: string; wins: boolean }[];
   rule: string;
   masters: string[];
@@ -627,7 +630,9 @@ export function explain(channel: FlowChannel, show?: State): Why {
                 ? shownNameOf(show, s.name)
                 : s.name,
         value: percentText(s.level),
-        dmx: levelDmx(s.level, channel.addresses.length > 1 ? 65535 : 255),
+        dmx: isVirtual(channel)
+          ? ""
+          : levelDmx(s.level, channel.addresses.length > 1 ? 65535 : 255),
         route: s.group && s.channel ? `via ${s.group} › ${s.channel}` : "direct",
         wins: s.counts,
       })),
