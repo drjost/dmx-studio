@@ -246,18 +246,27 @@ fn it_takes_no_address_and_changes_no_neighbour() {
     }
 }
 
-// @req US-897, FR-1605
+// @req US-897, FR-1605, FR-1612
 #[test]
 fn a_value_set_by_hand_wins_until_it_is_released() {
     let (mut engine, ids) = wash();
-    engine.set_from("Fader", &ids, Intensity, Percent(80.0));
+    engine
+        .set_group_channel_by_hand("Wash", "Intensity", Percent(80.0), Instant::now())
+        .expect("a group fader Intensity");
 
     engine.set_by_hand(&ids[..1], Intensity, Percent(40.0));
     assert_out(&engine, &[40.0, 0.0, 20.0, 80.0, 0.0, 40.0], "by hand");
     assert!(engine.by_hand().contains(&(ids[0], Intensity)));
 
     engine.release_by_hand(&ids[..1]);
-    assert_out(&engine, &[80.0, 0.0, 40.0], "released");
+    assert_out(&engine, &[80.0, 0.0, 40.0], "the group fader stays");
+
+    // A value a fader sent live, without a link, ends with the release.
+    let (mut engine, ids) = wash();
+    engine.set_from("Fader", &ids[..1], Intensity, Percent(40.0));
+    assert_out(&engine, &[40.0, 0.0, 20.0], "sent live");
+    engine.release_by_hand(&ids[..1]);
+    assert_out(&engine, &[100.0, 0.0, 50.0], "the live send ended");
 }
 
 // @req US-897, FR-1605
