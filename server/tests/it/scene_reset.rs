@@ -19,8 +19,8 @@ use dmx_studio::engine::{
 };
 use dmx_studio::engine::{EffectRate, PaletteChange, PaletteColour, Rgb};
 use dmx_studio::layouts::{
-    COLUMNS, Control, ControlKind, Layout, Link, LinkRow, OutputValue, Page, ROWS, RowDrive,
-    RowOutput,
+    COLUMNS, Control, ControlKind, Layout, Link, LinkRow, MixerMode, OutputValue, Page, ROWS,
+    RowDrive, RowOutput,
 };
 use dmx_studio::output::Output;
 use dmx_studio::projects::Project;
@@ -919,4 +919,157 @@ fn a_reset_lets_outputs_it_does_not_hold_arrive_where_they_were_going() {
     engine.reset_scene(&other, mid).unwrap();
 
     assert_x_at_20_and_y_at_80(&mut engine, mid);
+}
+
+// --- A colour mixer with two fades of its outputs (review S4) ---
+
+const AMBIENT: &str = "Scene 1";
+const WHITE: &str = "Scene 2";
+
+/// The colour mixer "Wash" on an RGB fixture on channels 1 to 3. `AMBIENT` was
+/// saved while the mixer had red, green and blue only and holds red at 40 %.
+/// `WHITE` was saved with white added and holds red at 20 % and white at 60 %.
+/// Both fade in 3 s and hold no look. The mixer is dark and `WHITE` current.
+fn mixer_rig() -> Engine {
+    let mut engine = show();
+    let par = fixture_type("Par", &[Attribute::Red, Attribute::Green, Attribute::Blue]);
+    let id = engine.add_fixture("Par", &par, "Standard", 1, 1).unwrap();
+    engine.save_group("Pars", &[id]).unwrap();
+    let mut mixer = Control::new("Wash", ControlKind::ColourMixer, 1, 1, 2, 2);
+    mixer.rows = [RowOutput::Red, RowOutput::Green, RowOutput::Blue]
+        .map(|output| {
+            LinkRow::new(
+                Link::Group {
+                    name: "Pars".into(),
+                },
+                RowDrive::Output {
+                    output,
+                    attribute: output.usual(),
+                },
+            )
+        })
+        .to_vec();
+    engine.set_layout(layout(vec![mixer.clone()])).unwrap();
+    let save = |engine: &mut Engine| {
+        let now = Instant::now();
+        let name = engine.save_scene_as_new(now).unwrap();
+        engine.set_scene_fade(&name, FADE).unwrap();
+        let look = ScenePart::Look { fixture: id };
+        engine.set_scene_part(&name, &look, false, now).unwrap();
+        name
+    };
+    move_mixer(&mut engine, &[40.0, 0.0, 0.0]);
+    assert_eq!(save(&mut engine), AMBIENT);
+    mixer.mixer = Some(MixerMode::Rgbw);
+    engine.set_layout(layout(vec![mixer])).unwrap();
+    move_mixer(&mut engine, &[20.0, 0.0, 0.0, 60.0]);
+    assert_eq!(save(&mut engine), WHITE);
+    assert_eq!(rgb(&mut engine, Instant::now()), [204, 153, 153]);
+    move_mixer(&mut engine, &[0.0, 0.0, 0.0, 0.0]);
+    engine
+}
+
+/// Sets red, green, blue and, where given, white of the mixer by hand.
+fn move_mixer(engine: &mut Engine, levels: &[f32]) {
+    let values: Vec<OutputValue> = [
+        RowOutput::Red,
+        RowOutput::Green,
+        RowOutput::Blue,
+        RowOutput::White,
+    ]
+    .into_iter()
+    .zip(levels)
+    .map(|(output, &level)| OutputValue { output, level })
+    .collect();
+    engine.set_control_outputs("Wash", &values).unwrap();
+}
+
+fn rgb(engine: &mut Engine, now: Instant) -> [u8; 3] {
+    engine.tick(now);
+    [1, 2, 3].map(|channel| dmx(engine, now, channel))
+}
+
+/// `WHITE` recalled at the returned instant and `AMBIENT` 1.5 s later, while
+/// the white of `WHITE` is on its way.
+fn mixer_with_two_fades() -> (Engine, Instant) {
+    let mut engine = mixer_rig();
+    let start = Instant::now();
+    engine.recall_scene(WHITE, start).unwrap();
+    engine.tick(start + ms(1500));
+    engine.recall_scene(AMBIENT, start + ms(1500)).unwrap();
+    (engine, start)
+}
+
+/// Runs from `from` to 6 s after `start`. White reaches its 60 % and no channel
+/// drops on the way, and `AMBIENT` with that white shows at the end.
+#[track_caller]
+fn assert_ambient_with_white(engine: &mut Engine, start: Instant, from: u64) {
+    let mut before = rgb(engine, start + ms(from));
+    for moment in (from..=6000).step_by(100) {
+        let now = rgb(engine, start + ms(moment));
+        // Red goes from 20 % to 40 % while white rises: nothing ever falls.
+        assert!(
+            now.iter().zip(before).all(|(&now, before)| now >= before),
+            "after {moment} ms the light drops from {before:?} to {now:?}"
+        );
+        before = now;
+    }
+    // 40 % red and 60 % white on a fixture without white.
+    assert_eq!(before, [255, 153, 153], "at the end");
+}
+
+// @req FR-1122, FR-1521
+#[test]
+fn a_mixer_keeps_its_white_when_the_older_of_two_output_fades_ends() {
+    let (mut engine, start) = mixer_with_two_fades();
+
+    assert_ambient_with_white(&mut engine, start, 1500);
+}
+
+// @req US-912, FR-1637, FR-1521
+#[test]
+fn a_reset_of_a_mixer_during_an_older_fade_lets_its_white_arrive() {
+    let (mut engine, start) = mixer_with_two_fades();
+    let now = start + ms(1600);
+    engine.tick(now);
+
+    engine.reset_scene(AMBIENT, now).unwrap();
+
+    // Red 40 %, no green, no blue, and the 32 % that white has reached.
+    let light = rgb(&mut engine, now);
+    assert!(
+        light
+            .iter()
+            .zip([184_u8, 82, 82])
+            .all(|(&is, expected)| is.abs_diff(expected) <= 2),
+        "at the reset: {light:?}, expected about [184, 82, 82]"
+    );
+    assert_ambient_with_white(&mut engine, start, 1600);
+}
+
+// --- A crossfader past an output on its way (review M7) ---
+
+// @req FR-1122, FR-1521, FR-1145
+#[test]
+fn a_crossfader_lets_outputs_its_scene_does_not_hold_arrive() {
+    let (mut engine, other, now) = pad_on_its_way_past_a_scene_with_x_only();
+    let scene = engine.scenes().iter().find(|s| s.name == other).unwrap();
+    assert!(!scene.outputs["Pad"].contains_key(&RowOutput::Y));
+    let mover = engine.fixtures()[0].id;
+    let look = ScenePart::Look { fixture: mover };
+    engine.set_scene_part(&other, &look, false, now).unwrap();
+    assert!(dmx(&engine, now, 2) < 204, "tilt in mid-fade");
+    engine.set_next_scene(1, Some(&other), now).unwrap();
+
+    // Half way: at the end of its travel a crossfader is an ordinary recall.
+    engine.move_crossfader(1, Percent(50.0), now).unwrap();
+
+    for later in [4000, 6000, 20_000] {
+        engine.tick(now + ms(later));
+    }
+    let at = now + ms(20_000);
+    // Pan is the crossfader's: half way from 40 % to 20 %.
+    let pan = dmx(&engine, at, 1);
+    assert!(pan.abs_diff(to_dmx(30.0)) <= 1, "pan: {pan}");
+    assert_eq!(dmx(&engine, at, 2), 204, "tilt, which is not held");
 }
