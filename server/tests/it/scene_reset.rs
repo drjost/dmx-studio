@@ -9,12 +9,15 @@ use crate::scene_devices::{connect, send, start};
 
 use std::time::{Duration, Instant};
 
+use common::effects::{definition, drives, group, input};
 use common::fixture_type;
 use common::output::{dmx, to_dmx};
+use dmx_studio::effects::{EffectInstance, LaneType};
 use dmx_studio::engine::{
     self, Attribute, ChannelRule, Command, Engine, FixtureId, Percent, Quantise, ScenePart,
     SceneTiming, SceneValue, Split,
 };
+use dmx_studio::engine::{EffectRate, PaletteChange, PaletteColour, Rgb};
 use dmx_studio::layouts::{
     COLUMNS, Control, ControlKind, Layout, Link, LinkRow, OutputValue, Page, ROWS, RowDrive,
     RowOutput,
@@ -592,4 +595,328 @@ async fn the_engine_carries_out_the_reset_command() {
 
     running.stop();
     assert!(result.is_ok(), "{result:?}");
+}
+
+// --- Effects that wait for their bar (review B1, S1) ---
+
+/// The effect "A" sets the red of the dimmer on "Front wash" to 200 (DMX,
+/// channel 2), fading in over `fade_ms`. The tempo is 120 beats per minute
+/// with beat 0 at the returned instant, and starts and stops wait for the bar
+/// of 2 s. "Verse" holds "A" as `running`.
+fn verse_with_effect(running: bool, fade_ms: u32) -> (Engine, Instant) {
+    let mut engine = show();
+    let dimmer = fixture_type("Dimmer", &[Attribute::Intensity, Attribute::Red]);
+    let id = engine
+        .add_fixture("Spot", &dimmer, "Standard", 1, 1)
+        .unwrap();
+    engine.save_group(FRONT, &[id]).unwrap();
+    let start = Instant::now();
+    engine.set_show_tempo(120.0, true, start);
+    engine
+        .set_effect_definition(definition(
+            "Level",
+            vec![input("Level", LaneType::Dmx8, 200.0)],
+            Vec::new(),
+            &["Level"],
+        ))
+        .unwrap();
+    engine
+        .set_effect_instance(EffectInstance {
+            name: "A".into(),
+            definition: "Level".into(),
+            targets: vec![group(FRONT)],
+            channels: drives(&[("Level", Attribute::Red)]),
+            fade_ms,
+            ..EffectInstance::default()
+        })
+        .unwrap();
+    if running {
+        engine.start_effect("A", start).unwrap();
+    }
+    save_verse(&mut engine);
+    engine.set_quantise(Quantise::Bar);
+    (engine, start)
+}
+
+/// The red of the dimmer once everything due at `now` has happened.
+fn red(engine: &mut Engine, now: Instant) -> u8 {
+    engine.tick(now);
+    engine.frame_at(now).universe(1)[1]
+}
+
+/// "A" runs with the stored level from `now` on, and nothing waits.
+#[track_caller]
+fn assert_effect_runs(engine: &mut Engine, now: Instant) {
+    assert!(engine.queued_effects().is_empty(), "nothing waits");
+    for later in [0, 2000, 6000] {
+        assert_eq!(red(engine, now + ms(later)), 200, "after {later} ms");
+        assert_eq!(engine.running_effects(), ["A"], "after {later} ms");
+    }
+    assert!(!engine.scene_modified(), "as saved");
+}
+
+// @req US-912, FR-1637, FR-818
+#[test]
+fn a_reset_drops_the_stop_that_waits_for_its_bar() {
+    let (mut engine, start) = verse_with_effect(true, 0);
+    engine.release_effect("A", start + ms(500)).unwrap();
+    assert_eq!(engine.queued_effects().len(), 1, "the stop waits");
+
+    engine.reset_scene(VERSE, start + ms(600)).unwrap();
+
+    assert_effect_runs(&mut engine, start + ms(600));
+}
+
+// @req US-912, FR-1637, FR-818
+#[test]
+fn a_reset_starts_at_once_an_effect_whose_start_waits_for_its_bar() {
+    let (mut engine, start) = verse_with_effect(true, 0);
+    engine.stop_effect("A").unwrap();
+    engine.launch_effect("A", start + ms(500)).unwrap();
+    assert_eq!(engine.queued_effects().len(), 1, "the start waits");
+
+    engine.reset_scene(VERSE, start + ms(600)).unwrap();
+
+    assert_effect_runs(&mut engine, start + ms(600));
+}
+
+// @req US-912, FR-1637, FR-818
+#[test]
+fn a_reset_starts_at_once_an_effect_that_is_stopped() {
+    let (mut engine, start) = verse_with_effect(true, 0);
+    engine.stop_effect("A").unwrap();
+
+    engine.reset_scene(VERSE, start + ms(600)).unwrap();
+
+    assert_effect_runs(&mut engine, start + ms(600));
+}
+
+// @req US-912, FR-1637, FR-818, FR-1123
+#[test]
+fn an_effect_a_reset_starts_still_fades_in() {
+    for waiting in [false, true] {
+        let (mut engine, start) = verse_with_effect(true, 1000);
+        engine.stop_effect("A").unwrap();
+        // Long after its fade out.
+        engine.tick(start + ms(5000));
+        let now = start + ms(8500);
+        if waiting {
+            engine.launch_effect("A", now).unwrap();
+        }
+
+        engine.reset_scene(VERSE, now).unwrap();
+
+        let half = red(&mut engine, now + ms(500));
+        assert!(half.abs_diff(100) <= 2, "waiting {waiting}: {half}");
+        assert_eq!(red(&mut engine, now + ms(1000)), 200, "waiting {waiting}");
+    }
+}
+
+// @req US-912, FR-1637, FR-818
+#[test]
+fn a_reset_drops_the_waiting_start_of_an_effect_held_as_stopped() {
+    let (mut engine, start) = verse_with_effect(false, 0);
+    engine.launch_effect("A", start + ms(500)).unwrap();
+    assert_eq!(engine.queued_effects().len(), 1, "the start waits");
+
+    engine.reset_scene(VERSE, start + ms(600)).unwrap();
+
+    assert!(engine.queued_effects().is_empty(), "the start is dropped");
+    for later in [2500, 6000] {
+        assert_eq!(red(&mut engine, start + ms(later)), 0, "after {later} ms");
+        assert!(engine.running_effects().is_empty(), "after {later} ms");
+    }
+    assert!(!engine.scene_modified(), "as saved");
+}
+
+// @req US-912, FR-1637, FR-1123
+#[test]
+fn a_reset_of_a_waiting_effect_gives_it_the_stored_speed_and_size() {
+    let (mut engine, start) = verse_with_effect(true, 0);
+    engine.stop_effect("A").unwrap();
+    engine.launch_effect("A", start + ms(500)).unwrap();
+    engine
+        .set_effect_rate("A", EffectRate::Speed, 150.0)
+        .unwrap();
+    engine.set_effect_rate("A", EffectRate::Size, 40.0).unwrap();
+
+    engine.reset_scene(VERSE, start + ms(600)).unwrap();
+
+    // The level of 200 at the stored size of 100 %.
+    assert_effect_runs(&mut engine, start + ms(600));
+}
+
+// @req US-912, FR-1637, FR-1123
+#[test]
+fn a_reset_puts_speed_and_size_of_a_running_effect_back() {
+    let (mut engine, start) = verse_with_effect(true, 0);
+    engine
+        .set_effect_rate("A", EffectRate::Speed, 150.0)
+        .unwrap();
+    engine.set_effect_rate("A", EffectRate::Size, 40.0).unwrap();
+    assert!(engine.scene_modified());
+    assert!(red(&mut engine, start + ms(100)) < 200, "smaller");
+
+    engine.reset_scene(VERSE, start + ms(200)).unwrap();
+
+    assert_effect_runs(&mut engine, start + ms(200));
+}
+
+// --- The master palette in mid-fade (review S3, M5) ---
+
+const WARM: Rgb = Rgb {
+    red: 100.0,
+    green: 0.0,
+    blue: 0.0,
+};
+const COLD: Rgb = Rgb {
+    red: 0.0,
+    green: 0.0,
+    blue: 100.0,
+};
+
+/// A wash on channels 1 to 3 (red, green, blue) that shows the colour name
+/// "Primary 1" of the master palette. "Verse" holds the master palette
+/// `held` and not the look of the wash.
+fn palette_rig(held: &str) -> Engine {
+    let mut engine = show();
+    let wash = fixture_type("Wash", &[Attribute::Red, Attribute::Green, Attribute::Blue]);
+    let id = engine.add_fixture("Wash", &wash, "Standard", 1, 1).unwrap();
+    for (name, colour) in [("Warm", WARM), ("Cold", COLD)] {
+        let colours = [PaletteColour {
+            name: "Primary 1".into(),
+            colour,
+        }];
+        engine.save_palette(name, &colours).unwrap();
+    }
+    let cut = PaletteChange {
+        fade: false,
+        ..PaletteChange::default()
+    };
+    engine
+        .switch_master(held, Some(cut), Instant::now())
+        .unwrap();
+    engine.apply_colour_name(&[id], "Primary 1").unwrap();
+    save_verse(&mut engine);
+    let look = ScenePart::Look { fixture: id };
+    engine
+        .set_scene_part(VERSE, &look, false, Instant::now())
+        .unwrap();
+    engine
+}
+
+fn fade_of_2_s() -> Option<PaletteChange> {
+    Some(PaletteChange {
+        fade: true,
+        fade_ms: 2000,
+    })
+}
+
+fn red_and_blue(engine: &mut Engine, now: Instant) -> [u8; 2] {
+    engine.tick(now);
+    [dmx(engine, now, 1), dmx(engine, now, 3)]
+}
+
+// @req US-912, FR-1637, FR-934
+#[test]
+fn a_reset_ends_the_fade_of_the_master_palette_the_scene_holds() {
+    let mut engine = palette_rig("Warm");
+    let start = Instant::now();
+    let cut = PaletteChange {
+        fade: false,
+        ..PaletteChange::default()
+    };
+    engine.switch_master("Cold", Some(cut), start).unwrap();
+    engine.switch_master("Warm", fade_of_2_s(), start).unwrap();
+    engine.recall_scene(VERSE, start).unwrap();
+    let mid = start + ms(1000);
+    let [red, blue] = red_and_blue(&mut engine, mid);
+    assert!(red < 250 && blue > 5, "in mid-fade: {red}, {blue}");
+
+    engine.reset_scene(VERSE, mid).unwrap();
+
+    for later in [0, 700, 5000] {
+        let shown = red_and_blue(&mut engine, mid + ms(later));
+        assert_eq!(shown, [255, 0], "after {later} ms");
+    }
+}
+
+// @req US-912, FR-1637, FR-116, FR-934
+#[test]
+fn the_end_of_a_crossfader_leaves_the_fade_of_the_master_palette_running() {
+    let mut engine = palette_rig("Cold");
+    let cut = PaletteChange {
+        fade: false,
+        ..PaletteChange::default()
+    };
+    let start = Instant::now();
+    engine.switch_master("Warm", Some(cut), start).unwrap();
+    engine.set_next_scene(1, Some(VERSE), start).unwrap();
+    engine.switch_master("Cold", fade_of_2_s(), start).unwrap();
+    let mid = start + ms(1000);
+    let half = red_and_blue(&mut engine, mid);
+    assert_eq!(half, [128, 128], "in mid-fade");
+
+    engine.move_crossfader(1, Percent(100.0), mid).unwrap();
+
+    assert_eq!(red_and_blue(&mut engine, mid), half, "no jump");
+    assert_eq!(red_and_blue(&mut engine, start + ms(2000)), [0, 255]);
+}
+
+// --- Outputs on their way that the recalled scene does not hold (review M1) ---
+
+/// `Verse` holds the pad at X 40 % and Y 80 %, the second scene only X at
+/// 20 %; both fade in 3 s. The pad stands at 0 % and `Verse` was recalled
+/// 1.5 s ago.
+fn pad_on_its_way_past_a_scene_with_x_only() -> (Engine, String, Instant) {
+    let (mut engine, now) = pad_in_mid_fade();
+    let other = engine.save_scene_as_new(now).unwrap();
+    let mut scenes = engine.scenes().to_vec();
+    let scene = scenes.iter_mut().find(|s| s.name == other).unwrap();
+    let pad = scene.outputs.get_mut("Pad").unwrap();
+    pad.remove(&RowOutput::Y);
+    pad.insert(RowOutput::X, 20.0);
+    engine.restore_scenes(scenes);
+    // Saving has made the second scene current; the pad is on its way again.
+    engine.recall_scene(VERSE, now - ms(1500)).unwrap();
+    engine.tick(now);
+    (engine, other, now)
+}
+
+#[track_caller]
+fn assert_x_at_20_and_y_at_80(engine: &mut Engine, from: Instant) {
+    for later in [4000, 6000, 20_000] {
+        engine.tick(from + ms(later));
+    }
+    let at = from + ms(20_000);
+    assert_eq!(dmx(engine, at, 1), to_dmx(20.0), "pan");
+    assert_eq!(dmx(engine, at, 2), 204, "tilt, which is not held");
+}
+
+// @req US-912, FR-1122, FR-1521
+#[test]
+fn a_recall_lets_outputs_it_does_not_hold_arrive_where_they_were_going() {
+    for recall_fade in [None, Some(Duration::ZERO)] {
+        let (mut engine, other, now) = pad_on_its_way_past_a_scene_with_x_only();
+        assert!(dmx(&engine, now, 2) < 204, "tilt in mid-fade");
+        engine.set_recall_fade(recall_fade);
+
+        engine.recall_scene(&other, now).unwrap();
+
+        assert_x_at_20_and_y_at_80(&mut engine, now);
+    }
+}
+
+// @req US-912, FR-1637, FR-1521
+#[test]
+fn a_reset_lets_outputs_it_does_not_hold_arrive_where_they_were_going() {
+    let (mut engine, other, now) = pad_on_its_way_past_a_scene_with_x_only();
+    engine.recall_scene(&other, now).unwrap();
+    let mid = now + ms(500);
+    engine.tick(mid);
+    assert!(dmx(&engine, mid, 2) < 204, "tilt still on its way");
+
+    engine.reset_scene(&other, mid).unwrap();
+
+    assert_x_at_20_and_y_at_80(&mut engine, mid);
 }

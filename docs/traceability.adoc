@@ -495,6 +495,7 @@
 |<<FR-114,FR-114>> |Start from a preset |obsolete |<<NEED-004,NEED-004>> |<<US-047,US-047>> (obsolete) |<<ADR-0048,ADR-0048>> |– |–
 |<<FR-115,FR-115>> |Preview changes while editing |obsolete |<<NEED-004,NEED-004>> |<<US-047,US-047>> (obsolete) |<<ADR-0048,ADR-0048>> |<<TC-041,TC-041>> (obsolete) |–
 |<<FR-116,FR-116>> |Crossfade to the next scene |implemented |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-048,US-048>> |<<ADR-0049,ADR-0049>> |`+server/tests/it/crossfader.rs+` +
+`+server/tests/it/scene_reset.rs+` +
 `+server/tests/it/virtual_intensity_fades.rs+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controlpages.ts+` +
 `+server/src/engine.rs+` +
@@ -1782,7 +1783,8 @@
 `+client/tests/effects-editor.test.ts+` +
 `+client/tests/effects-scheduling.test.ts+` +
 `+client/tests/midi.test.ts+` +
-`+server/tests/it/effects_scheduling.rs+` |`+client/src/Session.svelte+` +
+`+server/tests/it/effects_scheduling.rs+` +
+`+server/tests/it/scene_reset.rs+` |`+client/src/Session.svelte+` +
 `+client/src/components/ControlProperties.svelte+` +
 `+client/src/effects/InstancePopup.svelte+` +
 `+client/src/lib/actions.ts+` +
@@ -1994,7 +1996,8 @@
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/palettes.rs+`
 |<<FR-934,FR-934>> |Cut or fade a switch of the master palette |implemented |<<NEED-077,NEED-077>> |<<US-620,US-620>> |– |`+client/tests/palettes.test.ts+` +
-`+server/tests/it/palettes_master.rs+` |`+client/src/Palettes.svelte+` +
+`+server/tests/it/palettes_master.rs+` +
+`+server/tests/it/scene_reset.rs+` |`+client/src/Palettes.svelte+` +
 `+client/src/lib/palettes.ts+` +
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/palettes.rs+`
@@ -2601,6 +2604,7 @@
 `+server/src/engine/virtual_intensity.rs+`
 |<<FR-1123,FR-1123>> |Palette and effects switch by their own timing on a recall |implemented |<<NEED-003,NEED-003>>, <<NEED-070,NEED-070>>, <<NEED-077,NEED-077>>, <<NEED-081,NEED-081>> |<<US-510,US-510>>, <<US-650,US-650>> |– |`+server/tests/it/effects_scheduling.rs+` +
 `+server/tests/it/scene_parts.rs+` +
+`+server/tests/it/scene_reset.rs+` +
 `+server/tests/it/session.rs+` |`+server/src/engine/mixing.rs+` +
 `+server/src/engine/scenes.rs+` +
 `+server/src/engine/session.rs+`
@@ -3648,7 +3652,8 @@
 `+server/src/engine/mixing.rs+`
 |<<FR-1613,FR-1613>> |One message bar for all messages |implemented |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-narrow.test.ts+` +
 `+client/tests/messages-screens.test.ts+` +
-`+client/tests/messages.test.ts+` |`+client/src/App.svelte+` +
+`+client/tests/messages.test.ts+` +
+`+client/tests/scene-picker-messages.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/ControlPages.svelte+` +
 `+client/src/components/MessageBar.svelte+` +
 `+client/src/effects/InstanceList.svelte+` +
@@ -3778,7 +3783,8 @@
 `+server/src/engine/scenes.rs+` +
 `+server/src/engine/session.rs+` +
 `+server/src/engine/virtual_intensity.rs+`
-|<<FR-1637,FR-1637>> |Reset the current scene from the scene picker |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-912,US-912>> |– |`+client/tests/scenes-live.test.ts+` +
+|<<FR-1637,FR-1637>> |Reset the current scene from the scene picker |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-912,US-912>> |– |`+client/tests/scene-picker-messages.test.ts+` +
+`+client/tests/scenes-live.test.ts+` +
 `+client/tests/state-slot.test.ts+` +
 `+server/tests/it/scene_reset.rs+` |`+client/src/components/SceneBlock.svelte+` +
 `+client/src/lib/scenes.ts+` +

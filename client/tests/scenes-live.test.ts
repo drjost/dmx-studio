@@ -1,6 +1,6 @@
 // Scenes as snapshots of the Live controls in the client (US-650 to US-655)
 // and the scene actions of buttons (US-641).
-import { flushSync, mount, unmount } from "svelte";
+import { flushSync, mount, tick, unmount } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SceneBlock from "../src/components/SceneBlock.svelte";
 import LiveControl from "../src/components/LiveControl.svelte";
@@ -247,6 +247,53 @@ describe.each([
     press("Escape");
 
     closed();
+    expect(sent).toEqual([]);
+  });
+
+  /** A key that is held down repeats; whether the browser may act on it. */
+  const held = (target: Element, key: string) => {
+    const event = new KeyboardEvent("keydown", {
+      key,
+      repeat: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    const acts = target.dispatchEvent(event);
+    flushSync();
+    return acts;
+  };
+
+  // A browser clicks a button for a key that it is let act on.
+  // @req US-912, FR-1637
+  it.each(["Enter", " "])("does not open again while the key %j is held", (key) => {
+    block();
+    picker().focus();
+
+    expect(held(picker(), key), "the press is stopped").toBe(false);
+    closed();
+    expect(sent).toEqual([]);
+  });
+
+  // @req US-912, FR-1637
+  it.each(["Enter", " "])("does not choose while the key %j is held", (key) => {
+    block();
+    openPicker();
+
+    expect(held(must(document.activeElement), key), "the press is stopped").toBe(false);
+
+    expect(sent).toEqual([]);
+    expect(sceneList()).not.toBeNull();
+  });
+
+  // @req US-912, FR-1637
+  it.each(["Enter", " "])("chooses nothing with the key %j while no entry has the focus", (key) => {
+    block();
+    openPicker();
+    must(sceneList() as HTMLElement | null).focus();
+    expect(document.activeElement).toBe(sceneList());
+
+    press(key);
+
     expect(sent).toEqual([]);
   });
 
@@ -564,5 +611,60 @@ describe("the name of a control part of a scene", () => {
   // @req FR-1130, FR-1134, FR-396
   it.each(["", "   "])("is its internal name where the label is %j", (label) => {
     expect(named(label)).toBe("Fader 1");
+  });
+});
+
+describe("the open scene picker when the scenes change elsewhere", () => {
+  const scenes = (...names: string[]) => names.map((name) => scene(name));
+
+  async function openOn(name: string) {
+    const props = liveProps({
+      show: rig({ scenes: scenes("Default", "Verse", "Chorus") }),
+      send,
+      editable: true,
+    });
+    render(SceneBlock, props);
+    openPicker();
+    must(options().find((o) => text(o) === name)).focus();
+    return async (patch: Partial<State>) => {
+      props.show = rig(patch);
+      flushSync();
+      await tick();
+      flushSync();
+    };
+  }
+
+  const focused = () => {
+    expect(options()).toContain(document.activeElement);
+    return text(document.activeElement);
+  };
+
+  // @req US-912, FR-1637
+  it("moves the focus to the marked entry when the focused scene is deleted", async () => {
+    const publish = await openOn("Verse");
+
+    await publish({ scenes: scenes("Default", "Chorus") });
+
+    expect(focused()).toBe("Chorus");
+    expect(sent).toEqual([]);
+  });
+
+  // @req US-912, FR-1637
+  it("moves the focus to the marked entry when the focused scene is renamed", async () => {
+    const publish = await openOn("Chorus");
+
+    await publish({ scenes: scenes("Default", "Verse", "Finale"), current_scene: "Finale" });
+
+    expect(focused()).toBe("Finale");
+  });
+
+  // @req US-912, FR-1637
+  it("moves the focus to the first entry when no entry is marked", async () => {
+    const publish = await openOn("Chorus");
+
+    await publish({ scenes: scenes("Default", "Verse"), current_scene: undefined });
+
+    // "No scene" itself counts as marked while no scene is current.
+    expect(focused()).toBe("No scene");
   });
 });
