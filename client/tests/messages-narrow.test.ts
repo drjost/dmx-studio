@@ -288,29 +288,27 @@ describe("four and more emergency signs", () => {
 });
 
 describe("compact message bar", () => {
-  // @req US-899, US-901, FR-1617, FR-1618
-  it("makes +N and History one button that opens and closes the history", () => {
+  // @req US-911, US-899, US-901, FR-1617, FR-1618, FR-1636
+  it("keeps all critical phone signs and puts ordinary states in History", () => {
     messages.setStates(all());
     const bar = render("phone", narrow);
-    const behind = messages.signs.filter((s) => !s.emergency).length;
-    expect(behind).toBeGreaterThanOrEqual(2);
     expect(bar.querySelectorAll("button[aria-expanded]")).toHaveLength(1);
     const one = toggle(bar);
-    const name = `History, ${behind} more states`;
-    expect(one.getAttribute("aria-label")).toBe(name);
-    expect(one.getAttribute("title")).toBe(name);
-    expect(text(one)).toBe(`+${behind}`);
+    expect(one.getAttribute("aria-label")).toBe("History");
+    expect(one.getAttribute("title")).toBe("History");
     expect([...bar.querySelectorAll('button[aria-label^="+"]')]).toEqual([]);
     expect(signs(bar).map((s) => s.getAttribute("aria-label"))).toEqual([
       "Fallback look",
       "Blackout",
       "Output off",
+      "Freeze",
     ]);
     expect(one.getAttribute("aria-expanded")).toBe("false");
-    click(name, bar);
+    click("History", bar);
     expect(dialog()).not.toBeNull();
+    for (const state of all()) expect(text(dialog())).toContain(state.text);
     expect(one.getAttribute("aria-expanded")).toBe("true");
-    click(name, bar);
+    click("History", bar);
     expect(dialog()).toBeNull();
     expect(one.getAttribute("aria-expanded")).toBe("false");
   });
@@ -341,7 +339,7 @@ describe("compact message bar", () => {
   });
 
   // @req US-901, FR-1619
-  it("keeps History, +N and the usual signs where the bar is wide enough", () => {
+  it("keeps History and full-size critical signs where the phone is wide enough", () => {
     messages.setStates(all());
     const bar = render("phone", { ...narrow, width: 844 });
     expect(text(toggle(bar))).toBe("History");
@@ -355,7 +353,7 @@ describe("compact message bar", () => {
   it("gives the measured width to the same division as the browser does", () => {
     messages.setStates(all());
     const bar = render("phone", { widths: [1], width: 1200 });
-    expect(signs(bar)).toHaveLength(messages.signs.length);
+    expect(signs(bar)).toHaveLength(4);
     expect(text(toggle(bar))).toBe("History");
   });
 
@@ -371,14 +369,11 @@ describe("compact message bar", () => {
     expect(wrap(render("phone", { ...narrow, width: 844 }))).not.toBe("anywhere");
   });
 
-  // @req US-901, FR-1617, FR-1618
-  it.each([
-    [1, "1 more state"],
-    [2, "2 more states"],
-  ])("names the one button with %i state behind it '%s'", (count, words) => {
-    const behind = ["freeze", "preparing"].slice(0, count);
+  // @req US-911, FR-1617, FR-1618, FR-1636
+  it.each([1, 2])("keeps %i ordinary states in History without folding critical signs", (count) => {
+    const ordinary = ["preparing", "grandmaster"].slice(0, count);
     messages.setStates(
-      ["connection", "blackout", "output", ...behind].map((id, i) => ({
+      ["connection", "blackout", "output", "freeze", ...ordinary].map((id, i) => ({
         id,
         kind: "state" as const,
         text: id,
@@ -387,9 +382,15 @@ describe("compact message bar", () => {
         at: Date.now(),
       })),
     );
-    const one = toggle(render("phone", narrow));
-    expect(one.getAttribute("aria-label")).toBe(`History, ${words}`);
-    expect(one.getAttribute("title")).toBe(`History, ${words}`);
+    const bar = render("phone", narrow);
+    expect(toggle(bar).getAttribute("aria-label")).toBe("History");
+    expect(signs(bar).map((s) => s.getAttribute("aria-label"))).toEqual([
+      "blackout",
+      "output",
+      "freeze",
+    ]);
+    click("History", bar);
+    for (const name of ordinary) expect(text(dialog())).toContain(name);
   });
 
   // @req US-899, FR-1617
@@ -409,7 +410,7 @@ describe("compact message bar", () => {
       })),
     );
     messages.hint("Next");
-    const bar = render("phone", { widths: [59, 59], width: 250, history: 60 });
+    const bar = render("wide", { widths: [90, 90], width: 250, history: 60 });
     expect(button(name, bar).textContent?.trim()).toBe(`+${count}`);
   });
 
@@ -454,7 +455,7 @@ describe("compact message bar", () => {
   it("puts the focus on the one button when the message or a sign is pressed by key", () => {
     messages.setStates(all());
     while (messages.current) messages.press();
-    messages.hint("Next");
+    messages.error("Refused");
     const bar = render("phone", narrow);
     const message = must(bar.querySelector<HTMLButtonElement>("button.message"));
     message.focus();
@@ -545,10 +546,11 @@ describe("measuring the parts", () => {
     "measures the signs and the action of the %s bar unshrunk and with their padding inside",
     (layout) => {
       messages.setStates(all());
-      messages.hint("Universe 3 has no node", { label: "Settings › Output", run: () => {} });
+      messages.error("Universe 3 has no node", { label: "Settings › Output", run: () => {} });
       const bar = render(layout);
       const measured = [...bar.querySelectorAll(".sizes > span")];
-      expect(measured.length).toBeGreaterThanOrEqual(messages.signs.length + 1);
+      // Five active critical signs on the phone, plus History and the action.
+      expect(measured).toHaveLength((layout === "phone" ? 5 : messages.signs.length) + 2);
       for (const part of measured) {
         const style = getComputedStyle(part);
         expect([part.className, style.flexShrink, style.boxSizing]).toEqual([

@@ -171,8 +171,11 @@ describe("the master icon", () => {
     expect(open).toHaveBeenCalledOnce();
   });
 
-  // @req US-804, FR-1416, FR-1417
-  it("stands in the phone header and in the top bar of the wide layout", () => {
-    expect(app.match(/<MasterMark /g)).toHaveLength(2);
+  // @req US-804, FR-1416, FR-1417, FR-1633
+  it("keeps the clickable mark on desktop and a passive indicator on the phone", () => {
+    expect(app.match(/<MasterMark /g)).toHaveLength(1);
+    expect(app).toMatch(
+      /<span\s+class="crown"\s+role="img"\s+aria-label="This device is the master device"/,
+    );
   });
 });

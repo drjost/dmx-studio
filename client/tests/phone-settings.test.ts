@@ -290,9 +290,11 @@ describe("the way back from More", () => {
     expect(phoneHeader("More", "", "Club", "Projects").subtitle).toBe("Club");
   });
 
-  // @req FR-1208
-  it("shows the back button in the header while a view of More is open", () => {
-    expect(appRaw).toMatch(/\{#if phoneMore\}[\s\S]{0,200}aria-label="Back"/);
+  // @req FR-1208, FR-1633
+  it("shows Back in the subheading of a phone view opened from the menu", () => {
+    expect(appRaw).toMatch(
+      /\{#if phoned && phoneMore\}\s*<div class="subhead">[\s\S]{0,200}aria-label="Back"/,
+    );
   });
 
   // @req FR-1201, FR-511

@@ -34,13 +34,18 @@ afterEach(async () => {
   document.body.innerHTML = "";
 });
 
-/** The text of the message bar of this layout while the states of `patch` hold. */
-function barText(layout: "wide" | "phone", patch: Partial<State>): string {
+/** Read current states in the wide message bar or the phone notification history. */
+function noticeText(layout: "wide" | "phone", patch: Partial<State>): string {
   messages.reset();
   messages.setStates(states(rig(patch)));
   mounted = mount(MessageBar, { target: document.body, props: { layout } });
   flushSync();
-  return document.querySelector('[role="region"][aria-label="Messages"]')?.textContent ?? "";
+  const region = document.querySelector('[role="region"][aria-label="Messages"]');
+  if (layout === "wide") return region?.textContent ?? "";
+  expect(region?.hasAttribute("hidden")).toBe(true);
+  messages.openHistory();
+  flushSync();
+  return document.querySelector('[role="dialog"][aria-label="History"]')?.textContent ?? "";
 }
 
 describe("warnings about flashing effects", () => {
@@ -53,7 +58,7 @@ describe("warnings about flashing effects", () => {
   it("marks the flashing instance wherever instances are listed", () => {
     expect(instancesOf(show, "Strobe").map((u) => u.flashing)).toEqual([true, false]);
     expect(phoneRows(show).map((c) => c.flashing)).toEqual([true, false]);
-    // The message bar names them on every screen; no button belongs to it.
+    // The notification names the flashing instances; no button belongs to it.
     const found = states(rig({ flashing_effects: ["Fast"] }));
     expect(found).toEqual([
       expect.objectContaining({
@@ -68,9 +73,9 @@ describe("warnings about flashing effects", () => {
     expect(states(rig())).toEqual([]);
   });
 
-  // @req US-606, FR-838, FR-1616
-  it.each(["wide", "phone"] as const)("shows the flash warning in the %s bar", (layout) => {
-    expect(barText(layout, { flashing_effects: ["Fast"] })).toContain(`Fast: ${FLASH_WARNING}`);
+  // @req US-606, FR-838, FR-1616, FR-1636
+  it.each(["wide", "phone"] as const)("shows the flash warning in %s notifications", (layout) => {
+    expect(noticeText(layout, { flashing_effects: ["Fast"] })).toContain(`Fast: ${FLASH_WARNING}`);
   });
 
   // @req US-606, FR-838
@@ -97,9 +102,9 @@ describe("warnings about flashing effects", () => {
     expect(found[0]?.action).toBeUndefined();
   });
 
-  // @req US-607, NFR-072, FR-1616
-  it.each(["wide", "phone"] as const)("shows the refused effects in the %s bar", (layout) => {
+  // @req US-607, NFR-072, FR-1616, FR-1636
+  it.each(["wide", "phone"] as const)("shows the refused effects in %s notifications", (layout) => {
     const refused = ["Effect “Broken” refused: 17 steps."];
-    expect(barText(layout, { refused_effects: refused })).toContain(refused[0]);
+    expect(noticeText(layout, { refused_effects: refused })).toContain(refused[0]);
   });
 });
