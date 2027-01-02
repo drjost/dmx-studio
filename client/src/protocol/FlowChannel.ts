@@ -31,9 +31,14 @@ sources: Array<FlowSource>, processing: FlowProcessing | null, masters: Array<Fl
 /**
  * The mixed value in percent, before the masters.
  */
-level: number | null, universe: number, 
+level: number | null, 
 /**
- * The DMX addresses, coarse first.
+ * What a virtual Intensity leaves of the colours after its masters, in
+ * percent; absent on every channel with an address (FR-1608).
+ */
+virtual_output?: number, universe: number, 
+/**
+ * The DMX addresses, coarse first; empty for a virtual Intensity.
  */
 addresses: Array<number>, 
 /**

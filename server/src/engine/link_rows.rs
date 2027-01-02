@@ -6,7 +6,9 @@ use std::collections::{BTreeMap, HashSet};
 use std::time::Instant;
 
 use super::mixing::ALL_ATTRIBUTES;
-use super::{Attribute, Engine, EngineError, FixtureId, Percent, Rgb, colour_extras, shaped_level};
+use super::{
+    Attribute, Engine, EngineError, Fixture, FixtureId, Percent, Rgb, colour_extras, shaped_level,
+};
 use crate::effects::{EffectConnection, LaneType};
 use crate::layouts::{Control, ControlKind, Link, LinkRow, OutputValue, RowDrive, RowOutput};
 
@@ -918,7 +920,7 @@ impl Engine {
             .fixtures
             .iter()
             .filter(|f| ids.contains(&f.id))
-            .flat_map(|f| f.channels.iter().copied())
+            .flat_map(Fixture::attributes)
             .collect();
         let mut found: Vec<Attribute> = ALL_ATTRIBUTES
             .iter()

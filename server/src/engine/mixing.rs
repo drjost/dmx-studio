@@ -14,7 +14,7 @@ use ts_rs::TS;
 use super::rows::{ChannelSettings, Connected, default_order};
 use super::{
     Attribute, ChannelRule, ChannelType, Engine, EngineError, Fixture, FixtureId, Group, Percent,
-    RowKey, RowKind, is_default, lights,
+    RowKey, RowKind, is_additive, is_default,
 };
 use crate::shared::KeyMap;
 
@@ -369,6 +369,11 @@ pub enum FlowMaster {
     GrandMaster {
         percent: f32,
     },
+    /// The virtual Intensity of the fixture, after its own masters, on each
+    /// colour it scales (FR-1608).
+    Intensity {
+        percent: f32,
+    },
     Blackout,
     Flash,
     Locate,
@@ -397,8 +402,13 @@ pub struct FlowChannel {
     pub masters: Vec<FlowMaster>,
     /// The mixed value in percent, before the masters.
     pub level: Option<f32>,
+    /// What a virtual Intensity leaves of the colours after its masters, in
+    /// percent; absent on every channel with an address (FR-1608).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub virtual_output: Option<f32>,
     pub universe: u16,
-    /// The DMX addresses, coarse first.
+    /// The DMX addresses, coarse first; empty for a virtual Intensity.
     pub addresses: Vec<u16>,
     /// The values sent on these addresses.
     pub dmx: Vec<u8>,
@@ -442,11 +452,45 @@ pub struct ChannelsReport {
     pub output: Vec<u8>,
     /// The source that gives each used channel its value (FR-338).
     pub sources: Vec<ChannelSource>,
+    /// The virtual Intensity of each fixture of the universe that has one
+    /// (FR-1608).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<VirtualIntensity>>")]
+    pub virtual_intensity: Vec<VirtualIntensity>,
     /// Where the fixtures of each group channel are, in every universe
     /// (FR-1405); a group channel that nothing reaches is left out.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<GroupLevel>>")]
     pub group_levels: Vec<GroupLevel>,
+}
+
+/// The virtual Intensity of one fixture, in percent (FR-1608).
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct VirtualIntensity {
+    pub fixture: FixtureId,
+    /// Before the masters; 100 while nothing sends to it.
+    pub before: f32,
+    /// After its masters, the grand master, mute and solo.
+    pub output: f32,
+    /// The source that gives the value; absent while nothing sends to it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub source: Option<VirtualSource>,
+}
+
+/// The source of a virtual Intensity: a [`ChannelSource`] without an address.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct VirtualSource {
+    pub kind: SourceKind,
+    pub name: String,
+    /// The group whose group fader gives the value (FR-1584).
+    pub group: Option<String>,
+    /// The group channel of that group fader.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub channel: Option<String>,
 }
 
 /// The lowest and highest level the fixture channels of a group channel send,
@@ -611,6 +655,19 @@ impl<'a> ChannelMix<'a> {
         let via = source.via.map(|v| (v.group, v.channel));
         let hand = source.kind == SourceKind::ByHand;
         Some((source.name, via, hand))
+    }
+
+    /// The source that counts, for the report of a virtual Intensity.
+    // @req FR-1608
+    fn winning(&self) -> Option<VirtualSource> {
+        let winner = &self.sources[self.winner?];
+        let via = winner.via.filter(|_| winner.kind == SourceKind::GroupFader);
+        Some(VirtualSource {
+            kind: winner.kind,
+            name: winner.name.to_string(),
+            group: via.map(|v| v.group.to_string()),
+            channel: via.map(|v| v.channel.to_string()),
+        })
     }
 
     /// Whether the rule combines all sources instead of picking one.
@@ -912,7 +969,7 @@ impl Engine {
         let mut counts: Vec<(Attribute, usize)> = Vec::new();
         for fixture in members {
             let mut seen: Vec<Attribute> = Vec::new();
-            for &attribute in &fixture.channels {
+            for attribute in fixture.attributes() {
                 if seen.contains(&attribute) {
                     continue;
                 }
@@ -1018,7 +1075,7 @@ impl Engine {
                         .copied()
                         .unwrap_or(ChannelRoute {
                             fixture: f.id,
-                            attribute: attribute.filter(|a| f.channels.contains(a)),
+                            attribute: attribute.filter(|&a| f.has(a)),
                             scale: 100.0,
                             invert: false,
                         })
@@ -1035,8 +1092,14 @@ impl Engine {
             }
         };
         let mut channels = Vec::new();
+        let own = |name: &str| stored(name).is_some_and(|c| c.attribute.is_none());
         for (attribute, count) in Self::attribute_counts(members) {
             let name = attribute_name(attribute);
+            // A name stands for one channel: the operator's own one stays, such
+            // as an "Intensity" made before the fixtures had a virtual one.
+            if own(&name) {
+                continue;
+            }
             let kind = if count == total {
                 GroupChannelKind::Automatic
             } else if stored(&name).is_some_and(|e| e.added) {
@@ -1286,10 +1349,7 @@ impl Engine {
                     route.fixture.0
                 ))
             })?;
-        if route
-            .attribute
-            .is_some_and(|a| !fixture.channels.contains(&a))
-        {
+        if route.attribute.is_some_and(|a| !fixture.has(a)) {
             return Err(EngineError(format!(
                 "'{}' has no such channel",
                 fixture.name
@@ -1495,7 +1555,7 @@ impl Engine {
         };
         self.members(group)
             .iter()
-            .filter(|f| f.channels.contains(&attribute))
+            .filter(|f| f.has(attribute))
             .map(|f| ChannelRoute {
                 fixture: f.id,
                 attribute: Some(attribute),
@@ -1541,7 +1601,7 @@ impl Engine {
     pub fn set_by_hand(&mut self, fixtures: &[FixtureId], attribute: Attribute, level: Percent) {
         self.order += 1;
         for fixture in self.fixtures.iter().filter(|f| fixtures.contains(&f.id)) {
-            if fixture.channels.contains(&attribute) {
+            if fixture.has(attribute) {
                 self.hand.insert(
                     (fixture.id, attribute),
                     (level.0.clamp(0.0, 100.0), self.order),
@@ -1554,8 +1614,19 @@ impl Engine {
     /// ends the live sends to them.
     // @req FR-339, FR-1612
     pub fn release_by_hand(&mut self, fixtures: &[FixtureId]) {
-        self.hand.retain(|(f, _), _| !fixtures.contains(f));
-        self.end_live_sends(|(f, _)| fixtures.contains(&f));
+        self.release_where(|(f, _)| fixtures.contains(&f));
+    }
+
+    /// Releases `attribute` of the given fixtures, which the virtual Intensity
+    /// needs as it has no address, and ends the live sends to it.
+    // @req FR-1605, FR-1612
+    pub fn release_attribute(&mut self, fixtures: &[FixtureId], attribute: Attribute) {
+        self.release_where(|(f, a)| a == attribute && fixtures.contains(&f));
+    }
+
+    fn release_where(&mut self, released: impl Fn((FixtureId, Attribute)) -> bool) {
+        self.hand.retain(|&key, _| !released(key));
+        self.end_live_sends(released);
     }
 
     /// Ends the live sends to the fixture channels that `released` names: the
@@ -1616,7 +1687,7 @@ impl Engine {
         let values = self.controls.entry(source.to_string()).or_default();
         let mut joined = Vec::new();
         for fixture in self.fixtures.iter().filter(|f| fixtures.contains(&f.id)) {
-            if fixture.channels.contains(&attribute) {
+            if fixture.has(attribute) {
                 let value = super::Value {
                     level: Percent(level.0.clamp(0.0, 100.0)),
                     order,
@@ -1727,6 +1798,17 @@ impl Engine {
             return 0.0;
         }
         self.grand_master.0 / 100.0
+    }
+
+    /// The share of light the masters of the whole fixture leave; locate
+    /// holds a virtual Intensity at full over them.
+    // @req FR-1606, FR-214
+    pub(super) fn light_factor(&self, fixture: &Fixture) -> f32 {
+        if self.held_full(fixture) {
+            1.0
+        } else {
+            self.master_factor(fixture.id)
+        }
     }
 
     /// The group channels of every group for one frame, built once per
@@ -1914,7 +1996,7 @@ impl Engine {
         now: Instant,
     ) -> Vec<ChannelMix<'a>> {
         let mut channels: Vec<ChannelMix<'a>> = Vec::new();
-        for &attribute in &fixture.channels {
+        for attribute in fixture.attributes() {
             if channels.iter().any(|c| c.attribute == attribute) {
                 continue;
             }
@@ -1924,14 +2006,7 @@ impl Engine {
                 .and_then(|s| s.rule)
                 .unwrap_or_else(|| self.mix_defaults.of(attribute));
             let mut mix = ChannelMix::new(attribute, chosen, settings);
-            mix.rest = self
-                .details
-                .get(&fixture.id)
-                .and_then(|details| {
-                    let offset = fixture.channels.iter().position(|a| *a == attribute)?;
-                    details.get(offset)
-                })
-                .map_or(0.0, |d| f32::from(d.default) / 255.0 * 100.0);
+            mix.rest = self.resting_level(fixture, attribute);
             if let Some(value) = self.values.get(&key) {
                 let level = match mode {
                     Mode::Frame => self.current(key, now),
@@ -2054,6 +2129,7 @@ impl Engine {
             self.mixed_frame(now);
         }
         let mut tables = self.prepare(Mode::Frame, now);
+        let flashes = self.flash_values(now);
         let connected: Connected = self.connected_rows();
         let rows = |key: (FixtureId, Attribute)| connected.get(&key).map_or(&[][..], Vec::as_slice);
         let mut fixtures = Vec::new();
@@ -2067,6 +2143,15 @@ impl Engine {
             }
             let mixed = self.mix_fixture(fixture, &mut tables, Mode::Frame, now);
             let data = frame.universe(fixture.universe);
+            // @req FR-1608
+            let virtual_output = fixture.has_virtual_intensity().then(|| {
+                let level = mixed
+                    .iter()
+                    .find(|mix| mix.attribute == Attribute::Intensity)
+                    .and_then(|mix| mix.level)
+                    .map(|l| l.0);
+                self.virtual_output(at, fixture, self.virtual_level(fixture, level, &flashes))
+            });
             let channels: Vec<FlowChannel> = mixed
                 .into_iter()
                 .filter(|mix| match query {
@@ -2082,7 +2167,7 @@ impl Engine {
                 })
                 .map(|mix| {
                     let connected = rows((fixture.id, mix.attribute));
-                    self.report_channel((at, fixture), mix, &data, connected)
+                    self.report_channel((at, fixture), mix, &data, connected, virtual_output)
                 })
                 .collect();
             if !channels.is_empty() {
@@ -2103,12 +2188,28 @@ impl Engine {
     /// the source of each used channel (FR-330, FR-337, FR-338; ADR-0072).
     // @req FR-330, FR-337, FR-338
     pub fn channels(&self, universe: u16, now: Instant) -> ChannelsReport {
-        let before = self.mixed_frame(now).universe(universe).to_vec();
+        let before = self.mixed_frame(now).frame.universe(universe).to_vec();
         let output = self.frame_at(now).universe(universe).to_vec();
         let mut tables = self.prepare(Mode::Frame, now);
         let mut found: BTreeMap<u16, ChannelSource> = BTreeMap::new();
-        for fixture in self.fixtures.iter().filter(|f| f.universe == universe) {
+        let mut virtual_intensity = Vec::new();
+        let flashes = self.flash_values(now);
+        for (at, fixture) in self.fixtures.iter().enumerate() {
+            if fixture.universe != universe {
+                continue;
+            }
+            let is_virtual = fixture.has_virtual_intensity();
             for mix in self.mix_fixture(fixture, &mut tables, Mode::Frame, now) {
+                if is_virtual && mix.attribute == Attribute::Intensity {
+                    let level = self.virtual_level(fixture, mix.level.map(|l| l.0), &flashes);
+                    virtual_intensity.push(VirtualIntensity {
+                        fixture: fixture.id,
+                        before: level,
+                        output: self.virtual_output(at, fixture, level),
+                        source: mix.winning(),
+                    });
+                    continue;
+                }
                 let Some(winner) = mix.winner.map(|w| &mix.sources[w]) else {
                     continue;
                 };
@@ -2176,6 +2277,7 @@ impl Engine {
             before,
             output,
             sources: found.into_values().collect(),
+            virtual_intensity,
             group_levels: self.group_levels(now),
         }
     }
@@ -2202,18 +2304,10 @@ impl Engine {
         // The level of each fixture channel and whether a source sends it.
         let mut levels: BTreeMap<(FixtureId, Attribute), (f32, bool)> = BTreeMap::new();
         for fixture in self.fixtures.iter().filter(|f| routed.contains(&f.id)) {
-            let details = self.details.get(&fixture.id);
             for mix in self.mix_fixture(fixture, &mut tables, Mode::Frame, now) {
-                let start = fixture
-                    .channels
-                    .iter()
-                    .position(|a| *a == mix.attribute)
-                    .and_then(|offset| details?.get(offset))
-                    .map_or(0.0, |d| f32::from(d.default) / 255.0 * 100.0);
-                let level = mix.level.map(|l| l.0);
                 levels.insert(
                     (fixture.id, mix.attribute),
-                    (level.unwrap_or(start), level.is_some()),
+                    (mix.value(), mix.level.is_some()),
                 );
             }
         }
@@ -2256,6 +2350,7 @@ impl Engine {
         mix: ChannelMix<'_>,
         data: &[u8],
         connected: &[RowKey],
+        virtual_output: Option<f32>,
     ) -> FlowChannel {
         let addresses: Vec<u16> = fixture
             .channels
@@ -2410,8 +2505,9 @@ impl Engine {
             channel_type: ChannelType::of(mix.attribute),
             sources,
             processing,
-            masters: self.masters_of(at, fixture, mix.attribute),
+            masters: self.masters_of(at, fixture, mix.attribute, virtual_output),
             level: mix.level.map(|l| l.0),
+            virtual_output: virtual_output.filter(|_| mix.attribute == Attribute::Intensity),
             universe: fixture.universe,
             addresses,
             dmx,
@@ -2419,12 +2515,20 @@ impl Engine {
     }
 
     /// The masters that change `attribute` of `fixture`, which stands at the
-    /// place `at` of the patch.
-    // @req FR-1585
-    fn masters_of(&self, at: usize, fixture: &Fixture, attribute: Attribute) -> Vec<FlowMaster> {
+    /// place `at` of the patch. The masters of the whole fixture stand on its
+    /// Intensity; a colour names the virtual one, at `virtual_output`.
+    // @req FR-1585, FR-1606, FR-1608
+    fn masters_of(
+        &self,
+        at: usize,
+        fixture: &Fixture,
+        attribute: Attribute,
+        virtual_output: Option<f32>,
+    ) -> Vec<FlowMaster> {
         // @req FR-1601, FR-1602
         let mut masters = Vec::new();
-        if lights(fixture, attribute) {
+        let light = attribute == Attribute::Intensity;
+        if light {
             let (muted, not_soloed, soloed) = self.darkness(fixture.id);
             if muted {
                 masters.push(FlowMaster::Muted);
@@ -2437,7 +2541,10 @@ impl Engine {
             }
         }
         masters.extend(self.connected_masters(at, attribute));
-        if lights(fixture, attribute) {
+        if let Some(percent) = virtual_output.filter(|_| is_additive(attribute)) {
+            masters.push(FlowMaster::Intensity { percent });
+        }
+        if light {
             masters.push(FlowMaster::GrandMaster {
                 percent: self.grand_master.0,
             });

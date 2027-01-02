@@ -791,9 +791,7 @@ impl Engine {
         self.fixtures
             .iter()
             .find(|f| f.id == fixture)
-            .and_then(|f| f.channels.iter().position(|a| *a == attribute))
-            .and_then(|offset| self.details.get(&fixture)?.get(offset))
-            .map_or(0.0, |d| f32::from(d.default) / 255.0 * 100.0)
+            .map_or(0.0, |f| self.resting_level(f, attribute))
     }
 
     /// Whether two looks of a fixture differ on a channel no control owns.
@@ -1319,7 +1317,7 @@ impl Engine {
             scene.looks.push(fixture.id);
             scene
                 .values
-                .extend(fixture.channels.iter().filter_map(|&attribute| {
+                .extend(fixture.attributes().filter_map(|attribute| {
                     let value = self.values.get(&(fixture.id, attribute))?;
                     Some(SceneValue {
                         fixture: fixture.id,

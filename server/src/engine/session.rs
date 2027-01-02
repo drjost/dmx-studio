@@ -712,10 +712,11 @@ impl Engine {
                 };
             }
             let from = self.current(key, at);
+            let level = prior.unwrap_or_else(|| self.unset_level(key));
             self.values.insert(
                 key,
                 Value {
-                    level: Percent(prior.unwrap_or(0.0)),
+                    level: Percent(level),
                     order,
                 },
             );
