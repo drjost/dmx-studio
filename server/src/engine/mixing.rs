@@ -1889,6 +1889,7 @@ impl Engine {
         let muted = self.source_mute();
         for (source, values) in &self.controls {
             let mute = muted.control(source);
+            let weight = self.control_share(source);
             for (&key, value) in values {
                 add(
                     key,
@@ -1899,7 +1900,7 @@ impl Engine {
                         sent: value.level.0,
                         level: value.level.0,
                         order: value.order,
-                        weight: 1.0,
+                        weight,
                         after: false,
                         muted: mute,
                     },
@@ -1922,7 +1923,7 @@ impl Engine {
                     sent: level,
                     level,
                     order: o.order,
-                    weight: 1.0,
+                    weight: self.control_share(source),
                     after: false,
                     muted: muted.dmx(source, *universe, *channel),
                 },
@@ -1950,6 +1951,11 @@ impl Engine {
                 processing,
             };
             let mute = muted.send(&send.source, &send.group, &send.channel);
+            let weight = if send.fader {
+                1.0
+            } else {
+                self.control_share(&send.source)
+            };
             for route in routes.iter() {
                 let Some(attribute) = route.attribute else {
                     continue;
@@ -1975,7 +1981,7 @@ impl Engine {
                         sent: send.level,
                         level: route.pass(level),
                         order,
-                        weight: 1.0,
+                        weight,
                         after: false,
                         muted: mute,
                     },

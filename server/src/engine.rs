@@ -457,6 +457,12 @@ pub struct Scene {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     #[ts(as = "Option<BTreeMap<String, f32>>", optional)]
     pub controls: BTreeMap<String, f32>,
+    /// The faders and knobs that drive a virtual Intensity and that the scene
+    /// holds as "not set" (FR-1633); none of them is in `controls`.
+    // @req FR-1633
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    #[ts(as = "Option<BTreeSet<String>>", optional)]
+    pub unset_controls: BTreeSet<String>,
     /// The outputs of XY pads, colour mixers and picker sliders the scene
     /// holds, by control name (FR-1520).
     // @req FR-1520
@@ -864,10 +870,12 @@ struct Fade {
 #[derive(Clone, Debug, PartialEq)]
 struct Crossfader {
     next: String,
-    /// What was sent to the attributes of the next scene when it was picked.
+    /// What was sent to the attributes of the next scene when it was picked,
+    /// and the virtual Intensities it ends.
     from: HashMap<(FixtureId, Attribute), Option<Point>>,
-    /// The positions of the controls of the next scene then.
-    controls: BTreeMap<String, f32>,
+    /// The positions of the controls of the next scene then; none for one
+    /// that was not set.
+    controls: BTreeMap<String, Option<Point>>,
     /// Their outputs then (FR-1521).
     outputs: BTreeMap<String, BTreeMap<RowOutput, f32>>,
     /// The positions of its group faders then (FR-1594).
@@ -1016,6 +1024,9 @@ pub struct Engine {
     sends: Shared<Vec<GroupSend>>,
     /// The last position of each fader and knob, by control name (FR-1588, FR-009).
     control_levels: Shared<BTreeMap<String, f32>>,
+    /// What the faders and knobs send that are part of the way to or from
+    /// "not set" (FR-1634); all others send their position in full.
+    control_points: BTreeMap<String, Point>,
     /// The last values of the outputs of XY pads and colour controls with
     /// link rows, by control name (FR-1520).
     control_outputs: BTreeMap<String, BTreeMap<RowOutput, f32>>,
@@ -3091,6 +3102,7 @@ impl Engine {
             || self.scenes.iter().any(|s| {
                 s.name == name
                     && !(s.controls.is_empty()
+                        && s.unset_controls.is_empty()
                         && s.outputs.is_empty()
                         && s.effects.is_empty()
                         && s.palette.is_none())
@@ -3208,6 +3220,7 @@ impl Engine {
         self.controls.clear();
         self.sends.clear();
         self.control_levels.clear();
+        self.control_points.clear();
         self.control_outputs.clear();
         self.channel_values.clear();
         // @req FR-536
@@ -3790,8 +3803,14 @@ impl Engine {
                 let key = (v.fixture, v.attribute);
                 (key, self.point(key, now))
             })
+            // @req FR-1633
+            .chain(
+                self.ended_intensities(&scene)
+                    .into_iter()
+                    .map(|key| (key, self.point(key, now))),
+            )
             .collect();
-        let controls = self.control_positions(&scene, now);
+        let controls = self.control_positions(&scene);
         let group_faders = self.group_positions(&scene, now);
         let outputs = self.output_positions(&scene);
         self.crossfaders.insert(
@@ -3844,7 +3863,13 @@ impl Engine {
             return self.recall(&fader.next, now, true);
         }
         let scene = self.scenes[index].clone();
-        let elapsed = scene_length(&scene).mul_f32(share);
+        let ends = self.ended_intensities(&scene);
+        let length = ends
+            .iter()
+            .map(|key| split_of(&scene, key.1))
+            .map(|split| split.delay + split.fade)
+            .fold(scene_length(&scene), Duration::max);
+        let elapsed = length.mul_f32(share);
         self.order += 1;
         self.end_fallback();
         let order = self.order;
@@ -3875,6 +3900,15 @@ impl Engine {
                     self.put_share(key, point, order, &scene.name, now);
                 }
             }
+        }
+        // @req FR-1634
+        for key in ends {
+            let Some(&Some(from)) = fader.from.get(&key) else {
+                continue;
+            };
+            let Split { delay, fade } = split_of(&scene, key.1);
+            let way = fade_point(0.0, 1.0, delay, fade, scene.timing.curve, elapsed);
+            self.fade_share_out(key, from, way, now);
         }
         // @req FR-1145
         self.crossfade_controls(&scene, &fader.controls, share, now);

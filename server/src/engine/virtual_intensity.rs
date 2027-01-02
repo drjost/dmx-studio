@@ -7,8 +7,9 @@ use std::time::{Duration, Instant};
 
 use super::{
     Attribute, CHANNELS, ChannelDetail, Curve, Engine, Fade, Fixture, FixtureId, Frame, MixMode,
-    SceneValue, Value, fade_point,
+    Scene, SceneValue, Split, Value, fade_point, split_of,
 };
+use crate::layouts::{Link, RowDrive};
 use crate::shared::KeyMap;
 
 /// Whether more of `attribute` adds light of its colour.
@@ -169,14 +170,15 @@ pub(super) fn scale(
     }
 }
 
-/// What the scenes and unnamed changes send to a channel: `level`, of which
-/// the `share` (0 to 1) counts over what the other sources give.
+/// What the scenes and unnamed changes send to a channel, or a fader to all
+/// that it drives: `level`, of which the `share` (0 to 1) counts over what the
+/// other sources give.
 ///
 /// A channel without a value is at 0, which every fade can start from or end
 /// at. A virtual Intensity without a value is not at any level: the other
 /// sources decide, and 100 % is only what it gives without them. So a fade
-/// between no value and a value moves the share, not the level. Everywhere
-/// else the share is 1.
+/// between no value and a value moves the share, not the level. The same holds
+/// for a fader that reaches a virtual Intensity. Everywhere else the share is 1.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct Point {
     pub(super) level: f32,
@@ -205,7 +207,7 @@ impl Point {
 
 impl Fade {
     /// The point at `now` of the fade to a value of `to`.
-    fn at(&self, to: f32, now: Instant) -> Point {
+    pub(super) fn at(&self, to: f32, now: Instant) -> Point {
         let elapsed = now.saturating_duration_since(self.start);
         let way = |from, to| fade_point(from, to, self.delay, self.duration, self.curve, elapsed);
         if self.from.share >= 1.0 && self.share >= 1.0 {
@@ -301,12 +303,27 @@ impl Engine {
     /// channel to the other sources.
     // @req FR-1605
     pub(super) fn fade_out(&mut self, key: (FixtureId, Attribute), fade: Duration, at: Instant) {
+        let split = Split {
+            delay: Duration::ZERO,
+            fade,
+        };
+        self.fade_out_in(key, split, Curve::Linear, at);
+    }
+
+    /// The same after a delay and along a curve.
+    fn fade_out_in(
+        &mut self,
+        key: (FixtureId, Attribute),
+        Split { delay, fade }: Split,
+        curve: Curve,
+        at: Instant,
+    ) {
         let sent = self.sent_point(key, at);
         self.values.remove(&key);
         self.origins.remove(&key);
         self.fades.remove(&key);
         if let Some((from, order)) = sent
-            && !fade.is_zero()
+            && !(delay + fade).is_zero()
         {
             self.fades.insert(
                 key,
@@ -314,13 +331,112 @@ impl Engine {
                     from,
                     share: 0.0,
                     start: at,
-                    delay: Duration::ZERO,
+                    delay,
                     duration: fade,
-                    curve: Curve::Linear,
+                    curve,
                     order,
                 },
             );
         }
+    }
+
+    /// The virtual Intensities that `scene` holds as "not set" by the look of
+    /// their fixture, and that have a value from an earlier scene.
+    // @req FR-1633
+    pub(super) fn ended_intensities(&self, scene: &Scene) -> Vec<(FixtureId, Attribute)> {
+        self.fixtures
+            .iter()
+            .filter(|f| f.has_virtual_intensity() && scene.holds_look(f.id))
+            .map(|f| (f.id, Attribute::Intensity))
+            .filter(|key| self.origins.contains_key(key))
+            .filter(|&(id, attribute)| {
+                let mut values = scene.values.iter();
+                !values.any(|v| v.fixture == id && v.attribute == attribute)
+            })
+            .collect()
+    }
+
+    /// Ends these values with the recall of `scene`; the time it takes.
+    // @req FR-1633, FR-1634
+    pub(super) fn end_intensities(
+        &mut self,
+        scene: &Scene,
+        now: Instant,
+        at_once: bool,
+    ) -> Duration {
+        let ended = self.ended_intensities(scene);
+        if ended.is_empty() {
+            return Duration::ZERO;
+        }
+        let fade = at_once.then_some(Duration::ZERO);
+        let split = match fade.or_else(|| self.recall_override()) {
+            Some(fade) => Split {
+                delay: Duration::ZERO,
+                fade,
+            },
+            None => split_of(scene, Attribute::Intensity),
+        };
+        for key in ended {
+            self.fade_out_in(key, split, scene.timing.curve, now);
+        }
+        split.delay + split.fade
+    }
+
+    /// Holds a value that a crossfader ends at the point `way` (0 to 1) from
+    /// `from` to no value. It keeps its scene and its order, so that it does
+    /// not come before a source that was changed later.
+    // @req FR-1634
+    pub(super) fn fade_share_out(
+        &mut self,
+        key: (FixtureId, Attribute),
+        from: Point,
+        way: f32,
+        now: Instant,
+    ) {
+        let (Some(origin), Some(value)) = (self.origins.get(&key).cloned(), self.values.get(&key))
+        else {
+            return;
+        };
+        let order = value.order;
+        let point = from.towards(Point { share: 0.0, ..from }, way);
+        // At the end of the way the value stays, without effect, until the
+        // recall ends it or the crossfader comes back.
+        let share = point.share.max(f32::MIN_POSITIVE);
+        self.put_share(key, Point { share, ..from }, order, &origin, now);
+    }
+
+    /// Whether "not set" is a state of its own for the fader or knob `name`:
+    /// whether a row of it drives a virtual Intensity. Other faders that were
+    /// never moved stand where their channels are.
+    // @req FR-1633
+    pub(super) fn can_be_unset(&self, name: &str) -> bool {
+        self.all_controls()
+            .filter(|c| c.name == name && c.is_level())
+            .flat_map(|c| &c.rows)
+            .any(|row| match (&row.drive, &row.target) {
+                (&RowDrive::Attribute { attribute }, target) => self
+                    .row_fixtures(target)
+                    .into_iter()
+                    .any(|id| self.is_virtual((id, attribute))),
+                (RowDrive::Value, Link::GroupChannel { group, channel }) => self
+                    .send_routes(group, channel)
+                    .iter()
+                    .any(|r| r.attribute.is_some_and(|a| self.is_virtual((r.fixture, a)))),
+                _ => false,
+            })
+    }
+
+    /// The share with which all that the fader or knob `name` sends counts.
+    // @req FR-1634
+    pub(super) fn control_share(&self, name: &str) -> f32 {
+        self.control_points.get(name).map_or(1.0, |p| p.share)
+    }
+
+    /// What the fader or knob `name` sends; `None` if it was never moved.
+    // @req FR-1634
+    pub(super) fn control_point(&self, name: &str) -> Option<Point> {
+        let partly = self.control_points.get(name).copied();
+        partly.or_else(|| self.control_level(name).map(Point::full))
     }
 
     /// Forgets the values that have faded out.
@@ -609,34 +725,44 @@ mod tests {
         assert!(engine.scene_modified(), "another source could dim it now");
     }
 
-    // @req FR-1605, FR-1122
-    #[test]
-    fn a_fader_never_moved_starts_from_the_light_of_another_source() {
-        let now = Instant::now();
-        let (mut engine, _) = held_wash(now);
-        let mut control =
-            crate::layouts::Control::new("Dim", crate::layouts::ControlKind::Fader, 1, 1, 1, 3);
-        control.rows = vec![crate::layouts::LinkRow {
-            target: crate::layouts::Link::Group {
-                name: "Wash".into(),
-            },
-            drive: crate::layouts::RowDrive::Attribute {
-                attribute: Attribute::Intensity,
-            },
-            send: 50.0,
+    /// Adds the fader "Dim" with one row.
+    fn add_dim(engine: &mut Engine, target: Link, drive: RowDrive, send: f32) {
+        use crate::layouts::{COLUMNS, Control, ControlKind, Layout, LinkRow, Page, ROWS};
+        let mut control = Control::new("Dim", ControlKind::Fader, 1, 1, 1, 3);
+        control.rows = vec![LinkRow {
+            target,
+            drive,
+            send,
         }];
         engine
-            .set_layout(crate::layouts::Layout {
+            .set_layout(Layout {
                 name: "Desk".into(),
-                columns: crate::layouts::COLUMNS,
-                rows: crate::layouts::ROWS,
-                pages: vec![crate::layouts::Page {
+                columns: COLUMNS,
+                rows: ROWS,
+                pages: vec![Page {
                     name: "Show".into(),
                     controls: vec![control],
                     left_out: Vec::new(),
                 }],
             })
             .unwrap();
+    }
+
+    // @req FR-1605, FR-1122
+    #[test]
+    fn a_fader_never_moved_starts_from_the_light_of_another_source() {
+        let now = Instant::now();
+        let (mut engine, _) = held_wash(now);
+        add_dim(
+            &mut engine,
+            Link::Group {
+                name: "Wash".into(),
+            },
+            RowDrive::Attribute {
+                attribute: Attribute::Intensity,
+            },
+            50.0,
+        );
         let mut scene = engine.scenes()[0].clone();
         scene.values.clear();
         scene.looks.clear();
@@ -650,6 +776,72 @@ mod tests {
             let at = now + Duration::from_millis(ms);
             engine.tick(at);
             assert_light(&engine, at, expected);
+        }
+    }
+
+    // @req FR-1633, FR-1634
+    #[test]
+    fn a_fader_on_a_group_channel_can_be_not_set_too() {
+        let now = Instant::now();
+        let (mut engine, _) = held_wash(now);
+        engine.release_group_channel("Wash", "Intensity").unwrap();
+        let target = Link::GroupChannel {
+            group: "Wash".into(),
+            channel: "Intensity".into(),
+        };
+        add_dim(&mut engine, target, RowDrive::Value, 100.0);
+        let name = engine.save_scene_as_new(now).unwrap();
+        engine.set_control_level("Dim", 40.0);
+        assert_light(&engine, now, 40.0);
+
+        engine.recall_scene(&name, now).unwrap();
+
+        for (ms, expected) in [(0, 40.0), (1000, 70.0), (2000, 100.0)] {
+            let at = now + Duration::from_millis(ms);
+            engine.tick(at);
+            assert_light(&engine, at, expected);
+        }
+        assert_eq!(engine.control_level("Dim"), None);
+        assert!(engine.sends.is_empty() && engine.control_points.is_empty());
+    }
+
+    // @req FR-1634
+    #[test]
+    fn a_fader_that_ends_does_not_come_before_a_later_source() {
+        let now = Instant::now();
+        let (mut engine, _) = held_wash(now);
+        let target = Link::Group {
+            name: "Wash".into(),
+        };
+        let attribute = Attribute::Intensity;
+        add_dim(
+            &mut engine,
+            target,
+            RowDrive::Attribute { attribute },
+            100.0,
+        );
+        engine.mix_defaults.intensity = crate::engine::ChannelRule::Latest;
+        let name = engine.save_scene_as_new(now).unwrap();
+        engine.set_control_level("Dim", 80.0);
+        engine
+            .set_group_channel_by_hand("Wash", "Intensity", Percent(20.0), now)
+            .unwrap();
+        let mut scene = engine
+            .scenes()
+            .iter()
+            .find(|s| s.name == name)
+            .unwrap()
+            .clone();
+        // The group fader is not part of it, so that only "Dim" moves.
+        scene.group_faders.clear();
+        engine.restore_scenes(vec![scene]);
+
+        engine.recall_scene(&name, now).unwrap();
+
+        for ms in [0, 500, 1000, 1999, 2000] {
+            let at = now + Duration::from_millis(ms);
+            engine.tick(at);
+            assert_light(&engine, at, 20.0);
         }
     }
 }

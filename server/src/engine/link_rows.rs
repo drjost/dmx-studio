@@ -439,7 +439,7 @@ impl Engine {
 
     /// Ends what the control `name` sends where only its rows `old` reached.
     // @req FR-1226
-    fn release_rows(&mut self, name: &str, old: &[LinkRow], new: &[LinkRow]) {
+    pub(super) fn release_rows(&mut self, name: &str, old: &[LinkRow], new: &[LinkRow]) {
         let old = self.driven(old);
         let new = self.driven(new);
         if let Some(values) = self.controls.get_mut(name) {
@@ -487,8 +487,8 @@ impl Engine {
             .collect();
         let now = Instant::now();
         for control in controls {
-            if let Some(level) = self.control_level(&control.name) {
-                self.drive_rows(&control, level, false, now);
+            if let Some(sent) = self.control_point(&control.name) {
+                self.drive_rows(&control, sent.level, false, now);
             }
         }
     }
@@ -550,6 +550,7 @@ impl Engine {
             }
             if let Some(level) = self.control_level(name) {
                 self.drive_effects(name, level);
+                let sent = self.control_point(name).map_or(level, |p| p.level);
                 let controls: Vec<Control> = self
                     .layouts
                     .iter()
@@ -561,7 +562,7 @@ impl Engine {
                 for control in controls {
                     // The shared value of a channel is not the position of
                     // this fader (FR-722).
-                    self.drive_rows(&control, level, false, Instant::now());
+                    self.drive_rows(&control, sent, false, Instant::now());
                 }
             }
         }
