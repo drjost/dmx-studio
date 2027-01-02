@@ -70,18 +70,10 @@ export function panelMode(width: number): "sheet" | "drawer" | "side" {
   return width < SIDE ? "drawer" : "side";
 }
 
-/** Where the tabs are: at the bottom when upright, in a rail on the left when sideways. */
-// @req NFR-012, FR-552
-export function tabPlacement(width: number, height: number): "bottom" | "rail" {
-  return width > height ? "rail" : "bottom";
-}
-
 export interface Frame {
   layout: "phone" | "wide";
-  /** bottom or rail: phone tabs; top: the navigation in the top bar. */
-  tabs: "bottom" | "rail" | "top";
-  /** bar: above the phone tabs; right: strip on the right edge; top: in the top bar; strip: Live's strip. */
-  masters: "bar" | "right" | "top" | "strip";
+  tabs: "top";
+  masters: "bar" | "top" | "strip";
 }
 
 /** Where tabs and masters are for a screen of `width` by `height` showing `view`. */
@@ -94,8 +86,9 @@ export function frame(width: number, height: number, view: View, liveEditing = f
       masters: view === "Live" && !liveEditing ? "strip" : "top",
     };
   }
-  const tabs = tabPlacement(width, height);
-  return { layout: "phone", tabs, masters: tabs === "rail" ? "right" : "bar" };
+  // @req FR-1633: both orientations use the same toolbar.
+  void height;
+  return { layout: "phone", tabs: "top", masters: "bar" };
 }
 
 /** The view a More entry opens; it is shown in the wide layout. */

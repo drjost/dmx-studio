@@ -15,14 +15,27 @@
     measure?: { widths: number[]; width: number; history?: number; action?: number } | undefined;
   } = $props();
 
-  const current = $derived(messages.current);
-  const signs = $derived(messages.signs);
+  // @req FR-1636
+  const critical = (s: StateMessage) => s.emergency || s.id === "freeze";
+  const current = $derived.by(() => {
+    const m = messages.current;
+    return layout === "wide" ||
+      m?.kind === "error" ||
+      (m?.kind === "state" && critical(m as StateMessage))
+      ? m
+      : null;
+  });
+  const signs = $derived(
+    layout === "wide"
+      ? messages.signs
+      : messages.signs.filter(critical).map((s) => (s.emergency ? s : { ...s, emergency: true })),
+  );
   const open = $derived(messages.historyOpen);
   const history = $derived(messages.history);
   const urgent = $derived(
     current !== null &&
       (current.kind === "error" ||
-        (current.kind === "state" && (current as StateMessage).emergency)),
+        (current.kind === "state" && ((current as StateMessage).emergency || layout === "phone"))),
   );
 
   let width = $state(0);
@@ -39,7 +52,7 @@
     const [history = 0, ...rest] = [...(sizes?.children ?? [])].map(
       (e) => (e as HTMLElement).offsetWidth,
     );
-    natural = { widths: rest, history, action: rest[messages.signs.length] ?? 0 };
+    natural = { widths: rest, history, action: rest[signs.length] ?? 0 };
   }
   $effect(() => {
     void signs;
@@ -159,10 +172,19 @@
 
 <svelte:window onclickcapture={outside} onkeydowncapture={escape} />
 
-{#snippet entry(m: Message)}
+{#snippet entry(m: Message, actionable = false)}
   <li>
     <span class={["symbol", `tone-${tone(m)}`]} aria-hidden="true">{symbol(m)}</span>
     <span>{m.text}</span>
+    {#if layout === "phone" && actionable && m.action}<button
+        type="button"
+        onclick={() => {
+          messages.openHistory(false);
+          m.action?.run();
+        }}
+      >
+        {m.action.label}
+      </button>{/if}
     <time datetime={new Date(m.at).toISOString()}>{time(m.at)}</time>
   </li>
 {/snippet}
@@ -175,9 +197,12 @@
         <h3>Now</h3>
         <ul>
           {#each history.active as m (m.id)}
-            {@render entry(m)}
+            {@render entry(m, true)}
           {/each}
         </ul>
+      {/if}
+      {#if layout === "phone" && messages.current && messages.current.kind !== "state"}
+        <ul>{@render entry(messages.current, true)}</ul>
       {/if}
       <h3>Earlier</h3>
       <ul>
@@ -485,6 +510,14 @@
     gap: 10px;
     padding: 6px 14px;
     font-size: var(--fs-button);
+  }
+  .phone li time {
+    grid-column: 2/-1;
+  }
+  .phone li button {
+    max-width: 38vw;
+    white-space: normal;
+    min-height: 44px;
   }
   li + li {
     border-top: 1px solid var(--line-soft);

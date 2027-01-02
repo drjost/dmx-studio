@@ -1,6 +1,6 @@
 <script lang="ts">
   // The shell (ADR-0063): the wide layout from 1024 px with the screens in the
-  // top bar, the phone layout below with tabs, masters bar and More. Screens
+  // top bar, the phone layout below with shortcuts, menu and footer. Screens
   // are registered in `screens/index.ts`; their names live in `lib/shell.ts`.
   import { setContext } from "svelte";
   import MasterMark from "./components/MasterMark.svelte";
@@ -25,15 +25,10 @@
   import Masters from "./Masters.svelte";
   import PhoneMore from "./phone/PhoneMore.svelte";
   import { PHONE_SCREENS } from "./phone";
-  import {
-    PHONE_ICONS,
-    drawnWide,
-    phoneBack,
-    phoneHeader,
-    phoneOutputText,
-    phoneSubtitle,
-    phoneTempo,
-  } from "./lib/phone";
+  import { drawnWide, phoneBack, phoneHeader, phoneSubtitle } from "./lib/phone";
+  import ScreenIcon from "./components/ScreenIcon.svelte";
+  import PhoneLive from "./phone/PhoneLive.svelte";
+  import { PhoneBar, controlNames, modes } from "./lib/phoneBar.svelte";
   import { MidiRouter, resumeMidi } from "./lib/midi";
   import { SCREENS } from "./screens";
   import { WINDOW_LAYOUT, type ScreenContext, type WindowLayout } from "./screens/context";
@@ -46,7 +41,7 @@
   import { followTarget } from "./lib/network";
   import {
     OUTPUT_TARGET,
-    PHONE_TABS,
+    type Screen as ScreenName,
     SHOW_MENU,
     WIDE_SCREENS,
     frame,
@@ -240,6 +235,23 @@
 
   // What is shown: a screen of the wide navigation, or on the phone a tab or
   // a view opened from More, drawn in the wide layout (FR-511).
+  // @req FR-1633, FR-1634, FR-1635, FR-1636
+  const shortcuts: ScreenName[] = ["Live", "Channels", "Setup", "Signal flow", "Effects"];
+  let picker = $state(false);
+  let pageIndex = $state(0);
+  const bar = new PhoneBar();
+  const unread = $derived(messages.unread);
+  $effect(() => {
+    if (layout !== "phone") return;
+    const activity = () => bar.activity();
+    activity();
+    const events = ["pointerdown", "pointerup", "input", "keydown", "scroll"];
+    for (const event of events) window.addEventListener(event, activity, true);
+    return () => {
+      clearTimeout(bar.timer);
+      for (const event of events) window.removeEventListener(event, activity, true);
+    };
+  });
   let wideView: View = $state("Live");
   let phoneTab = $state<PhoneTab>("Live");
   let phoneItem: MoreItem | undefined = $state();
@@ -320,6 +332,7 @@
 
   /** Opens a view in the current layout; on the phone views without a tab open as from More. */
   function open(next: View, at?: string) {
+    picker = false;
     section = at;
     navigation += 1;
     showMenu = false;
@@ -340,6 +353,7 @@
   function chooseTab(tab: PhoneTab) {
     phoneItem = undefined;
     section = undefined;
+    picker = false;
     phoneTab = tab;
   }
 
@@ -366,43 +380,53 @@
   <!-- @req FR-011, FR-026, FR-028, FR-501, FR-526, FR-553 -->
   <header class="top">
     {#if layout === "phone"}
-      <!-- @req FR-500, FR-553: the phone header of the board Phone: title, page or show, output state -->
-      <div class="phonehead">
-        {#if phoneMore}
-          <!-- @req FR-1208 -->
-          <button type="button" class="plain back" aria-label="Back" onclick={goBack}>‹</button>
-        {/if}
-        <strong>{phoneHead.title}</strong>
-        <span class="phonesub">{phoneHead.subtitle}</span>
-        <span class="grow"></span>
-        {#if $phoneTempo}
-          <!-- @req FR-914 -->
-          <span class="phonetempo mono">
-            {$phoneTempo.bpm} BPM
-            <span
-              class="beatmarks"
-              role="img"
-              aria-label={`Beat ${$phoneTempo.beat} of ${$phoneTempo.beats}`}
-            >
-              {#each { length: $phoneTempo.beats }, i (i)}
-                <span class={["beatmark", { lit: $phoneTempo.beat === i + 1, first: i === 0 }]}
-                ></span>
-              {/each}
-            </span>
-          </span>
-        {/if}
-        <!-- @req FR-1417 -->
-        <MasterMark master={master?.master === true} onopen={() => open("Settings", "Master")} />
-        {#if show}
+      <!-- @req FR-1633, FR-1636 -->
+      <nav class="phonehead" aria-label="Main">
+        <button
+          type="button"
+          aria-label="Menu"
+          title="Menu"
+          aria-current={morePage ? "page" : undefined}
+          onclick={() => chooseTab("More")}
+        >
+          <ScreenIcon name="Menu" />
+        </button>
+        {#each shortcuts as item (item)}
+          {const active = $derived(!morePage && !forcedWide && view === item)}
           <button
             type="button"
-            class={["plain", "output", { off: !show.output_enabled }]}
-            onclick={() => open(OUTPUT_TARGET.view, OUTPUT_TARGET.section)}
+            aria-current={active ? "page" : undefined}
+            aria-label={item}
+            title={item === "Live" && active ? $phoneSubtitle || item : item}
+            aria-expanded={item === "Live" && active ? picker : undefined}
+            onclick={() => {
+              if (item === "Live" && active) picker = !picker;
+              else open(item);
+            }}
           >
-            {phoneOutputText(show.output_enabled)}
+            <ScreenIcon name={item} />{#if item === "Live"}<small aria-hidden="true">▾</small>{/if}
           </button>
-        {/if}
-      </div>
+        {/each}
+        {#if master?.master}<span
+            class="crown"
+            role="img"
+            aria-label="This device is the master device"
+            title="This device is the master device"
+          >
+            ♛
+          </span>{/if}
+        <button
+          type="button"
+          data-history
+          class={["bell", { unread }]}
+          aria-label="Notifications"
+          title="Notifications"
+          aria-expanded={messages.historyOpen}
+          onclick={() => messages.openHistory(!messages.historyOpen)}
+        >
+          <ScreenIcon name="Notifications" />
+        </button>
+      </nav>
     {:else}
       <div class="name">
         <svg
@@ -456,10 +480,12 @@
         {#each WIDE_SCREENS as s (s)}
           <button
             type="button"
+            aria-label={s}
+            title={s}
             aria-current={wideView === s ? "page" : undefined}
             onclick={() => open(s)}
           >
-            {s}
+            <ScreenIcon name={s} /><span>{s}</span>
           </button>
         {/each}
       </nav>
@@ -496,10 +522,36 @@
         <p class="empty">Connecting to the server…</p>
       {:else}
         <!-- @req FR-511: a view opened from More is drawn wide; scroll sideways, zoom with two fingers -->
+        {#if phoned && phoneMore}
+          <div class="subhead">
+            <button type="button" aria-label="Back" onclick={goBack}>‹</button>{phoneHead.title}
+          </div>
+        {/if}
         <div class="content">
           {#if morePage}
             <!-- @req FR-511, FR-526: More is a page of its own on the phone -->
-            <PhoneMore open={chooseMore} />
+            <PhoneMore open={chooseMore}>
+              <Masters place="menu" show={ctx.show} {send} />
+              <fieldset>
+                <legend>Visible controls</legend>
+                {#each controlNames as label, i (label)}
+                  <label>
+                    {label}<select
+                      aria-label={label}
+                      value={bar.settings[i]}
+                      onchange={(e) =>
+                        bar.change(i, modes[e.currentTarget.selectedIndex] ?? "Always")}
+                    >
+                      {#each modes as mode (mode)}<option value={mode}>
+                          {mode}{mode === "Auto" ? " · 5 s" : ""}
+                        </option>{/each}
+                    </select>
+                  </label>
+                {/each}
+              </fieldset>
+            </PhoneMore>
+          {:else if phoned && view === "Live"}
+            <PhoneLive {ctx} bind:picker bind:page={pageIndex} />
           {:else if layout === "phone" && !forcedWide && PHONE_SCREENS[view]}
             {const PhoneScreen = $derived(PHONE_SCREENS[view])}
             <PhoneScreen {ctx} />
@@ -518,40 +570,10 @@
     {#if layout === "phone"}
       {#if show}
         <!-- @req FR-503, FR-552 -->
-        {#if placed.masters === "right"}
-          <Masters {show} {send} place="right" />
-        {:else}
-          <!-- Measured: sheets end above the bar, however high touch makes it. -->
-          <div bind:offsetHeight={mastersHeight}>
-            <Masters {show} {send} place="bar" />
-          </div>
-        {/if}
+        <div bind:offsetHeight={mastersHeight}>
+          <Masters {show} {send} place="bar" {bar} />
+        </div>
       {/if}
-      <!-- @req FR-500, FR-552, NFR-012, NFR-057 -->
-      <nav class="tabs phonetabs" aria-label="Main">
-        {#each PHONE_TABS as t (t)}
-          <button
-            type="button"
-            aria-current={phoneTab === t ? "page" : undefined}
-            onclick={() => chooseTab(t)}
-          >
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d={PHONE_ICONS[t]}></path>
-            </svg>
-            {t}
-          </button>
-        {/each}
-      </nav>
     {/if}
   </div>
 </div>
@@ -566,10 +588,9 @@
     flex-direction: column;
     --masters-h: calc(var(--live-h) + 16px);
   }
-  /* Board Phone: tab bar 60 px, masters bar 8 + 48 + 8 px and a line. */
   .shell.layout-phone {
-    --bar-h: 60px;
-    --masters-h: 65px;
+    --bar-h: 0px;
+    --masters-h: 0px;
   }
   /* @req FR-503: sheets end above the masters bar and the tabs. */
   /* Drawers and their backdrop start below the top bar (board Tablet). */
@@ -577,14 +598,8 @@
     --sheet-top: var(--top-h);
     --sheet-bottom: var(--msg-h, 0px);
   }
-  .shell.layout-phone.tabs-bottom {
-    --sheet-bottom: calc(var(--masters-h) + var(--bar-h) + var(--msg-h, 0px));
-  }
-  .shell.layout-phone.tabs-rail {
-    --sheet-bottom: var(--msg-h, 0px);
-    --sheet-left: var(--rail-w);
-    /* The masters strip: 96 px, its padding and its line (Masters.svelte). */
-    --sheet-right: calc(96px + 2 * var(--gap) + 1px);
+  .shell.layout-phone {
+    --sheet-bottom: calc(var(--masters-h) + var(--msg-h, 0px));
   }
   .top {
     min-height: var(--top-h);
@@ -599,44 +614,67 @@
   .layout-phone .top {
     height: 52px;
     min-height: 0;
-    padding: 0 12px;
-    box-sizing: border-box;
+    padding: 0;
   }
   .phonehead {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    overflow-x: auto;
+  }
+  .phonehead button {
     flex: 1;
-    min-width: 0;
+    min-width: 44px;
+    height: 44px;
+    padding: 0;
+    gap: 1px;
+    background: transparent;
+    border-color: transparent;
+    color: var(--text);
+  }
+  .phonehead button[aria-current],
+  .phonehead .bell[aria-expanded="true"] {
+    background: var(--accent-bg);
+    color: var(--accent-text);
+    border-color: var(--accent-line);
+  }
+  .crown {
+    font-size: 13px;
+    width: 12px;
+    color: var(--accent);
+  }
+  .bell {
+    position: relative;
+  }
+  .bell.unread::after {
+    content: "";
+    position: absolute;
+    left: calc(50% + 5px);
+    top: 7px;
+    background: var(--warn);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .subhead,
+  fieldset label {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
   }
-  .phonehead .back {
-    border: 0;
-    background: transparent;
-    width: 44px;
-    height: 44px;
-    margin-left: -12px;
-    padding: 0;
-    font-size: 26px;
+  fieldset label {
+    flex-direction: row;
+    justify-content: space-between;
+    margin: 4px 0;
   }
-  .phonehead strong {
-    font-size: 16px;
-    font-weight: 700;
-    white-space: nowrap;
+  fieldset {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
   }
-  .phonesub {
-    min-width: 0;
-    font-size: var(--fs-small);
-    color: var(--muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .grow {
-    flex: 1;
-  }
-  .phonehead .output {
-    padding: 0;
-    font-size: 11px;
+  fieldset select,
+  .subhead button {
+    min-height: 44px;
+    min-width: 44px;
   }
   /* @req FR-500: the phone's screens bring their own padding and scrolling (board Phone). */
   main.phoned {
@@ -809,28 +847,6 @@
     display: flex;
     flex-direction: column;
   }
-  /* @req FR-552: sideways phone: rail on the left, masters strip on the right. */
-  .tabs-rail .body {
-    display: grid;
-    grid-template-columns: var(--rail-w) minmax(0, 1fr) auto;
-    grid-template-rows: minmax(0, 1fr) auto;
-  }
-  .tabs-rail .body > main {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .tabs-rail .body > .messages {
-    grid-column: 2;
-    grid-row: 2;
-  }
-  .tabs-rail .body > :global(.masters) {
-    grid-column: 3;
-    grid-row: 1 / 3;
-  }
-  .tabs-rail .body > nav {
-    grid-column: 1;
-    grid-row: 1 / 3;
-  }
   /* Above every overlay, also a modal one: nothing covers the messages. */
   .messages {
     position: relative;
@@ -893,67 +909,16 @@
     color: var(--text);
     font-weight: 600;
   }
-  .phonetabs {
-    position: relative;
-    z-index: 12;
-    flex-shrink: 0;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    height: var(--bar-h);
-    background: var(--surface);
-    border-top: 1px solid var(--line);
-  }
-  .tabs-rail .phonetabs {
-    width: var(--rail-w);
-    height: auto;
-    grid-template-columns: 1fr;
-    grid-auto-rows: var(--rail-w);
-    align-content: start;
-    border-top: 0;
-    border-right: 1px solid var(--line);
-  }
-  .phonetabs button {
-    height: 100%;
-    flex-direction: column;
-    gap: 3px;
-    padding: 0 2px;
-    background: transparent;
-    border: 0;
-    border-radius: 0;
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 600;
-  }
-  .phonetabs button:hover:not(:disabled),
   .nav button:hover:not(:disabled) {
     color: var(--text);
-    border-color: transparent;
   }
-  /* The active tab is amber in the board, like the master values. */
-  .phonetabs button[aria-current="page"] {
-    color: var(--accent-text);
-  }
-  .phonetempo {
-    display: flex;
-    align-items: center;
+  .nav button {
     gap: 6px;
-    font-size: 13px;
+    padding: 0 10px;
   }
-  .beatmarks {
-    display: flex;
-    gap: 3px;
-  }
-  .beatmark {
-    width: 8px;
-    height: 8px;
-    border-radius: 4px;
-    background: var(--surface-2);
-    border: 1px solid var(--line-strong);
-  }
-  .beatmark.lit {
-    background: var(--accent);
-  }
-  .beatmark.lit.first {
-    background: var(--warn);
+  @media (max-width: 1399px) {
+    .masters-top .nav button span {
+      display: none;
+    }
   }
 </style>

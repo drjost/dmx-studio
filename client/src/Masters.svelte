@@ -1,8 +1,7 @@
 <script lang="ts">
-  // The masters (ADR-0063, look ADR-0090): grand master, Blackout and Freeze in the top bar
-  // of the wide layout (FR-553); with Stop all and Tap in the masters bar of
-  // the phone (FR-503) and its strip on the right of a sideways phone
-  // (FR-552); with the speed master in the fixed strip of Live (FR-1621).
+  // @req FR-1635: the phone keeps its controls at the bottom in both
+  // orientations. Stop and Tap are in the menu. Desktop uses the top bar
+  // or the Live strip with the speed master.
   // Tap sets the one show tempo (FR-381).
   import type { ClientMessage } from "./protocol/ClientMessage";
   import type { State } from "./protocol/State";
@@ -13,14 +12,17 @@
   import SceneBlock from "./components/SceneBlock.svelte";
   import { createHold } from "./lib/hold.svelte";
 
+  import type { PhoneBar } from "./lib/phoneBar.svelte";
   let {
+    bar,
     show,
     send,
     place,
   }: {
     show: State;
     send: (message: ClientMessage) => void;
-    place: "top" | "bar" | "right" | "strip";
+    bar?: PhoneBar;
+    place: "menu" | "top" | "bar" | "right" | "strip";
   } = $props();
 
   const taps = createShowTap();
@@ -131,59 +133,71 @@
   </div>
 {:else}
   <div class={["masters", place]} role="group" aria-label="Masters">
-    {#if place === "bar"}
-      <!-- @req FR-1139: the current scene and its picker on the phone, in a row of their own
-           so that the grand master keeps its width (FR-503). -->
-      <SceneBlock {show} {send} editable={false} />
+    <!-- @req FR-1635 -->
+    {#if place === "bar" && bar?.visible.includes(false)}
+      <button
+        type="button"
+        class="plain"
+        aria-label="Show all controls"
+        onclick={() => bar?.restore()}
+      >
+        ⌃
+      </button>
     {/if}
-    <label class={["master", { lowered: grandMaster < 100 }]}>
-      <span class="gm">
-        <!-- @req FR-1470: GM only in the phone masters bar. -->
-        {#if place === "bar"}
-          <span title="Grand master">
-            <span aria-hidden="true">GM</span><span class="visually-hidden">Grand master</span>
-          </span>
-        {:else}
-          <span>Grand master</span>
-        {/if}
-        <span class="mono value">{Math.round(grandMaster)}%</span>
-      </span>
-      <input
-        type="range"
-        min="0"
-        max="100"
-        step="1"
-        value={grandMaster}
-        aria-label="Grand master"
-        {@attach fullOnDouble()}
-        oninput={setGrandMaster}
-      />
-    </label>
+    {#if place !== "menu" && (bar?.visible[0] ?? true)}
+      <label class={["master", { lowered: grandMaster < 100 }]}>
+        <span class="gm">
+          <!-- @req FR-1470: GM only in the phone masters bar. -->
+          {#if place === "bar"}
+            <span title="Grand master">
+              <span aria-hidden="true">GM</span><span class="visually-hidden">Grand master</span>
+            </span>
+          {:else}
+            <span>Grand master</span>
+          {/if}
+          <span class="mono value">{Math.round(grandMaster)}%</span>
+        </span>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value={grandMaster}
+          aria-label="Grand master"
+          {@attach fullOnDouble()}
+          oninput={setGrandMaster}
+        />
+      </label>{/if}
     {#if place === "right"}
       <!-- @req FR-1139 -->
       <SceneBlock {show} {send} editable={false} />
     {/if}
     {#if place === "bar"}
-      <!-- The bar of the board Phone: Blackout first, short labels (FR-503). -->
-      <button
+      {#if bar?.visible[1] ?? true}<!-- The bar of the board Phone: Blackout first, short labels (FR-503). -->
+        <button
+          type="button"
+          class={["blackout", { on: show.blackout }]}
+          aria-pressed={show.blackout}
+          aria-label="Blackout"
+          onclick={() => send(blackoutMessage(show))}
+        >
+          BLACK<br />OUT
+        </button>
+      {/if}{#if bar?.visible[2] ?? true}<button
+          type="button"
+          class={["freeze", { on: show.frozen }]}
+          aria-pressed={show.frozen}
+          aria-label="Freeze"
+          onclick={() => send(freezeMessage(show))}
+        >
+          FRZ
+        </button>
+      {/if}{:else if place === "menu"}<button
         type="button"
-        class={["blackout", { on: show.blackout }]}
-        aria-pressed={show.blackout}
-        aria-label="Blackout"
-        onclick={() => send(blackoutMessage(show))}
+        class="plain stop"
+        aria-label="Stop all effects"
+        onclick={stopAll}
       >
-        BLACK<br />OUT
-      </button>
-      <button
-        type="button"
-        class={["freeze", { on: show.frozen }]}
-        aria-pressed={show.frozen}
-        aria-label="Freeze"
-        onclick={() => send(freezeMessage(show))}
-      >
-        FRZ
-      </button>
-      <button type="button" class="plain stop" aria-label="Stop all effects" onclick={stopAll}>
         STOP
       </button>
       <button
@@ -333,19 +347,9 @@
     flex-wrap: wrap;
     min-width: 0;
     gap: 6px;
-    padding: 8px 10px;
+    padding: 4px 8px;
     background: var(--surface);
     border-top: 1px solid var(--line);
-  }
-  .bar > :global(.sceneblock) {
-    flex: 1 0 100%;
-    flex-direction: row;
-    align-items: center;
-    gap: 10px;
-  }
-  .bar > :global(.sceneblock > *) {
-    flex: 1 1 0;
-    min-width: 0;
   }
   .bar .master {
     flex: 1 1 0;
@@ -396,21 +400,21 @@
     background: var(--accent);
     color: var(--accent-ink);
   }
-  .bar .stop {
-    width: 50px;
+  .menu .stop {
+    flex: 1;
     border-color: var(--line-strong);
   }
-  .bar .tap {
-    width: 54px;
+  .menu .tap {
+    flex: 1;
     border-color: var(--line-strong);
     gap: 0;
   }
-  .bar .taplabel {
+  .menu .taplabel {
     font-size: var(--fs-small);
     font-weight: 700;
     color: var(--muted);
   }
-  .bar .bpm {
+  .menu .bpm {
     font-size: 14px;
     font-weight: 700;
     color: var(--text);

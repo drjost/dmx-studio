@@ -1,6 +1,5 @@
 <script lang="ts">
-  // Live on the phone (board Phone, FR-504 to FR-507): a row of page tabs, the
-  // controls of the page in four columns in the page order of the wide layout.
+  // Live keeps its four-column order in portrait and the original grid in landscape.
   // The masters stay in the bar of the shell.
   import { onPageRequest } from "../lib/navigate";
   import { setContext } from "svelte";
@@ -16,7 +15,15 @@
   import Palettes from "../Palettes.svelte";
   import TempoLaunch from "../components/TempoLaunch.svelte";
 
-  let { ctx }: { ctx: ScreenContext } = $props();
+  import SceneBlock from "../components/SceneBlock.svelte";
+  import { pageSize } from "../lib/pages";
+  // @req FR-1634
+  let {
+    ctx,
+    picker = $bindable(false),
+    page = $bindable(0),
+  }: { ctx: ScreenContext; picker?: boolean; page?: number } = $props();
+  const landscape = $derived(ctx.width > ctx.height);
 
   // @req FR-910
   setContext<OpenView>(OPEN_VIEW, (view, section) => ctx.open(view, section));
@@ -26,7 +33,7 @@
     void choice;
     return chosenLayout(localStorage, ctx.show.layouts);
   });
-  let page = $state(0);
+
   /** Whether the Palettes sheet is open (FR-949). */
   let palettes = $state(false);
   /** Whether the Tempo and launch sheet is open (FR-1090, FR-444). */
@@ -54,9 +61,11 @@
   // @req FR-914: displays are as high as what they show.
   const placed = $derived(
     shown
-      ? phoneGrid(shown.controls, (c) =>
-          isDisplay(c) ? displayMinHeight(c, ctx.show) : cardMinHeight(c),
-        )
+      ? landscape
+        ? shown.controls
+        : phoneGrid(shown.controls, (c) =>
+            isDisplay(c) ? displayMinHeight(c, ctx.show) : cardMinHeight(c),
+          )
       : [],
   );
 
@@ -95,60 +104,75 @@
 </script>
 
 <!-- @req FR-505 -->
-<div class="tabs noscroll" role="tablist" aria-label="Pages">
-  {#if ctx.show.layouts.length > 1 && layout}
-    <select
-      class="layouts pfield"
-      aria-label="Layout"
-      value={layout.name}
-      onchange={(e) => choose((e.target as HTMLSelectElement).value)}
-    >
-      {#each ctx.show.layouts as l (l.name)}
-        <option value={l.name}>{l.name}</option>
-      {/each}
-    </select>
-  {/if}
-  {#if layout}
-    <!-- @req FR-1269 -->
-    <button type="button" class="step" aria-label="Previous page" onclick={() => step(-1)}>
-      ‹
-    </button>
-    <div class="pagetabs noscroll">
-      {#each pageTabs(layout) as { index, name } (name)}
-        <button
-          type="button"
-          role="tab"
-          aria-selected={index === current}
-          onclick={() => (page = index)}
+{#if $phoneTempo}
+  <!-- @req FR-914 -->
+  <div class="beat mono">
+    {$phoneTempo.bpm} BPM
+    <span role="img" aria-label={`Beat ${$phoneTempo.beat} of ${$phoneTempo.beats}`}>
+      {#each { length: $phoneTempo.beats }, i (i)}{i === $phoneTempo.beat - 1 ? "●" : "○"}{/each}
+    </span>
+  </div>
+{/if}
+<div class="scene"><SceneBlock show={ctx.show} send={ctx.send} editable /></div>
+{#if picker}
+  <PhoneSheet title="Live" onclose={() => (picker = false)}>
+    <div class="tabs">
+      {#if ctx.show.layouts.length > 1 && layout}
+        <select
+          class="layouts pfield"
+          aria-label="Layout"
+          value={layout.name}
+          onchange={(e) => choose((e.target as HTMLSelectElement).value)}
         >
-          {name}
-        </button>
-      {/each}
-    </div>
-    <button type="button" class="step" aria-label="Next page" onclick={() => step(1)}>›</button>
-  {/if}
-  <!-- @req FR-949 -->
-  <button
-    type="button"
-    class="open-palettes"
-    aria-haspopup="dialog"
-    onclick={() => (palettes = true)}
-  >
-    Palettes
-  </button>
-  <!-- @req FR-1090, FR-444, FR-1552: BPM, tap and launch quantisation stay reachable on
+          {#each ctx.show.layouts as l (l.name)}
+            <option value={l.name}>{l.name}</option>
+          {/each}
+        </select>
+      {/if}
+      {#if layout}
+        <select
+          class="pfield"
+          aria-label="Live pages"
+          value={current}
+          onchange={(e) => {
+            page = Number(e.currentTarget.value);
+            picker = false;
+          }}
+        >
+          {#each pageTabs(layout) as { index, name } (name)}
+            <option value={index}>{name}</option>
+          {/each}
+        </select>
+      {/if}
+      <!-- @req FR-949 -->
+      <button
+        type="button"
+        class="open-palettes"
+        aria-haspopup="dialog"
+        onclick={() => {
+          picker = false;
+          palettes = true;
+        }}
+      >
+        Palettes
+      </button>
+      <!-- @req FR-1090, FR-444, FR-1552: BPM, tap and launch quantisation stay reachable on
        the phone now that the Session page is hidden, as "Tempo and launch" in
        the menu of Live does on wide screens (FR-1263). -->
-  <button
-    type="button"
-    class="open-tempo"
-    aria-haspopup="dialog"
-    aria-label="Tempo and launch"
-    onclick={() => (tempo = true)}
-  >
-    Tempo
-  </button>
-</div>
+      <button
+        type="button"
+        class="open-tempo"
+        aria-haspopup="dialog"
+        aria-label="Tempo and launch"
+        onclick={() => {
+          picker = false;
+          tempo = true;
+        }}
+      >
+        Tempo
+      </button>
+    </div>
+  </PhoneSheet>{/if}
 
 {#if tempo}
   <PhoneSheet title="Tempo and launch" onclose={() => (tempo = false)}>
@@ -171,7 +195,11 @@
       </p>
     {:else}
       <!-- @req FR-1622, FR-504 -->
-      <div class="grid">
+      <div
+        class={["grid", { landscape }]}
+        style:--columns={pageSize(shown).columns}
+        style:--rows={pageSize(shown).rows}
+      >
         {#each placed as control (`${control.name}:${control.x}:${control.y}`)}
           <div
             class="cell"
@@ -183,63 +211,55 @@
           </div>
         {/each}
       </div>
-      <p class="note">
-        Controls follow the order of the page in the wide layout, 4 columns wide. Arrange pages on a
-        tablet or computer.
-      </p>
     {/if}
   </div>
 {/key}
 
 <style>
-  .tabs {
+  .beat {
+    padding: 2px 10px;
+    color: var(--accent-text);
+    font-size: var(--fs-small);
+  }
+  .scene {
+    padding: 4px 8px;
     flex-shrink: 0;
-    display: flex;
+  }
+  .scene :global(.sceneblock) {
+    flex-direction: row;
+    align-items: center;
     gap: 6px;
-    padding: 8px 12px;
-    overflow-x: auto;
   }
-  .noscroll {
-    scrollbar-width: none;
-  }
-  .noscroll::-webkit-scrollbar {
+  .scene :global(.cap) {
     display: none;
   }
-  .pagetabs {
-    display: flex;
-    gap: 6px;
-    min-width: 6rem;
-    overflow-x: auto;
-  }
-  .tabs .step {
-    min-width: 40px;
-    padding: 0 8px;
-    font-size: 18px;
-  }
-  .tabs button {
+  .scene :global(.sceneblock button) {
+    width: auto;
+    min-height: 44px;
+    padding: 0 10px;
+    white-space: nowrap;
     flex-shrink: 0;
-    height: 40px;
-    padding: 0 14px;
-    border-radius: 20px;
-    border: 1px solid var(--line-strong);
-    background: var(--surface-2);
-    color: var(--muted);
-    font-size: 14px;
-    font-weight: 600;
   }
-  .tabs button[aria-selected="true"] {
-    background: var(--accent-bg);
-    color: var(--text);
+  .scene :global(select) {
+    min-height: 44px;
+    flex: 1;
   }
-  .tabs .open-palettes {
-    margin-left: auto;
-    border-color: var(--accent-line);
-    color: var(--accent-text);
+  .scene :global(.status) {
+    max-width: 22%;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .layouts {
-    flex-shrink: 0;
-    height: 40px;
-    border-radius: 20px;
+  .tabs {
+    display: grid;
+    gap: 8px;
+    padding: 10px;
+  }
+  .tabs > * {
+    min-height: 44px;
+  }
+  .grid.landscape {
+    grid-template-columns: repeat(var(--columns), minmax(96px, 1fr));
+    grid-template-rows: repeat(var(--rows), 80px);
   }
   .scroll {
     flex: 1;

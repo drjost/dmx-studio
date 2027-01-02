@@ -1,7 +1,6 @@
 <script lang="ts">
   // The SCENE block: the picker that recalls a scene, the status of the
-  // current scene and Save and Save as new (FR-1128); the phone recalls only
-  // (FR-1139).
+  // current scene and Save and Save as new (FR-1128, FR-1634).
   import { onDestroy, untrack } from "svelte";
   import type { ClientMessage } from "../protocol/ClientMessage";
   import type { State } from "../protocol/State";

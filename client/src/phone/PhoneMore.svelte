@@ -6,10 +6,12 @@
   import { MORE_LIST, drawnWide } from "../lib/phone";
   import { moreTarget, type MoreItem } from "../lib/shell";
 
-  let { open }: { open: (item: MoreItem) => void } = $props();
+  import type { Snippet } from "svelte";
+  let { open, children }: { children?: Snippet; open: (item: MoreItem) => void } = $props();
 </script>
 
 <section class="more" aria-label="More">
+  {@render children?.()}
   <p class="intro">
     Views marked “wide” open in the wide layout: scroll sideways and pinch to zoom. They work best
     on a tablet or computer.

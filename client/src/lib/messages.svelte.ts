@@ -80,6 +80,12 @@ class Messages {
   #queue: Queued[] = $state.raw([]);
   #states: Held[] = $state.raw([]);
   #open = $state(false);
+  // @req FR-1636: track arrivals even when two share a timestamp.
+  #unread = $state(false);
+  get unread() {
+    return this.#unread;
+  }
+
   #order = 0;
   #written = 0;
   /** A repeat that is not in the storage yet. */
@@ -126,6 +132,7 @@ class Messages {
 
   openHistory(open = true): void {
     this.#open = open;
+    if (open) this.#unread = false;
   }
 
   /** What the operator should do next; returns what withdraws it again. */
@@ -150,6 +157,7 @@ class Messages {
       if (kind === "confirm" && this.#states.some((s) => s.state.id === "connection")) {
         return () => {};
       }
+      this.#unread = !this.#open;
       const message: Message = { kind, text, at: Date.now(), ...(action ? { action } : {}) };
       clearTimeout(this.#timer);
       // A confirmation that gave way does not come back; a repeated one shows once.
@@ -237,6 +245,7 @@ class Messages {
   }
 
   #raise(id: string): void {
+    this.#unread = !this.#open;
     const emergency = this.#states.find((s) => s.state.id === id)?.state.emergency;
     // An error that nobody pressed away stays; the state is only a sign.
     if (!emergency && this.#queue.some((q) => q.message.kind === "error")) {
@@ -278,6 +287,7 @@ class Messages {
     this.#queue = [];
     this.#states = [];
     this.#open = false;
+    this.#unread = false;
     this.#order = 0;
     this.#written = 0;
     this.#unwritten = false;
