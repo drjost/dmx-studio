@@ -341,6 +341,12 @@ fixture has (`engine/virtual_intensity`, in the client
 the virtual channels, and a `FlowChannel` without addresses is virtual
 (<<FR-1608>>). The patch, the fixture state and show format 5 do not hold it.
 
+Without a value a virtual Intensity is at no level: the other sources decide,
+and 100% is only the result when nothing sends. So a recall, a crossfader or a
+stopped clip that fades between no value and a value moves the share with which
+the value counts over the other sources, not its level (`Point` in
+`engine/virtual_intensity`); at share 0 there is no value left.
+
 Live values on a Live page (<<US-600>>, <<US-601>>, <<ADR-0120>>): the
 state goes out only after a command, so it does not follow running effects.
 The displays and the knob stripes of the shown page say what they need, and

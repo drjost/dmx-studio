@@ -497,7 +497,8 @@
 |<<FR-116,FR-116>> |Crossfade to the next scene |implemented |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-048,US-048>> |<<ADR-0049,ADR-0049>> |`+server/tests/it/crossfader.rs+` +
 `+server/tests/it/virtual_intensity_fades.rs+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controlpages.ts+` +
-`+server/src/engine.rs+`
+`+server/src/engine.rs+` +
+`+server/src/engine/virtual_intensity.rs+`
 |<<FR-117,FR-117>> |Complete a crossfade |implemented |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-048,US-048>> |<<ADR-0049,ADR-0049>> |`+server/tests/it/crossfader.rs+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controlpages.ts+` +
 `+server/src/engine.rs+`
@@ -2592,7 +2593,8 @@
 `+server/tests/it/virtual_intensity_fades.rs+` |`+client/src/lib/controls.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+` +
-`+server/src/engine/session.rs+`
+`+server/src/engine/session.rs+` +
+`+server/src/engine/virtual_intensity.rs+`
 |<<FR-1123,FR-1123>> |Palette and effects switch by their own timing on a recall |implemented |<<NEED-003,NEED-003>>, <<NEED-070,NEED-070>>, <<NEED-077,NEED-077>>, <<NEED-081,NEED-081>> |<<US-510,US-510>>, <<US-650,US-650>> |– |`+server/tests/it/effects_scheduling.rs+` +
 `+server/tests/it/scene_parts.rs+` +
 `+server/tests/it/session.rs+` |`+server/src/engine/mixing.rs+` +
@@ -2602,7 +2604,8 @@
 |<<FR-1125,FR-1125>> |Current scene and modified marker |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-651,US-651>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/group_faders.rs+` +
 `+server/tests/it/scene_parts.rs+` |`+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+` +
-`+server/src/engine/scenes.rs+`
+`+server/src/engine/scenes.rs+` +
+`+server/src/engine/virtual_intensity.rs+`
 |<<FR-1126,FR-1126>> |A Default scene in every show |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-653,US-653>> |<<ADR-0127,ADR-0127>> |`+client/tests/scenes-live.test.ts+` +
 `+server/tests/it/group_faders.rs+` +
 `+server/tests/it/scene_parts.rs+` +
@@ -3556,6 +3559,7 @@
 `+client/src/lib/fixtureattributes.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/mixing.rs+` +
+`+server/src/engine/scenes.rs+` +
 `+server/src/engine/virtual_intensity.rs+`
 |<<FR-1606,FR-1606>> |Virtual Intensity scales the colours |implemented |<<NEED-001,NEED-001>>, <<NEED-035,NEED-035>> |<<US-090,US-090>>, <<US-897,US-897>> |<<ADR-0186,ADR-0186>> |`+server/tests/it/grand_master.rs+` +
 `+server/tests/it/virtual_intensity.rs+` +
@@ -3570,6 +3574,7 @@
 `+server/tests/it/virtual_intensity_fades.rs+` |`+client/src/FixtureProperties.svelte+` +
 `+client/src/lib/fixtureattributes.ts+` +
 `+client/src/lib/linking.ts+` +
+`+server/src/engine/scenes.rs+` +
 `+server/src/engine/virtual_intensity.rs+`
 |<<FR-1608,FR-1608>> |Show virtual Intensity |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |`+client/tests/virtual-intensity.test.ts+` +
 `+server/tests/it/virtual_intensity.rs+` +
@@ -3585,6 +3590,7 @@
 `+client/src/lib/mixing.ts+` +
 `+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
+`+server/src/engine.rs+` +
 `+server/src/engine/masters.rs+` +
 `+server/src/engine/mixing.rs+` +
 `+server/src/engine/virtual_intensity.rs+`

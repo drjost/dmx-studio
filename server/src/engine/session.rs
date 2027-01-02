@@ -536,6 +536,7 @@ impl Engine {
         changed |= self.tick_controls(now);
         // @req FR-1128, FR-1139
         changed |= self.end_scene_fade(now);
+        self.end_fades_out(now);
         self.settle_masters();
         changed
     }
@@ -639,7 +640,7 @@ impl Engine {
             .filter(|v| fixtures.contains(&v.fixture))
             .map(|v| {
                 let key = (v.fixture, v.attribute);
-                (key, self.values.get(&key).map(|value| value.level.0))
+                (key, self.set_level(key))
             })
             .collect();
         let names: Vec<(FixtureId, Option<String>)> = fixtures
@@ -711,8 +712,16 @@ impl Engine {
                     None => self.showing.remove(&key.0),
                 };
             }
-            let from = self.current(key, at);
-            let level = prior.unwrap_or_else(|| self.unset_level(key));
+            let level = match prior {
+                Some(level) => level,
+                // No value stays no value (FR-1605).
+                None if self.is_virtual(key) => {
+                    self.fade_out(key, fade, at);
+                    continue;
+                }
+                None => 0.0,
+            };
+            let from = self.fade_start(key, level, at);
             self.values.insert(
                 key,
                 Value {
@@ -728,6 +737,7 @@ impl Engine {
                     key,
                     Fade {
                         from,
+                        share: 1.0,
                         start: at,
                         delay: Duration::ZERO,
                         duration: fade,

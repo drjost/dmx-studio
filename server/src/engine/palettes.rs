@@ -683,7 +683,7 @@ impl Engine {
         for (id, levels) in following {
             for (attribute, level) in levels {
                 let key = (id, attribute);
-                let from = self.current(key, now);
+                let from = self.fade_start(key, level, now);
                 let order = self.values.get(&key).map_or(self.order, |v| v.order);
                 self.values.insert(
                     key,
@@ -699,6 +699,7 @@ impl Engine {
                         key,
                         Fade {
                             from,
+                            share: 1.0,
                             start: now,
                             delay: Duration::ZERO,
                             duration,

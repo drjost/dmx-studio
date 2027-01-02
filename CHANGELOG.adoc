@@ -13,7 +13,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Changed
 
-* WARNING, check your existing shows: a control, effect or scene that already sends Intensity to fixtures without a dimmer had no effect on them until now, and now dims them. A fader for Intensity that stands at 0% makes them dark. Without such a source their light stays as it was (US-897: FR-1605, FR-1607).
+* WARNING, check your existing shows: a control, effect or scene that already sends Intensity to fixtures without a dimmer had no effect on them until now, and now dims them. A fader for Intensity that stands at 0% makes them dark. Version 0.2.0 stored an Intensity fader that was never moved at 0%, so the Default scene, or any other scene that holds such a fader, makes these fixtures dark: set the fader to 100% and save the scene again. Without such a source their light stays as it was (US-897: FR-1605, FR-1607).
 * The grand master, blackout, mute and solo now also dim amber, lime and UV of fixtures without a dimmer; until now these colours stayed on (US-897: FR-1606).
 
 == [0.2.0] - 2027-01-01

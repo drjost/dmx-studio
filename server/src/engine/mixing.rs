@@ -14,7 +14,7 @@ use ts_rs::TS;
 use super::rows::{ChannelSettings, Connected, default_order};
 use super::{
     Attribute, ChannelRule, ChannelType, Engine, EngineError, Fixture, FixtureId, Group, Percent,
-    RowKey, RowKind, is_additive, is_default,
+    Point, RowKey, RowKind, is_additive, is_default,
 };
 use crate::shared::KeyMap;
 
@@ -2007,11 +2007,11 @@ impl Engine {
                 .unwrap_or_else(|| self.mix_defaults.of(attribute));
             let mut mix = ChannelMix::new(attribute, chosen, settings);
             mix.rest = self.resting_level(fixture, attribute);
-            if let Some(value) = self.values.get(&key) {
-                let level = match mode {
-                    Mode::Frame => self.current(key, now),
-                    Mode::Programmed | Mode::Look => value.level.0,
-                };
+            let own = match mode {
+                Mode::Frame => self.sent_point(key, now),
+                Mode::Programmed | Mode::Look => self.set_point(key),
+            };
+            if let Some((Point { level, share }, order)) = own {
                 let origin = self.origins.get(&key);
                 mix.sources.push(Contribution {
                     kind: if origin.is_some() {
@@ -2023,8 +2023,8 @@ impl Engine {
                     via: None,
                     sent: level,
                     level,
-                    order: value.order,
-                    weight: 1.0,
+                    order,
+                    weight: share,
                     after: false,
                     muted: false,
                 });
@@ -2053,6 +2053,26 @@ impl Engine {
             self.effect_modify(fixture, &mut channels, &tables.routing, now);
         }
         channels
+    }
+
+    /// The tables of every source but the effects.
+    pub(super) fn prepare_sources(&self, now: Instant) -> Tables<'_> {
+        let routing = self.routing();
+        let table = self.contributions(&routing, Mode::Frame, now);
+        Tables { routing, table }
+    }
+
+    /// The Intensity that the sources of `tables` give `fixture` at `now`.
+    pub(super) fn sent_intensity<'a>(
+        &'a self,
+        fixture: &Fixture,
+        tables: &mut Tables<'a>,
+        now: Instant,
+    ) -> f32 {
+        self.mix_sources(fixture, &mut tables.table, Mode::Frame, now)
+            .iter()
+            .find(|mix| mix.attribute == Attribute::Intensity)
+            .map_or(0.0, ChannelMix::value)
     }
 
     /// The tables one frame needs.
@@ -2106,14 +2126,25 @@ impl Engine {
     pub(super) fn levels_set(&self, mode: Mode) -> BTreeMap<FixtureId, BTreeMap<Attribute, f32>> {
         let now = Instant::now();
         let mut tables = self.prepare(mode, now);
+        // A virtual Intensity part of the way to its value counts as what it
+        // gives with the group faders, which a look leaves out otherwise.
+        // @req FR-1605
+        let partly = (mode == Mode::Look && self.any_partly_set())
+            .then(|| self.levels_set(Mode::Programmed));
         self.fixtures
             .iter()
             .map(|f| {
-                let levels = self
+                let mut levels: BTreeMap<Attribute, f32> = self
                     .mix_sources(f, &mut tables.table, mode, now)
                     .into_iter()
                     .filter_map(|c| c.level.map(|l| (c.attribute, l.0)))
                     .collect();
+                if self.partly_set((f.id, Attribute::Intensity))
+                    && let Some(level) = partly.as_ref().and_then(|p| p.get(&f.id))
+                    && let Some(&level) = level.get(&Attribute::Intensity)
+                {
+                    levels.insert(Attribute::Intensity, level);
+                }
                 (f.id, levels)
             })
             .collect()

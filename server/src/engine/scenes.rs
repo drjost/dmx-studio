@@ -13,7 +13,7 @@ use super::{
     SceneColour, SceneValue, Value, fade_point, scene_length, scene_name,
 };
 use crate::engine::channel_value::ValueChannel;
-use crate::layouts::{Control, ControlKind, OutputValue, RowDrive, RowOutput, Shaping};
+use crate::layouts::{Control, ControlKind, Link, OutputValue, RowDrive, RowOutput, Shaping};
 
 /// The values of the outputs of one control.
 type Outputs = BTreeMap<RowOutput, f32>;
@@ -275,7 +275,11 @@ impl Engine {
             } if o == output => self
                 .row_fixtures(&r.target)
                 .into_iter()
-                .find_map(|id| self.values.get(&(id, attribute)).map(|v| v.level.0)),
+                .find_map(|id| self.values.get(&(id, attribute)).map(|v| v.level.0))
+                .or_else(|| {
+                    let rest = self.rest_position(&r.target, attribute);
+                    (rest > 0.0).then_some(rest)
+                }),
             _ => None,
         });
         driven.unwrap_or(match output {
@@ -323,9 +327,60 @@ impl Engine {
                 .row_fixtures(&row.target)
                 .into_iter()
                 .find_map(|id| set(id, attribute))
-                .unwrap_or(0.0),
+                .unwrap_or_else(|| self.rest_position(&row.target, attribute)),
             _ => 0.0,
         }
+    }
+
+    /// The position of a fader for `attribute` while no value is set on the
+    /// fixtures of `target`: that of the first one that has the attribute,
+    /// which is full for a virtual Intensity, as devices show it.
+    // @req FR-1605, FR-1607
+    fn rest_position(&self, target: &Link, attribute: Attribute) -> f32 {
+        self.first_with(target, attribute)
+            .map_or(0.0, |id| self.unset_level((id, attribute)))
+    }
+
+    fn first_with(&self, target: &Link, attribute: Attribute) -> Option<FixtureId> {
+        self.row_fixtures(target)
+            .into_iter()
+            .find(|&id| self.fixtures.iter().any(|f| f.id == id && f.has(attribute)))
+    }
+
+    /// Where a fade of the control `name` starts if it was never moved and
+    /// drives a virtual Intensity without a value: where it gives the light
+    /// that the other sources give, so that the light does not jump.
+    // @req FR-1605, FR-1122, FR-1145
+    fn light_position(&self, name: &str, now: Instant) -> Option<f32> {
+        if self.scene_state.glides.contains_key(name) || self.control_level(name).is_some() {
+            return None;
+        }
+        let controls = self.level_controls();
+        let control = controls.get(name)?.first()?;
+        let row = control.rows.first()?;
+        let RowDrive::Attribute { attribute } = row.drive else {
+            return None;
+        };
+        let reached = self.row_fixtures(&row.target);
+        let first = self.first_with(&row.target, attribute)?;
+        if !self.is_virtual((first, attribute))
+            || reached
+                .iter()
+                .any(|&id| self.values.contains_key(&(id, attribute)))
+        {
+            return None;
+        }
+        let mixed = self.mixed(first, now);
+        let light = mixed.iter().find(|m| m.attribute == attribute)?.value();
+        let count = reached.len();
+        let off = |tenths: u16| {
+            let position = f32::from(tenths) / 10.0;
+            let sent = shaped_level(control.shape.as_ref(), position, 0, count);
+            (sent * row.send.clamp(0.0, 100.0) / 100.0 - light).abs()
+        };
+        (0..=1000u16)
+            .min_by(|&a, &b| off(a).total_cmp(&off(b)))
+            .map(|tenths| f32::from(tenths) / 10.0)
     }
 
     /// The setting of the control `name`: where it goes, where it is, or
@@ -367,7 +422,7 @@ impl Engine {
                     let hand = self.hand.get(&key).map(|h| h.0);
                     hand.or_else(|| self.values.get(&key).map(|v| v.level.0))
                 })
-                .unwrap_or(0.0),
+                .unwrap_or_else(|| self.rest_position(&row.target, attribute)),
             _ => self.derived_level(control),
         }
     }
@@ -811,6 +866,13 @@ impl Engine {
             .filter(|&&attribute| !owned.contains(&(fixture, attribute)))
             .filter(|attribute| a.colour.is_none() || !COLOUR_ATTRIBUTES.contains(attribute))
             .any(|&attribute| {
+                // Full and no value give another light beside other sources.
+                // @req FR-1605
+                if a.levels.contains_key(&attribute) != b.levels.contains_key(&attribute)
+                    && self.is_virtual((fixture, attribute))
+                {
+                    return true;
+                }
                 let level = |look: &Look| {
                     look.levels
                         .get(&attribute)
@@ -1462,6 +1524,11 @@ impl Engine {
     fn apply_parts(&mut self, scene: &Scene, now: Instant, at_once: bool) -> Duration {
         // Where the group faders stand before anything of the scene applies.
         let group_from = self.group_positions(scene, now);
+        let lights: BTreeMap<String, f32> = scene
+            .controls
+            .keys()
+            .filter_map(|n| Some((n.clone(), self.light_position(n, now)?)))
+            .collect();
         for (effect, setting) in scene.effects.clone() {
             if self.instance_index(&effect).is_ok() {
                 self.apply_scene_effect(&effect, setting, now, at_once);
@@ -1487,12 +1554,13 @@ impl Engine {
             if !self.level_controls().contains_key(control.as_str()) {
                 continue;
             }
-            let from = self.control_setting(control);
+            let setting = self.control_setting(control);
+            let from = lights.get(control).copied().unwrap_or(setting);
             self.scene_state.glides.remove(control);
             self.scene_state.recalled.insert(control.clone());
-            if close(from, to) {
+            if close(setting, to) {
                 self.place_control(control, to);
-            } else if fade.is_zero() {
+            } else if fade.is_zero() || close(from, to) {
                 self.place_control(control, to);
                 self.drive_control(control, to, now);
             } else {
@@ -1760,12 +1828,18 @@ impl Engine {
             .collect()
     }
 
-    /// The present positions of the controls `scene` holds.
-    pub(super) fn control_positions(&self, scene: &Scene) -> BTreeMap<String, f32> {
+    /// The positions that the controls `scene` holds move from.
+    pub(super) fn control_positions(&self, scene: &Scene, now: Instant) -> BTreeMap<String, f32> {
         scene
             .controls
-            .keys()
-            .map(|n| (n.clone(), self.control_setting(n)))
+            .iter()
+            .map(|(name, &to)| {
+                let setting = self.control_setting(name);
+                let light = (!close(setting, to))
+                    .then(|| self.light_position(name, now))
+                    .flatten();
+                (name.clone(), light.unwrap_or(setting))
+            })
             .collect()
     }
 
