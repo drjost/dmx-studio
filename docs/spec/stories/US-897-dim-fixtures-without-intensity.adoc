@@ -1,6 +1,6 @@
 [#US-897]
 = US-897: Dim fixtures without Intensity like all others
-Status:: approved
+Status:: implemented
 Traces to:: <<FR-1605>>, <<FR-1606>>, <<FR-1607>>, <<FR-1608>>
 
 As a lighting operator, I want RGB fixtures without a dimmer to have an

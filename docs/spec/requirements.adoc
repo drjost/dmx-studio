@@ -320,6 +320,8 @@ Priority:: must
 While blackout is active, the system shall output zero intensity on every
 fixture, regardless of active scenes, animations, manual changes and freeze.
 
+Refined by:: FR-1606 (amber, lime and UV of a fixture with a virtual Intensity go out too; ADR-0186)
+
 [#FR-027]
 === FR-027: Release blackout
 Status:: implemented
@@ -1491,7 +1493,7 @@ and manual changes give it, multiplied by the grand master.
 
 [#FR-201]
 === FR-201: Grand master on fixtures without an intensity channel
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-035>>
 Priority:: should
@@ -1499,6 +1501,8 @@ Priority:: should
 While the grand master is below 100 %, the system shall output the colour
 channels of every fixture that has no intensity channel multiplied by the
 grand master.
+
+Replaced by:: <<FR-1606>>
 
 [#FR-202]
 === FR-202: Set the grand master
@@ -1570,6 +1574,8 @@ their other attributes unchanged.
 
 For a fixture without an intensity channel, 100 % intensity means red, green
 and blue at full, the same rule as for locating (FR-214, Q-195).
+
+Refined by:: FR-1606 (the flash stays visible while the virtual Intensity is low; ADR-0186)
 
 [#FR-208]
 === FR-208: Release a flash
@@ -8853,6 +8859,8 @@ order per fixture type in the show, and leave the output unchanged.
 
 Source:: drjost, 2026-12-27 (decision 9: order per fixture type, display only); prototype Main.dc.html (first column ⠿, ▲, ▼)
 
+Refined by:: FR-1608 (a virtual Intensity stands first and has no place in the stored order; ADR-0186)
+
 [#FR-1021]
 === FR-1021: Search the By fixture view
 Status:: implemented
@@ -12255,6 +12263,8 @@ of FR-413 per row.
 
 Source:: drjost, 2026-12-27 (interview: "the row names the fixtures left alone")
 
+Refined by:: FR-1607 (a virtual Intensity counts as Intensity, so a row Intensity reaches the fixture; ADR-0186)
+
 [#FR-1224]
 === FR-1224: The same target on several rows
 Status:: implemented
@@ -15617,7 +15627,7 @@ Source:: drjost, 2026-12-30 (chat: group faders are sources like Live faders, on
 
 [#FR-1605]
 === FR-1605: Virtual Intensity for fixtures without Intensity
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2027-01-01
 Process:: extended
 Traces to:: <<NEED-018>>, <<NEED-035>>
@@ -15632,7 +15642,7 @@ Source:: drjost, 2026-12-30 (chat: Intensity for fixtures without it, as a secon
 
 [#FR-1606]
 === FR-1606: Virtual Intensity scales the colours
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2027-01-01
 Process:: extended
 Traces to:: <<NEED-035>>, <<NEED-001>>
@@ -15646,13 +15656,13 @@ and solo.
 Each master counts once. Today amber, lime and UV of such a fixture are not
 dimmed by the grand master.
 
-Replaces:: FR-201 (when implemented)
+Replaces:: FR-201
 
 Source:: drjost, 2026-12-30 (chat: Intensity for fixtures without it, as a second step; ADR-0186).
 
 [#FR-1607]
 === FR-1607: Use virtual Intensity like Intensity
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2027-01-01
 Process:: extended
 Traces to:: <<NEED-018>>, <<NEED-082>>, <<NEED-070>>, <<NEED-003>>
@@ -15669,7 +15679,7 @@ Source:: drjost, 2026-12-30 (chat: Intensity for fixtures without it, as a secon
 
 [#FR-1608]
 === FR-1608: Show virtual Intensity
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2027-01-01
 Process:: extended
 Traces to:: <<NEED-020>>, <<NEED-044>>

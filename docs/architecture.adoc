@@ -329,14 +329,17 @@ group is a source like any other (<<FR-1588>>), and the Link panel has no choice
 Group master (<<FR-1587>>, <<FR-1589>>, <<FR-1592>>). The show format is 5; older
 files are refused, not converted (<<FR-1604>>).
 
-Proposed virtual Intensity, second step (<<ADR-0186>>, <<US-897>>). A fixture
-with additive colours and no Intensity gets a fixture channel Intensity
-without an offset in the patch (<<FR-1605>>). It passes the same order, mix,
-hand and master steps as a real one; the frame writer then multiplies the
-colour channels by it instead of writing it (<<FR-1606>>). Group channels,
+Virtual Intensity (<<ADR-0186>>, <<US-897>>). A fixture with additive colours
+and no Intensity has a fixture channel Intensity without an offset in the
+patch; it rests at 100% (<<FR-1605>>). It passes the same order, mix, hand
+and master steps as a real one. The grand master, mute and solo act on it
+only, not on the colours again; the frame writer then multiplies each
+additive colour by it once and rounds once (<<FR-1606>>). Group channels,
 link rows, effect outputs and scenes ask one function which attributes a
-fixture has, so they see it without special cases (<<FR-1607>>). The reports
-mark it virtual (<<FR-1608>>).
+fixture has (`engine/virtual_intensity`, in the client
+`lib/fixtureattributes`; <<FR-1607>>). `ChannelsReport` lists the values of
+the virtual channels, and a `FlowChannel` without addresses is virtual
+(<<FR-1608>>). The patch, the fixture state and show format 5 do not hold it.
 
 Live values on a Live page (<<US-600>>, <<US-601>>, <<ADR-0120>>): the
 state goes out only after a command, so it does not follow running effects.

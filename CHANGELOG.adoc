@@ -7,6 +7,15 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 == [Unreleased]
 
+=== Added
+
+* Fixtures with colours but no dimmer channel, such as simple RGB spots, now have a virtual Intensity. Group faders, Live controls, scenes, effects and masters dim them like all other fixtures, and their colour stays. Channels, Signal flow and the phone show it first, marked "virtual" and without an address, and name it as a factor on each colour (US-897: FR-1605, FR-1606, FR-1607, FR-1608; replaces FR-201).
+
+=== Changed
+
+* WARNING, check your existing shows: a control, effect or scene that already sends Intensity to fixtures without a dimmer had no effect on them until now, and now dims them. A fader for Intensity that stands at 0% makes them dark. Without such a source their light stays as it was (US-897: FR-1605, FR-1607).
+* The grand master, blackout, mute and solo now also dim amber, lime and UV of fixtures without a dimmer; until now these colours stayed on (US-897: FR-1606).
+
 == [0.2.0] - 2027-01-01
 
 === Added
