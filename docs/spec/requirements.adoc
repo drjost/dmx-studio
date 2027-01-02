@@ -16314,4 +16314,4 @@ recall with the fade as before.
 
 Refines FR-1128, FR-1139.
 
-Source:: drjost, 2027-01-02 (issue #229: "selecting the same scene in the scene switcher resets it"; "1. jump 2. ok"; "implement 229"; "Leave hand value in place")
+Source:: drjost, 2027-01-02 (issue #229: "selecting the same scene in the scene switcher resets it"; "1. jump 2. ok"; "implement 229"; "Leave hand value in place"); effects start and stop at once confirmed by drjost the same day
