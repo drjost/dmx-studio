@@ -359,7 +359,7 @@
     <h3>Direktzugriff</h3>
     <div id="options"></div>
     <p>
-      „Auto“ blendet nach 5 Sekunden Ruhe aus. Die Krone oben zeigt alle drei
+      „Auto“ blendet nach 5 Sekunden Ruhe aus. Die Taste ⌃ unten zeigt alle drei
       Funktionen wieder an.
     </p>
     <hr />
@@ -369,7 +369,7 @@
       ><button onclick="fault()">Störung</button>
     </div>
     <p>
-      Das Statussymbol öffnet den Verlauf. Eine Störung bleibt bis zur Behebung
+      Die Glocke öffnet den Verlauf. Eine Störung bleibt bis zur Behebung
       sichtbar.
     </p>
     <button onclick="location.reload()">Zurücksetzen</button>
@@ -377,6 +377,7 @@
   <main lang="en">
     <nav></nav>
     <div id="alert"></div>
+    <div id="scenes"></div>
     <div id="workspace"></div>
     <footer></footer>
   </main>
@@ -397,6 +398,86 @@
       ],
       log = [],
       active = new Set();
+    let master = false,
+      scene = 0,
+      dirty = false;
+    const scenes = [
+      "Default",
+      "Walk-in",
+      "Warm stage",
+      "Blue mood",
+      "Party",
+      "Blackout",
+    ].map((name, i) => ({
+      name,
+      x: 20 + i * 10,
+      y: 40 + i * 5,
+      buttons: [],
+      levels: Object.fromEntries(
+        [
+          [100, 100, 100, 85, 100, 18],
+          [45, 30, 10, 50, 45, 20],
+          [90, 65, 35, 80, 85, 30],
+          [25, 80, 60, 35, 60, 10],
+          [100, 90, 95, 90, 100, 55],
+          [0, 0, 0, 0, 0, 0],
+        ][i].map((v, j) => ["f" + j, v]),
+      ),
+    }));
+    function sceneBar() {
+      const bar = $("#scenes");
+      bar.innerHTML = "";
+      if (panel || !layout[page]) return;
+      bar.innerHTML = `<select aria-label="Recall scene" onchange="recall(+this.value)"></select><button id="save" onclick="saveScene(false)">Save</button><button onclick="saveScene(true)">Save as new</button>`;
+      const select = bar.firstChild;
+      select.add(new Option("No scene", "-1", false, scene === -1));
+      scenes.forEach((s, i) =>
+        select.add(new Option(s.name, i, false, i === scene)),
+      );
+      $("#save").disabled = scene < 0 || !dirty;
+      bar.classList.toggle("modified", dirty);
+    }
+    const sceneButton = (k) => !["Blackout", "Freeze"].includes(k);
+    const sceneKey = (k) => k !== "gm" && !k.startsWith("ch");
+    function recall(index) {
+      scene = index;
+      const next = scenes[index];
+      if (next) {
+        for (const k of Object.keys(values)) if (sceneKey(k)) delete values[k];
+        Object.assign(values, next.levels);
+        x = next.x;
+        y = next.y;
+        for (const k of active) if (sceneButton(k)) active.delete(k);
+        next.buttons.forEach((k) => active.add(k));
+      }
+      dirty = false;
+      record("Scene · " + (next?.name ?? "No scene"));
+      render();
+    }
+    function modified() {
+      if (!dirty) {
+        dirty = true;
+        sceneBar();
+      }
+    }
+    function saveScene(create) {
+      if (create) {
+        let n = scenes.length + 1;
+        while (scenes.some((s) => s.name === "Scene " + n)) n++;
+        scene = scenes.push({ name: "Scene " + n }) - 1;
+      }
+      Object.assign(scenes[scene], {
+        x,
+        y,
+        levels: Object.fromEntries(
+          Object.entries(values).filter(([k]) => sceneKey(k)),
+        ),
+        buttons: [...active].filter(sceneButton),
+      });
+      dirty = false;
+      info("Saved · " + scenes[scene].name);
+      render();
+    }
     let page = "Main",
       panel = "",
       timer,
@@ -471,6 +552,7 @@
       );
     }
     function adjust(el, k) {
+      if (sceneKey(k)) modified();
       values[k] = +el.value;
       el.style.setProperty("--v", el.value + "%");
       el.nextElementSibling.innerHTML = reading(k);
@@ -478,6 +560,9 @@
     function dock() {
       let show = modes.map((m) => expanded || !m || (m === 1 && !idle));
       $("footer").innerHTML =
+        (show.includes(false)
+          ? '<button id="restore" aria-label="Show all controls" onclick="expanded=true;dock();wake()">⌃</button>'
+          : "") +
         (show[0] ? "<b>GM</b>" + range("gm", 100, "Grand Master") : "") +
         (show[1]
           ? btn(
@@ -495,14 +580,15 @@
       if (panel === "Status") render();
     }
     function toggle(n) {
+      if (sceneButton(n)) modified();
       active.has(n) ? active.delete(n) : active.add(n);
       record(n + (active.has(n) ? " on" : " off"));
       dock();
     }
     let unread = 0;
-    function info() {
+    function info(message = "Demo Venue · Scene saved") {
       if (panel !== "Status") unread++;
-      record("Demo Venue · Scene saved");
+      record(message);
       $("#badge").textContent = unread || "";
     }
     function fault() {
@@ -589,11 +675,13 @@
             ),
           )
           .join("") +
-        `<button id="status" title="Master controls & status" aria-label="Master controls & status" aria-expanded="${panel === "Status"}" onclick="expanded=true;openPanel('Status');wake()">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6l5 4 4-6 4 6 5-4-2 11H5zM6 20h12"/></svg>
+        `${master ? '<svg class="crown" role="img" aria-label="Master device" viewBox="0 0 24 24"><path d="M3 6l5 4 4-6 4 6 5-4-2 11H5zM6 20h12"/></svg>' : ""}
+        <button id="status" title="Notifications" aria-label="Notifications" aria-expanded="${panel === "Status"}" onclick="openPanel('Status')">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4zM10 21h4"/></svg>
           <span id="badge">${unread || ""}</span>
         </button>`;
       dock();
+      sceneBar();
       if (panel) {
         work.innerHTML =
           "<section><header><b>" +
@@ -603,6 +691,10 @@
           "</header>" +
           sheet() +
           "</section>";
+        return;
+      }
+      if (page === "Settings") {
+        work.innerHTML = `<div class="settingsPreview"><img class="snapshot" alt="Settings" src="data:image/png;base64,${previews.Settings}"><button id="device" onclick="openPanel('Master device')">Master device<small>${master ? "This device is the master" : "This device is not the master device"} ›</small></button></div>`;
         return;
       }
       if (previews[page]) {
@@ -619,6 +711,15 @@
         "<div id=grid>" + layout[page].map(tile).join("") + "</div>";
     }
     function sheet() {
+      if (panel === "Master device")
+        return (
+          "<p>Demo Venue · Simulation</p>" +
+          btn(
+            master ? "Release master" : "Make this device master",
+            "master=!master;record(master?'Master enabled':'Master released');openPanel('')",
+          )
+        );
+
       if (panel === "Design")
         return (
           options() +
@@ -699,6 +800,7 @@
       if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
       const r = e.currentTarget.getBoundingClientRect(),
         pct = (a) => Math.min(100, Math.max(0, Math.round(a * 100)));
+      modified();
       x = pct((e.clientX - r.left) / r.width);
       y = pct((r.bottom - e.clientY) / r.height);
       e.currentTarget.innerHTML = dot();
@@ -708,6 +810,7 @@
         '<i style="left:' + x + "%;bottom:calc(" + y + '% - 18px)"></i>',
       positionText = () => "Pan " + x + "% · Tilt " + y + "%";
     function choose(el, k, v) {
+      modified();
       values[k] = v;
       for (let b of el.parentNode.children) b.classList.toggle("on", b === el);
       record(k + " · " + v);
@@ -784,11 +887,18 @@
         title = "";
       } else {
         title = "";
-        body = btn(
-          name.replace("Scene ", ""),
-          "this.classList.toggle('on');toggle('" + k + "')",
-          active.has(k),
-        );
+        const id =
+          name === "Scene Dark" ? 5 : scenes.findIndex((s) => s.name === name);
+        body =
+          id >= 0
+            ? btn(scenes[id].name, "recall(" + id + ")", scene === id)
+            : name === "Next"
+              ? btn("Next", "recall((scene+1)%scenes.length)")
+              : btn(
+                  name.replace("Scene ", ""),
+                  "this.classList.toggle('on');toggle('" + k + "')",
+                  active.has(k),
+                );
       }
       return `<article class="${cls}" style="--c:${c};--pos:${pos};grid-column:span ${Math.min(4, w)};grid-row:span ${h}">${title ? "<header><b>" + title + "</b>" + (kind === "Fader" || kind === "PositionPad" || cls === "palette" ? btn("M", "this.classList.toggle(\'on\');toggle(\'mute" + k + "\')", active.has("mute" + k)) : "") + "</header>" : ""}${body}</article>`;
     }
@@ -860,13 +970,82 @@
       min-width: 44px;
       color: #e6e9ee;
     }
-    #status svg {width:15px;height:15px;fill:currentColor;stroke-width:1}
-    #badge {
-      position:absolute; bottom:calc(50% + 4px);left:calc(50% + 6px);
-      border-radius:12px;background:#ffc447;color:#12151b;
-      font:bold 10px/14px system-ui;min-width:14px;
+    nav .crown {
+      width: 14px;
+      fill: #8ab8ff;
+      color: #8ab8ff;
+      flex: none;
     }
-    #badge:empty {min-width:7px;height:7px}
+    #scenes:not(:empty) {
+      display: flex;
+      gap: 6px;
+      padding: 4px 8px;
+      background: #12151b;
+      border-bottom: 1px solid #262c35;
+    }
+    #scenes select {
+      flex: 1;
+      width: auto;
+    }
+    #scenes.modified select {
+      border-color: #e8a33d;
+      color: #ffc447;
+    }
+    #scenes button:disabled {
+      opacity: 0.45;
+    }
+    #save:enabled {
+      color: #8ab8ff;
+      background: #1c2b44;
+    }
+    #restore {
+      width: 44px;
+      font-size: 19px;
+      color: #8ab8ff;
+    }
+    .settingsPreview {
+      position: relative;
+      max-width: 480px;
+      margin: auto;
+      container-type: inline-size;
+    }
+    #device {
+      position: absolute;
+      top: 9.48%;
+      height: 7.11%;
+      left: 3%;
+      width: 94%;
+      text-align: left;
+      padding-left: 3.6%;
+      font-size: 3.85cqw;
+    }
+    #device small {
+      display: block;
+      font-weight: 400;
+      font-size: 3.15cqw;
+    }
+    @container (width < 330px) {
+      nav:has(.crown) {
+        padding-inline: 0;
+      }
+      nav .crown {
+        width: 12px;
+      }
+    }
+
+    #badge {
+      position: absolute;
+      bottom: calc(50% + 4px);
+      left: calc(50% + 6px);
+      border-radius: 12px;
+      background: #ffc447;
+      color: #12151b;
+      font: bold 10px/14px system-ui;
+      min-width: 14px;
+    }
+    #badge:empty {
+      min-width: 7px;
+      height: 7px;
     }
     article > button {
       flex: 1;
