@@ -129,6 +129,7 @@ mod store;
 mod version;
 mod virtual_intensity;
 mod virtual_intensity_fades;
+mod virtual_intensity_sources;
 mod virtual_intensity_timing;
 mod virtual_intensity_unset;
 mod watchdog;

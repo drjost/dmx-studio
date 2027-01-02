@@ -93,6 +93,8 @@ fn dim(target: Link) -> Layout {
         columns: COLUMNS,
         rows: ROWS,
         pages: vec![Page {
+            columns: None,
+            rows: None,
             name: "Show".into(),
             controls: vec![control],
             left_out: Vec::new(),

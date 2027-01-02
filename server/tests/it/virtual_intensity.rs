@@ -142,6 +142,8 @@ fn fader(rows: Vec<LinkRow>) -> Layout {
         columns: COLUMNS,
         rows: ROWS,
         pages: vec![Page {
+            columns: None,
+            rows: None,
             name: "Show".into(),
             controls: vec![control],
             left_out: Vec::new(),
@@ -1129,7 +1131,7 @@ fn a_deleted_fixture_leaves_nothing_of_it_behind() {
 
 // @req US-897, FR-1605, FR-1607
 #[test]
-fn a_saved_project_opens_with_the_same_light_in_format_5() {
+fn a_saved_project_opens_with_the_same_light_in_format_6() {
     let (mut engine, ids) = wash();
     engine.set(&ids, Intensity, Percent(40.0));
     engine

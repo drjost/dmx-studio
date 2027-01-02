@@ -1357,7 +1357,8 @@
 |<<FR-458,FR-458>> |Launch and stop clips from other control pages |implemented |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-177,US-177>>, <<US-194,US-194>> |– |`+client/tests/session.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/controls.ts+`
 |<<FR-459,FR-459>> |Release the values of a stopped clip |implemented |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-175,US-175>> |– |`+server/tests/it/session.rs+` +
-`+server/tests/it/virtual_intensity_fades.rs+` |`+server/src/engine/session.rs+`
+`+server/tests/it/virtual_intensity_fades.rs+` +
+`+server/tests/it/virtual_intensity_sources.rs+` |`+server/src/engine/session.rs+`
 |<<FR-460,FR-460>> |One device chain per Session column |obsolete |<<NEED-004,NEED-004>>, <<NEED-018,NEED-018>>, <<NEED-052,NEED-052>> |<<US-183,US-183>> (obsolete) |<<ADR-0061,ADR-0061>> |<<TC-112,TC-112>> (obsolete) |–
 |<<FR-461,FR-461>> |Order of the device chain |obsolete |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-183,US-183>> (obsolete) |<<ADR-0061,ADR-0061>> |– |–
 |<<FR-462,FR-462>> |Add a device from the device browser |obsolete |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-184,US-184>> (obsolete) |– |<<TC-112,TC-112>> (obsolete) |–
@@ -2587,6 +2588,7 @@
 |<<FR-1122,FR-1122>> |Faders fade to their recalled level |implemented |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |– |`+server/tests/it/group_faders.rs+` +
 `+server/tests/it/scene_parts.rs+` +
 `+server/tests/it/virtual_intensity_fades.rs+` +
+`+server/tests/it/virtual_intensity_sources.rs+` +
 `+server/tests/it/virtual_intensity_unset.rs+` |`+client/src/lib/controls.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+` +
@@ -2613,7 +2615,8 @@
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-1127,FR-1127>> |Opening a show recalls the Default scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-653,US-653>> |– |`+server/tests/it/masters_restart.rs+` +
-`+server/tests/it/scene_parts.rs+` |`+server/src/engine.rs+` +
+`+server/tests/it/scene_parts.rs+` +
+`+server/tests/it/virtual_intensity_sources.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-1128,FR-1128>> |SCENE block in the fixed strip of Live |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-651,US-651>> |<<ADR-0127,ADR-0127>> |`+client/tests/scenes-live.test.ts+` +
 `+server/tests/it/scenes.rs+` |`+client/src/Masters.svelte+` +
@@ -2679,6 +2682,7 @@
 `+server/tests/it/scene_outputs.rs+` +
 `+server/tests/it/scene_parts.rs+` +
 `+server/tests/it/virtual_intensity_fades.rs+` +
+`+server/tests/it/virtual_intensity_sources.rs+` +
 `+server/tests/it/virtual_intensity_unset.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-1146,FR-1146>> |Status display names the current scene |implemented |<<NEED-075,NEED-075>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |– |`+client/tests/scenes-live.test.ts+` |`+client/src/lib/displays.ts+`
@@ -3064,7 +3068,8 @@
 `+server/tests/it/virtual_intensity_unset.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-1408,FR-1408>> |Recall the state slot |implemented |<<NEED-012,NEED-012>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |`+server/tests/it/scene_outputs.rs+` +
-`+server/tests/it/state_slot.rs+` |`+server/src/engine.rs+` +
+`+server/tests/it/state_slot.rs+` +
+`+server/tests/it/virtual_intensity_sources.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-1409,FR-1409>> |Short notice on save and on an empty slot |obsolete |<<NEED-081,NEED-081>> |– |– |– |–
 |<<FR-1410,FR-1410>> |State slot keys |draft |<<NEED-002,NEED-002>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |– |–
@@ -3341,7 +3346,8 @@
 |<<FR-1552,FR-1552>> |Tempo and launch on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-004,NEED-004>>, <<NEED-009,NEED-009>> |<<US-876,US-876>> |– |`+client/tests/session-hidden.test.ts+` |`+client/src/phone/PhoneLive.svelte+`
 |<<FR-1553,FR-1553>> |An action that goes to the Session page does nothing |implemented |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-876,US-876>> |– |`+client/tests/session-hidden.test.ts+` |`+client/src/lib/buttonactions.ts+` +
 `+client/src/lib/controls.ts+`
-|<<FR-1560,FR-1560>> |Percent first, DMX value small |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-910,US-910>> |– |`+client/tests/output-percent.test.ts+` |`+client/src/FixtureProperties.svelte+` +
+|<<FR-1560,FR-1560>> |Percent first, DMX value small |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-910,US-910>> |– |`+client/tests/output-percent.test.ts+` +
+`+client/tests/virtual-intensity.test.ts+` |`+client/src/FixtureProperties.svelte+` +
 `+client/src/GroupMixer.svelte+` +
 `+client/src/WhySheet.svelte+` +
 `+client/src/components/LiveCard.svelte+` +
@@ -3565,6 +3571,7 @@
 `+server/tests/it/golden.rs+` +
 `+server/tests/it/virtual_intensity.rs+` +
 `+server/tests/it/virtual_intensity_fades.rs+` +
+`+server/tests/it/virtual_intensity_sources.rs+` +
 `+server/tests/it/virtual_intensity_timing.rs+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/lib/fixtureattributes.ts+` +
 `+server/src/engine.rs+` +
@@ -3745,13 +3752,15 @@
 `+server/src/startup.rs+`
 |<<FR-1633,FR-1633>> |A scene keeps an Intensity that is not set as not set |implemented |<<NEED-003,NEED-003>>, <<NEED-018,NEED-018>>, <<NEED-081,NEED-081>> |<<US-897,US-897>> |– |`+client/tests/virtual-intensity.test.ts+` +
 `+server/tests/it/virtual_intensity_fades.rs+` +
+`+server/tests/it/virtual_intensity_sources.rs+` +
 `+server/tests/it/virtual_intensity_unset.rs+` |`+client/src/lib/controls.ts+` +
 `+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+` +
 `+server/src/engine/virtual_intensity.rs+` +
 `+server/src/projects.rs+`
-|<<FR-1634,FR-1634>> |Fades to and from an Intensity that is not set |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-897,US-897>> |– |`+server/tests/it/virtual_intensity_unset.rs+` |`+server/src/engine.rs+` +
+|<<FR-1634,FR-1634>> |Fades to and from an Intensity that is not set |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-897,US-897>> |– |`+server/tests/it/virtual_intensity_sources.rs+` +
+`+server/tests/it/virtual_intensity_unset.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+` +
 `+server/src/engine/virtual_intensity.rs+`
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +

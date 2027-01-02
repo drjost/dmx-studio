@@ -26,7 +26,7 @@ const RULES: [ChannelRule; 2] = [ChannelRule::Highest, ChannelRule::Latest];
 
 /// A fixture of the group "All", with the level a fader of its own holds.
 #[derive(Clone, Copy, Debug)]
-enum Lamp {
+pub(crate) enum Lamp {
     /// RGB without a dimmer: full while nothing sends an Intensity.
     Par(Option<f32>),
     /// With a dimmer, and dark while nothing sends to it.
@@ -36,7 +36,7 @@ use Lamp::{Par, Spot};
 
 impl Lamp {
     /// The light while the fader "Dim" sends nothing.
-    fn rest(self) -> f32 {
+    pub(crate) fn rest(self) -> f32 {
         match self {
             Par(held) => held.unwrap_or(100.0),
             Spot => 0.0,
@@ -63,19 +63,19 @@ const MIXES: [&[Lamp]; 6] = [
     &[Par(None), Par(Some(20.0))],
 ];
 
-struct Rig {
-    engine: Engine,
-    lamps: Vec<Lamp>,
-    ids: Vec<FixtureId>,
-    addresses: Vec<usize>,
+pub(crate) struct Rig {
+    pub(crate) engine: Engine,
+    pub(crate) lamps: Vec<Lamp>,
+    pub(crate) ids: Vec<FixtureId>,
+    pub(crate) addresses: Vec<usize>,
     /// The faders that hold single lamps.
-    own: Vec<Control>,
+    pub(crate) own: Vec<Control>,
 }
 
 /// The lamps with full red, and the fader "Dim" for the Intensity of all of
 /// them, which was never moved. "On" holds "Dim" at 40 %, "Off" holds it as
 /// not set; both fade in 2 s.
-fn rig(lamps: &[Lamp], rule: ChannelRule) -> Rig {
+pub(crate) fn rig(lamps: &[Lamp], rule: ChannelRule) -> Rig {
     let mut engine = Engine::new();
     engine.set_quantise(Quantise::None);
     let mut ids = Vec::new();
@@ -129,18 +129,20 @@ fn row(attribute: Attribute) -> LinkRow {
     }
 }
 
-fn dim(name: &str) -> Control {
+pub(crate) fn dim(name: &str) -> Control {
     let mut control = Control::new(name, ControlKind::Fader, 1, 1, 1, 3);
     control.rows = vec![row(Intensity)];
     control
 }
 
-fn layout(controls: Vec<Control>) -> Layout {
+pub(crate) fn layout(controls: Vec<Control>) -> Layout {
     Layout {
         name: "Desk".into(),
         columns: COLUMNS,
         rows: ROWS,
         pages: vec![Page {
+            columns: None,
+            rows: None,
             name: "Show".into(),
             controls,
             left_out: Vec::new(),
@@ -155,7 +157,7 @@ fn desk(own: &[Control]) -> Layout {
     layout(controls)
 }
 
-fn scene_of(json: Value) -> Scene {
+pub(crate) fn scene_of(json: Value) -> Scene {
     serde_json::from_value(json).unwrap()
 }
 
@@ -203,13 +205,13 @@ fn part(name: &str) -> ScenePart {
     ScenePart::Control { name: name.into() }
 }
 
-fn ms(ms: u64) -> Duration {
+pub(crate) fn ms(ms: u64) -> Duration {
     Duration::from_millis(ms)
 }
 
 impl Rig {
     /// The light of every fixture at `now`, in percent.
-    fn lights(&mut self, now: Instant) -> Vec<f32> {
+    pub(crate) fn lights(&mut self, now: Instant) -> Vec<f32> {
         self.engine.tick(now);
         let frame = self.engine.frame_at(now);
         let data = frame.universe(1);
@@ -218,7 +220,7 @@ impl Rig {
     }
 
     /// The lights every 100 ms from `from` until before `until`.
-    fn film(&mut self, from: Instant, until: Instant) -> Vec<Vec<f32>> {
+    pub(crate) fn film(&mut self, from: Instant, until: Instant) -> Vec<Vec<f32>> {
         (0..)
             .map(|i| from + ms(100 * i))
             .take_while(|&t| t < until)
@@ -228,7 +230,7 @@ impl Rig {
 
     /// The lights from a recall of `scene`, which fades in 2 s, until half a
     /// second after the fade.
-    fn recalled(&mut self, scene: &str, start: Instant) -> Vec<Vec<f32>> {
+    pub(crate) fn recalled(&mut self, scene: &str, start: Instant) -> Vec<Vec<f32>> {
         self.engine.recall_scene(scene, start).unwrap();
         self.film(start, start + ms(2501))
     }
@@ -280,13 +282,13 @@ impl Rig {
     }
 
     #[track_caller]
-    fn assert_lights(&mut self, now: Instant, expected: &[f32], what: &str) {
+    pub(crate) fn assert_lights(&mut self, now: Instant, expected: &[f32], what: &str) {
         let seen = self.lights(now);
         assert!(all_near(&seen, expected), "{what}: {seen:.0?}");
     }
 }
 
-fn near(a: f32, b: f32) -> bool {
+pub(crate) fn near(a: f32, b: f32) -> bool {
     (a - b).abs() <= 1.0
 }
 
@@ -296,7 +298,7 @@ fn all_near(a: &[f32], b: &[f32]) -> bool {
 
 /// Why a fixture does not go from its light in `from` straight to that in
 /// `to`, without a jump and without leaving the range between them.
-fn wrong_fade(film: &[Vec<f32>], from: &[f32], to: &[f32]) -> Option<String> {
+pub(crate) fn wrong_fade(film: &[Vec<f32>], from: &[f32], to: &[f32]) -> Option<String> {
     (0..from.len()).find_map(|i| {
         let (from, to) = (from[i], to[i]);
         let seen: Vec<f32> = film.iter().map(|lights| lights[i]).collect();
@@ -327,7 +329,7 @@ fn wrong_fade(film: &[Vec<f32>], from: &[f32], to: &[f32]) -> Option<String> {
 
 /// Fails with every case that is wrong, not only the first.
 #[track_caller]
-fn assert_none_wrong(wrong: &[String]) {
+pub(crate) fn assert_none_wrong(wrong: &[String]) {
     assert!(
         wrong.is_empty(),
         "{} wrong:\n{}",
@@ -338,14 +340,14 @@ fn assert_none_wrong(wrong: &[String]) {
 
 /// How a scene comes in.
 #[derive(Clone, Copy, Debug)]
-enum Way {
+pub(crate) enum Way {
     Recall,
     Crossfader,
 }
-const WAYS: [Way; 2] = [Way::Recall, Way::Crossfader];
+pub(crate) const WAYS: [Way; 2] = [Way::Recall, Way::Crossfader];
 
 impl Way {
-    fn film(self, rig: &mut Rig, scene: &str, start: Instant) -> Vec<Vec<f32>> {
+    pub(crate) fn film(self, rig: &mut Rig, scene: &str, start: Instant) -> Vec<Vec<f32>> {
         match self {
             Way::Recall => rig.recalled(scene, start),
             Way::Crossfader => rig.crossfaded(scene, start),
@@ -750,7 +752,7 @@ fn a_knob_and_a_fader_with_intensity_in_a_later_row_are_not_set_too() {
 /// Two pars and a spot. "Dimmed" sets the Intensity of all of them to 40 %,
 /// "Colour" sets only the red of the first par and the spot, "Plain" holds
 /// the look of the first par without a value.
-fn colours(held: Option<f32>) -> Rig {
+pub(crate) fn colours(held: Option<f32>) -> Rig {
     let mut rig = rig(&[Par(held), Spot, Par(None)], ChannelRule::Latest);
     let ids = rig.ids.clone();
     let value = |id: FixtureId, attribute: &str, level: f32| json!({"fixture": id, "attribute": attribute, "level": level});
@@ -1024,6 +1026,10 @@ fn a_project_without_the_field_keeps_its_stored_levels() {
     let bytes = file_of(old);
     let text = String::from_utf8(bytes.clone()).unwrap();
     assert!(!text.contains("unset_controls"), "left out while empty");
+    // 0.2.0 wrote format 5, whose pages have no size of their own.
+    let mut file: Value = serde_json::from_str(&text).unwrap();
+    file["version"] = json!(5);
+    let bytes = serde_json::to_vec(&file).unwrap();
 
     let mut rig = opened(&bytes, &lamps);
 
