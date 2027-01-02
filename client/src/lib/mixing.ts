@@ -2,6 +2,7 @@
 // Signal flow report (US-113 to US-122; ADR-0060). The engine mixes; this
 // module only builds messages and words.
 import { inputControlNames } from "./controlname";
+import { fixtureAttributes, hasAttribute, VIRTUAL } from "./fixtureattributes";
 import { percentText } from "./format";
 import type { EffectInstance } from "../protocol/EffectInstance";
 import type { EffectTarget } from "../protocol/EffectTarget";
@@ -238,6 +239,9 @@ export function masterLabel(master: FlowMaster, show?: State): string {
       return "solo";
     case "GrandMaster":
       return `grand master ${percentText(master.percent)}`;
+    // @req FR-1608
+    case "Intensity":
+      return `Intensity ${percentText(master.percent)}`;
     case "Blackout":
       return "blackout";
     case "Flash":
@@ -249,9 +253,14 @@ export function masterLabel(master: FlowMaster, show?: State): string {
   }
 }
 
+/** Whether the channel is a virtual Intensity, which has no address. */
+// @req FR-1608
+export const isVirtual = (channel: FlowChannel) => channel.addresses.length === 0;
+
 /** Universe and DMX addresses of a channel, both for a 16-bit channel. */
-// @req FR-377
+// @req FR-377, FR-1608
 export function addressLabel(channel: FlowChannel): string {
+  if (isVirtual(channel)) return VIRTUAL;
   return `U${channel.universe} · ${channel.addresses.join("+")}`;
 }
 
@@ -332,7 +341,7 @@ function laneAttributes(
     channelChoice(instance, lane, { type: "Fixture", fixture: fixture.id }) ??
     (group === null ? undefined : channelChoice(instance, lane, { type: "Group", group })) ??
     channelChoice(instance, lane);
-  if (!set) return fixture.channels.filter((a) => sameName(a, lane));
+  if (!set) return fixtureAttributes(fixture).filter((a) => sameName(a, lane));
   return set.flatMap((c) => (c.to === "Attribute" ? [c.attribute] : []));
 }
 
@@ -345,7 +354,7 @@ function reached(show: State, attribute: Attribute, fixture: FixtureState): Attr
     ?.find((g) => g.group === home)
     ?.channels.find((c) => c.attribute === attribute);
   if (channel) return channel.routes.find((r) => r.fixture === fixture.id)?.attribute ?? null;
-  return fixture.channels.includes(attribute) ? attribute : null;
+  return hasAttribute(fixture, attribute) ? attribute : null;
 }
 
 /** Whether a lane drives the group channel target with the channel `channel`. */

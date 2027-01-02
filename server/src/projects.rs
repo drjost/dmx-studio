@@ -782,6 +782,9 @@ mod v1 {
         /// The parts of the scene (FR-1120, ADR-0127).
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         pub controls: BTreeMap<String, f32>,
+        /// The faders and knobs that are not set (FR-1633).
+        #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+        pub unset_controls: BTreeSet<String>,
         /// The outputs of pads, mixers and picker sliders (FR-1520).
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         pub outputs: BTreeMap<String, BTreeMap<crate::layouts::RowOutput, f32>>,
@@ -1059,6 +1062,7 @@ fn to_v1(project: &Project) -> v1::File {
                 clips: s.clips.clone(),
                 timing: s.timing,
                 controls: s.controls.clone(),
+                unset_controls: s.unset_controls.clone(),
                 outputs: s.outputs.clone(),
                 effects: s.effects.clone(),
                 palette: s.palette.clone(),
@@ -1289,6 +1293,13 @@ fn from_v1(mut file: v1::File) -> Result<Project, ProjectError> {
                     .collect(),
                 clips: s.clips,
                 timing: s.timing,
+                // A stored level counts.
+                // @req FR-1633
+                unset_controls: s
+                    .unset_controls
+                    .into_iter()
+                    .filter(|name| !s.controls.contains_key(name))
+                    .collect(),
                 controls: s.controls,
                 outputs: s.outputs,
                 effects: s.effects,

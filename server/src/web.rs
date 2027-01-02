@@ -734,9 +734,13 @@ pub enum ClientMessage {
         attribute: Attribute,
         level: f32,
     },
-    /// Releases every channel of the fixtures that is set by hand.
+    /// Releases every channel of the fixtures that is set by hand, or only
+    /// `attribute`, for the virtual Intensity without an address (FR-1605).
     ReleaseByHand {
         fixtures: Vec<FixtureId>,
+        #[serde(default)]
+        #[ts(optional)]
+        attribute: Option<Attribute>,
     },
     /// Moves a group channel fader in the channel view (FR-1584).
     SetGroupChannelByHand {
@@ -1196,7 +1200,13 @@ impl TryFrom<ClientMessage> for Command {
                 attribute,
                 level: Percent(level),
             },
-            ClientMessage::ReleaseByHand { fixtures } => Command::ReleaseByHand { fixtures },
+            ClientMessage::ReleaseByHand {
+                fixtures,
+                attribute,
+            } => Command::ReleaseByHand {
+                fixtures,
+                attribute,
+            },
             ClientMessage::SetGroupChannelByHand {
                 group,
                 channel,

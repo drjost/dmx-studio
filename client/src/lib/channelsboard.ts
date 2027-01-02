@@ -7,7 +7,9 @@ import type { Attribute } from "../protocol/Attribute";
 import type { ChannelsReport } from "../protocol/ChannelsReport";
 import type { State } from "../protocol/State";
 import { shownNameOf } from "./controlname";
-import { faderValue, type Fader } from "./channelsview";
+import { addressText, faderSource, faderValue, type Fader } from "./channelsview";
+
+export { addressText };
 
 const SUN =
   "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4";
@@ -179,12 +181,6 @@ export function faderLabel(look: ChannelLook, fader: Fader): string {
   return look.label + (fader.max === 65535 ? " · 16" : "");
 }
 
-/** The address under a fader: "73+74" for a coarse and a fine channel. */
-// @req FR-336
-export function addressText(fader: Fader): string {
-  return fader.addresses.join("+");
-}
-
 /** What sends to a channel, worded as under the fader, with the kind that colours it. */
 export interface ChannelSourceText {
   text: string;
@@ -200,7 +196,7 @@ export function channelSource(
   show?: State,
 ): ChannelSourceText {
   if (byHand) return { text: "By hand", kind: "hand" };
-  const source = report?.sources.find((s) => s.address === fader.addresses[0]);
+  const source = faderSource(report, fader);
   if (!source) return { text: "", kind: "none" };
   if (source.kind === "ByHand")
     return {
@@ -236,8 +232,12 @@ export function stripWidth(fader: Fader): number {
 }
 
 /** The value of a fader as a fraction of its range, from live values. */
-export function faderFraction(values: number[], fader: Fader): number {
-  return faderValue(values, fader) / fader.max;
+export function faderFraction(
+  values: number[],
+  fader: Fader,
+  report: ChannelsReport | undefined = undefined,
+): number {
+  return (faderValue(values, fader, report) ?? 0) / fader.max;
 }
 
 /** The colour swatches of the property panel: name, colour and the red, green and blue levels. */

@@ -55,7 +55,11 @@ export function lookFixtures(scene: Scene): number[] {
 /** How many parts the scene holds. */
 export function partCount(scene: Scene): number {
   return (
-    new Set([...Object.keys(scene.controls ?? {}), ...Object.keys(scene.outputs ?? {})]).size +
+    new Set([
+      ...Object.keys(scene.controls ?? {}),
+      ...(scene.unset_controls ?? []),
+      ...Object.keys(scene.outputs ?? {}),
+    ]).size +
     Object.keys(scene.effects ?? {}).length +
     (scene.palette ? 1 : 0) +
     lookFixtures(scene).length +
@@ -105,11 +109,20 @@ export function partKey(part: ScenePart): string {
   }
 }
 
+/** Whether the scene holds the fader or knob as "not set". */
+// @req FR-1633
+const isUnset = (scene: Scene, control: string): boolean =>
+  (scene.unset_controls ?? []).includes(control);
+
 /** Whether the scene holds the part. */
 export function holds(scene: Scene, part: ScenePart): boolean {
   switch (part.type) {
     case "Control":
-      return scene.controls?.[part.name] !== undefined || scene.outputs?.[part.name] !== undefined;
+      return (
+        scene.controls?.[part.name] !== undefined ||
+        scene.outputs?.[part.name] !== undefined ||
+        isUnset(scene, part.name)
+      );
     case "Effect":
       return scene.effects?.[part.name] !== undefined;
     case "Palette":
@@ -171,6 +184,8 @@ export function storedText(scene: Scene, part: ScenePart): string {
   if (!holds(scene, part)) return "";
   switch (part.type) {
     case "Control": {
+      // @req FR-1633
+      if (isUnset(scene, part.name)) return "not set";
       // @req FR-1520: the outputs of a pad or mixer, such as "X 40% · Y 75%".
       const outputs = scene.outputs?.[part.name];
       if (!outputs) return `${percentText(scene.controls?.[part.name] ?? 0)}`;

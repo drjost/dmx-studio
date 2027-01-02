@@ -516,10 +516,7 @@ impl Engine {
         let fixtures: HashMap<FixtureId, &Fixture> =
             self.fixtures.iter().map(|f| (f.id, f)).collect();
         for (key, mut rows) in connected {
-            if !fixtures
-                .get(&key.0)
-                .is_some_and(|f| f.channels.contains(&key.1))
-            {
+            if !fixtures.get(&key.0).is_some_and(|f| f.has(key.1)) {
                 continue;
             }
             rows.sort_by(|a, b| {
@@ -555,6 +552,7 @@ impl Engine {
         for settings in self.channel_mix.values_mut() {
             settings.order.iter_mut().for_each(&mut change);
         }
+        self.rename_fading_rows(change);
     }
 
     /// Takes the rows of a deleted source out of every order.
@@ -562,6 +560,7 @@ impl Engine {
         for settings in self.channel_mix.values_mut() {
             settings.order.retain(|r| !gone(r));
         }
+        self.free_rows(|_, row| row.as_ref().is_some_and(&gone));
     }
 
     /// The key of the channel `attribute` of the fixture `fixture`.
@@ -572,7 +571,7 @@ impl Engine {
     ) -> Result<(FixtureId, Attribute), EngineError> {
         self.fixtures
             .iter()
-            .find(|f| f.id == fixture && f.channels.contains(&attribute))
+            .find(|f| f.id == fixture && f.has(attribute))
             .map(|_| (fixture, attribute))
             .ok_or_else(|| {
                 EngineError(format!(
@@ -647,7 +646,7 @@ impl Engine {
             .fixtures
             .iter()
             .filter(|f| Some(&f.type_name) == type_name.as_ref())
-            .filter(|f| f.channels.contains(&attribute))
+            .filter(|f| f.has(attribute))
         {
             self.channel_mix
                 .entry((other.id, attribute))

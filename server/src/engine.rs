@@ -37,6 +37,7 @@ use crate::watchdog::{self, Watchdog};
 mod channel_value;
 mod effect_targets;
 mod effects;
+mod light_fades;
 mod link_rows;
 mod masters;
 mod source_mute;
@@ -49,6 +50,7 @@ mod scenes;
 use scenes::shaped_level;
 mod session;
 mod values;
+mod virtual_intensity;
 pub use scenes::{DEFAULT_SCENE, SceneEffect, SceneGroupFader, ScenePart};
 pub use values::{
     ChannelLevel, FixtureValues, GroupChannelLevel, OutputLevel, ValuesQuery, ValuesReport,
@@ -67,12 +69,14 @@ pub use mixing::{
     FlowProcessing, FlowQuery, FlowReport, FlowSource, GroupChannel, GroupChannelKind,
     GroupChannelState, GroupChannels, GroupHandSet, GroupLevel, HandSet, MixRule, MuteSolo,
     MuteTarget, OfferedAttribute, PROGRAMMER, Processing, ResponseCurve, SourceKind,
+    VirtualIntensity, VirtualSource,
 };
 pub use palettes::{DEFAULT_COLOUR_NAMES, DEFAULT_FADE_MS, PaletteChange};
 use rows::ChannelSettings;
 pub use rows::{ChannelMixSetting, ChannelRule, ChannelType, MixDefaults, RowKey, RowKind};
 use session::ColumnRun;
 pub use session::{Cell, ColumnState, Quantise, Queued, Session, SessionState};
+use virtual_intensity::{Dimmed, Dimmers, Mixed, is_additive, scale};
 
 /// Number of channels in one DMX universe.
 pub const CHANNELS: usize = 512;
@@ -454,6 +458,12 @@ pub struct Scene {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     #[ts(as = "Option<BTreeMap<String, f32>>", optional)]
     pub controls: BTreeMap<String, f32>,
+    /// The faders and knobs that drive a virtual Intensity and that the scene
+    /// holds as "not set" (FR-1633); none of them is in `controls`.
+    // @req FR-1633
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    #[ts(as = "Option<BTreeSet<String>>", optional)]
+    pub unset_controls: BTreeSet<String>,
     /// The outputs of XY pads, colour mixers and picker sliders the scene
     /// holds, by control name (FR-1520).
     // @req FR-1520
@@ -859,14 +869,18 @@ struct Fade {
 #[derive(Clone, Debug, PartialEq)]
 struct Crossfader {
     next: String,
-    /// The levels of the attributes of the next scene when it was picked.
+    /// The levels of the attributes of the next scene when it was picked;
+    /// none for a virtual Intensity without a value.
     from: HashMap<(FixtureId, Attribute), f32>,
-    /// The positions of the controls of the next scene then.
-    controls: BTreeMap<String, f32>,
+    /// The positions of the controls of the next scene then; none for one
+    /// that was not set.
+    controls: BTreeMap<String, Option<f32>>,
     /// Their outputs then (FR-1521).
     outputs: BTreeMap<String, BTreeMap<RowOutput, f32>>,
     /// The positions of its group faders then (FR-1594).
     group_faders: BTreeMap<scenes::FaderKey, f32>,
+    /// The mix then of the channels whose light may move as a whole.
+    before: BTreeMap<light_fades::Key, Vec<mixing::Kept>>,
 }
 
 /// The attribute types that a scene can time on their own (FR-110).
@@ -1011,6 +1025,9 @@ pub struct Engine {
     sends: Shared<Vec<GroupSend>>,
     /// The last position of each fader and knob, by control name (FR-1588, FR-009).
     control_levels: Shared<BTreeMap<String, f32>>,
+    /// What the faders and knobs send whose position is part of the way to or
+    /// from "not set" (FR-1634); all others send their position.
+    control_sent: BTreeMap<String, Option<f32>>,
     /// The last values of the outputs of XY pads and colour controls with
     /// link rows, by control name (FR-1520).
     control_outputs: BTreeMap<String, BTreeMap<RowOutput, f32>>,
@@ -1027,6 +1044,11 @@ pub struct Engine {
     /// channel, but not with the values it sends (FR-1596).
     sent_keys: u64,
     fades: KeyMap<(FixtureId, Attribute), Fade>,
+    /// The channels on their way from one mix to another (FR-1634).
+    light_fades: BTreeMap<light_fades::Key, Vec<light_fades::Layer>>,
+    /// The virtual Intensities that the operator set since the start and no
+    /// recall has set since (FR-1633).
+    set_by_operator: BTreeSet<(FixtureId, Attribute)>,
     scenes: Shared<Vec<Scene>>,
     /// Recalled levels on their way, the current scene's baseline (ADR-0127).
     scene_state: scenes::SceneState,
@@ -1034,6 +1056,8 @@ pub struct Engine {
     blackout: bool,
     /// The output held while freeze is active.
     frozen: Option<Frame>,
+    /// What each virtual Intensity gave when freeze began, in percent.
+    frozen_virtual: BTreeMap<FixtureId, f32>,
     /// The located fixtures (FR-214); never saved, so a restart ends locate.
     located: Vec<FixtureId>,
     /// The channel details of the mode of each fixture that has them (ADR-0044).
@@ -1473,6 +1497,8 @@ impl Engine {
         self.mute_solo.muted.retain(kept);
         self.mute_solo.soloed.retain(kept);
         self.fades.retain(|(id, _), _| !gone(id));
+        self.light_fades.retain(|(id, _), _| !gone(id));
+        self.set_by_operator.retain(|(id, _)| !gone(id));
         self.details.retain(|id, _| !gone(id));
         self.showing.retain(|id, _| !gone(id));
         self.located.retain(|id| !gone(id));
@@ -1682,7 +1708,7 @@ impl Engine {
         self.end_fallback();
         let mut set = Vec::new();
         for fixture in self.fixtures.iter().filter(|f| fixtures.contains(&f.id)) {
-            if fixture.channels.contains(&attribute) {
+            if fixture.has(attribute) {
                 let order = self.order;
                 self.values
                     .insert((fixture.id, attribute), Value { level, order });
@@ -1696,6 +1722,11 @@ impl Engine {
         }
         for key in set {
             self.join_scenes(key);
+            self.free_look(key);
+            // @req FR-1633
+            if self.is_virtual(key) {
+                self.set_by_operator.insert(key);
+            }
         }
     }
 
@@ -1908,29 +1939,26 @@ impl Engine {
             .filter(|f| fixtures.contains(&f.id))
             .flat_map(|f| {
                 let set = levels.get(&f.id);
-                f.channels
-                    .iter()
-                    .enumerate()
-                    .filter_map(move |(offset, &attribute)| {
-                        // A raw channel set by hand in the Channels view is
-                        // stored with its DMX value (FR-560).
-                        let by_hand = match attribute {
-                            Attribute::Raw(n) if usize::from(n) == offset + 1 => {
-                                u16::try_from(offset)
-                                    .ok()
-                                    .and_then(|o| overrides.get(&(f.universe, f.address + o)))
-                                    .map(|o| f32::from(o.value) / 255.0 * 100.0)
-                            }
-                            _ => None,
-                        };
-                        by_hand
-                            .or_else(|| set.and_then(|s| s.get(&attribute)).copied())
-                            .map(|level| SceneValue {
-                                fixture: f.id,
-                                attribute,
-                                level,
-                            })
-                    })
+                f.slots().filter_map(move |(offset, attribute)| {
+                    // A raw channel set by hand in the Channels view is
+                    // stored with its DMX value (FR-560).
+                    let by_hand = match (attribute, offset) {
+                        (Attribute::Raw(n), Some(offset)) if usize::from(n) == offset + 1 => {
+                            u16::try_from(offset)
+                                .ok()
+                                .and_then(|o| overrides.get(&(f.universe, f.address + o)))
+                                .map(|o| f32::from(o.value) / 255.0 * 100.0)
+                        }
+                        _ => None,
+                    };
+                    by_hand
+                        .or_else(|| set.and_then(|s| s.get(&attribute)).copied())
+                        .map(|level| SceneValue {
+                            fixture: f.id,
+                            attribute,
+                            level,
+                        })
+                })
             })
             .collect();
         // @req FR-932, FR-936
@@ -2529,9 +2557,10 @@ impl Engine {
 
     /// The values the held flashes bring; of two on the same attribute, the
     /// one pressed last. A scene brings its stored values on every attribute
-    /// of its fixtures, zero where it stores none; fixtures bring full
-    /// intensity, or full colour if they have no intensity channel.
-    // @req FR-206, FR-207, FR-209, FR-1144
+    /// of its fixtures, zero where it stores none and 100 % for a virtual
+    /// Intensity; fixtures bring full intensity, and full colour if they have
+    /// no intensity channel.
+    // @req FR-206, FR-207, FR-209, FR-1144, FR-1605
     fn flash_values(&self, now: Instant) -> HashMap<(FixtureId, Attribute), Value> {
         let mut values = HashMap::new();
         for flash in &self.flashes {
@@ -2548,20 +2577,23 @@ impl Engine {
                         .iter()
                         .filter(|f| scene.values.iter().any(|v| v.fixture == f.id));
                     for fixture in in_scene {
-                        for &attribute in &fixture.channels {
+                        for attribute in fixture.attributes() {
                             let level = scene
                                 .values
                                 .iter()
                                 .find(|v| v.fixture == fixture.id && v.attribute == attribute)
-                                .map_or(0.0, |v| {
-                                    self.blended(
-                                        &scene.colours,
-                                        fixture.id,
-                                        attribute,
-                                        v.level,
-                                        now,
-                                    )
-                                });
+                                .map_or_else(
+                                    || self.unset_level((fixture.id, attribute)),
+                                    |v| {
+                                        self.blended(
+                                            &scene.colours,
+                                            fixture.id,
+                                            attribute,
+                                            v.level,
+                                            now,
+                                        )
+                                    },
+                                );
                             values.insert(
                                 (fixture.id, attribute),
                                 Value {
@@ -2576,7 +2608,11 @@ impl Engine {
                 FlashTarget::Control { .. } => {}
                 FlashTarget::Fixtures { fixtures } => {
                     for fixture in self.fixtures.iter().filter(|f| fixtures.contains(&f.id)) {
-                        for &attribute in fixture.channels.iter().filter(|&&a| lights(fixture, a)) {
+                        let colours = fixture.has_virtual_intensity();
+                        let lit = |a: &Attribute| {
+                            *a == Attribute::Intensity || (colours && is_colour(*a))
+                        };
+                        for attribute in fixture.attributes().filter(lit) {
                             values.insert(
                                 (fixture.id, attribute),
                                 Value {
@@ -2598,8 +2634,10 @@ impl Engine {
     pub fn set_freeze(&mut self, active: bool, now: Instant) {
         if !active {
             self.frozen = None;
+            self.frozen_virtual.clear();
         } else if self.frozen.is_none() {
             self.frozen = Some(self.live_frame(now));
+            self.frozen_virtual = self.virtual_outputs(now);
         }
     }
 
@@ -2714,15 +2752,17 @@ impl Engine {
         }
     }
 
-    /// Multiplies the intensity of every fixture by its `factor` (0 to 1),
-    /// and red, green, blue and white of the fixtures without intensity;
-    /// with zero, this darkens the fixture. A channel with a fine channel is
-    /// scaled as one 16-bit value (ADR-0044).
-    // @req FR-026, FR-200, FR-201, FR-366, FR-1609, FR-1597
-    fn dim(&self, frame: &mut Frame, factor: impl Fn(FixtureId) -> f32) {
+    /// Multiplies the intensity of every fixture by its `factor` (0 to 1);
+    /// for a fixture without an intensity channel its additive colours, by
+    /// its virtual Intensity in `dimmers` too. With zero, this darkens the
+    /// fixture. A channel with a fine channel is scaled as one 16-bit value
+    /// (ADR-0044).
+    // @req FR-026, FR-200, FR-366, FR-1606, FR-1609, FR-1597
+    fn dim(&self, frame: &mut Frame, mut dimmers: Dimmers, factor: impl Fn(&Fixture) -> f32) {
         for fixture in &self.fixtures {
-            let factor = factor(fixture.id);
-            if factor >= 1.0 {
+            let factor = factor(fixture);
+            let mut dimmed = dimmers.universe(fixture.universe);
+            if factor >= 1.0 && dimmed.is_none() {
                 continue;
             }
             let details = self.details.get(&fixture.id).map_or(&[][..], Vec::as_slice);
@@ -2740,19 +2780,11 @@ impl Engine {
                 let fine = details
                     .iter()
                     .position(|d| d.fine_of.map(usize::from) == Some(offset));
-                match fine {
-                    Some(fine) => {
-                        let wide =
-                            u16::from(data[base + offset]) << 8 | u16::from(data[base + fine]);
-                        let scaled = (f32::from(wide) * factor).round() as u16;
-                        data[base + offset] = (scaled >> 8) as u8;
-                        data[base + fine] = (scaled & 0xFF) as u8;
-                    }
-                    None => {
-                        let value = &mut data[base + offset];
-                        *value = (f32::from(*value) * factor).round() as u8;
-                    }
-                }
+                let at = base + offset;
+                let dimmed = dimmed.as_mut().map_or(Dimmed::FULL, |dimmed| {
+                    std::mem::replace(&mut dimmed[at], Dimmed::FULL)
+                });
+                scale(data, at, fine.map(|fine| base + fine), factor, dimmed);
             }
         }
     }
@@ -2773,14 +2805,16 @@ impl Engine {
     }
 
     /// The channel values of the fallback look: the values of its scene on
-    /// its fixtures, zero on every other channel.
-    // @req FR-070
+    /// its fixtures, dimmed by the virtual Intensity it stores, zero on every
+    /// other channel.
+    // @req FR-070, FR-1606
     pub fn fallback_frame(&self) -> Option<Frame> {
         let scene = self
             .scenes
             .iter()
             .find(|s| Some(&s.name) == self.fallback.as_ref())?;
         let mut frame = Frame::default();
+        let mut dimmers = Dimmers::default();
         for fixture in &self.fixtures {
             let levels: KeyMap<Attribute, (f32, u64)> = scene
                 .values
@@ -2792,6 +2826,7 @@ impl Engine {
                 continue;
             }
             let details = self.details.get(&fixture.id).map_or(&[][..], Vec::as_slice);
+            dimmers.set(fixture, details, &levels, false);
             let data = frame
                 .universes
                 .entry(fixture.universe)
@@ -2802,6 +2837,7 @@ impl Engine {
                 }
             }
         }
+        self.dim(&mut frame, dimmers, |_| 1.0);
         Some(frame)
     }
 
@@ -3022,7 +3058,7 @@ impl Engine {
         let order = self.order;
         for value in scene.values.iter().filter(|v| keep(v.fixture)) {
             let key = (value.fixture, value.attribute);
-            let from = self.current(key, now);
+            let from = self.fade_start(key, now);
             self.values.insert(
                 key,
                 Value {
@@ -3031,14 +3067,19 @@ impl Engine {
                 },
             );
             self.origins.insert(key, scene.name.clone());
+            self.set_by_operator.remove(&key);
             self.join_scenes(key);
             let split = split_of(scene, value.attribute);
             let stepped = value.attribute.is_stepped();
             let in_black = dark.contains(&value.fixture)
                 && attribute_type(value.attribute) != AttributeType::Intensity;
-            if at_once || in_black || (split.delay.is_zero() && (split.fade.is_zero() || stepped)) {
-                self.fades.remove(&key);
-            } else {
+            let cuts =
+                at_once || in_black || (split.delay.is_zero() && (split.fade.is_zero() || stepped));
+            // A virtual Intensity without a value has no level to fade from.
+            // @req FR-1634
+            if let Some(from) = from
+                && !cuts
+            {
                 self.fades.insert(
                     key,
                     Fade {
@@ -3050,6 +3091,8 @@ impl Engine {
                         order,
                     },
                 );
+            } else {
+                self.fades.remove(&key);
             }
             if is_colour(value.attribute) {
                 self.showing.remove(&value.fixture);
@@ -3078,6 +3121,7 @@ impl Engine {
             || self.scenes.iter().any(|s| {
                 s.name == name
                     && !(s.controls.is_empty()
+                        && s.unset_controls.is_empty()
                         && s.outputs.is_empty()
                         && s.effects.is_empty()
                         && s.palette.is_none())
@@ -3128,12 +3172,13 @@ impl Engine {
                     continue;
                 }
                 let key = (position.fixture, attribute);
+                let level = level.clamp(0.0, 100.0);
                 let from = self.current(key, now);
                 self.join_scenes(key);
                 self.values.insert(
                     key,
                     Value {
-                        level: Percent(level.clamp(0.0, 100.0)),
+                        level: Percent(level),
                         order,
                     },
                 );
@@ -3193,6 +3238,7 @@ impl Engine {
         self.controls.clear();
         self.sends.clear();
         self.control_levels.clear();
+        self.control_sent.clear();
         self.control_outputs.clear();
         self.channel_values.clear();
         // @req FR-536
@@ -3203,6 +3249,12 @@ impl Engine {
         // @req FR-540
         self.mute_solo = MuteSolo::default();
         self.fades.clear();
+        self.light_fades.clear();
+        // @req FR-1633
+        self.set_by_operator.clear();
+        // The percentages a freeze holds are of the fixtures before.
+        // @req FR-1608
+        self.frozen_virtual.clear();
         // @req FR-218
         self.located.clear();
         self.order += 1;
@@ -3212,7 +3264,7 @@ impl Engine {
             let known = self
                 .fixtures
                 .iter()
-                .any(|f| f.id == value.fixture && f.channels.contains(&value.attribute));
+                .any(|f| f.id == value.fixture && f.has(value.attribute));
             if known {
                 self.values.insert(
                     (value.fixture, value.attribute),
@@ -3421,7 +3473,7 @@ impl Engine {
     /// The frame at `now` as [`Engine::frame_at`] gives it, built on the
     /// values before the masters that the caller has mixed already, so that
     /// a report of both mixes once (ADR-0120).
-    pub(super) fn frame_on(&self, mixed: Frame, now: Instant) -> Frame {
+    fn frame_on(&self, mixed: Mixed, now: Instant) -> Frame {
         let frame = match &self.frozen {
             Some(held) => held.clone(),
             None => self.mastered_frame(mixed, now),
@@ -3433,7 +3485,7 @@ impl Engine {
     /// on the frame after the masters and on a frozen one.
     fn sent_frame(&self, mut frame: Frame, now: Instant) -> Frame {
         if self.blackout {
-            self.dim(&mut frame, |_| 0.0);
+            self.dim(&mut frame, Dimmers::default(), |_| 0.0);
         }
         // @req FR-075
         if let Some(look) = &self.fallback_look
@@ -3460,13 +3512,15 @@ impl Engine {
         self.mastered_frame(self.mixed_frame(now), now)
     }
 
-    /// The masters, the transition and locate on the values `frame` of the mix.
-    fn mastered_frame(&self, mut frame: Frame, now: Instant) -> Frame {
+    /// The virtual Intensity and the masters, rounded once, then the
+    /// transition and locate on the values of the mix.
+    fn mastered_frame(&self, mixed: Mixed, now: Instant) -> Frame {
+        let Mixed { mut frame, dimmers } = mixed;
         // @req FR-1597, FR-1602
         if self.masters.is_empty() {
-            self.dim(&mut frame, |fixture| self.master_factor(fixture));
+            self.dim(&mut frame, dimmers, |fixture| self.light_factor(fixture));
         } else {
-            self.apply_connected_masters(&mut frame);
+            self.apply_connected_masters(&mut frame, dimmers);
         }
         if let Some(transition) = &self.transition {
             self.blend(&mut frame, transition, now);
@@ -3478,9 +3532,10 @@ impl Engine {
 
     /// The values at `now` before the masters: the mix, the animations, the
     /// channels set by hand and the flashes (FR-330, ADR-0072).
-    fn mixed_frame(&self, now: Instant) -> Frame {
+    fn mixed_frame(&self, now: Instant) -> Mixed {
         self.begin_masters();
         let mut frame = Frame::default();
+        let mut dimmers = Dimmers::default();
         let mut tables = self.prepare(MixMode::Frame, now);
         for fixture in &self.fixtures {
             let levels: KeyMap<Attribute, (f32, u64)> = self
@@ -3489,6 +3544,7 @@ impl Engine {
                 .filter_map(|c| c.level.map(|l| (c.attribute, l)))
                 .collect();
             let details = self.details.get(&fixture.id).map_or(&[][..], Vec::as_slice);
+            dimmers.set(fixture, details, &levels, self.held_full(fixture));
             let data = frame
                 .universes
                 .entry(fixture.universe)
@@ -3526,9 +3582,8 @@ impl Engine {
         if !flashes.is_empty() {
             for fixture in &self.fixtures {
                 let levels: KeyMap<Attribute, (f32, u64)> = fixture
-                    .channels
-                    .iter()
-                    .filter_map(|&attribute| {
+                    .attributes()
+                    .filter_map(|attribute| {
                         let flash = flashes.get(&(fixture.id, attribute))?;
                         Some((attribute, (flash.level.0, flash.order)))
                     })
@@ -3537,6 +3592,7 @@ impl Engine {
                     continue;
                 }
                 let details = self.details.get(&fixture.id).map_or(&[][..], Vec::as_slice);
+                dimmers.set(fixture, details, &levels, self.held_full(fixture));
                 let data = frame
                     .universes
                     .entry(fixture.universe)
@@ -3548,7 +3604,7 @@ impl Engine {
                 }
             }
         }
-        frame
+        Mixed { frame, dimmers }
     }
 
     /// Whether a held flash sets `attribute` of `fixture`.
@@ -3762,9 +3818,11 @@ impl Engine {
     ) -> Result<(), EngineError> {
         let Some(name) = scene else {
             self.crossfaders.remove(&crossfader);
+            self.leave_mix(crossfader);
             return Ok(());
         };
         let scene = self.scenes[self.scene_index(name)?].clone();
+        self.leave_mix(crossfader);
         let dark = self.dark_fixtures(&scene, now);
         if !dark.is_empty() {
             self.order += 1;
@@ -3782,14 +3840,15 @@ impl Engine {
         let from = scene
             .values
             .iter()
-            .map(|v| {
+            .filter_map(|v| {
                 let key = (v.fixture, v.attribute);
-                (key, self.current(key, now))
+                Some((key, self.fade_start(key, now)?))
             })
             .collect();
         let controls = self.control_positions(&scene);
         let group_faders = self.group_positions(&scene, now);
         let outputs = self.output_positions(&scene);
+        let before = self.mix_before(&scene, now);
         self.crossfaders.insert(
             crossfader,
             Crossfader {
@@ -3798,6 +3857,7 @@ impl Engine {
                 controls,
                 outputs,
                 group_faders,
+                before,
             },
         );
         Ok(())
@@ -3840,13 +3900,23 @@ impl Engine {
             return self.recall(&fader.next, now, true);
         }
         let scene = self.scenes[index].clone();
-        let elapsed = scene_length(&scene).mul_f32(share);
+        let intensity = split_of(&scene, Attribute::Intensity);
+        let mut length = scene_length(&scene);
+        // @req FR-1633
+        if !self.ended_intensities(&scene).is_empty() {
+            length = length.max(intensity.delay + intensity.fade);
+        }
+        let elapsed = length.mul_f32(share);
         self.order += 1;
         self.end_fallback();
         let order = self.order;
         for value in &scene.values {
             let key = (value.fixture, value.attribute);
-            let from = fader.from.get(&key).copied().unwrap_or(0.0);
+            let from = fader.from.get(&key).copied();
+            // One without a value moves with the mix, below.
+            if from.is_none() && self.is_virtual(key) {
+                continue;
+            }
             let split = split_of(&scene, value.attribute);
             let duration = if value.attribute.is_stepped() {
                 Duration::ZERO
@@ -3854,7 +3924,7 @@ impl Engine {
                 split.fade
             };
             let level = fade_point(
-                from,
+                from.unwrap_or(0.0),
                 value.level,
                 split.delay,
                 duration,
@@ -3869,6 +3939,22 @@ impl Engine {
         self.crossfade_group_faders(&scene, &fader.group_faders, share, order, now);
         // @req FR-1521
         self.crossfade_outputs(&scene, &fader.outputs, share);
+        // @req FR-1634
+        let curve = scene.timing.curve;
+        let Split { delay, fade } = intensity;
+        let travel = Duration::from_secs(1);
+        let ways = (
+            fade_point(0.0, 1.0, delay, fade, curve, elapsed),
+            fade_point(
+                0.0,
+                1.0,
+                Duration::ZERO,
+                travel,
+                curve,
+                travel.mul_f32(share),
+            ),
+        );
+        self.hold_mix(crossfader, fader.before, &scene, ways, now);
         Ok(())
     }
 
@@ -3883,6 +3969,7 @@ impl Engine {
             },
         );
         self.origins.insert(key, scene.to_string());
+        self.set_by_operator.remove(&key);
         self.join_scenes(key);
         self.fades.remove(&key);
         if is_colour(value.attribute) {
@@ -3898,21 +3985,23 @@ impl Engine {
         if self.no_move_in_black || scene.timing.no_move_in_black {
             return Vec::new();
         }
-        let mut dark: Vec<FixtureId> = scene
-            .values
-            .iter()
-            .map(|v| v.fixture)
+        let held: BTreeSet<FixtureId> = scene.values.iter().map(|v| v.fixture).collect();
+        let mut sent = None;
+        held.into_iter()
             .filter(|&id| {
-                self.fixtures.iter().any(|f| {
-                    f.id == id
-                        && f.channels.contains(&Attribute::Intensity)
-                        && self.current((id, Attribute::Intensity), now) <= 0.0
-                })
+                let Some(fixture) = self.fixtures.iter().find(|f| f.id == id) else {
+                    return false;
+                };
+                // Without a value it is as dark as the other sources make it.
+                // @req FR-1605
+                if fixture.has_virtual_intensity() {
+                    let sent = sent.get_or_insert_with(|| self.prepare_sources(now));
+                    return self.sent_intensity(fixture, sent, now) <= 0.0;
+                }
+                fixture.has(Attribute::Intensity)
+                    && self.current((id, Attribute::Intensity), now) <= 0.0
             })
-            .collect();
-        dark.sort();
-        dark.dedup();
-        dark
+            .collect()
     }
 }
 
@@ -4030,16 +4119,13 @@ fn range_level(
         })
 }
 
-/// Whether `attribute` makes `fixture` give light: its intensity, or its
-/// red, green, blue and white if it has no intensity channel.
+/// Whether `attribute` is a channel that makes `fixture` give light: its
+/// intensity, or its additive colours if it has no intensity channel.
 fn lights(fixture: &Fixture, attribute: Attribute) -> bool {
     if fixture.channels.contains(&Attribute::Intensity) {
         attribute == Attribute::Intensity
     } else {
-        matches!(
-            attribute,
-            Attribute::Red | Attribute::Green | Attribute::Blue | Attribute::White
-        )
+        is_additive(attribute)
     }
 }
 
@@ -4512,9 +4598,11 @@ pub enum Command {
         attribute: Attribute,
         level: Percent,
     },
-    /// Releases every channel of the fixtures that is set by hand.
+    /// Releases every channel of the fixtures that is set by hand, or only
+    /// `attribute`.
     ReleaseByHand {
         fixtures: Vec<FixtureId>,
+        attribute: Option<Attribute>,
     },
     /// Moves a group channel fader (FR-1584).
     SetGroupChannelByHand {
@@ -5517,8 +5605,14 @@ impl Worker {
                 self.engine.set_by_hand(&fixtures, attribute, level);
                 Ok(())
             }
-            Command::ReleaseByHand { fixtures } => {
-                self.engine.release_by_hand(&fixtures);
+            Command::ReleaseByHand {
+                fixtures,
+                attribute,
+            } => {
+                match attribute {
+                    Some(attribute) => self.engine.release_attribute(&fixtures, attribute),
+                    None => self.engine.release_by_hand(&fixtures),
+                }
                 Ok(())
             }
             Command::SetGroupChannelByHand {

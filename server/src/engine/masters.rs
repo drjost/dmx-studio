@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use super::mixing::FlowMaster;
+use super::virtual_intensity::{Dimmed, Dimmers, scale};
 use super::{
     Attribute, ControlLevel, Engine, EngineError, Fixture, FixtureId, Frame, RowKind, State,
     ValueChannel, check_channel,
@@ -85,7 +86,8 @@ struct MasterPlan {
 #[derive(Debug)]
 struct MasterChannel {
     attribute: Attribute,
-    offset: usize,
+    /// None for the virtual Intensity, whose masters act on each colour.
+    offset: Option<usize>,
     fine: Option<usize>,
     /// Whether the masters of the light act on it too (FR-200).
     light: bool,
@@ -258,9 +260,7 @@ impl Engine {
         let by_id = self.fixture_index();
         if fixtures.iter().any(|&id| {
             sources.contains(&(id, master.attribute))
-                && by_id
-                    .get(&id)
-                    .is_some_and(|f| f.channels.contains(&master.attribute))
+                && by_id.get(&id).is_some_and(|f| f.has(master.attribute))
         }) {
             return Err(EngineError(
                 "the input is already a source of this channel".into(),
@@ -389,6 +389,7 @@ impl Engine {
         if let Some(level) = self.control_levels.remove(from) {
             self.control_levels.insert(to.to_string(), level);
         }
+        self.rename_control_fade(from, to);
         let mut moved_send = false;
         if let Some(values) = self.controls.remove(from) {
             self.controls.insert(to.to_string(), values);
@@ -703,9 +704,7 @@ impl Engine {
             let attribute = master.attribute;
             for id in fixtures {
                 let key = (id, attribute);
-                let has = by_id
-                    .get(&id)
-                    .is_some_and(|f| f.channels.contains(&attribute));
+                let has = by_id.get(&id).is_some_and(|f| f.has(attribute));
                 // A changed group or route may make the input a source. The
                 // saved connection acts again when that goes away.
                 if !has || sources[input].contains(&key) {
@@ -739,20 +738,19 @@ impl Engine {
         acting: &KeyMap<Key, Vec<Acting>>,
     ) -> Vec<MasterChannel> {
         let details = self.details.get(&fixture.id).map_or(&[][..], Vec::as_slice);
+        let coarse = |offset: usize| details.get(offset).is_none_or(|d| d.fine_of.is_none());
         fixture
-            .channels
-            .iter()
-            .enumerate()
-            .filter(|(offset, _)| details.get(*offset).is_none_or(|d| d.fine_of.is_none()))
-            .filter_map(|(offset, &attribute)| {
+            .slots()
+            .filter(|(offset, _)| offset.is_none_or(coarse))
+            .filter_map(|(offset, attribute)| {
                 let acting = acting.get(&(fixture.id, attribute));
-                let light = super::lights(fixture, attribute);
+                let light = offset.is_none() || super::lights(fixture, attribute);
                 (light || acting.is_some()).then(|| MasterChannel {
                     attribute,
                     offset,
                     fine: details
                         .iter()
-                        .position(|d| d.fine_of.map(usize::from) == Some(offset)),
+                        .position(|d| offset.is_some() && d.fine_of.map(usize::from) == offset),
                     light,
                     acting: acting.cloned().unwrap_or_default(),
                 })
@@ -834,33 +832,58 @@ impl Engine {
     }
 
     /// Scale each DMX channel from the mixed frame, preserving 16 bit precision.
-    // @req FR-1597
-    pub(super) fn apply_connected_masters(&self, frame: &mut Frame) {
+    /// The virtual Intensity comes first among the channels of its fixture.
+    // @req FR-1597, FR-1606
+    pub(super) fn apply_connected_masters(&self, frame: &mut Frame, mut dimmers: Dimmers) {
         let state = self.master_state.borrow();
         for (fixture, channels) in self.fixtures.iter().zip(&state.plan.fixtures) {
             let Some(data) = frame.universes.get_mut(&fixture.universe) else {
                 continue;
             };
             let base = usize::from(fixture.address) - 1;
-            let light = self.master_factor(fixture.id);
+            let mut light = self.light_factor(fixture);
+            let mut dimmed = dimmers.universe(fixture.universe);
             for channel in channels {
                 let mut factor = if channel.light { light } else { 1.0 };
                 for acting in &channel.acting {
                     factor *= state.values[acting.input].percent / 100.0;
                 }
-                if factor >= 1.0 {
+                let Some(offset) = channel.offset else {
+                    if !self.held_full(fixture) {
+                        light = factor;
+                    }
                     continue;
-                }
-                let at = base + channel.offset;
-                if let Some(fine) = channel.fine {
-                    let wide = u16::from_be_bytes([data[at], data[base + fine]]);
-                    let scaled = (f32::from(wide) * factor).round() as u16;
-                    [data[at], data[base + fine]] = scaled.to_be_bytes();
-                } else {
-                    data[at] = (f32::from(data[at]) * factor).round() as u8;
-                }
+                };
+                let at = base + offset;
+                let dimmed = match dimmed.as_mut() {
+                    Some(dimmed) if channel.light => {
+                        std::mem::replace(&mut dimmed[at], Dimmed::FULL)
+                    }
+                    _ => Dimmed::FULL,
+                };
+                scale(
+                    data,
+                    at,
+                    channel.fine.map(|fine| base + fine),
+                    factor,
+                    dimmed,
+                );
             }
         }
+    }
+
+    /// What the connected masters leave of the virtual Intensity of the
+    /// fixture at the place `at`.
+    // @req FR-1606, FR-1608
+    pub(super) fn virtual_masters(&self, at: usize) -> f32 {
+        let state = self.master_state.borrow();
+        let channels = state.plan.fixtures.get(at).map_or(&[][..], Vec::as_slice);
+        let acting = channels.first().filter(|c| c.offset.is_none());
+        acting
+            .into_iter()
+            .flat_map(|c| &c.acting)
+            .map(|a| state.values[a.input].percent / 100.0)
+            .product()
     }
 
     // ---- the report -------------------------------------------------------------

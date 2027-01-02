@@ -16,11 +16,13 @@
     matrixRows,
     addressRange,
     headerName,
+    NO_ADDRESS,
     type ChipKind,
     type MatrixRow,
   } from "./lib/linking";
   import ViewBar, { type ViewTabs } from "./components/ViewBar.svelte";
-  import { watchMessage } from "./lib/mixing";
+  import { VIRTUAL } from "./lib/fixtureattributes";
+  import { isVirtual, watchMessage } from "./lib/mixing";
   import { panelOpen, storePanel, storeTab, storedTab } from "./lib/viewbar";
   import Panel from "./screens/Panel.svelte";
   import type { ClientMessage } from "./protocol/ClientMessage";
@@ -74,7 +76,11 @@
   const ruleOf = (universe: number, address: number) =>
     report?.fixtures
       .find((f) => f.fixture === watched)
-      ?.channels.find((c) => c.universe === universe && c.addresses.includes(address))?.mix_rule;
+      ?.channels.find(
+        (c) =>
+          c.universe === universe &&
+          (address === NO_ADDRESS ? isVirtual(c) : c.addresses.includes(address)),
+      )?.mix_rule;
   /** The details beside the matrix as left on this device, and the empty drawer (FR-1087). */
   let besideOpen = $state(panelOpen("Connections", "right", true));
   let drawerOpen = $state(false);
@@ -115,7 +121,7 @@
     if (beside && (fixture !== undefined || row !== undefined)) showDetails(true);
     if (!beside) drawerOpen = false;
   }
-  const address = (a: number, f: number) => `${a}.${f}`;
+  const address = (a: number, f: number) => (f === NO_ADDRESS ? VIRTUAL : `${a}.${f}`);
   const rowKey = (r: { pageIndex: number; index: number }) => `${r.pageIndex}/${r.index}`;
   const chip = (kind: ChipKind | undefined) => (kind ? CHIP_COLOURS[kind] : "var(--muted)");
   /** The colour of the mark of a card in the details: the kind of the connection (on one fixture, else the first). */

@@ -114,7 +114,7 @@ fn a_scene_recalled_at_a_grand_master_of_zero_stays_dark_until_it_is_raised() {
     assert_eq!(channel(&engine, 1), Percent(80.0).to_dmx());
 }
 
-// @req US-090, FR-201
+// @req US-090, FR-201, FR-1606
 #[test]
 fn the_grand_master_scales_the_colours_of_a_fixture_without_intensity() {
     let mut engine = Engine::new();

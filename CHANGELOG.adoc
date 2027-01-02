@@ -9,10 +9,14 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
+* Fixtures with colours but no dimmer channel, such as simple RGB spots, now have a virtual Intensity. Group faders, Live controls, scenes, effects and masters dim them like all other fixtures, and their colour stays. Channels, Signal flow and the phone show it first, marked "virtual" and without an address, and name it as a factor on each colour (US-897: FR-1605, FR-1606, FR-1607, FR-1608; replaces FR-201).
+* Scenes keep an Intensity fader or knob that was never moved as "not set" when it reaches fixtures without a dimmer. Recalling the scene ends what the fader sends, and a scene without an Intensity for such a fixture ends any value of it that you did not set yourself since the start; the light of the other sources is left, 100% without any. Recalls and crossfaders to and from "not set" fade each fixture from the light it has to its new light, without a jump, also when several faders change together (US-897: FR-1633, FR-1634).
 * In Live edit mode, change each page under Page → Size from 3 × 3 to 16 × 12. New pages start at 8 × 6. If a smaller grid would hide a control, the message bar names it and the size stays unchanged (US-903, FR-1622, FR-1623).
 
 === Changed
 
+* WARNING, check your existing shows: a control, effect or scene that already sends Intensity to fixtures without a dimmer had no effect on them until now, and now dims them. A fader for Intensity that stands at 0% makes them dark. Version 0.2.0 stored an Intensity fader that was never moved at 0%, and its projects keep that level. So the Default scene of such a project, or any other scene saved with that fader, makes these fixtures dark: set the fader to 100% and save the scene again. Scenes saved from now on keep a fader that was never moved as "not set". Without such a source their light stays as it was (US-897: FR-1605, FR-1607).
+* The grand master, blackout, mute and solo now also dim amber, lime and UV of fixtures without a dimmer; until now these colours stayed on (US-897: FR-1606).
 * Projects now save in format 6. Format 5 opens with 8 × 6 pages. Keep a backup before upgrading if you need to open a show in v0.2.0 again (FR-1622, FR-1075).
 * Live faders and knobs, sources in “Why this value?” and fixture quick attributes show a smaller DMX value beside the percentage. For 16-bit channels the two numbers are coarse and fine. Masters and Speed keep their percent display (US-910, FR-1560).
 

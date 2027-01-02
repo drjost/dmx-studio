@@ -329,14 +329,38 @@ group is a source like any other (<<FR-1588>>), and the Link panel has no choice
 Group master (<<FR-1587>>, <<FR-1589>>, <<FR-1592>>). The show format is 5; older
 files are refused, not converted (<<FR-1604>>).
 
-Proposed virtual Intensity, second step (<<ADR-0186>>, <<US-897>>). A fixture
-with additive colours and no Intensity gets a fixture channel Intensity
-without an offset in the patch (<<FR-1605>>). It passes the same order, mix,
-hand and master steps as a real one; the frame writer then multiplies the
-colour channels by it instead of writing it (<<FR-1606>>). Group channels,
+Virtual Intensity (<<ADR-0186>>, <<US-897>>). A fixture with additive colours
+and no Intensity has a fixture channel Intensity without an offset in the
+patch; it rests at 100% (<<FR-1605>>). It passes the same order, mix, hand
+and master steps as a real one. The grand master, mute and solo act on it
+only, not on the colours again; the frame writer then multiplies each
+additive colour by it once and rounds once (<<FR-1606>>). Group channels,
 link rows, effect outputs and scenes ask one function which attributes a
-fixture has, so they see it without special cases (<<FR-1607>>). The reports
-mark it virtual (<<FR-1608>>).
+fixture has (`engine/virtual_intensity`, in the client
+`lib/fixtureattributes`; <<FR-1607>>). `ChannelsReport` lists the values of
+the virtual channels, and a `FlowChannel` without addresses is virtual
+(<<FR-1608>>). The patch, the fixture state and the show file do not hold it.
+
+Without a value a virtual Intensity is at no level: the other sources decide,
+and 100% is only the result when nothing sends. No level of one source can
+express a fade from there. So where a recall, a crossfader or a clip starts or
+ends a source of a virtual Intensity, the sources go to their goal at once and
+the channel fades from the mix before to the mix after (`engine/light_fades`;
+<<FR-1634>>). The light stays between both for each mix rule and for any number
+of sources. A recall during such a fade holds it where it is and fades on from
+there. The engine keeps an entry only for channels with such a fade, so other
+frames do no extra work. Real Intensity channels fade by the levels of their
+sources, as before.
+
+A fader or knob that reaches a virtual Intensity works the same way, for all
+that it sends. Only the position it shows moves during the fade. Until it is
+moved the fader is "not set". A scene stores that as its name in
+`unset_controls`, an optional field that is left out while empty, so files of
+0.2.0 open unchanged; a recall then releases the fader (<<FR-1633>>). A look
+without an Intensity ends each value of it but one that the operator set since
+the start and no recall has set since; the engine remembers these, the show
+file does not. Faders that reach only real Intensity channels are stored and
+faded by their position.
 
 Live values on a Live page (<<US-600>>, <<US-601>>, <<ADR-0120>>): the
 state goes out only after a command, so it does not follow running effects.
@@ -529,7 +553,7 @@ thread) and <<ADR-0017>> (trusted network).
 |R-51 |A released group fader leaves a row or keeps sending, so a light stays on without a visible reason |medium |medium |<<FR-1584>>, <<FR-1593>>, <<FR-1594>>, <<FR-1595>>, <<US-893>> check release, order and the filter |Engine and client
 |R-52 |Shows look brighter because the group multiplier is gone, or an input connected for group and fixture counts twice |medium |high |<<FR-1586>>, <<FR-1588>>, <<FR-1597>>, <<FR-1599>>, <<FR-1604>>, <<US-894>> check group plus fixture connections, all six rules and the golden output |Engine
 |R-53 |A fader at 0% or forgotten as a master keeps a light dark, also when a server restart loses its position |medium |high |<<FR-1585>>, <<FR-1596>>, <<FR-1598>>, <<FR-1600>>, <<FR-1601>>, <<FR-1602>>, <<FR-1603>>, <<US-895>>: value shown in the list before connecting, in MASTERS and in Link; <<FR-1611>>: positions restored at a server start; <<FR-1612>>: releasing ends a live send, so that no paused master stays behind unnoticed, and the view bar counts live sends |Client and engine
-|R-54 |Virtual Intensity changes the output of existing RGB looks or slows the frame |medium |high |<<FR-1605>>, <<FR-1606>>, <<FR-1607>>, <<FR-1608>>: 100% without a source; golden output and the frame time of <<NFR-001>> and <<NFR-100>> before the second step merges |Engine
+|R-54 |Virtual Intensity changes the output of existing RGB looks or slows the frame |medium |high |<<FR-1605>>, <<FR-1606>>, <<FR-1607>>, <<FR-1608>>: 100% without a source; <<FR-1633>>, <<FR-1634>>: a scene keeps "not set" and fades to and from it without a jump; golden output and the frame time of <<NFR-001>> and <<NFR-100>> before the second step merges |Engine
 |R-55 |The old choice Group master stays selectable or mute acts on the wrong rows |low |medium |<<FR-1587>>, <<FR-1589>>, <<FR-1590>>, <<FR-1591>>, <<FR-1592>>, <<US-887>>, <<US-889>>, <<US-890>> check the Link panel and mute |Client and engine
 |R-56 |Resizing or loading an old project hides controls |medium |high |<<FR-1622>>, <<FR-1623>>, <<US-903>> verify format 5 defaults, page bounds and rejected shrinking on occupied cells |Client and server
 |R-28 |On a universe sent as sACN, receivers keep the silent stream of the hung engine for 2.5 s; with the watchdog's stream at the same priority they merge both or switch between them, so the fallback look flickers or comes late |medium |high |<<FR-093>>: the watchdog sends one priority level higher; a test reads the priority of its packets |drjost

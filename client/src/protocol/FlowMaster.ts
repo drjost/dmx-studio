@@ -6,4 +6,4 @@ import type { MasterTarget } from "./MasterTarget";
 /**
  * A master that changes the output of a channel (FR-1585).
  */
-export type FlowMaster = { "kind": "Input", input: MasterInput, name: string, percent: number, target: MasterTarget, off: MasterOff | null, } | { "kind": "Muted" } | { "kind": "NotSoloed" } | { "kind": "Solo" } | { "kind": "GrandMaster", percent: number, } | { "kind": "Blackout" } | { "kind": "Flash" } | { "kind": "Locate" } | { "kind": "Frozen" };
+export type FlowMaster = { "kind": "Input", input: MasterInput, name: string, percent: number, target: MasterTarget, off: MasterOff | null, } | { "kind": "Muted" } | { "kind": "NotSoloed" } | { "kind": "Solo" } | { "kind": "GrandMaster", percent: number, } | { "kind": "Intensity", percent: number, } | { "kind": "Blackout" } | { "kind": "Flash" } | { "kind": "Locate" } | { "kind": "Frozen" };

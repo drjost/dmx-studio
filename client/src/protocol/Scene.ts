@@ -37,6 +37,11 @@ timing?: SceneTiming,
  */
 controls?: { [key in string]: number }, 
 /**
+ * The faders and knobs that drive a virtual Intensity and that the scene
+ * holds as "not set" (FR-1633); none of them is in `controls`.
+ */
+unset_controls?: Array<string>, 
+/**
  * The outputs of XY pads, colour mixers and picker sliders the scene
  * holds, by control name (FR-1520).
  */

@@ -126,8 +126,9 @@ impl Engine {
     /// The values `query` asks for at `now`.
     // @req FR-900, FR-904, FR-1468
     pub fn values(&self, query: &ValuesQuery, now: Instant) -> ValuesReport {
-        let before = self.mixed_frame(now);
-        let output = self.frame_on(before.clone(), now);
+        let mixed = self.mixed_frame(now);
+        let before = mixed.frame.clone();
+        let output = self.frame_on(mixed, now);
         let by_id: HashMap<FixtureId, &super::Fixture> =
             self.fixtures.iter().map(|f| (f.id, f)).collect();
         let sources = self.watched_sources(query, &by_id, now);
@@ -190,19 +191,23 @@ impl Engine {
                     before: 0,
                     output: 0,
                 };
+                let (mut reached, mut virtual_only) = (false, false);
                 for route in &channel.routes {
                     let Some(f) = by_id.get(&route.fixture) else {
                         continue;
                     };
                     let offset = f.channels.iter().position(|&a| Some(a) == route.attribute);
                     let Some(offset) = offset else {
+                        virtual_only |= route.attribute.is_some_and(|a| f.has(a));
                         continue;
                     };
+                    reached = true;
                     let address = f.address + offset as u16;
                     level.before = level.before.max(of(&before, f.universe, address));
                     level.output = level.output.max(of(&output, f.universe, address));
                 }
-                Some(level)
+                // A virtual Intensity has no DMX value to show (ADR-0186).
+                (reached || !virtual_only).then_some(level)
             })
             .collect();
 

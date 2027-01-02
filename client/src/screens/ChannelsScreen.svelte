@@ -28,6 +28,8 @@
   import {
     bands,
     channelsWatchMessage,
+    factorText,
+    faderKey,
     faderMessages,
     faderValue,
     filterBands,
@@ -40,6 +42,7 @@
     handCount,
     isByHand,
     isLive,
+    isVirtualFader,
     parseFilter,
     percent,
     pickColourMessages,
@@ -125,12 +128,13 @@
         band,
         first,
         last,
-        colour: swatch(band, values),
+        colour: swatch(band, values, report),
         picker: pickerHex(band, values),
         faders: faders.map((fader) => ({
           fader,
-          value: faderValue(values, fader),
-          fraction: faderFraction(values, fader),
+          value: faderValue(values, fader, report),
+          fraction: faderFraction(values, fader, report),
+          factor: factorText(report, fader),
           look: channelLook(fader.attribute, fader.name ?? null),
           hand: isByHand(ctx.show, universe, fader),
           sendsLive: isLive(ctx.show, fader),
@@ -191,7 +195,6 @@
 
   // @req FR-1506
   const hold = createHold();
-  const faderKey = (fader: Fader) => `${universe}/${fader.addresses.join("/")}`;
   const groupKey = (group: string, channel: string) => `group/${group}/${channel}`;
   const groupByte = (group: string, channel: string) =>
     Math.round(
@@ -214,7 +217,11 @@
   // @req FR-339
   function move(fader: Fader, event: Event) {
     const value = Number((event.target as HTMLInputElement).value);
-    hold.move(faderKey(fader), value, () => faderValue(values, fader));
+    hold.move(
+      faderKey(universe, fader),
+      value,
+      () => faderValue(values, fader, report) ?? undefined,
+    );
     sendAll(faderMessages(universe, fader, value));
   }
 
@@ -518,13 +525,16 @@
                   </div>
                 {/if}
                 <div class="chans">
-                  {#each block.faders as { fader, value: live, fraction, look, hand, sendsLive } (fader.addresses.join("/"))}
-                    {const value = $derived(hold.show(faderKey(fader), live))}
+                  {#each block.faders as { fader, value: live, fraction, factor, look, hand, sendsLive } (fader.addresses.join("/"))}
+                    {const value = $derived(
+                      hold.show(faderKey(universe, fader), live ?? undefined),
+                    )}
                     {const paint = $derived(channelPaint(look, fraction))}
                     {const source = $derived(channelSource(report, fader, hand, ctx.show))}
                     <div
                       class="chan"
                       style={`width: ${stripWidth(fader)}px; background: ${paint.tint}`}
+                      title={factor}
                     >
                       <div
                         class="disc"
@@ -561,9 +571,11 @@
                           min="0"
                           max={fader.max}
                           step="1"
-                          aria-label={`Channel ${addressText(fader)} ${look.label}`}
+                          aria-label={isVirtualFader(fader)
+                            ? `Virtual ${look.label} of ${band.kind === "fixtures" ? band.fixtures.map((f) => f.name).join(" + ") : ""}`
+                            : `Channel ${addressText(fader)} ${look.label}`}
                           style={`accent-color: ${look.colour}; --fader-fill: ${look.colour}`}
-                          {value}
+                          value={value ?? 0}
                           {@attach fullOnDouble()}
                           oninput={(e) => move(fader, e)}
                         />
@@ -572,10 +584,14 @@
                         class="mono val"
                         style={`color: ${value ? look.colour : "var(--muted)"}`}
                       >
-                        {percent(value, fader.max)}%
+                        {value === undefined ? "–" : `${percent(value, fader.max)}%`}
                       </output>
                       <!-- @req FR-1560 -->
-                      <span class="mono dmxsub">{dmxText(value, fader.max)}</span>
+                      <span class="mono dmxsub">{dmxText(value ?? 0, fader.max)}</span>
+                      {#if band.faders.some(isVirtualFader)}
+                        <!-- @req FR-1608: on every strip, so that the faders stay level. -->
+                        <span class="factor">{factor}</span>
+                      {/if}
                       <!-- @req FR-338, FR-347 -->
                       <button
                         type="button"
@@ -591,7 +607,9 @@
                         <button
                           type="button"
                           class="release"
-                          aria-label={`Release channel ${fader.addresses.join("+")}`}
+                          aria-label={isVirtualFader(fader)
+                            ? `Release ${look.label}`
+                            : `Release channel ${addressText(fader)}`}
                           title="Release: give the channel back to its sources"
                           onclick={() => sendAll(releaseMessages(universe, fader))}
                         >
@@ -921,9 +939,19 @@
     min-height: 17px;
   }
   .dmxsub {
+    min-height: 15px;
     font-size: 11px;
     text-align: center;
     color: var(--b-muted);
+  }
+  .factor {
+    height: 28px;
+    font-size: 11px;
+    line-height: 1.25;
+    text-align: center;
+    color: var(--attr-intensity);
+    overflow: hidden;
+    flex-shrink: 0;
   }
   .alone {
     max-height: 56px;

@@ -12,6 +12,7 @@
   import { keepSearch, searchText } from "./lib/viewbar";
   import {
     addressRange,
+    channelAddress,
     channelOrderMessage,
     channelTitle,
     fixtureSummary,
@@ -27,6 +28,8 @@
     fixtureDarkness,
     isMuted,
     isSoloed,
+    isVirtual,
+    masterLabel,
     muteMessage,
     soloMessage,
     watchMessage,
@@ -116,7 +119,8 @@
 
   // @req FR-1020
   function moveChannel(fixture: FixtureState, attribute: Attribute, to: number) {
-    const all = channelsOf(fixture);
+    // @req FR-1608: a virtual Intensity has no place in the order.
+    const all = channelsOf(fixture).filter((c) => !isVirtual(c));
     const order = all.map((c) => c.attribute);
     const from = order.indexOf(attribute);
     // `to` is a place among the shown channels; hidden ones keep theirs.
@@ -206,6 +210,7 @@
       {const hit = $derived(hits?.get(f.id))}
       {const every = $derived(channelsOf(f))}
       {const channels = $derived(listed(every))}
+      {const fixed = $derived(channels.filter(isVirtual).length)}
       {const hidden = $derived(every.length - channels.length)}
       {const bare = $derived(hidden > 0 && channels.length === 0)}
       {const isOpen = $derived(!bare && ((hit?.channels.size ?? 0) > 0 || !folded[f.id]))}
@@ -286,15 +291,23 @@
                 {const name = $derived(channelTitle(show, f.id, c.attribute))}
                 <!-- @req FR-1031 -->
                 <section class="phonecard" aria-label={`${f.name} · ${name}`}>
-                  <h3><FlowMark text={name} {needle} /></h3>
+                  <!-- @req FR-1608 -->
+                  <h3>
+                    <FlowMark text={name} {needle} />
+                    {#if isVirtual(c)}<span class="where">{channelAddress(f, c)}</span>{/if}
+                  </h3>
                   <FlowPhoneChannel
                     {show}
+                    fixture={f.id}
                     {send}
                     channel={c}
                     {name}
                     {needle}
                     found={hit?.channels.get(c.attribute)?.source ?? false}
                   />
+                  {#each c.masters.filter((m) => m.kind === "Intensity") as m (m.kind)}
+                    <span class="where">{masterLabel(m)}</span>
+                  {/each}
                 </section>
               {:else}
                 <FlowChannelCard
@@ -302,8 +315,8 @@
                   {send}
                   fixture={f}
                   channel={c}
-                  {place}
-                  count={channels.length}
+                  place={place - fixed}
+                  count={channels.length - fixed}
                   {needle}
                   hit={hit?.channels.get(c.attribute)}
                   folded={foldedChannels[`${f.id}:${c.attribute}`] ?? false}
@@ -313,7 +326,7 @@
                   }}
                   onmove={(to) => moveChannel(f, c.attribute, to)}
                   ondraghandle={() => (dragged = { fixture: f.id, attribute: c.attribute })}
-                  ondropcard={() => dropOn(f, place)}
+                  ondropcard={() => dropOn(f, place - fixed)}
                   ondefaults={() => open("Settings", "Mix")}
                   onaddmaster={() => (adding = { fixture: f.id, attribute: c.attribute })}
                 />

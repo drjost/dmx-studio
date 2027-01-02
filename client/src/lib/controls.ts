@@ -2,6 +2,7 @@
 // kind and behaviour sends for all of its targets. Free of the DOM.
 import { attributeOf, drivenByRows, hasOutputRows, rowBehaviour } from "./rows";
 import { DEFAULT_SCENE } from "./scenes";
+import { attributeLevel, hasAttribute, hasVirtualIntensity } from "./fixtureattributes";
 import { attributeMax, releaseAllMessages } from "./channelsview";
 import type { Attribute } from "../protocol/Attribute";
 import type { Behaviour } from "../protocol/Behaviour";
@@ -9,6 +10,7 @@ import type { ClientMessage } from "../protocol/ClientMessage";
 import type { Control } from "../protocol/Control";
 import type { FixtureState } from "../protocol/FixtureState";
 import type { Function as ControlFunction } from "../protocol/Function";
+import type { LinkRow } from "../protocol/LinkRow";
 import type { MixerMode } from "../protocol/MixerMode";
 import type { OutputValue } from "../protocol/OutputValue";
 import type { RowOutput } from "../protocol/RowOutput";
@@ -875,33 +877,100 @@ export function rememberedLevel(control: Control, show: State): number | undefin
  */
 export function levelOf(control: Control, show: State, selection: number[]): number | undefined {
   // A control with rows is a source of its own: it shows its own position.
-  if (drivenByRows(control)) {
-    return rememberedLevel(control, show) ?? derivedLevel(control, show, selection);
-  }
-  return derivedLevel(control, show, selection) ?? rememberedLevel(control, show);
+  const level = drivenByRows(control)
+    ? (rememberedLevel(control, show) ?? derivedLevel(control, show, selection))
+    : (derivedLevel(control, show, selection) ?? rememberedLevel(control, show));
+  return level ?? unsetLevel(control, show);
 }
 
-/** Match the first applicable target of the control, independent of patch order. */
-// @req FR-1560
-export function controlMax(control: Control, show: State, selection: number[]): 255 | 65535 {
+/**
+ * The level of a fader or knob that is not set and reaches a virtual
+ * Intensity: that of its first fixture with an Intensity while nothing sends
+ * to it, as the server shows it. Others have none.
+ */
+// @req FR-1633, FR-1607
+function unsetLevel(control: Control, show: State): number | undefined {
+  const behaviour = behaviourOf(control);
+  const intensity =
+    behaviour === "Level" ||
+    (behaviour === "Attribute" && (attributeOf(control) ?? "Intensity") === "Intensity");
+  if (!intensity || !hasNewFixtureTargets(control)) return undefined;
+  const reached = fixtureStates(show, fixturesOf(control, show, [])).filter((f) =>
+    hasAttribute(f, "Intensity"),
+  );
+  if (!reached.some(hasVirtualIntensity)) return undefined;
+  return reached[0] && hasVirtualIntensity(reached[0]) ? 100 : 0;
+}
+
+/**
+ * The DMX value at full of the first channel that the control reaches,
+ * independent of patch order. Where the first row drives Intensity, all rows
+ * that do so count; there is none if all these Intensities are virtual.
+ */
+// @req FR-1560, FR-1605
+export function controlMax(
+  control: Control,
+  show: State,
+  selection: number[],
+): 255 | 65535 | undefined {
+  const rows = drivenByRows(control) ? (control.rows ?? []) : [];
+  const dimmed = rows.map((row) => dimmedBy(row, show, selection));
+  if (dimmed[0]) {
+    const ids = dimmed.flatMap((found) => found ?? []);
+    return firstMax(show, ids, "Intensity");
+  }
   const target = targetsOf(control)[0];
   if (target?.type === "GroupChannel") {
-    const channel = show.group_channels
-      ?.find((g) => g.group === target.group)
-      ?.channels.find((c) => c.name === target.channel);
-    const route = channel?.routes.find((r) => r.attribute !== null);
-    const attribute = route?.attribute ?? channel?.attribute ?? "Intensity";
-    const ids = route ? [route.fixture] : groupMembers(show, target.group);
-    const fixture = fixtureStates(show, ids).find((f) => f.channels.includes(attribute));
-    return fixture ? attributeMax(show, fixture, attribute) : 255;
+    const { ids, attribute } = channelReach(show, target.group, target.channel);
+    return firstMax(show, ids, attribute);
   }
   if (target?.type !== "Fixture" && target?.type !== "Group" && target?.type !== "Attribute")
     return 255;
   const attribute =
     attributeOf(control) ?? (target.type === "Attribute" ? target.attribute : "Intensity");
-  const fixture = fixtureStates(show, fixturesOf(control, show, selection)).find((f) =>
-    f.channels.includes(attribute),
-  );
+  return firstMax(show, fixturesOf(control, show, selection), attribute);
+}
+
+/** The attribute of a group channel and the fixtures where it drives it. */
+function channelReach(show: State, group: string, name: string) {
+  const channel = show.group_channels
+    ?.find((g) => g.group === group)
+    ?.channels.find((c) => c.name === name);
+  const routes = channel?.routes.filter((r) => r.attribute !== null) ?? [];
+  const attribute = routes[0]?.attribute ?? channel?.attribute ?? "Intensity";
+  const ids =
+    routes.length > 0
+      ? routes.filter((r) => r.attribute === attribute).map((r) => r.fixture)
+      : groupMembers(show, group);
+  return { ids, attribute };
+}
+
+/** The fixtures whose Intensity a row drives; nothing if it drives something else. */
+function dimmedBy(row: LinkRow, show: State, selection: number[]): number[] | undefined {
+  const { target, drive } = row;
+  if (target.type === "GroupChannel") {
+    const { ids, attribute } = channelReach(show, target.group, target.channel);
+    return attribute === "Intensity" ? ids : undefined;
+  }
+  const attribute =
+    drive.to === "Attribute"
+      ? drive.attribute
+      : drive.to === "Value" && target.type === "Attribute"
+        ? target.attribute
+        : undefined;
+  if (attribute !== "Intensity") return undefined;
+  if (target.type === "Fixture") return [target.fixture];
+  if (target.type === "Group") return groupMembers(show, target.name);
+  if (target.type !== "Attribute") return undefined;
+  return target.group === undefined ? selection : groupMembers(show, target.group);
+}
+
+/** That of the first fixture with a channel for the attribute, else of a virtual one. */
+function firstMax(show: State, ids: number[], attribute: Attribute): 255 | 65535 | undefined {
+  const states = fixtureStates(show, ids);
+  const fixture =
+    states.find((f) => f.channels.includes(attribute)) ??
+    states.find((f) => hasAttribute(f, attribute));
   return fixture ? attributeMax(show, fixture, attribute) : 255;
 }
 
@@ -923,7 +992,7 @@ export function derivedLevel(
     const attribute =
       behaviour === "Attribute" ? (attributeOf(control) ?? "Intensity") : "Intensity";
     for (const f of fixtureStates(show, fixturesOf(control, show, selection))) {
-      if (f.channels.includes(attribute)) return f.levels[attribute] ?? 0;
+      if (hasAttribute(f, attribute)) return attributeLevel(f, attribute);
     }
   }
   return undefined;
@@ -983,7 +1052,7 @@ export function attributeChoices(
       ? KNOB_ATTRIBUTES
       : ATTRIBUTE_ORDER;
   return offered.flatMap((attribute) => {
-    const count = fixtures.filter((f) => f.channels.includes(attribute)).length;
+    const count = fixtures.filter((f) => hasAttribute(f, attribute)).length;
     if (count === 0) return [];
     return [
       {
@@ -1005,7 +1074,7 @@ export function leftAlone(
   const wanted = attribute ?? control.attribute;
   if (!wanted) return [];
   return fixtureStates(show, fixturesOf(control, show, selection))
-    .filter((f) => !f.channels.includes(wanted))
+    .filter((f) => !hasAttribute(f, wanted))
     .map((f) => f.name);
 }
 

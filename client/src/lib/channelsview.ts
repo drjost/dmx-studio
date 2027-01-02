@@ -13,8 +13,9 @@ import type { Rgb } from "../protocol/Rgb";
 import type { State } from "../protocol/State";
 import { shownNameOf } from "./controlname";
 import { outputText } from "./flowboard";
+import { hasAttribute, hasVirtualIntensity, isAdditive, VIRTUAL } from "./fixtureattributes";
 import { fixtureColour } from "./groupcolours";
-import { addressLabel, masterLabel, ruleLabel } from "./mixing";
+import { addressLabel, isVirtual, masterLabel, ruleLabel } from "./mixing";
 import { cssColour, WHITE_HEX } from "./palettes";
 
 export { fixtureColour };
@@ -77,15 +78,30 @@ export function channelKind(
 
 /** One fader: one channel, or a coarse and a fine channel (16 bit). */
 export interface Fader {
-  /** DMX addresses, coarse first. */
+  /** DMX addresses, coarse first; none for a virtual Intensity (FR-1608). */
   addresses: number[];
   attribute: Attribute | null;
   /** The name the fixture file gives a raw channel (FR-560), else `null`. */
   name?: string | null;
-  max: 255 | 65535;
+  /** The top of its range: percent for a virtual Intensity, else DMX. */
+  max: 100 | 255 | 65535;
   /** The fixtures that use the channel; more than one where they share it. */
   fixtures: number[];
 }
+
+/** Whether the fader is a virtual Intensity, which is no DMX channel. */
+// @req FR-1608
+export const isVirtualFader = (fader: Fader) => fader.addresses.length === 0;
+
+/** What the address of a fader is called: "73+74" for 16 bit, or "virtual". */
+// @req FR-336, FR-1608
+export const addressText = (fader: Fader) => fader.addresses.join("+") || VIRTUAL;
+
+/** One text per fader of a universe, to keep a value it is held at by. */
+export const faderKey = (universe: number, fader: Fader) =>
+  isVirtualFader(fader)
+    ? `${universe}/${VIRTUAL}/${fader.fixtures.join("/")}`
+    : `${universe}/${fader.addresses.join("/")}`;
 
 export type Band =
   | {
@@ -98,6 +114,15 @@ export type Band =
       faders: Fader[];
     }
   | { kind: "free"; first: number; last: number; faders: Fader[] };
+
+/** The virtual Intensity of the fixtures that have one, as a fader. */
+// @req FR-1605, FR-1608
+function virtualFader(fixtures: FixtureState[]): Fader[] {
+  const ids = fixtures.filter(hasVirtualIntensity).map((f) => f.id);
+  return ids.length === 0
+    ? []
+    : [{ addresses: [], attribute: "Intensity", name: null, max: 100, fixtures: ids }];
+}
 
 function channelDetails(show: State, fixture: FixtureState) {
   const type = show.fixture_types.find((t) => t.name === fixture.type_name);
@@ -154,11 +179,14 @@ export function bands(show: State, universe: number, usedOnly: boolean): Band[] 
   for (const band of result) {
     if (band.kind !== "fixtures") continue;
     const widest = band.fixtures.reduce((a, b) => (b.channels.length > a.channels.length ? b : a));
-    band.faders = fadersOf(
-      show,
-      widest,
-      band.fixtures.map((f) => f.id),
-    );
+    band.faders = [
+      ...virtualFader(band.fixtures),
+      ...fadersOf(
+        show,
+        widest,
+        band.fixtures.map((f) => f.id),
+      ),
+    ];
     band.last = Math.max(...band.fixtures.map((f) => f.address + f.channels.length - 1));
     for (const fader of band.faders) fader.addresses.forEach((a) => used.add(a));
   }
@@ -194,11 +222,26 @@ export function bandTitle(band: Band): string {
   return `${names} · ${types} · ${range(band.first, band.last)}${shared}`;
 }
 
-/** The value of a fader from the 512 values of a universe. */
-// @req FR-330, FR-336
-export function faderValue(values: number[], fader: Fader): number {
+/** What the report says of the virtual Intensity of these fixtures, if anything. */
+// @req FR-1608
+const virtualOf = (report: ChannelsReport | undefined, fixtures: number[]) =>
+  report?.virtual_intensity?.find((v) => fixtures.includes(v.fixture));
+
+/**
+ * The value of a fader from the 512 values of a universe; that of a virtual
+ * Intensity from the report, or `null` while there is none.
+ */
+// @req FR-330, FR-336, FR-1608
+export function faderValue(values: number[], fader: Fader): number;
+export function faderValue(
+  values: number[],
+  fader: Fader,
+  report: ChannelsReport | undefined,
+): number | null;
+export function faderValue(values: number[], fader: Fader, report?: ChannelsReport): number | null {
   const [coarse, fine] = fader.addresses;
-  const high = values[(coarse ?? 1) - 1] ?? 0;
+  if (coarse === undefined) return virtualOf(report, fader.fixtures)?.before ?? null;
+  const high = values[coarse - 1] ?? 0;
   if (fader.max === 255 || fine === undefined) return high;
   return high * 256 + (values[fine - 1] ?? 0);
 }
@@ -209,10 +252,21 @@ export function percent(value: number, max: number): number {
   return Math.round((value / max) * 100);
 }
 
-/** The DMX value of a fader as written: "128", or coarse and fine as "128/0". */
-// @req FR-1560
+/**
+ * The DMX value of a fader as written: "128", or coarse and fine as "128/0";
+ * nothing for a virtual Intensity.
+ */
+// @req FR-1560, FR-1608
 export function dmxText(value: number, max: number): string {
+  if (max === 100) return "";
   return max > 255 ? `${value >> 8}/${value & 255}` : String(value);
+}
+
+/** "Intensity 40%" on a colour that a virtual Intensity scales, else nothing. */
+// @req FR-1608
+export function factorText(report: ChannelsReport | undefined, fader: Fader): string | undefined {
+  const found = isAdditive(fader.attribute) ? virtualOf(report, fader.fixtures) : undefined;
+  return found && masterLabel({ kind: "Intensity", percent: found.output });
 }
 
 /** Convert the original level before rounding its percentage for display. */
@@ -223,12 +277,14 @@ export function levelDmx(level: number, max: Fader["max"] = 255): string {
   return dmxText(Math.round(Math.fround(share * max)), max);
 }
 
-// @req FR-1560
+/** The DMX value at full; none for a virtual Intensity, which has no address. */
+// @req FR-1560, FR-1605
 export function attributeMax(
   show: State,
   fixture: FixtureState,
   attribute: Attribute,
-): Fader["max"] {
+): 255 | 65535 | undefined {
+  if (attribute === "Intensity" && hasVirtualIntensity(fixture)) return undefined;
   const details = channelDetails(show, fixture);
   const coarse = fixture.channels.findIndex(
     (a, i) => a === attribute && details[i]?.fine_of == null,
@@ -236,9 +292,16 @@ export function attributeMax(
   return coarse >= 0 && details.some((d) => d.fine_of === coarse) ? 65535 : 255;
 }
 
-/** The messages that set a fader by hand: both channels of a 16-bit fader. */
-// @req FR-336, FR-339
+/**
+ * The messages that set a fader by hand: both channels of a 16-bit fader, or
+ * the fixture channel of a virtual Intensity.
+ */
+// @req FR-336, FR-339, FR-1605
 export function faderMessages(universe: number, fader: Fader, value: number): ClientMessage[] {
+  if (isVirtualFader(fader)) {
+    const level = Math.min(100, Math.max(0, value));
+    return [{ type: "SetByHand", fixtures: fader.fixtures, attribute: "Intensity", level }];
+  }
   const v = Math.min(fader.max, Math.max(0, Math.round(value)));
   const [coarse, fine] = fader.addresses;
   if (coarse === undefined) return [];
@@ -255,19 +318,26 @@ export function faderMessages(universe: number, fader: Fader, value: number): Cl
 // @req FR-330
 export function lowered(report: ChannelsReport | undefined, fader: Fader): boolean {
   if (!report) return false;
+  // @req FR-1608
+  if (isVirtualFader(fader)) {
+    const found = virtualOf(report, fader.fixtures);
+    return found !== undefined && found.output < found.before;
+  }
   const a = (fader.addresses[0] ?? 1) - 1;
   return (report.output[a] ?? 0) < (report.before[a] ?? 0);
 }
 
 /** The colour of red, green and blue scaled by the intensity, or `null`. */
-// @req FR-333
-export function swatch(band: Band, values: number[]): string | null {
+// @req FR-333, FR-1608
+export function swatch(band: Band, values: number[], report?: ChannelsReport): string | null {
   if (band.kind !== "fixtures") return null;
   const of = (attribute: Attribute) => band.faders.find((f) => f.attribute === attribute);
   const [r, g, b] = [of("Red"), of("Green"), of("Blue")];
   if (!r || !g || !b) return null;
-  const dimmer = of("Intensity");
-  const scale = dimmer ? faderValue(values, dimmer) / dimmer.max : 1;
+  // Fixtures on the same address can have a virtual and a real one.
+  const scale = band.faders
+    .filter((f) => f.attribute === "Intensity")
+    .reduce((s, f) => s * ((faderValue(values, f, report) ?? f.max) / f.max), 1);
   const c = (f: Fader) => Math.round((faderValue(values, f) / f.max) * 255 * scale);
   return `rgb(${c(r)}, ${c(g)}, ${c(b)})`;
 }
@@ -317,10 +387,17 @@ export function pickColourMessages(
     );
 }
 
+/** The source that gives a fader its value, if any. */
+// @req FR-338, FR-1608
+export const faderSource = (report: ChannelsReport | undefined, fader: Fader) =>
+  isVirtualFader(fader)
+    ? virtualOf(report, fader.fixtures)?.source
+    : report?.sources.find((s) => s.address === fader.addresses[0]);
+
 /** The words under a fader: the source of its value, or nothing. */
 // @req FR-338
 export function sourceText(report: ChannelsReport | undefined, fader: Fader): string {
-  const source = report?.sources.find((s) => s.address === fader.addresses[0]);
+  const source = faderSource(report, fader);
   if (!source) return "";
   if (source.kind === "ByHand") return source.group ?? "By hand";
   if (source.name === "" && source.group) return source.group;
@@ -351,9 +428,12 @@ export function isLive(show: State, fader: Fader): boolean {
   );
 }
 
-/** Releases a fader: both channels of a 16-bit fader. */
-// @req FR-341
+/** Releases a fader: both channels of a 16-bit fader, or only a virtual Intensity. */
+// @req FR-341, FR-1605
 export function releaseMessages(universe: number, fader: Fader): ClientMessage[] {
+  if (isVirtualFader(fader)) {
+    return [{ type: "ReleaseByHand", fixtures: fader.fixtures, attribute: "Intensity" }];
+  }
   return fader.addresses.map((channel) => ({ type: "ReleaseChannel", universe, channel }));
 }
 
@@ -521,16 +601,18 @@ export function groupGhost(
 export interface Why {
   function: string;
   address: string;
+  /** `dmx` is empty for a virtual Intensity. */
   sources: { text: string; value: string; dmx: string; route: string; wins: boolean }[];
   rule: string;
   masters: string[];
   /** Whole percent of full (FR-1403). */
   percent: number;
+  /** Empty for a virtual Intensity, which sends nothing by itself. */
   dmx: string;
 }
 
 /** Words the Signal flow report of one channel for the sheet (FR-347). */
-// @req FR-347, FR-396, FR-1403
+// @req FR-347, FR-396, FR-1403, FR-1608
 export function explain(channel: FlowChannel, show?: State): Why {
   return {
     function: channelKind(channel.attribute).name,
@@ -548,13 +630,17 @@ export function explain(channel: FlowChannel, show?: State): Why {
                 ? shownNameOf(show, s.name)
                 : s.name,
         value: percentText(s.level),
-        dmx: levelDmx(s.level, channel.addresses.length > 1 ? 65535 : 255),
+        dmx: isVirtual(channel)
+          ? ""
+          : levelDmx(s.level, channel.addresses.length > 1 ? 65535 : 255),
         route: s.group && s.channel ? `via ${s.group} › ${s.channel}` : "direct",
         wins: s.counts,
       })),
     rule: ruleLabel(channel.rule),
     masters: channel.masters.map((m) => masterLabel(m, show)),
-    ...outputText(channel.dmx),
+    ...(isVirtual(channel)
+      ? { percent: Math.round(channel.virtual_output ?? 0), dmx: "" }
+      : outputText(channel.dmx)),
   };
 }
 
@@ -575,8 +661,8 @@ export function setByHandMessages(
   fader: Fader,
   report: ChannelsReport | undefined,
 ): ClientMessage[] {
-  if (!report) return [];
-  return faderMessages(universe, fader, faderValue(report.before, fader));
+  const value = report ? faderValue(report.before, fader, report) : null;
+  return value === null ? [] : faderMessages(universe, fader, value);
 }
 
 const PROPERTIES: Attribute[] = ["Intensity", "Red", "Green", "Blue", "White", "Pan", "Tilt"];
@@ -592,7 +678,7 @@ export function properties(
   return {
     type: f.type_name,
     address: `U${f.universe} · ${range(f.address, f.address + f.channels.length - 1)}`,
-    attributes: PROPERTIES.filter((a) => f.channels.includes(a)),
+    attributes: PROPERTIES.filter((a) => hasAttribute(f, a)),
   };
 }
 

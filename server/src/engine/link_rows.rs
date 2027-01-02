@@ -6,7 +6,9 @@ use std::collections::{BTreeMap, HashSet};
 use std::time::Instant;
 
 use super::mixing::ALL_ATTRIBUTES;
-use super::{Attribute, Engine, EngineError, FixtureId, Percent, Rgb, colour_extras, shaped_level};
+use super::{
+    Attribute, Engine, EngineError, Fixture, FixtureId, Percent, Rgb, colour_extras, shaped_level,
+};
 use crate::effects::{EffectConnection, LaneType};
 use crate::layouts::{Control, ControlKind, Link, LinkRow, OutputValue, RowDrive, RowOutput};
 
@@ -437,7 +439,7 @@ impl Engine {
 
     /// Ends what the control `name` sends where only its rows `old` reached.
     // @req FR-1226
-    fn release_rows(&mut self, name: &str, old: &[LinkRow], new: &[LinkRow]) {
+    pub(super) fn release_rows(&mut self, name: &str, old: &[LinkRow], new: &[LinkRow]) {
         let old = self.driven(old);
         let new = self.driven(new);
         if let Some(values) = self.controls.get_mut(name) {
@@ -485,7 +487,7 @@ impl Engine {
             .collect();
         let now = Instant::now();
         for control in controls {
-            if let Some(level) = self.control_level(&control.name) {
+            if let Some(level) = self.sent_level(&control.name) {
                 self.drive_rows(&control, level, false, now);
             }
         }
@@ -532,6 +534,7 @@ impl Engine {
                 continue;
             }
             self.release_rows(name, was, is);
+            self.free_control(name);
             for row in was {
                 if let Some((instance, input)) = feeding(row)
                     && !is.iter().any(|r| feeds(r, instance, input))
@@ -548,6 +551,8 @@ impl Engine {
             }
             if let Some(level) = self.control_level(name) {
                 self.drive_effects(name, level);
+            }
+            if let Some(level) = self.sent_level(name) {
                 let controls: Vec<Control> = self
                     .layouts
                     .iter()
@@ -918,7 +923,7 @@ impl Engine {
             .fixtures
             .iter()
             .filter(|f| ids.contains(&f.id))
-            .flat_map(|f| f.channels.iter().copied())
+            .flat_map(Fixture::attributes)
             .collect();
         let mut found: Vec<Attribute> = ALL_ATTRIBUTES
             .iter()

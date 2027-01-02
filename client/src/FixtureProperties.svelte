@@ -14,6 +14,7 @@
   import { SWATCHES, addressRange } from "./lib/channelsboard";
   import { propertyMessage } from "./lib/mixing";
   import { locateMessage } from "./lib/phonesetup";
+  import { hasAttribute } from "./lib/fixtureattributes";
   import { levelOf } from "./lib/show";
   import { createHold } from "./lib/hold.svelte";
 
@@ -34,7 +35,8 @@
   } = $props();
 
   const fixture = $derived(show.fixtures.find((f) => f.id === id));
-  const has = (a: Attribute) => fixture?.channels.includes(a) ?? false;
+  // @req FR-1607
+  const has = (a: Attribute) => fixture !== undefined && hasAttribute(fixture, a);
   const handSet = $derived(releaseFixtureMessages(show, id).length > 0);
   // @req FR-1506
   const hold = createHold();
@@ -93,11 +95,10 @@
 <!-- @req FR-1560 -->
 {#snippet reading(attribute: Attribute, name: string)}
   {#if fixture}
+    {const max = $derived(attributeMax(show, fixture, attribute))}
     <span class="reading">
       {name} <span class="mono amber">{Math.round(shown(attribute))}%</span>
-      <small class="mono">
-        {levelDmx(shown(attribute), attributeMax(show, fixture, attribute))}
-      </small>
+      {#if max}<small class="mono">{levelDmx(shown(attribute), max)}</small>{/if}
     </span>
   {/if}
 {/snippet}

@@ -3,11 +3,12 @@
 // master chips and the DMX output (ADR-0060, ADR-0093). The engine mixes;
 // this module only arranges.
 import { percentText } from "./format";
+import { VIRTUAL } from "./fixtureattributes";
 import type { FlowChannel } from "../protocol/FlowChannel";
 import type { FlowMaster } from "../protocol/FlowMaster";
 import type { SourceKind } from "../protocol/SourceKind";
 import type { State } from "../protocol/State";
-import { processingLabel } from "./mixing";
+import { isVirtual, processingLabel } from "./mixing";
 
 /** The colour of a kind of source (the legend of the board). */
 // @req FR-374
@@ -239,6 +240,12 @@ export function flowMasters(channel: FlowChannel): MasterChip[] {
           name: `Grand master ${percentText(m.percent)}`,
           ...(m.percent < 100 ? AMBER_CHIP : GREY_CHIP),
         };
+      // @req FR-1608
+      case "Intensity":
+        return {
+          name: `Intensity ${percentText(m.percent)}`,
+          ...(m.percent < 100 ? AMBER_CHIP : GREY_CHIP),
+        };
       case "Blackout":
         return { name: "Blackout", bg: "var(--blackout-on)", fg: "var(--white)" };
       case "Flash":
@@ -277,6 +284,18 @@ export function flowOutput(channel: FlowChannel): {
   colour: string;
   wide: boolean;
 } {
+  // @req FR-1608: it sends nothing by itself, so there is no DMX value.
+  if (isVirtual(channel)) {
+    const level = Math.round(channel.virtual_output ?? 0);
+    return {
+      address: VIRTUAL,
+      value: `${level}%`,
+      dmx: "",
+      meter: level,
+      colour: METER_COLOURS[channel.attribute] ?? "var(--muted)",
+      wide: false,
+    };
+  }
   const wide = channel.addresses.length > 1;
   const [a0, a1] = channel.addresses;
   const address = `U${channel.universe} · ${a0 ?? ""}${wide ? `+${a1}` : ""}`;

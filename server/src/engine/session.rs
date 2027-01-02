@@ -9,8 +9,8 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use super::{
-    Attribute, Curve, Engine, EngineError, Fade, FixtureId, PaletteChange, Percent, Scene, Value,
-    free_name, is_colour,
+    Attribute, Curve, Engine, EngineError, Fade, FixtureId, PaletteChange, Percent, Scene, Split,
+    Value, free_name, is_colour,
 };
 
 /// Beats in one bar (FR-381, FR-455).
@@ -132,6 +132,14 @@ enum Action {
     Stop,
 }
 
+/// The value that a look clip replaced.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Prior {
+    level: Option<f32>,
+    /// Whether the operator had set it (FR-1633).
+    by_operator: bool,
+}
+
 /// What runs in one column (ADR-0061).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(super) struct ColumnRun {
@@ -141,7 +149,7 @@ pub(super) struct ColumnRun {
     start: Option<Instant>,
     queued: Option<(Action, Instant)>,
     /// The values the look clips of the column replaced (FR-459).
-    restore: HashMap<(FixtureId, Attribute), Option<f32>>,
+    restore: HashMap<(FixtureId, Attribute), Prior>,
     /// The colour names the fixtures showed before the look clips.
     names: HashMap<FixtureId, Option<String>>,
     /// The orders of the values the look clips set.
@@ -536,6 +544,7 @@ impl Engine {
         changed |= self.tick_controls(now);
         // @req FR-1128, FR-1139
         changed |= self.end_scene_fade(now);
+        self.end_light_fades(now);
         self.settle_masters();
         changed
     }
@@ -620,7 +629,19 @@ impl Engine {
             .iter()
             .flat_map(|(c, _)| self.column_fixtures(c))
             .collect();
-        self.apply_values(&scene, |f| !grouped.contains(&f), at, false);
+        self.start_look(&scene, |f| !grouped.contains(&f), at);
+    }
+
+    /// Fades the look of `scene` in on the fixtures that `keep` accepts; the
+    /// order of its values.
+    // @req FR-1123, FR-1634
+    fn start_look(&mut self, scene: &Scene, keep: impl Fn(FixtureId) -> bool, at: Instant) -> u64 {
+        let held = scene.values.iter().filter(|v| keep(v.fixture));
+        let keys: Vec<_> = held.map(|v| (v.fixture, v.attribute)).collect();
+        let split = self.look_split(scene, false);
+        self.fade_clip(keys, split, scene.timing.curve, at, |engine| {
+            engine.apply_values(scene, &keep, at, false)
+        })
     }
 
     /// Starts the clip of `scene` in `column` at `at`: its look fades in over
@@ -633,13 +654,17 @@ impl Engine {
         };
         let scene = self.scenes[index].clone();
         let fixtures = self.column_fixtures(column);
-        let priors: Vec<((FixtureId, Attribute), Option<f32>)> = scene
+        let priors: Vec<((FixtureId, Attribute), Prior)> = scene
             .values
             .iter()
             .filter(|v| fixtures.contains(&v.fixture))
             .map(|v| {
                 let key = (v.fixture, v.attribute);
-                (key, self.values.get(&key).map(|value| value.level.0))
+                let prior = Prior {
+                    level: self.set_level(key),
+                    by_operator: self.set_by_operator.contains(&key),
+                };
+                (key, prior)
             })
             .collect();
         let names: Vec<(FixtureId, Option<String>)> = fixtures
@@ -650,7 +675,7 @@ impl Engine {
             .columns
             .get(column)
             .is_some_and(|r| r.playing.as_deref() == Some(&scene.name));
-        let order = self.apply_values(&scene, |f| fixtures.contains(&f), at, false);
+        let order = self.start_look(&scene, |f| fixtures.contains(&f), at);
         let run = self.columns.entry(column.to_string()).or_default();
         for (key, prior) in priors {
             run.restore.entry(key).or_insert(prior);
@@ -694,6 +719,27 @@ impl Engine {
             .map_or(Duration::ZERO, |s| {
                 Duration::from_millis(u64::from(s.fade_ms))
             });
+        let keys: Vec<_> = replaced.keys().copied().collect();
+        let split = Split {
+            delay: Duration::ZERO,
+            fade,
+        };
+        self.fade_clip(keys, split, Curve::Linear, at, |engine| {
+            engine.give_back(replaced, &orders, &names, fade, at);
+        });
+    }
+
+    /// Returns the attributes that the looks of a clip set in `orders` to the
+    /// values before them.
+    // @req FR-459
+    fn give_back(
+        &mut self,
+        replaced: HashMap<(FixtureId, Attribute), Prior>,
+        orders: &[u64],
+        names: &HashMap<FixtureId, Option<String>>,
+        fade: Duration,
+        at: Instant,
+    ) {
         self.order += 1;
         let order = self.order;
         for (key, prior) in replaced {
@@ -711,11 +757,19 @@ impl Engine {
                     None => self.showing.remove(&key.0),
                 };
             }
+            // No value stays no value (FR-1605).
+            if prior.level.is_none() && self.is_virtual(key) {
+                self.unset(key);
+                continue;
+            }
+            if prior.by_operator {
+                self.set_by_operator.insert(key);
+            }
             let from = self.current(key, at);
             self.values.insert(
                 key,
                 Value {
-                    level: Percent(prior.unwrap_or(0.0)),
+                    level: Percent(prior.level.unwrap_or(0.0)),
                     order,
                 },
             );

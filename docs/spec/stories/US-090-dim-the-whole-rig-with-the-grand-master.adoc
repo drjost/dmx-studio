@@ -1,7 +1,7 @@
 [#US-090]
 = US-090: Dim the whole rig with the grand master
 Status:: implemented
-Traces to:: <<FR-200>>, <<FR-201>>, <<FR-202>>, <<FR-203>>, <<FR-204>>, <<FR-205>>
+Traces to:: <<FR-200>>, <<FR-1606>>, <<FR-202>>, <<FR-203>>, <<FR-204>>, <<FR-205>>
 
 As a lighting operator, I want to lower and raise the brightness of all
 lights with one grand master, so that I can react at once when the stage is
