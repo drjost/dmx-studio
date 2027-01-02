@@ -41,6 +41,12 @@ export function recallSceneMessage(name: string): ClientMessage {
   return { type: "RecallScene", name };
 }
 
+/** Brings the current scene back at once; another scene is recalled with its fade. */
+// @req FR-1637
+export function resetSceneMessage(name: string): ClientMessage {
+  return { type: "ResetScene", name };
+}
+
 /** The fixtures whose look the scene holds. */
 export function lookFixtures(scene: Scene): number[] {
   return [

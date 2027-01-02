@@ -135,7 +135,8 @@ pub(super) struct GroupFade {
     processing: Processing,
 }
 
-/// The outputs of a control on their way to recalled values (FR-1521).
+/// Outputs of a control on their way to recalled values (FR-1521); a control
+/// has one of these for each recall whose outputs are still moving.
 #[derive(Clone, Debug)]
 struct OutputGlide {
     from: Outputs,
@@ -181,7 +182,7 @@ pub(super) struct SceneState {
     /// The settings when the current scene was recalled or saved.
     baseline: Option<Snapshot>,
     glides: BTreeMap<String, ControlGlide>,
-    output_glides: BTreeMap<String, OutputGlide>,
+    output_glides: BTreeMap<String, Vec<OutputGlide>>,
     /// The controls a recall set and no operator has moved since.
     recalled: BTreeSet<String>,
     /// The scene that was current before the last recall (FR-1063).
@@ -259,12 +260,25 @@ impl Engine {
         found
     }
 
-    /// The values of the outputs of the control `name`: where they go, where
-    /// they are, or where what they drive puts them.
+    /// The values of the outputs of the control `name`: where they go, or as
+    /// they are now.
     fn output_setting(&self, name: &str) -> Outputs {
-        if let Some(glide) = self.scene_state.output_glides.get(name) {
-            return glide.to.clone();
+        let mut values = self.present_outputs(name);
+        for glide in self
+            .scene_state
+            .output_glides
+            .get(name)
+            .into_iter()
+            .flatten()
+        {
+            values.extend(glide.to.iter().map(|(&output, &level)| (output, level)));
         }
+        values
+    }
+
+    /// The values of the outputs of the control `name` as they are now: where
+    /// they are, or where what they drive puts them.
+    fn present_outputs(&self, name: &str) -> Outputs {
         let Some(control) = self.output_controls().get(name).copied() else {
             return Outputs::new();
         };
@@ -304,9 +318,14 @@ impl Engine {
         })
     }
 
-    /// Feeds the rows of a control with `values`, as a move of it does.
+    /// Feeds the rows of a control with `values` and what its other outputs
+    /// are at, as a move of it does: a colour mixer mixes white and amber
+    /// from the outputs of one call.
+    // @req FR-1521
     fn feed_outputs(&mut self, name: &str, values: &Outputs) {
-        let values: Vec<OutputValue> = values
+        let mut all = self.present_outputs(name);
+        all.extend(values.iter().map(|(&output, &level)| (output, level)));
+        let values: Vec<OutputValue> = all
             .iter()
             .map(|(&output, &level)| OutputValue { output, level })
             .collect();
@@ -317,6 +336,22 @@ impl Engine {
     /// Ends the fade of the outputs of a control the operator moved.
     pub(super) fn end_output_fade(&mut self, name: &str) {
         self.scene_state.output_glides.remove(name);
+    }
+
+    /// Ends the fades of the outputs `driven` of a control; its other outputs
+    /// go on.
+    // @req FR-1122, FR-1521
+    fn end_output_fades_of(&mut self, name: &str, driven: &Outputs) {
+        let Some(glides) = self.scene_state.output_glides.get_mut(name) else {
+            return;
+        };
+        for glide in glides.iter_mut() {
+            glide.to.retain(|output, _| !driven.contains_key(output));
+        }
+        glides.retain(|glide| !glide.to.is_empty());
+        if glides.is_empty() {
+            self.scene_state.output_glides.remove(name);
+        }
     }
 
     /// The last position of the fader or knob `name`, if it has one.
@@ -537,12 +572,16 @@ impl Engine {
     // @req FR-1122
     pub(super) fn tick_controls(&mut self, now: Instant) -> bool {
         // @req FR-1521
-        let outputs: Vec<(String, OutputGlide)> =
+        let outputs: Vec<(String, Vec<OutputGlide>)> =
             self.scene_state.output_glides.clone().into_iter().collect();
-        for (name, glide) in &outputs {
-            self.feed_outputs(name, &glide.at(now));
-            if now.saturating_duration_since(glide.start) >= glide.duration {
-                self.scene_state.output_glides.remove(name);
+        for (name, glides) in &outputs {
+            let values = glides.iter().flat_map(|g| g.at(now)).collect();
+            self.feed_outputs(name, &values);
+            if let Some(moving) = self.scene_state.output_glides.get_mut(name) {
+                moving.retain(|g| now.saturating_duration_since(g.start) < g.duration);
+                if moving.is_empty() {
+                    self.scene_state.output_glides.remove(name);
+                }
             }
         }
         let glides: Vec<(String, ControlGlide)> = self
@@ -1506,6 +1545,11 @@ impl Engine {
         now: Instant,
         at_once: bool,
     ) {
+        // At once, nothing waits for its beat or bar.
+        // @req FR-1637
+        if at_once {
+            self.drop_waiting_effect(name);
+        }
         let present = self.scene_effect(name);
         if setting.running {
             if !present.running {
@@ -1636,7 +1680,15 @@ impl Engine {
             if !self.level_controls().contains_key(control) {
                 continue;
             }
-            let from = self.control_start(control);
+            // A control on its way goes on from where it is, not from where
+            // it was going.
+            // @req FR-1122
+            let gliding = self.scene_state.glides.contains_key(control);
+            let from = if gliding {
+                self.sent_level(control)
+            } else {
+                self.control_start(control)
+            };
             self.scene_state.recalled.insert(control.to_string());
             let turning = self.control_sent.contains_key(control);
             let (from, position_only) = match (from, to) {
@@ -1652,7 +1704,8 @@ impl Engine {
             };
             self.scene_state.glides.remove(control);
             let goal = to.filter(|_| !position_only);
-            if let Some(level) = goal.filter(|&level| close(from, level)) {
+            // One that was on its way has not driven its goal yet.
+            if let Some(level) = goal.filter(|&level| !gliding && close(from, level)) {
                 self.place_control(control, level);
             } else if !fade.is_zero() {
                 if position_only {
@@ -1682,28 +1735,39 @@ impl Engine {
             if !self.output_controls().contains_key(control.as_str()) {
                 continue;
             }
-            let from = self.output_setting(control);
-            self.scene_state.output_glides.remove(control);
-            // Outputs the scene does not hold stay.
+            let mut moves = self.scene_state.output_glides.remove(control);
+            let gliding = moves.is_some();
+            let from = self.present_outputs(control);
+            // Outputs the scene does not hold stay; those on their way from an
+            // earlier recall go on to its goal.
+            // @req FR-1122
             let mut to_all = from.clone();
+            let moves = moves.get_or_insert_default();
+            for glide in moves.iter_mut() {
+                glide.to.retain(|output, _| !to.contains_key(output));
+                to_all.retain(|output, _| !glide.to.contains_key(output));
+            }
+            moves.retain(|glide| !glide.to.is_empty());
+            let mut moves = std::mem::take(moves);
             to_all.extend(to.iter().map(|(&o, &level)| (o, level)));
-            if all_close(&from, &to_all) {
+            if !gliding && all_close(&from, &to_all) {
                 self.control_outputs.insert(control.clone(), to_all);
             } else if fade.is_zero() {
                 self.feed_outputs(control, &to_all);
             } else {
                 self.control_outputs.insert(control.clone(), from.clone());
-                self.scene_state.output_glides.insert(
-                    control.clone(),
-                    OutputGlide {
-                        from,
-                        to: to_all,
-                        start: now,
-                        duration: fade,
-                        curve: scene.timing.curve,
-                    },
-                );
+                moves.push(OutputGlide {
+                    from,
+                    to: to_all,
+                    start: now,
+                    duration: fade,
+                    curve: scene.timing.curve,
+                });
                 moving = moving.max(fade);
+            }
+            if !moves.is_empty() {
+                let glides = &mut self.scene_state.output_glides;
+                glides.insert(control.clone(), moves);
             }
         }
         // @req FR-1594, FR-1122
@@ -1713,9 +1777,10 @@ impl Engine {
                 .get(&fader_key(group, channel))
                 .copied()
                 .unwrap_or(to);
-            self.end_group_fade(group, channel);
+            let sent = self.fader_send(group, channel);
+            let gliding = sent.is_some_and(|s| s.fade.take().is_some());
             let sending = self.group_fader_level(group, channel).is_some();
-            if sending && close(from, to) {
+            if sending && !gliding && close(from, to) {
                 continue;
             }
             self.start_group_fader(group, channel, from, now);
@@ -1939,7 +2004,7 @@ impl Engine {
                 .iter()
                 .any(|(o, &level)| present.get(o).is_none_or(|&p| !close(p, level)))
             {
-                self.scene_state.output_glides.remove(control);
+                self.end_output_fades_of(control, to);
                 self.feed_outputs(control, &values);
             }
         }

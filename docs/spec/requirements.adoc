@@ -10655,6 +10655,8 @@ SCENE block to the controls of FR-380.
 
 Refined by:: FR-1419 and FR-1420 (No scene as first choice of the picker and as status; review 2026-12-28)
 
+Refined by:: FR-1637 (choosing the current scene again resets it; issue #229)
+
 Source:: drjost, 2026-12-27 ("a button to save to current scene"; "use the current live layout and integrate scenes in there"); prototype Main.dc.html (SCENE block)
 
 [#FR-1129]
@@ -10835,6 +10837,8 @@ While the phone layout is shown, the system shall show the current scene
 with its status in the masters bar with a picker that recalls a scene, let
 scene buttons and scene lists recall scenes as on the wide layout, and
 offer no Save, Save as new or editing of scenes.
+
+Refined by:: FR-1637 (choosing the current scene again resets it; issue #229)
 
 Source:: drjost, 2026-12-26 ("phone: no editinng on the phone"), applied to scenes 2026-12-27 by the task ("scenes can be recalled; no saving or editing on the phone")
 
@@ -16282,3 +16286,32 @@ Until now the switch belonged to the server, stayed as it was when another
 project was opened and was on after every restart.
 
 Source:: drjost, 2026-12-31 (review of the demo venue: "a normal project but with DMX output disabled at start")
+
+[#FR-1637]
+=== FR-1637: Reset the current scene from the scene picker
+Status:: implemented
+Approved by:: drjost, 2027-01-02
+Traces to:: <<NEED-081>>, <<NEED-015>>
+Priority:: should
+
+When the operator chooses the current scene in the scene picker of the SCENE
+block, the system shall recall that scene again at once, without its fade time
+or a "Fade time" set for recalls.
+
+* Every part the scene holds goes to its stored setting and the status becomes
+"as saved". What the scene does not hold stays as it is (FR-1121).
+* This also happens while the scene is not modified.
+* While the scene is still fading in, the reset takes it to the end of the fade.
+* An effect the scene holds starts or stops at once, also when its start or stop
+was waiting for the next beat or bar; the fade-in of the effect itself stays
+(FR-1123).
+* A value set by hand on a channel that the scene does not hold stays, as on
+every recall (FR-1148).
+* The picker shows all choices, marks the current scene and also works with the
+keyboard, in the wide layout and on the phone (FR-1139).
+* Choosing another scene, a scene button, a scene list and the Scenes panel
+recall with the fade as before.
+
+Refines FR-1128, FR-1139.
+
+Source:: drjost, 2027-01-02 (issue #229: "selecting the same scene in the scene switcher resets it"; "1. jump 2. ok"; "implement 229"; "Leave hand value in place"); effects start and stop at once confirmed by drjost the same day

@@ -3001,6 +3001,23 @@ impl Engine {
         Ok(())
     }
 
+    /// Recalls the current scene `name` again without any fade; if it is no
+    /// longer the current one, this is an ordinary recall with its fade.
+    // @req FR-1637
+    pub fn reset_scene(&mut self, name: &str, now: Instant) -> Result<(), EngineError> {
+        if self.current_scene() != Some(name) {
+            return self.recall_scene(name, now);
+        }
+        // The master that is already on would keep fading in otherwise.
+        if self.scenes[self.scene_index(name)?].palette.is_some() {
+            self.end_master_blend(now);
+        }
+        self.recall(name, now, true)?;
+        // @req FR-1061
+        self.next_instant = false;
+        Ok(())
+    }
+
     /// The fade that replaces the fade times of a recall, if one does.
     fn recall_override(&self) -> Option<Duration> {
         if self.next_instant {
@@ -4229,6 +4246,9 @@ pub enum Command {
         name: String,
     },
     RecallScene {
+        name: String,
+    },
+    ResetScene {
         name: String,
     },
     SaveGroup {
@@ -5536,6 +5556,7 @@ impl Worker {
             Command::RenameScene { from, to } => self.engine.rename_scene(&from, &to),
             Command::DeleteScene { name } => self.engine.delete_scene(&name),
             Command::RecallScene { name } => self.engine.recall_scene(&name, Instant::now()),
+            Command::ResetScene { name } => self.engine.reset_scene(&name, Instant::now()),
             Command::SaveGroup { name, fixtures } => self.engine.save_group(&name, &fixtures),
             Command::SetGroupFixtures { name, fixtures } => {
                 self.engine.set_group_fixtures(&name, &fixtures)

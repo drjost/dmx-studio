@@ -1448,6 +1448,14 @@ impl Engine {
         }
     }
 
+    /// Forgets the start or stop of an instance that still waits.
+    // @req FR-1637
+    pub(super) fn drop_waiting_effect(&mut self, name: &str) {
+        self.effects.queued.retain(|q| q.0 != name);
+        self.effects.restarts.remove(name);
+        self.effects.waiting_rates.retain(|(n, _, _)| n != name);
+    }
+
     /// Stops an instance like a clip: at the next moment the launch
     /// quantisation allows; a start that still waits is dropped.
     // @req FR-818

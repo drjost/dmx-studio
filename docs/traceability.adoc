@@ -21,7 +21,7 @@
 |<<NEED-012,NEED-012>> |Operate without looking at a screen |<<STK-001,STK-001>> |<<FR-031,FR-031>>, <<FR-032,FR-032>>, <<FR-033,FR-033>>, <<FR-213,FR-213>>, <<FR-825,FR-825>>, <<FR-1069,FR-1069>>, <<FR-1124,FR-1124>>, <<FR-1269,FR-1269>>, <<FR-1270,FR-1270>>, <<FR-1272,FR-1272>>, <<FR-1408,FR-1408>>, <<FR-1412,FR-1412>>, <<FR-1421,FR-1421>>, <<NFR-002,NFR-002>>
 |<<NEED-013,NEED-013>> |Prepare a show away from the rig |<<STK-001,STK-001>> |<<FR-034,FR-034>>, <<FR-035,FR-035>>, <<FR-136,FR-136>>, <<FR-911,FR-911>>, <<FR-1631,FR-1631>>, <<FR-1632,FR-1632>>
 |<<NEED-014,NEED-014>> |Aim and move the moving parts of fixtures |<<STK-001,STK-001>> |<<FR-004,FR-004>>, <<FR-014,FR-014>>, <<FR-036,FR-036>>, <<FR-037,FR-037>>, <<FR-038,FR-038>>, <<FR-112,FR-112>>, <<FR-225,FR-225>>, <<FR-336,FR-336>>, <<FR-403,FR-403>>, <<FR-405,FR-405>>, <<FR-408,FR-408>>, <<FR-409,FR-409>>, <<FR-1239,FR-1239>>, <<FR-1240,FR-1240>>, <<FR-1241,FR-1241>>, <<FR-1242,FR-1242>>, <<FR-1443,FR-1443>>, <<FR-1522,FR-1522>> (+4 obsolete)
-|<<NEED-015,NEED-015>> |Arrange the controls to suit the event |<<STK-001,STK-001>> |<<FR-039,FR-039>>, <<FR-040,FR-040>>, <<FR-041,FR-041>>, <<FR-042,FR-042>>, <<FR-054,FR-054>>, <<FR-116,FR-116>>, <<FR-117,FR-117>>, <<FR-206,FR-206>>, <<FR-207,FR-207>>, <<FR-383,FR-383>>, <<FR-384,FR-384>>, <<FR-385,FR-385>>, <<FR-386,FR-386>>, <<FR-387,FR-387>>, <<FR-389,FR-389>>, <<FR-390,FR-390>>, <<FR-391,FR-391>>, <<FR-392,FR-392>>, <<FR-393,FR-393>>, <<FR-394,FR-394>>, <<FR-396,FR-396>>, <<FR-397,FR-397>>, <<FR-398,FR-398>>, <<FR-399,FR-399>>, <<FR-400,FR-400>>, <<FR-403,FR-403>>, <<FR-404,FR-404>>, <<FR-405,FR-405>>, <<FR-407,FR-407>>, <<FR-408,FR-408>>, <<FR-409,FR-409>>, <<FR-410,FR-410>>, <<FR-414,FR-414>>, <<FR-416,FR-416>>, <<FR-417,FR-417>>, <<FR-418,FR-418>>, <<FR-419,FR-419>>, <<FR-422,FR-422>>, <<FR-426,FR-426>>, <<FR-431,FR-431>>, <<FR-433,FR-433>>, <<FR-434,FR-434>>, <<FR-435,FR-435>>, <<FR-458,FR-458>>, <<FR-504,FR-504>>, <<FR-505,FR-505>>, <<FR-512,FR-512>>, <<FR-544,FR-544>>, <<FR-545,FR-545>>, <<FR-717,FR-717>>, <<FR-718,FR-718>>, <<FR-719,FR-719>>, <<FR-721,FR-721>>, <<FR-722,FR-722>>, <<FR-726,FR-726>>, <<FR-846,FR-846>>, <<FR-906,FR-906>>, <<FR-916,FR-916>>, <<FR-950,FR-950>>, <<FR-951,FR-951>>, <<FR-954,FR-954>>, <<FR-961,FR-961>>, <<FR-989,FR-989>>, <<FR-1050,FR-1050>>, <<FR-1051,FR-1051>>, <<FR-1052,FR-1052>>, <<FR-1053,FR-1053>>, <<FR-1054,FR-1054>>, <<FR-1062,FR-1062>>, <<FR-1068,FR-1068>>, <<FR-1070,FR-1070>>, <<FR-1073,FR-1073>>, <<FR-1074,FR-1074>>, <<FR-1094,FR-1094>>, <<FR-1122,FR-1122>>, <<FR-1128,FR-1128>>, <<FR-1132,FR-1132>>, <<FR-1135,FR-1135>>, <<FR-1137,FR-1137>>, <<FR-1138,FR-1138>>, <<FR-1145,FR-1145>>, <<FR-1160,FR-1160>>, <<FR-1161,FR-1161>>, <<FR-1162,FR-1162>>, <<FR-1163,FR-1163>>, <<FR-1164,FR-1164>>, <<FR-1165,FR-1165>>, <<FR-1166,FR-1166>>, <<FR-1167,FR-1167>>, <<FR-1220,FR-1220>>, <<FR-1225,FR-1225>>, <<FR-1226,FR-1226>>, <<FR-1227,FR-1227>>, <<FR-1231,FR-1231>>, <<FR-1234,FR-1234>>, <<FR-1235,FR-1235>>, <<FR-1236,FR-1236>>, <<FR-1238,FR-1238>>, <<FR-1260,FR-1260>>, <<FR-1261,FR-1261>>, <<FR-1267,FR-1267>>, <<FR-1268,FR-1268>>, <<FR-1269,FR-1269>>, <<FR-1270,FR-1270>>, <<FR-1271,FR-1271>>, <<FR-1272,FR-1272>>, <<FR-1282,FR-1282>>, <<FR-1287,FR-1287>>, <<FR-1288,FR-1288>>, <<FR-1290,FR-1290>>, <<FR-1419,FR-1419>>, <<FR-1430,FR-1430>>, <<FR-1431,FR-1431>>, <<FR-1436,FR-1436>>, <<FR-1437,FR-1437>>, <<FR-1439,FR-1439>>, <<FR-1440,FR-1440>>, <<FR-1450,FR-1450>>, <<FR-1452,FR-1452>>, <<FR-1461,FR-1461>>, <<FR-1476,FR-1476>>, <<FR-1523,FR-1523>>, <<FR-1553,FR-1553>>, <<FR-1589,FR-1589>>, <<FR-1592,FR-1592>>, <<FR-1620,FR-1620>>, <<FR-1621,FR-1621>>, <<FR-1622,FR-1622>>, <<FR-1623,FR-1623>>, <<FR-1624,FR-1624>>, <<FR-1630,FR-1630>>, <<FR-1634,FR-1634>>, <<NFR-006,NFR-006>>, <<NFR-020,NFR-020>>, <<NFR-048,NFR-048>>, <<NFR-049,NFR-049>> (+26 obsolete)
+|<<NEED-015,NEED-015>> |Arrange the controls to suit the event |<<STK-001,STK-001>> |<<FR-039,FR-039>>, <<FR-040,FR-040>>, <<FR-041,FR-041>>, <<FR-042,FR-042>>, <<FR-054,FR-054>>, <<FR-116,FR-116>>, <<FR-117,FR-117>>, <<FR-206,FR-206>>, <<FR-207,FR-207>>, <<FR-383,FR-383>>, <<FR-384,FR-384>>, <<FR-385,FR-385>>, <<FR-386,FR-386>>, <<FR-387,FR-387>>, <<FR-389,FR-389>>, <<FR-390,FR-390>>, <<FR-391,FR-391>>, <<FR-392,FR-392>>, <<FR-393,FR-393>>, <<FR-394,FR-394>>, <<FR-396,FR-396>>, <<FR-397,FR-397>>, <<FR-398,FR-398>>, <<FR-399,FR-399>>, <<FR-400,FR-400>>, <<FR-403,FR-403>>, <<FR-404,FR-404>>, <<FR-405,FR-405>>, <<FR-407,FR-407>>, <<FR-408,FR-408>>, <<FR-409,FR-409>>, <<FR-410,FR-410>>, <<FR-414,FR-414>>, <<FR-416,FR-416>>, <<FR-417,FR-417>>, <<FR-418,FR-418>>, <<FR-419,FR-419>>, <<FR-422,FR-422>>, <<FR-426,FR-426>>, <<FR-431,FR-431>>, <<FR-433,FR-433>>, <<FR-434,FR-434>>, <<FR-435,FR-435>>, <<FR-458,FR-458>>, <<FR-504,FR-504>>, <<FR-505,FR-505>>, <<FR-512,FR-512>>, <<FR-544,FR-544>>, <<FR-545,FR-545>>, <<FR-717,FR-717>>, <<FR-718,FR-718>>, <<FR-719,FR-719>>, <<FR-721,FR-721>>, <<FR-722,FR-722>>, <<FR-726,FR-726>>, <<FR-846,FR-846>>, <<FR-906,FR-906>>, <<FR-916,FR-916>>, <<FR-950,FR-950>>, <<FR-951,FR-951>>, <<FR-954,FR-954>>, <<FR-961,FR-961>>, <<FR-989,FR-989>>, <<FR-1050,FR-1050>>, <<FR-1051,FR-1051>>, <<FR-1052,FR-1052>>, <<FR-1053,FR-1053>>, <<FR-1054,FR-1054>>, <<FR-1062,FR-1062>>, <<FR-1068,FR-1068>>, <<FR-1070,FR-1070>>, <<FR-1073,FR-1073>>, <<FR-1074,FR-1074>>, <<FR-1094,FR-1094>>, <<FR-1122,FR-1122>>, <<FR-1128,FR-1128>>, <<FR-1132,FR-1132>>, <<FR-1135,FR-1135>>, <<FR-1137,FR-1137>>, <<FR-1138,FR-1138>>, <<FR-1145,FR-1145>>, <<FR-1160,FR-1160>>, <<FR-1161,FR-1161>>, <<FR-1162,FR-1162>>, <<FR-1163,FR-1163>>, <<FR-1164,FR-1164>>, <<FR-1165,FR-1165>>, <<FR-1166,FR-1166>>, <<FR-1167,FR-1167>>, <<FR-1220,FR-1220>>, <<FR-1225,FR-1225>>, <<FR-1226,FR-1226>>, <<FR-1227,FR-1227>>, <<FR-1231,FR-1231>>, <<FR-1234,FR-1234>>, <<FR-1235,FR-1235>>, <<FR-1236,FR-1236>>, <<FR-1238,FR-1238>>, <<FR-1260,FR-1260>>, <<FR-1261,FR-1261>>, <<FR-1267,FR-1267>>, <<FR-1268,FR-1268>>, <<FR-1269,FR-1269>>, <<FR-1270,FR-1270>>, <<FR-1271,FR-1271>>, <<FR-1272,FR-1272>>, <<FR-1282,FR-1282>>, <<FR-1287,FR-1287>>, <<FR-1288,FR-1288>>, <<FR-1290,FR-1290>>, <<FR-1419,FR-1419>>, <<FR-1430,FR-1430>>, <<FR-1431,FR-1431>>, <<FR-1436,FR-1436>>, <<FR-1437,FR-1437>>, <<FR-1439,FR-1439>>, <<FR-1440,FR-1440>>, <<FR-1450,FR-1450>>, <<FR-1452,FR-1452>>, <<FR-1461,FR-1461>>, <<FR-1476,FR-1476>>, <<FR-1523,FR-1523>>, <<FR-1553,FR-1553>>, <<FR-1589,FR-1589>>, <<FR-1592,FR-1592>>, <<FR-1620,FR-1620>>, <<FR-1621,FR-1621>>, <<FR-1622,FR-1622>>, <<FR-1623,FR-1623>>, <<FR-1624,FR-1624>>, <<FR-1630,FR-1630>>, <<FR-1634,FR-1634>>, <<FR-1637,FR-1637>>, <<NFR-006,NFR-006>>, <<NFR-020,NFR-020>>, <<NFR-048,NFR-048>>, <<NFR-049,NFR-049>> (+26 obsolete)
 |<<NEED-016,NEED-016>> |Configure the system from any device |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-044,FR-044>>, <<FR-045,FR-045>>, <<FR-046,FR-046>>, <<FR-047,FR-047>>, <<FR-048,FR-048>>, <<FR-068,FR-068>>, <<FR-089,FR-089>>, <<FR-133,FR-133>>, <<FR-134,FR-134>>, <<FR-135,FR-135>>, <<FR-136,FR-136>>, <<FR-137,FR-137>>, <<FR-511,FR-511>>, <<FR-526,FR-526>>, <<FR-1080,FR-1080>>, <<FR-1102,FR-1102>>, <<FR-1191,FR-1191>>, <<FR-1200,FR-1200>>, <<FR-1201,FR-1201>>, <<FR-1202,FR-1202>>, <<FR-1203,FR-1203>>, <<FR-1204,FR-1204>>, <<FR-1318,FR-1318>>, <<FR-1319,FR-1319>>, <<FR-1550,FR-1550>>, <<FR-1551,FR-1551>> (+2 obsolete)
 |<<NEED-017,NEED-017>> |Run the server without a screen |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-046,FR-046>>, <<FR-049,FR-049>>, <<FR-050,FR-050>>, <<FR-138,FR-138>>, <<FR-1180,FR-1180>>, <<FR-1182,FR-1182>>, <<FR-1183,FR-1183>>, <<FR-1189,FR-1189>>, <<FR-1191,FR-1191>>, <<FR-1318,FR-1318>>, <<FR-1319,FR-1319>>, <<FR-1500,FR-1500>>, <<FR-1504,FR-1504>>, <<FR-1505,FR-1505>>, <<FR-1507,FR-1507>>, <<FR-1550,FR-1550>>, <<FR-1551,FR-1551>>, <<FR-1576,FR-1576>>, <<FR-1578,FR-1578>>, <<NFR-102,NFR-102>>, <<NFR-103,NFR-103>>, <<NFR-106,NFR-106>>, <<NFR-130,NFR-130>>, <<NFR-133,NFR-133>>, <<NFR-140,NFR-140>> (+2 obsolete)
 |<<NEED-018,NEED-018>> |Work with groups of fixtures |<<STK-001,STK-001>> |<<FR-051,FR-051>>, <<FR-052,FR-052>>, <<FR-054,FR-054>>, <<FR-055,FR-055>>, <<FR-056,FR-056>>, <<FR-226,FR-226>>, <<FR-310,FR-310>>, <<FR-312,FR-312>>, <<FR-313,FR-313>>, <<FR-314,FR-314>>, <<FR-315,FR-315>>, <<FR-316,FR-316>>, <<FR-317,FR-317>>, <<FR-318,FR-318>>, <<FR-319,FR-319>>, <<FR-344,FR-344>>, <<FR-345,FR-345>>, <<FR-350,FR-350>>, <<FR-351,FR-351>>, <<FR-352,FR-352>>, <<FR-353,FR-353>>, <<FR-354,FR-354>>, <<FR-355,FR-355>>, <<FR-356,FR-356>>, <<FR-357,FR-357>>, <<FR-358,FR-358>>, <<FR-359,FR-359>>, <<FR-360,FR-360>>, <<FR-361,FR-361>>, <<FR-362,FR-362>>, <<FR-363,FR-363>>, <<FR-364,FR-364>>, <<FR-365,FR-365>>, <<FR-366,FR-366>>, <<FR-390,FR-390>>, <<FR-410,FR-410>>, <<FR-412,FR-412>>, <<FR-419,FR-419>>, <<FR-422,FR-422>>, <<FR-423,FR-423>>, <<FR-426,FR-426>>, <<FR-427,FR-427>>, <<FR-428,FR-428>>, <<FR-429,FR-429>>, <<FR-430,FR-430>>, <<FR-432,FR-432>>, <<FR-433,FR-433>>, <<FR-441,FR-441>>, <<FR-508,FR-508>>, <<FR-510,FR-510>>, <<FR-513,FR-513>>, <<FR-531,FR-531>>, <<FR-532,FR-532>>, <<FR-533,FR-533>>, <<FR-543,FR-543>>, <<FR-714,FR-714>>, <<FR-721,FR-721>>, <<FR-725,FR-725>>, <<FR-726,FR-726>>, <<FR-916,FR-916>>, <<FR-960,FR-960>>, <<FR-964,FR-964>>, <<FR-966,FR-966>>, <<FR-976,FR-976>>, <<FR-978,FR-978>>, <<FR-987,FR-987>>, <<FR-996,FR-996>>, <<FR-1092,FR-1092>>, <<FR-1220,FR-1220>>, <<FR-1221,FR-1221>>, <<FR-1223,FR-1223>>, <<FR-1224,FR-1224>>, <<FR-1227,FR-1227>>, <<FR-1230,FR-1230>>, <<FR-1236,FR-1236>>, <<FR-1264,FR-1264>>, <<FR-1265,FR-1265>>, <<FR-1266,FR-1266>>, <<FR-1301,FR-1301>>, <<FR-1405,FR-1405>>, <<FR-1406,FR-1406>>, <<FR-1584,FR-1584>>, <<FR-1587,FR-1587>>, <<FR-1593,FR-1593>>, <<FR-1594,FR-1594>>, <<FR-1596,FR-1596>>, <<FR-1598,FR-1598>>, <<FR-1599,FR-1599>>, <<FR-1603,FR-1603>>, <<FR-1605,FR-1605>>, <<FR-1607,FR-1607>>, <<FR-1609,FR-1609>>, <<FR-1610,FR-1610>>, <<FR-1633,FR-1633>>, <<NFR-045,NFR-045>>, <<NFR-048,NFR-048>> (+25 obsolete)
@@ -54,7 +54,7 @@
 |<<NEED-077,NEED-077>> |Switch the whole colour look with one master palette |<<STK-001,STK-001>> |<<FR-930,FR-930>>, <<FR-931,FR-931>>, <<FR-932,FR-932>>, <<FR-933,FR-933>>, <<FR-934,FR-934>>, <<FR-935,FR-935>>, <<FR-936,FR-936>>, <<FR-937,FR-937>>, <<FR-938,FR-938>>, <<FR-939,FR-939>>, <<FR-940,FR-940>>, <<FR-941,FR-941>>, <<FR-942,FR-942>>, <<FR-943,FR-943>>, <<FR-944,FR-944>>, <<FR-945,FR-945>>, <<FR-946,FR-946>>, <<FR-947,FR-947>>, <<FR-948,FR-948>>, <<FR-949,FR-949>>, <<FR-950,FR-950>>, <<FR-951,FR-951>>, <<FR-952,FR-952>>, <<FR-953,FR-953>>, <<FR-954,FR-954>>, <<FR-1067,FR-1067>>, <<FR-1123,FR-1123>>, <<FR-1414,FR-1414>>, <<FR-1477,FR-1477>>, <<NFR-091,NFR-091>> (+1 obsolete)
 |<<NEED-078,NEED-078>> |Decide which source wins on a channel by a priority order and a mix rule |<<STK-001,STK-001>> |<<FR-1016,FR-1016>>, <<FR-1017,FR-1017>>, <<FR-1023,FR-1023>>, <<FR-1033,FR-1033>>, <<FR-1034,FR-1034>>, <<FR-1035,FR-1035>>, <<FR-1036,FR-1036>>, <<FR-1037,FR-1037>>, <<FR-1038,FR-1038>>, <<FR-1039,FR-1039>>, <<FR-1040,FR-1040>>, <<FR-1041,FR-1041>>, <<FR-1043,FR-1043>>, <<FR-1044,FR-1044>>, <<FR-1098,FR-1098>>, <<FR-1140,FR-1140>>, <<FR-1480,FR-1480>>, <<FR-1584,FR-1584>>, <<FR-1586,FR-1586>>, <<FR-1588,FR-1588>>, <<NFR-092,NFR-092>> (+2 obsolete)
 |<<NEED-079,NEED-079>> |Run several actions from one button, on press and on release |<<STK-001,STK-001>> |<<FR-1050,FR-1050>>, <<FR-1051,FR-1051>>, <<FR-1052,FR-1052>>, <<FR-1053,FR-1053>>, <<FR-1054,FR-1054>>, <<FR-1055,FR-1055>>, <<FR-1056,FR-1056>>, <<FR-1057,FR-1057>>, <<FR-1058,FR-1058>>, <<FR-1059,FR-1059>>, <<FR-1060,FR-1060>>, <<FR-1061,FR-1061>>, <<FR-1062,FR-1062>>, <<FR-1063,FR-1063>>, <<FR-1064,FR-1064>>, <<FR-1065,FR-1065>>, <<FR-1066,FR-1066>>, <<FR-1067,FR-1067>>, <<FR-1068,FR-1068>>, <<FR-1069,FR-1069>>, <<FR-1070,FR-1070>>, <<FR-1072,FR-1072>>, <<FR-1073,FR-1073>>, <<FR-1074,FR-1074>>, <<FR-1075,FR-1075>>, <<FR-1271,FR-1271>>, <<FR-1407,FR-1407>>, <<FR-1411,FR-1411>>, <<FR-1451,FR-1451>>, <<FR-1456,FR-1456>>, <<FR-1509,FR-1509>> (+2 obsolete)
-|<<NEED-081,NEED-081>> |Keep the whole state of the desk as scenes and recall it from Live |<<STK-001,STK-001>> |<<FR-1120,FR-1120>>, <<FR-1121,FR-1121>>, <<FR-1122,FR-1122>>, <<FR-1123,FR-1123>>, <<FR-1124,FR-1124>>, <<FR-1125,FR-1125>>, <<FR-1126,FR-1126>>, <<FR-1127,FR-1127>>, <<FR-1128,FR-1128>>, <<FR-1129,FR-1129>>, <<FR-1130,FR-1130>>, <<FR-1131,FR-1131>>, <<FR-1132,FR-1132>>, <<FR-1133,FR-1133>>, <<FR-1134,FR-1134>>, <<FR-1135,FR-1135>>, <<FR-1136,FR-1136>>, <<FR-1137,FR-1137>>, <<FR-1138,FR-1138>>, <<FR-1139,FR-1139>>, <<FR-1140,FR-1140>>, <<FR-1141,FR-1141>>, <<FR-1142,FR-1142>>, <<FR-1144,FR-1144>>, <<FR-1145,FR-1145>>, <<FR-1146,FR-1146>>, <<FR-1147,FR-1147>>, <<FR-1148,FR-1148>>, <<FR-1407,FR-1407>>, <<FR-1408,FR-1408>>, <<FR-1410,FR-1410>>, <<FR-1411,FR-1411>>, <<FR-1412,FR-1412>>, <<FR-1419,FR-1419>>, <<FR-1420,FR-1420>>, <<FR-1421,FR-1421>>, <<FR-1467,FR-1467>>, <<FR-1509,FR-1509>>, <<FR-1520,FR-1520>>, <<FR-1521,FR-1521>>, <<FR-1542,FR-1542>>, <<FR-1594,FR-1594>>, <<FR-1615,FR-1615>>, <<FR-1633,FR-1633>>, <<FR-1634,FR-1634>> (+5 obsolete)
+|<<NEED-081,NEED-081>> |Keep the whole state of the desk as scenes and recall it from Live |<<STK-001,STK-001>> |<<FR-1120,FR-1120>>, <<FR-1121,FR-1121>>, <<FR-1122,FR-1122>>, <<FR-1123,FR-1123>>, <<FR-1124,FR-1124>>, <<FR-1125,FR-1125>>, <<FR-1126,FR-1126>>, <<FR-1127,FR-1127>>, <<FR-1128,FR-1128>>, <<FR-1129,FR-1129>>, <<FR-1130,FR-1130>>, <<FR-1131,FR-1131>>, <<FR-1132,FR-1132>>, <<FR-1133,FR-1133>>, <<FR-1134,FR-1134>>, <<FR-1135,FR-1135>>, <<FR-1136,FR-1136>>, <<FR-1137,FR-1137>>, <<FR-1138,FR-1138>>, <<FR-1139,FR-1139>>, <<FR-1140,FR-1140>>, <<FR-1141,FR-1141>>, <<FR-1142,FR-1142>>, <<FR-1144,FR-1144>>, <<FR-1145,FR-1145>>, <<FR-1146,FR-1146>>, <<FR-1147,FR-1147>>, <<FR-1148,FR-1148>>, <<FR-1407,FR-1407>>, <<FR-1408,FR-1408>>, <<FR-1410,FR-1410>>, <<FR-1411,FR-1411>>, <<FR-1412,FR-1412>>, <<FR-1419,FR-1419>>, <<FR-1420,FR-1420>>, <<FR-1421,FR-1421>>, <<FR-1467,FR-1467>>, <<FR-1509,FR-1509>>, <<FR-1520,FR-1520>>, <<FR-1521,FR-1521>>, <<FR-1542,FR-1542>>, <<FR-1594,FR-1594>>, <<FR-1615,FR-1615>>, <<FR-1633,FR-1633>>, <<FR-1634,FR-1634>>, <<FR-1637,FR-1637>> (+5 obsolete)
 |<<NEED-082,NEED-082>> |Say for each target what a Live control drives on it |<<STK-001,STK-001>> |<<FR-1220,FR-1220>>, <<FR-1221,FR-1221>>, <<FR-1223,FR-1223>>, <<FR-1224,FR-1224>>, <<FR-1225,FR-1225>>, <<FR-1226,FR-1226>>, <<FR-1227,FR-1227>>, <<FR-1229,FR-1229>>, <<FR-1230,FR-1230>>, <<FR-1231,FR-1231>>, <<FR-1232,FR-1232>>, <<FR-1234,FR-1234>>, <<FR-1235,FR-1235>>, <<FR-1236,FR-1236>>, <<FR-1238,FR-1238>>, <<FR-1239,FR-1239>>, <<FR-1240,FR-1240>>, <<FR-1241,FR-1241>>, <<FR-1242,FR-1242>>, <<FR-1243,FR-1243>>, <<FR-1244,FR-1244>>, <<FR-1245,FR-1245>>, <<FR-1246,FR-1246>>, <<FR-1438,FR-1438>>, <<FR-1441,FR-1441>>, <<FR-1520,FR-1520>>, <<FR-1521,FR-1521>>, <<FR-1522,FR-1522>>, <<FR-1523,FR-1523>>, <<FR-1587,FR-1587>>, <<FR-1588,FR-1588>>, <<FR-1589,FR-1589>>, <<FR-1592,FR-1592>>, <<FR-1601,FR-1601>>, <<FR-1607,FR-1607>> (+5 obsolete)
 |<<NEED-083,NEED-083>> |Pass dmx-studio on within the licences of everything it contains |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-1303,FR-1303>>, <<FR-1304,FR-1304>>, <<FR-1305,FR-1305>>, <<FR-1306,FR-1306>>, <<FR-1307,FR-1307>>, <<FR-1308,FR-1308>>, <<FR-1309,FR-1309>>, <<FR-1310,FR-1310>>, <<FR-1311,FR-1311>>, <<FR-1312,FR-1312>>, <<FR-1313,FR-1313>>, <<FR-1314,FR-1314>>, <<FR-1315,FR-1315>>, <<FR-1316,FR-1316>>, <<FR-1317,FR-1317>>, <<FR-1574,FR-1574>>, <<FR-1575,FR-1575>>, <<FR-1580,FR-1580>>
 |<<NEED-084,NEED-084>> |Choose fixtures from one library of own types and imported files |<<STK-001,STK-001>> |<<FR-171,FR-171>>, <<FR-172,FR-172>>, <<FR-173,FR-173>>, <<FR-174,FR-174>>, <<FR-175,FR-175>>, <<FR-176,FR-176>>, <<FR-300,FR-300>>, <<FR-301,FR-301>>, <<FR-302,FR-302>>, <<FR-305,FR-305>>, <<FR-1310,FR-1310>>, <<FR-1580,FR-1580>>, <<FR-1581,FR-1581>>, <<NFR-030,NFR-030>>, <<NFR-031,NFR-031>> (+1 obsolete)
@@ -495,6 +495,7 @@
 |<<FR-114,FR-114>> |Start from a preset |obsolete |<<NEED-004,NEED-004>> |<<US-047,US-047>> (obsolete) |<<ADR-0048,ADR-0048>> |– |–
 |<<FR-115,FR-115>> |Preview changes while editing |obsolete |<<NEED-004,NEED-004>> |<<US-047,US-047>> (obsolete) |<<ADR-0048,ADR-0048>> |<<TC-041,TC-041>> (obsolete) |–
 |<<FR-116,FR-116>> |Crossfade to the next scene |implemented |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-048,US-048>> |<<ADR-0049,ADR-0049>> |`+server/tests/it/crossfader.rs+` +
+`+server/tests/it/scene_reset.rs+` +
 `+server/tests/it/virtual_intensity_fades.rs+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controlpages.ts+` +
 `+server/src/engine.rs+` +
@@ -1782,7 +1783,8 @@
 `+client/tests/effects-editor.test.ts+` +
 `+client/tests/effects-scheduling.test.ts+` +
 `+client/tests/midi.test.ts+` +
-`+server/tests/it/effects_scheduling.rs+` |`+client/src/Session.svelte+` +
+`+server/tests/it/effects_scheduling.rs+` +
+`+server/tests/it/scene_reset.rs+` |`+client/src/Session.svelte+` +
 `+client/src/components/ControlProperties.svelte+` +
 `+client/src/effects/InstancePopup.svelte+` +
 `+client/src/lib/actions.ts+` +
@@ -1994,7 +1996,8 @@
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/palettes.rs+`
 |<<FR-934,FR-934>> |Cut or fade a switch of the master palette |implemented |<<NEED-077,NEED-077>> |<<US-620,US-620>> |– |`+client/tests/palettes.test.ts+` +
-`+server/tests/it/palettes_master.rs+` |`+client/src/Palettes.svelte+` +
+`+server/tests/it/palettes_master.rs+` +
+`+server/tests/it/scene_reset.rs+` |`+client/src/Palettes.svelte+` +
 `+client/src/lib/palettes.ts+` +
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/palettes.rs+`
@@ -2432,7 +2435,8 @@
 `+server/tests/it/button_actions.rs+` |`+client/src/lib/controls.ts+` +
 `+server/src/engine.rs+`
 |<<FR-1061,FR-1061>> |Recall the next scene at once |implemented |<<NEED-003,NEED-003>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` +
-`+server/tests/it/button_actions.rs+` |`+client/src/lib/controls.ts+` +
+`+server/tests/it/button_actions.rs+` +
+`+server/tests/it/scene_reset.rs+` |`+client/src/lib/controls.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/session.rs+`
 |<<FR-1062,FR-1062>> |Jump to a Live page |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` |`+client/src/ControlPages.svelte+` +
@@ -2583,11 +2587,13 @@
 `+server/src/engine/scenes.rs+`
 |<<FR-1121,FR-1121>> |A recall sets only the parts of the scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/effects_scheduling.rs+` +
 `+server/tests/it/scene_parts.rs+` +
+`+server/tests/it/scene_reset.rs+` +
 `+server/tests/it/session.rs+` +
 `+server/tests/it/virtual_intensity_unset.rs+` |`+server/src/engine/scenes.rs+` +
 `+server/src/engine/session.rs+`
-|<<FR-1122,FR-1122>> |Faders fade to their recalled level |implemented |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |– |`+server/tests/it/group_faders.rs+` +
+|<<FR-1122,FR-1122>> |Faders fade to their recalled level |implemented |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-650,US-650>>, <<US-912,US-912>> |– |`+server/tests/it/group_faders.rs+` +
 `+server/tests/it/scene_parts.rs+` +
+`+server/tests/it/scene_reset.rs+` +
 `+server/tests/it/virtual_intensity_fades.rs+` +
 `+server/tests/it/virtual_intensity_sources.rs+` +
 `+server/tests/it/virtual_intensity_unset.rs+` |`+client/src/lib/controls.ts+` +
@@ -2598,6 +2604,7 @@
 `+server/src/engine/virtual_intensity.rs+`
 |<<FR-1123,FR-1123>> |Palette and effects switch by their own timing on a recall |implemented |<<NEED-003,NEED-003>>, <<NEED-070,NEED-070>>, <<NEED-077,NEED-077>>, <<NEED-081,NEED-081>> |<<US-510,US-510>>, <<US-650,US-650>> |– |`+server/tests/it/effects_scheduling.rs+` +
 `+server/tests/it/scene_parts.rs+` +
+`+server/tests/it/scene_reset.rs+` +
 `+server/tests/it/session.rs+` |`+server/src/engine/mixing.rs+` +
 `+server/src/engine/scenes.rs+` +
 `+server/src/engine/session.rs+`
@@ -2684,6 +2691,7 @@
 |<<FR-1145,FR-1145>> |Crossfade to a scene with parts |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |– |`+server/tests/it/group_faders.rs+` +
 `+server/tests/it/scene_outputs.rs+` +
 `+server/tests/it/scene_parts.rs+` +
+`+server/tests/it/scene_reset.rs+` +
 `+server/tests/it/virtual_intensity_fades.rs+` +
 `+server/tests/it/virtual_intensity_sources.rs+` +
 `+server/tests/it/virtual_intensity_unset.rs+` |`+server/src/engine.rs+` +
@@ -3097,7 +3105,8 @@
 `+client/src/components/MasterMark.svelte+`
 |<<FR-1418,FR-1418>> |The action "No scene" |obsolete |<<NEED-079,NEED-079>>, <<NEED-081,NEED-081>> |– |– |– |–
 |<<FR-1419,FR-1419>> |"No scene" in the Scenes panel and the SCENE block |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-805,US-805>> |– |`+client/tests/scenes-live.test.ts+` +
-`+client/tests/state-slot.test.ts+` |`+client/src/Scenes.svelte+` +
+`+client/tests/state-slot.test.ts+` +
+`+server/tests/it/scene_reset.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/components/SceneBlock.svelte+` +
 `+client/src/lib/scenes.ts+`
 |<<FR-1420,FR-1420>> |Showing that no scene is current |implemented |<<NEED-081,NEED-081>> |<<US-805,US-805>> |– |`+client/tests/displays.test.ts+` +
@@ -3325,7 +3334,8 @@
 `+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-1521,FR-1521>> |Recall the outputs of an XY pad, a colour mixer and a colour picker |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>>, <<NEED-082,NEED-082>> |<<US-870,US-870>> |– |`+client/tests/scene-outputs.test.ts+` +
-`+server/tests/it/scene_outputs.rs+` |`+client/src/components/LiveControl.svelte+` +
+`+server/tests/it/scene_outputs.rs+` +
+`+server/tests/it/scene_reset.rs+` |`+client/src/components/LiveControl.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/link_rows.rs+` +
 `+server/src/engine/scenes.rs+`
@@ -3474,7 +3484,8 @@
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-1594,FR-1594>> |Group faders are parts of a scene |implemented |<<NEED-018,NEED-018>>, <<NEED-081,NEED-081>> |<<US-893,US-893>> |– |`+client/tests/groupfaders.test.ts+` +
-`+server/tests/it/group_faders.rs+` |`+client/src/lib/scenes.ts+` +
+`+server/tests/it/group_faders.rs+` +
+`+server/tests/it/scene_reset.rs+` |`+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/mixing.rs+` +
 `+server/src/engine/scenes.rs+`
@@ -3573,6 +3584,7 @@
 `+server/tests/it/projects.rs+` |`+server/src/projects.rs+`
 |<<FR-1605,FR-1605>> |Virtual Intensity for fixtures without Intensity |implemented |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |`+client/tests/virtual-intensity.test.ts+` +
 `+server/tests/it/golden.rs+` +
+`+server/tests/it/scene_reset.rs+` +
 `+server/tests/it/virtual_intensity.rs+` +
 `+server/tests/it/virtual_intensity_fades.rs+` +
 `+server/tests/it/virtual_intensity_sources.rs+` +
@@ -3641,9 +3653,11 @@
 `+server/src/engine/mixing.rs+`
 |<<FR-1613,FR-1613>> |One message bar for all messages |implemented |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>> |<<US-899,US-899>> |<<ADR-0187,ADR-0187>> |`+client/tests/messages-narrow.test.ts+` +
 `+client/tests/messages-screens.test.ts+` +
-`+client/tests/messages.test.ts+` |`+client/src/App.svelte+` +
+`+client/tests/messages.test.ts+` +
+`+client/tests/scene-picker-messages.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/ControlPages.svelte+` +
 `+client/src/components/MessageBar.svelte+` +
+`+client/src/components/SceneBlock.svelte+` +
 `+client/src/effects/InstanceList.svelte+` +
 `+client/src/effects/InstancePopup.svelte+` +
 `+client/src/lib/messages.svelte.ts+` +
@@ -3771,6 +3785,15 @@
 `+server/src/engine/scenes.rs+` +
 `+server/src/engine/session.rs+` +
 `+server/src/engine/virtual_intensity.rs+`
+|<<FR-1637,FR-1637>> |Reset the current scene from the scene picker |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-912,US-912>> |– |`+client/tests/scene-picker-messages.test.ts+` +
+`+client/tests/scenes-live.test.ts+` +
+`+client/tests/state-slot.test.ts+` +
+`+server/tests/it/scene_reset.rs+` |`+client/src/components/SceneBlock.svelte+` +
+`+client/src/lib/scenes.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/effects.rs+` +
+`+server/src/engine/palettes.rs+` +
+`+server/src/engine/scenes.rs+`
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/it/large_patch.rs+` +
 `+server/tests/it/masters_timing.rs+` +

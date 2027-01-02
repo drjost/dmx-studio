@@ -1,6 +1,6 @@
 // Scenes as snapshots of the Live controls in the client (US-650 to US-655)
 // and the scene actions of buttons (US-641).
-import { flushSync, mount, unmount } from "svelte";
+import { flushSync, mount, tick, unmount } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SceneBlock from "../src/components/SceneBlock.svelte";
 import LiveControl from "../src/components/LiveControl.svelte";
@@ -26,6 +26,7 @@ import type { State } from "../src/protocol/State";
 import { show } from "./fixtures/show";
 import { liveProps } from "./fixtures/props.svelte";
 import { all, button, click, must, text } from "./fixtures/dom";
+import { choose, marked, openPicker, options, picker, press, sceneList } from "./fixtures/picker";
 
 const scene = (name: string, patch: Partial<Scene> = {}): Scene => ({
   name,
@@ -111,9 +112,7 @@ describe("the SCENE block", () => {
   it("recalls, saves a modified scene and saves as new", () => {
     render(SceneBlock, { show: rig({ scene_modified: true }), send, editable: true });
 
-    const picker = must(document.querySelector("select"));
-    picker.value = "Default";
-    picker.dispatchEvent(new Event("change", { bubbles: true }));
+    choose("Default");
     click("Save");
     click("Save as new");
 
@@ -128,9 +127,188 @@ describe("the SCENE block", () => {
   it("offers no saving on the phone", () => {
     render(SceneBlock, { show: rig(), send, editable: false });
 
-    expect(all("button")).toHaveLength(0);
+    // The picker is the only button.
+    expect(all("button")).toEqual([picker()]);
+    openPicker();
     // @req FR-1419
-    expect(all("option").map((o) => text(o))).toEqual(["No scene", "Default", "Chorus"]);
+    expect(options().map((o) => text(o))).toEqual(["No scene", "Default", "Chorus"]);
+    expect(all("button").map((b) => text(b))).not.toContain("Save");
+    expect(all("button").map((b) => text(b))).not.toContain("Save as new");
+  });
+});
+
+describe.each([
+  ["the wide layout", true],
+  ["the phone", false],
+])("the scene picker in %s", (_, editable) => {
+  const block = (patch: Partial<State> = {}) =>
+    render(SceneBlock, { show: rig(patch), send, editable });
+
+  const closed = () => {
+    expect(sceneList()).toBeNull();
+    expect(picker().getAttribute("aria-expanded")).toBe("false");
+  };
+
+  // @req US-912, FR-1637, FR-1128, FR-1139
+  it("shows the current scene and opens the list of all choices", () => {
+    block();
+    expect(text(picker())).toContain("Chorus");
+    expect(picker().getAttribute("aria-haspopup")).toBe("listbox");
+    closed();
+
+    openPicker();
+
+    expect(picker().getAttribute("aria-expanded")).toBe("true");
+    expect(options().map((o) => text(o))).toEqual(["No scene", "Default", "Chorus"]);
+    expect(sent).toEqual([]);
+  });
+
+  // @req US-912, FR-1637
+  it("marks the current scene and no other", () => {
+    block();
+    openPicker();
+
+    expect(marked()).toEqual(["Chorus"]);
+    expect(options().map((o) => o.getAttribute("aria-selected"))).toEqual([
+      "false",
+      "false",
+      "true",
+    ]);
+  });
+
+  // @req US-912, FR-1637
+  it("resets the current scene when it is chosen again, modified or not", () => {
+    block();
+
+    choose("Chorus");
+
+    expect(sent).toEqual([{ type: "ResetScene", name: "Chorus" }]);
+    closed();
+    expect(document.activeElement).toBe(picker());
+  });
+
+  // @req US-912, FR-1637
+  it("recalls another scene with its fade", () => {
+    block({ scene_modified: true });
+
+    choose("Default");
+
+    expect(sent).toEqual([{ type: "RecallScene", name: "Default" }]);
+    closed();
+    expect(document.activeElement).toBe(picker());
+  });
+
+  // @req US-912, FR-1637, FR-1419
+  it("leaves the scene when No scene is chosen", () => {
+    block();
+
+    choose("No scene");
+
+    expect(sent).toEqual([{ type: "LeaveScene" }]);
+    closed();
+  });
+
+  // @req US-912, FR-1637
+  it.each(["Enter", " "])("chooses the current scene with the key %j", (key) => {
+    block();
+    openPicker();
+
+    press("End");
+    press(key);
+
+    expect(sent).toEqual([{ type: "ResetScene", name: "Chorus" }]);
+    closed();
+    expect(document.activeElement).toBe(picker());
+  });
+
+  // @req US-912, FR-1637
+  it("moves through the choices with the arrow keys, Home and End", () => {
+    block();
+    const chosenAfter = (...keys: string[]) => {
+      openPicker();
+      keys.forEach(press);
+      press("Enter");
+      return sent.splice(0);
+    };
+    const recall = [{ type: "RecallScene", name: "Default" }];
+
+    expect(chosenAfter("Home")).toEqual([{ type: "LeaveScene" }]);
+    expect(chosenAfter("Home", "ArrowDown")).toEqual(recall);
+    expect(chosenAfter("End", "ArrowUp")).toEqual(recall);
+    expect(chosenAfter("Home", "End")).toEqual([{ type: "ResetScene", name: "Chorus" }]);
+  });
+
+  // @req US-912, FR-1637
+  it("closes with Escape and sends nothing", () => {
+    block();
+    openPicker();
+    press("Home");
+
+    press("Escape");
+
+    closed();
+    expect(sent).toEqual([]);
+  });
+
+  /** A key that is held down repeats; whether the browser may act on it. */
+  const held = (target: Element, key: string) => {
+    const event = new KeyboardEvent("keydown", {
+      key,
+      repeat: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    const acts = target.dispatchEvent(event);
+    flushSync();
+    return acts;
+  };
+
+  // A browser clicks a button for a key that it is let act on.
+  // @req US-912, FR-1637
+  it.each(["Enter", " "])("does not open again while the key %j is held", (key) => {
+    block();
+    picker().focus();
+
+    expect(held(picker(), key), "the press is stopped").toBe(false);
+    closed();
+    expect(sent).toEqual([]);
+  });
+
+  // @req US-912, FR-1637
+  it.each(["Enter", " "])("does not choose while the key %j is held", (key) => {
+    block();
+    openPicker();
+
+    expect(held(must(document.activeElement), key), "the press is stopped").toBe(false);
+
+    expect(sent).toEqual([]);
+    expect(sceneList()).not.toBeNull();
+  });
+
+  // @req US-912, FR-1637
+  it.each(["Enter", " "])("chooses nothing with the key %j while no entry has the focus", (key) => {
+    block();
+    openPicker();
+    must(sceneList() as HTMLElement | null).focus();
+    expect(document.activeElement).toBe(sceneList());
+
+    press(key);
+
+    expect(sent).toEqual([]);
+  });
+
+  // @req US-912, FR-1637
+  it("closes on a press outside and sends nothing", () => {
+    block();
+    openPicker();
+
+    for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup", "click"]) {
+      document.body.dispatchEvent(new MouseEvent(type, { bubbles: true }));
+    }
+    flushSync();
+
+    closed();
+    expect(sent).toEqual([]);
   });
 });
 
@@ -433,5 +611,60 @@ describe("the name of a control part of a scene", () => {
   // @req FR-1130, FR-1134, FR-396
   it.each(["", "   "])("is its internal name where the label is %j", (label) => {
     expect(named(label)).toBe("Fader 1");
+  });
+});
+
+describe("the open scene picker when the scenes change elsewhere", () => {
+  const scenes = (...names: string[]) => names.map((name) => scene(name));
+
+  async function openOn(name: string) {
+    const props = liveProps({
+      show: rig({ scenes: scenes("Default", "Verse", "Chorus") }),
+      send,
+      editable: true,
+    });
+    render(SceneBlock, props);
+    openPicker();
+    must(options().find((o) => text(o) === name)).focus();
+    return async (patch: Partial<State>) => {
+      props.show = rig(patch);
+      flushSync();
+      await tick();
+      flushSync();
+    };
+  }
+
+  const focused = () => {
+    expect(options()).toContain(document.activeElement);
+    return text(document.activeElement);
+  };
+
+  // @req US-912, FR-1637
+  it("moves the focus to the marked entry when the focused scene is deleted", async () => {
+    const publish = await openOn("Verse");
+
+    await publish({ scenes: scenes("Default", "Chorus") });
+
+    expect(focused()).toBe("Chorus");
+    expect(sent).toEqual([]);
+  });
+
+  // @req US-912, FR-1637
+  it("moves the focus to the marked entry when the focused scene is renamed", async () => {
+    const publish = await openOn("Chorus");
+
+    await publish({ scenes: scenes("Default", "Verse", "Finale"), current_scene: "Finale" });
+
+    expect(focused()).toBe("Finale");
+  });
+
+  // @req US-912, FR-1637
+  it("moves the focus to the first entry when no entry is marked", async () => {
+    const publish = await openOn("Chorus");
+
+    await publish({ scenes: scenes("Default", "Verse"), current_scene: undefined });
+
+    // "No scene" itself counts as marked while no scene is current.
+    expect(focused()).toBe("No scene");
   });
 });
