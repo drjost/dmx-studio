@@ -357,13 +357,19 @@ fn a_scene_with_a_fader_not_set_ends_the_intensity_from_before_a_restart() {
     let mut wrong = Vec::new();
     for scene in ["Scene 1", "Default"] {
         for way in WAYS {
-            let mut rig = colours(None);
+            // A show without a Default scene gets one when it is loaded, here
+            // with the fader not set (FR-1126).
+            let mut rig = restarted(colours(None));
             let now = Instant::now();
             let saved = rig.engine.save_scene_as_new(now).unwrap();
             assert_eq!(saved, "Scene 1");
             rig.engine.set_control_level("Dim", 40.0);
             let mut rig = restarted(rig);
             rig.assert_lights(now, &[40.0; 3], "after the restart");
+            let scenes = rig.engine.scenes();
+            let held = scenes.iter().find(|s| s.name == scene).unwrap();
+            let held = serde_json::to_value(held).unwrap();
+            assert_eq!(held["unset_controls"], json!(["Dim"]), "{scene}");
 
             way.film(&mut rig, scene, now);
 
