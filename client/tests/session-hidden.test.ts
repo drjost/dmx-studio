@@ -8,7 +8,7 @@ import type { ScreenContext } from "../src/screens/context";
 import { operateButton, pressMessages } from "../src/lib/controls";
 import { functionName, midiFunctions, MidiRouter } from "../src/lib/midi";
 import { requestPage } from "../src/lib/navigate";
-import { phoneTempo } from "../src/lib/phone";
+import { phoneTempo, phoneSubtitle } from "../src/lib/phone";
 import type { Action } from "../src/protocol/Action";
 import type { ClientMessage } from "../src/protocol/ClientMessage";
 import type { Control } from "../src/protocol/Control";
@@ -52,12 +52,15 @@ function open(screen: Component<{ ctx: ScreenContext }>, wide = true, state = wi
     connected: true,
     section: undefined,
   } as unknown as ScreenContext;
-  mounted = mount(screen, { target: document.body, props: { ctx } });
+  mounted = mount(screen, {
+    target: document.body,
+    props: { ctx, ...(!wide ? { picker: true } : {}) },
+  });
   flushSync();
   return sent;
 }
 
-const tabs = () => all('[role="tab"]').map(text);
+const tabs = () => all('[role="tab"], select[aria-label="Live pages"] option').map(text);
 const change = (element: Element, value: string) => {
   (element as HTMLInputElement).value = value;
   element.dispatchEvent(new Event("change", { bubbles: true }));
@@ -233,7 +236,8 @@ describe("an action that goes to the Session page", () => {
     h: 1,
     press: [{ type: "GoToPage" }, { type: "TapTempo" }],
   };
-  const selected = () => text(must(document.querySelector('[role="tab"][aria-selected="true"]')));
+  const selected = () =>
+    text(document.querySelector('[role="tab"][aria-selected="true"]')) || get(phoneSubtitle);
   const byFinger = (state: State, send: (m: ClientMessage) => void) =>
     operateButton(cue, state, [], true, send);
   const byMidi = (state: State, send: (m: ClientMessage) => void) => {
@@ -263,7 +267,15 @@ describe("an action that goes to the Session page", () => {
     ["phone, by MIDI", PhoneLive, false, byMidi],
   ])("keeps the shown page and carries out the other actions (%s)", (_, screen, wide, press) => {
     open(screen, wide);
-    click("Page 2");
+    if (wide) click("Page 2");
+    else {
+      const picker = must(
+        document.querySelector<HTMLSelectElement>('select[aria-label="Live pages"]'),
+      );
+      picker.selectedIndex = 1;
+      picker.dispatchEvent(new Event("change", { bubbles: true }));
+      flushSync();
+    }
     const sent: ClientMessage[] = [];
 
     press(withSession(), (m) => sent.push(m));

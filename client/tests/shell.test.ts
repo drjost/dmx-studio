@@ -17,7 +17,6 @@ import {
   runningCount,
   SHOW_MENU,
   stopAllMessages,
-  tabPlacement,
   WIDE_SCREENS,
 } from "../src/lib/shell";
 
@@ -62,7 +61,7 @@ describe("phone and wide layout", () => {
   });
 
   // @req US-103, FR-500
-  it("offers the four tabs Live, Channels, Setup and More on the phone", () => {
+  it("keeps the built-in phone routes used by the navigation", () => {
     expect(PHONE_TABS).toEqual(["Live", "Channels", "Setup", "More"]);
   });
 
@@ -83,19 +82,19 @@ describe("phone and wide layout", () => {
 });
 
 describe("tabs and masters", () => {
-  // @req US-103, FR-503, NFR-012
-  it("puts the tabs at the bottom and the masters bar above them on an upright phone", () => {
-    expect(frame(360, 640, "Live")).toEqual({ layout: "phone", tabs: "bottom", masters: "bar" });
-    expect(frame(390, 844, "Setup")).toEqual({ layout: "phone", tabs: "bottom", masters: "bar" });
+  // @req US-103, FR-503, NFR-012, FR-1633, FR-1635
+  it("puts navigation above the screen and controls below it on an upright phone", () => {
+    expect(frame(360, 640, "Live")).toEqual({ layout: "phone", tabs: "top", masters: "bar" });
+    expect(frame(390, 844, "Setup")).toEqual({ layout: "phone", tabs: "top", masters: "bar" });
   });
 
-  // @req US-103, FR-552, NFR-012
-  it("puts the tabs in a left rail and the masters on the right edge of a sideways phone", () => {
-    expect(frame(844, 390, "Live")).toEqual({ layout: "phone", tabs: "rail", masters: "right" });
+  // @req US-103, FR-552, NFR-012, FR-1633, FR-1635
+  it("keeps navigation above the screen and controls below it on a sideways phone", () => {
+    expect(frame(844, 390, "Live")).toEqual({ layout: "phone", tabs: "top", masters: "bar" });
     expect(frame(640, 360, "Channels")).toEqual({
       layout: "phone",
-      tabs: "rail",
-      masters: "right",
+      tabs: "top",
+      masters: "bar",
     });
   });
 
@@ -105,12 +104,6 @@ describe("tabs and masters", () => {
       expect(frame(1180, 820, screen)).toEqual({ layout: "wide", tabs: "top", masters: "top" });
     }
     expect(frame(1440, 900, "Live")).toEqual({ layout: "wide", tabs: "top", masters: "strip" });
-  });
-
-  // @req NFR-012
-  it("keeps the tab placement of upright and sideways screens", () => {
-    expect(tabPlacement(360, 640)).toBe("bottom");
-    expect(tabPlacement(640, 360)).toBe("rail");
   });
 });
 

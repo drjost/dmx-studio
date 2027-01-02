@@ -19,7 +19,7 @@ import {
 } from "../src/lib/phone";
 import { quickFixMessages } from "../src/lib/phonesetup";
 import { MORE_ITEMS, PHONE_TABS } from "../src/lib/shell";
-import app from "../src/App.svelte?raw";
+
 import masters from "../src/Masters.svelte?raw";
 
 function fixture(id: number, name: string, address: number, channels = 5): FixtureState {
@@ -65,10 +65,9 @@ describe("the phone header", () => {
   });
 
   // @req FR-660
-  it("shows the output state at the right, on and off", () => {
+  it("names both output states", () => {
     expect(phoneOutputText(true)).toBe("Output on");
     expect(phoneOutputText(false)).toBe("Output off");
-    expect(app).toContain("phoneOutputText(show.output_enabled)");
   });
 
   // @req FR-500, FR-511, FR-1208
@@ -80,14 +79,8 @@ describe("the phone header", () => {
   });
 
   // @req FR-500
-  it("has an icon for each of the four tabs", () => {
+  it("keeps an icon for each phone route", () => {
     for (const tab of PHONE_TABS) expect(PHONE_ICONS[tab]).toMatch(/^M/);
-  });
-
-  // @req FR-500, FR-553
-  it("shows the output state at the right of the header", () => {
-    expect(app).toMatch(/phoneOutputText\(show.output_enabled\)/);
-    expect(app).toMatch(/phonehead/);
   });
 });
 
@@ -229,21 +222,11 @@ describe("quick fix of a fixture", () => {
 });
 
 describe("the masters bar of the phone", () => {
-  // @req FR-503
-  it("has Blackout, Freeze, Stop and Tap as the board draws them", () => {
-    expect(masters).toMatch(/BLACK<br \/>OUT/);
-    expect(masters).toMatch(/FRZ/);
-    expect(masters).toMatch(/STOP/);
-    expect(masters).toMatch(/TAP/);
-    expect(masters).toMatch(/aria-label="Blackout"/);
-    expect(masters).toMatch(/aria-label="Stop all effects"/);
-  });
-  // @req FR-503, FR-1470
-  it("keeps the sideways Grand master label on one line so Tap fits", () => {
-    expect(masters).toMatch(/\.right \.master \.gm\s*\{[^}]*flex-direction:\s*row;/);
-    expect(masters).toMatch(/\.right \.master \.gm\s*\{[^}]*white-space:\s*nowrap;/);
-    expect(masters).toMatch(/\.right \.master \.gm\s*\{[^}]*line-height:\s*16px;/);
-    expect(masters).toMatch(/<span>Grand master<\/span>/);
+  // @req FR-503, FR-1635, FR-1470
+  it("gives compact master controls their full accessible names", () => {
+    expect(masters).toContain('aria-label="Blackout"');
+    expect(masters).toContain('aria-label="Freeze"');
+    expect(masters).toContain('aria-label="Grand master"');
   });
   // @req FR-503, FR-1482
   it("draws the phone grand master amber only while it is below 100%", () => {

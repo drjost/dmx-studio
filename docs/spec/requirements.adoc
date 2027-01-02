@@ -6015,6 +6015,7 @@ Source:: Q-232, values from NFR-001 (Q-013, Q-014)
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-002>>
+Refined by:: FR-1633 (keep the threshold, replace phone tabs with top navigation, Q-859)
 
 While the screen is less than 1024 CSS pixels wide, the system shall show
 the phone layout with the four tabs Live, Channels, Setup and More.
@@ -6028,6 +6029,7 @@ Source:: Q-234, Q-235, Q-212, prototype board Phone
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-002>>
+Refined by:: FR-1633 (shared screen symbols, Q-859)
 
 While the screen is 1024 CSS pixels wide or wider, the system shall show the
 wide layout, whether the device is operated by touch or with a mouse.
@@ -6058,7 +6060,7 @@ While the phone layout is shown, the system shall keep a masters bar with
 the grand master, blackout, freeze, stop all animations and tap tempo
 visible on every tab, including while a sheet is open.
 
-Refined by:: FR-1139 (current scene with its status and a recall picker in the masters bar)
+Refined by:: FR-1139 (current scene with its status and a recall picker in the masters bar). FR-1635 (independent visibility, Stop all and Tap in the menu, scene strip moves to Live under FR-1634, Q-859)
 
 Source:: Q-236, prototype board Phone, Q-262
 
@@ -6068,6 +6070,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-002>>
 Priority:: should
+Refined by:: FR-1634 (one original grid, with the same top and bottom bars as in portrait under FR-1633 and FR-1635, Q-859)
 
 While the phone layout is shown on a screen that is wider than it is high, the
 system shall show the tabs in a rail along the left edge, the masters bar as a
@@ -6097,7 +6100,7 @@ When the phone layout shows a control page, the system shall place the
 controls of that page in a grid of 4 columns in the page order of the wide
 layout, with every control at least 2 cells high.
 
-Refined by:: FR-1458 (a button one cell high on the wide grid is one row high on the phone; Q-736) (review 2026-12-28)
+Refined by:: FR-1458 (a button one cell high on the wide grid is one row high on the phone; Q-736) (review 2026-12-28). FR-1634 (four columns in portrait only, Q-859)
 
 Source:: Q-236, prototype board Phone, Q-252
 
@@ -6106,7 +6109,7 @@ Source:: Q-236, prototype board Phone, Q-252
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-002>>
-Refined by:: FR-1260 (no Session tab) and FR-1269 (Previous and Next page at the ends of the tabs) (review 2026-12-27)
+Refined by:: FR-1260 (no Session tab) and FR-1269 (Previous and Next page at the ends of the tabs) (review 2026-12-27). FR-1634 (the Live picker replaces the page tabs, Q-859)
 
 While the phone layout shows the Live tab, the system shall offer one page
 tab for every page of the layout, Session pages included, in page order, and
@@ -6321,7 +6324,7 @@ Source:: prototype board Flow (title, hint, column headings, legend); Q-420
 Status:: implemented
 Traces to:: <<NEED-002>>, <<NEED-020>>
 Approved by:: drjost, 2026-12-24
-Refined by:: FR-1208 (replaces the last clause: a view opened from More has a back button and its name as the title)
+Refined by:: FR-1208 (replaces the last clause: a view opened from More has a back button and its name as the title). FR-1633 (icon toolbar replaces the title row, Q-859)
 
 While the phone layout is shown, the system shall show in the header the name
 of the tab as the title, the name of the Live page (on Live) or of the show
@@ -10822,6 +10825,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-002>>
 Priority:: should
+Refined by:: FR-1634 (move recall to Live and allow Save and Save as new, Q-859)
 
 While the phone layout is shown, the system shall show the current scene
 with its status in the masters bar with a picker that recalls a scene, let
@@ -11379,6 +11383,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>, <<NEED-016>>
 Priority:: should
+Refined by:: FR-1633 (reach Output through Settings in the menu, Q-859)
 
 When the operator taps the output state in the header of the phone layout, the
 system shall open the page Output of Settings.
@@ -11444,6 +11449,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
+Refined by:: FR-1633 (navigation from the top menu replaces the old More header, Q-859)
 
 While the phone layout shows a view opened from More or a page of Settings,
 the system shall show a back button at the left of the header that returns to
@@ -11625,6 +11631,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-012>>
 Priority:: should
+Refined by:: FR-1634 (keep the arrows only on wide screens, Q-859)
 
 The system shall show a Previous page button before and a Next page button
 after the page tabs of the Live view bar, and the same two buttons at the
@@ -13246,6 +13253,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-023>>, <<NEED-002>>
 Priority:: could
+Refined by:: FR-1633 (passive indicator only, use Settings for master actions, Q-859)
 
 While this device is the master device and shows the phone layout, the
 system shall show the master icon of FR-1416 in the phone header, and
@@ -15900,6 +15908,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-31
 Traces to:: <<NEED-002>>, <<NEED-006>>
 Priority:: should
+Refined by:: FR-1636 (only critical warnings stay visible, history opens from the bell, Q-859)
 
 While the phone layout is shown and a message or state is to be shown, the
 system shall show the message bar across the page directly above the masters

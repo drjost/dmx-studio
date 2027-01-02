@@ -1,3 +1,5 @@
+import { get } from "svelte/store";
+import { phoneSubtitle } from "../src/lib/phone";
 // Stepping through the Live pages in a circle (US-703).
 import { flushSync, mount, unmount, type Component } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -56,16 +58,29 @@ function open(screen: Component<{ ctx: ScreenContext }>, wide: boolean, pages: s
   return sent;
 }
 
-const shown = () => text(document.querySelector('[role="tab"][aria-selected="true"]'));
+const shown = () =>
+  text(document.querySelector('[role="tab"][aria-selected="true"]')) || get(phoneSubtitle);
 
 describe.each([
   ["wide", LiveScreen, true],
   ["phone", PhoneLive, false],
 ])("previous and next page on the %s layout", (_, screen, wide) => {
-  // @req US-703, FR-1269
-  it("has the buttons before and after the page tabs", () => {
+  function step(direction: 1 | -1) {
+    if (wide) click(direction === 1 ? "Next page" : "Previous page");
+    else {
+      requestPage({ step: direction });
+      flushSync();
+    }
+  }
+  // @req US-703, FR-1269, FR-1634
+  it("offers previous and next buttons only around the wide tabs", () => {
     open(screen, wide, ["A", "B", "C"]);
     const names = all("button").map((b) => b.getAttribute("aria-label") ?? text(b));
+    if (!wide) {
+      expect(names).not.toContain("Previous page");
+      expect(names).not.toContain("Next page");
+      return;
+    }
     const row = names.slice(names.indexOf("Previous page"), names.indexOf("Next page") + 1);
     expect(row).toEqual(["Previous page", "A", "B", "C", "Next page"]);
   });
@@ -73,11 +88,11 @@ describe.each([
   // @req US-703, FR-1270
   it("steps in a circle and sends nothing to the other devices", () => {
     const sent = open(screen, wide, ["A", "B", "C"]);
-    click("Previous page");
+    step(-1);
     expect(shown()).toBe("C");
-    click("Next page");
+    step(1);
     expect(shown()).toBe("A");
-    click("Next page");
+    step(1);
     expect(shown()).toBe("B");
     expect(sent).toEqual([]);
   });
@@ -85,9 +100,9 @@ describe.each([
   // @req US-703, FR-1270
   it("stays on the only page", () => {
     open(screen, wide, ["A"]);
-    click("Next page");
+    step(1);
     expect(shown()).toBe("A");
-    click("Previous page");
+    step(-1);
     expect(shown()).toBe("A");
   });
 

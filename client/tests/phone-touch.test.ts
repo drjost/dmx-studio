@@ -4,7 +4,7 @@ import { flushSync, mount, unmount } from "svelte";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import appRaw from "../src/App.svelte?raw";
 import Masters from "../src/Masters.svelte";
-import mastersRaw from "../src/Masters.svelte?raw";
+
 import liveControlRaw from "../src/components/LiveControl.svelte?raw";
 import viewBarRaw from "../src/components/ViewBar.svelte?raw";
 import { phoneGrid } from "../src/lib/controlpages";
@@ -35,42 +35,35 @@ afterEach(() => {
 });
 
 describe("phone layout", () => {
-  // @req FR-552, FR-503
-  it("ends sheets at the masters strip of a sideways phone, padding and line included", () => {
-    const strip = [...mastersRaw.matchAll(/\n {2}\.right \{([^}]*)\}/g)].map((m) => m[1]).join("");
-    expect(strip).toContain("padding: var(--gap);");
-    expect(strip).toContain("width: 96px;");
-    expect(strip).toContain("border-left: 1px");
-    const rail = /\.shell\.layout-phone\.tabs-rail \{([^}]*)\}/.exec(appRaw)?.[1] ?? "";
-    expect(rail).toContain("--sheet-right: calc(96px + 2 * var(--gap) + 1px);");
+  // @req FR-552, FR-503, FR-1635
+  it("ends sheets above the footer and critical messages in both orientations", () => {
+    expect(appRaw).toMatch(
+      /\.shell\.layout-phone\s*\{[^}]*--sheet-bottom:\s*calc\(var\(--masters-h\)\s*\+\s*var\(--msg-h/,
+    );
   });
 
-  // @req FR-503, FR-1139
-  it("gives the scene choice a row of its own, so that the grand master keeps its width", () => {
+  // @req FR-503, FR-1139, FR-1634
+  it("keeps scene control out of the phone masters bar", () => {
     view = mount(Masters, {
       target: document.body,
-      props: { show: show({}), send: () => {}, place: "bar" },
+      props: { show: show(), send: () => {}, place: "bar" },
     });
     flushSync();
-    const bar = document.querySelector(".masters.bar") as HTMLElement;
-    expect(bar.firstElementChild?.classList.contains("sceneblock")).toBe(true);
-    expect(bar.querySelector("[aria-label='Grand master']")).not.toBeNull();
-    const rule = (selector: string) =>
-      mastersRaw.split(`\n  ${selector} {`)[1]?.split("}")[0] ?? "";
-    expect(rule(".bar")).toContain("flex-wrap: wrap;");
-    expect(rule(".bar > :global(.sceneblock)")).toContain("flex: 1 0 100%;");
-    expect(rule(".right > :global(.sceneblock)")).toContain("width: 100%;");
+    expect(document.querySelector('[aria-label="Scene"]')).toBeNull();
+    expect(document.querySelector('[aria-label="Grand master"]')).not.toBeNull();
   });
 
   // @req FR-505
   it("starts a page at its top when another page was scrolled down", () => {
-    view = mount(PhoneLive, { target: document.body, props: { ctx: context() } });
+    view = mount(PhoneLive, { target: document.body, props: { ctx: context(), picker: true } });
     flushSync();
     const scroller = () => document.querySelector(".scroll") as HTMLElement;
     scroller().scrollTop = 200;
     expect(scroller().scrollTop).toBe(200);
-    const tabs = [...document.querySelectorAll<HTMLButtonElement>("[role=tab]")];
-    tabs.find((b) => b.textContent.trim() === "Page 2")?.click();
+    const picker = document.querySelector<HTMLSelectElement>('select[aria-label="Live pages"]');
+    if (!picker) throw new Error("Missing Live page picker");
+    picker.selectedIndex = 1;
+    picker.dispatchEvent(new Event("change", { bubbles: true }));
     flushSync();
     expect(scroller().scrollTop).toBe(0);
   });
@@ -105,4 +98,23 @@ describe("phone layout", () => {
     expect(phoneGrid([mixer("Rgbw")])[0]?.w).toBe(4);
     expect(phoneGrid([mixer("Rgb")])[0]?.w).toBe(2);
   });
+});
+
+// @req US-911, FR-1634
+it("keeps the original position and dimensions of controls on a landscape phone", () => {
+  const ctx = context();
+  const desk = layout();
+  const control = desk.pages[0]?.controls[0];
+  if (!control) throw new Error("Missing button fixture");
+  Object.assign(control, { x: 7, y: 4, w: 2, h: 1 });
+  view = mount(PhoneLive, {
+    target: document.body,
+    props: { ctx: { ...ctx, width: 844, height: 390, show: show({ layouts: [desk] }) } },
+  });
+  flushSync();
+  const cells = [...document.querySelectorAll<HTMLElement>(".grid .cell")];
+  expect(cells.map((cell) => [cell.style.gridColumn, cell.style.gridRow])).toContainEqual([
+    "7 / span 2",
+    "4 / span 1",
+  ]);
 });

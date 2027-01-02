@@ -125,7 +125,7 @@ describe("the SCENE block", () => {
   });
 
   // @req US-655, FR-1139
-  it("offers no saving on the phone", () => {
+  it("keeps the scene choices when editing is disabled", () => {
     render(SceneBlock, { show: rig(), send, editable: false });
 
     expect(all("button")).toHaveLength(0);
@@ -181,7 +181,7 @@ describe("the countdown of a recall in the SCENE block", () => {
   });
 
   // @req US-655, FR-1139
-  it("counts once on the phone", () => {
+  it("counts once with editing disabled", () => {
     countsOnce(false);
   });
 

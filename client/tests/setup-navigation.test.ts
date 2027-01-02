@@ -224,7 +224,7 @@ const shown = (within = "main") => document.querySelector(within)?.textContent ?
 /** On the phone: opens Live, drawn wide, from More › Page editor. */
 async function pageEditor() {
   await click(
-    [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "More"),
+    [...document.querySelectorAll("button")].find((b) => b.getAttribute("aria-label") === "Menu"),
   );
   await click(
     [...document.querySelectorAll('section[aria-label="More"] button')].find((b) =>

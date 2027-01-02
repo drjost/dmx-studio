@@ -390,7 +390,7 @@ describe("emergency priority and sign fitting", () => {
   // @req US-899, FR-1617
   it("opens History from the +N sign", () => {
     const widths = [78, 83, 28, 28, 28, 28, 28, 28];
-    const bar = render("phone", { widths, width: 600, history: 60 });
+    const bar = render("wide", { widths, width: 430, history: 60 });
     messages.setStates([
       state("blackout", "Blackout", true),
       state("output", "Output off", true),
@@ -519,6 +519,11 @@ describe("pressing in the bar", () => {
     must(bar.querySelector<HTMLButtonElement>("button.message")).click();
     flushSync();
     expect(messages.current?.text).toBe("Older");
+    if (layout === "phone") {
+      expect(bar.hasAttribute("hidden")).toBe(true);
+      expect(bar.querySelector("button.message")).toBeNull();
+      return;
+    }
     must(bar.querySelector<HTMLButtonElement>("button.message")).click();
     flushSync();
     expect(messages.current).toBeNull();
@@ -733,13 +738,26 @@ describe("phone placement", () => {
   });
 
   // @req US-901, FR-1619
-  it("uses up to two text lines and a full width history on the phone", () => {
+  it("keeps routine messages in history without a row on the phone", () => {
     const bar = render("phone");
     messages.hint("A long message that needs two lines on a narrow phone");
     flushSync();
     expect(bar.className).toContain("phone");
-    click("History", bar);
-    expect(document.querySelector('[role="dialog"][aria-label="History"]')).not.toBeNull();
+    expect(bar.hasAttribute("hidden")).toBe(true);
+    messages.openHistory();
+    flushSync();
+    expect(text(dialog())).toContain("A long message");
+  });
+
+  // @req US-911, FR-1636
+  it("keeps Blackout and Freeze named beside a refused action on a narrow phone", () => {
+    const bar = render("phone", { widths: [105, 95], width: 320, history: 60 });
+    messages.setStates([state("blackout", "Blackout", true), state("freeze", "Freeze")]);
+    messages.error("Command refused");
+    flushSync();
+    expect(text(bar.querySelector("button.message"))).toContain("Command refused");
+    expect(text(button("Blackout", bar))).toContain("Blackout");
+    expect(text(button("Freeze", bar))).toContain("Freeze");
   });
 });
 
@@ -920,7 +938,7 @@ describe("colour and signs", () => {
   it("shows an action together with signs and keeps its whole text as name and tooltip", () => {
     render("phone", { widths: [78, 28], width: 600, history: 60, action: 109 });
     messages.setStates([state("blackout", "Blackout", true), state("freeze", "Freeze")]);
-    messages.hint("Universe 3 has no node", { label: "Universe settings", run: () => {} });
+    messages.error("Universe 3 has no node", { label: "Universe settings", run: () => {} });
     flushSync();
     const action = button("Universe settings", region());
     expect(action.getAttribute("title")).toBe("Universe settings");

@@ -111,12 +111,11 @@ Traces to:: <<NFR-012>>, <<ADR-0040>>, <<ADR-0042>>
 
 Steps:: Open the user interface in a browser window of 360 by 640 CSS pixels
 (or on a phone held upright), then of 640 by 360 (held sideways). In each,
-open every area (Play, Programme, Patch, Setup), activate and release
+open Live, Channels, Setup, Signal flow and Effects, activate and release
 Freeze and Blackout, and open and apply the editor of universe 1.
-Expected:: In both orientations every control is reachable without zooming
-and without horizontal scrolling; the tabs are at the bottom when upright
-and in a narrow icon rail on the left when sideways; the top bar with
-connection status, Freeze and Blackout is visible in every area; lists use
+Expected:: In both orientations the top row leads to every screen and
+emergency states stay visible. The landscape Live grid scrolls at its
+original dimensions. Lists use
 compact rows with thin dividers and the text keeps a contrast of at least
 4.5:1 (ADR-0042).
 
@@ -381,15 +380,16 @@ Steps:: Open the client at 390 by 844 (phone upright), 844 by 390 (phone
 sideways), 820 by 1180 (tablet upright), 1180 by 820 (tablet sideways) and
 1440 by 900 (desktop), with a mouse and with touch. On each size visit every
 tab or screen, open the fixture library and the property panel, open a sheet,
-open More (phone) or the show-name menu (wide) and tap the output state.
-Expected:: Below 1024 px the tabs Live, Channels, Setup and More and the
-masters bar are shown, the bar stays visible over sheets, sideways the tabs
-are in a left rail and the masters on the right; from 1024 px the top bar
-shows Setup · Live · Channels · Signal flow · Animations, the masters on every
-screen but Live (where the strip holds them) and the running-animation count
-beside the output state; below 1280 px library and property panel open as
-drawers, from 1280 px beside the workspace; every screen of More opens in the
-wide layout and can be scrolled sideways and zoomed with two fingers.
+open the menu on the phone or the show-name menu on wide screens and visit
+the output settings.
+Expected:: Below 1024 px the phone has a top navigation row and bottom
+controls in both orientations. A sheet leaves the default controls and
+emergency warnings visible. The page editor and fixture library can scroll
+sideways. From 1024 px the top bar shows Setup, Live, Channels, Signal flow
+and Effects with matching icons, the masters on every screen but Live (where
+the strip holds them) and the running count beside the output state. Below
+1280 px library and property panel open as drawers, from 1280 px beside
+the workspace.
 
 [#TC-093]
 === TC-093: Touch instead of dragging and the right mouse button
@@ -484,11 +484,11 @@ device.
 Traces to:: <<FR-1621>>, <<FR-381>>, <<FR-403>>, <<FR-408>>, <<US-155>>, <<US-163>>
 
 Steps:: With two moving heads on an Art-Net node, open Live on a laptop and a
-phone. Tap Tap in the fixed strip four times in time with a 128 BPM click,
+phone. Use Tap in the wide strip or the phone menu four times in time with a 128 BPM click,
 wait 3 seconds and tap once more. Put a positions control on both heads, aim
 each head with an XY pad, store the preset "Drums", aim them elsewhere, set the
 move time to 3 s and press "Drums".
-Expected:: The strip shows about 128 BPM on both devices after the fourth tap;
+Expected:: Both devices show about 128 BPM after the fourth tap;
 the single tap after the pause keeps the tempo. Both heads travel to their own
 stored positions in 3 seconds and "Drums" is marked.
 

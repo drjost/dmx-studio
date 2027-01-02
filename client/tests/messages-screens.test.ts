@@ -610,7 +610,7 @@ describe("the shell", () => {
 describe("the shell on the phone", () => {
   const history = () => document.querySelector('[role="dialog"][aria-label="History"]');
   const moreMessages = async () => {
-    press(named('nav[aria-label="Main"] button', "More"));
+    click("Menu");
     await settle();
     press(must(all("main button").find((b) => text(b).startsWith("Messages"))));
     await settle();
@@ -640,7 +640,7 @@ describe("the shell on the phone", () => {
   // @req US-901, FR-1619
   it("keeps the bar with its message on a phone held sideways", async () => {
     await app(800, 360, { blackout: true });
-    expect(document.querySelector(".shell.tabs-rail")).not.toBeNull();
+    expect(document.querySelector(".shell.tabs-top")).not.toBeNull();
     expect(bar().hasAttribute("hidden")).toBe(false);
     expect(text(bar())).toContain("Blackout");
   });
@@ -732,7 +732,7 @@ describe("Escape, the lost master role and a sheet", () => {
   // @req US-899, US-901, FR-1619
   it("shows a Blackout that starts while a sheet is open on the phone", async () => {
     await app(390, 844, { fixtures: [fixture(1, "Par 1", ["Intensity"], 1)] });
-    press(named('nav[aria-label="Main"] button', "Setup"));
+    click("Setup");
     await settle();
     press(must(all("main button").find((b) => text(b).includes("Par 1"))));
     await settle();
@@ -906,6 +906,8 @@ describe("compact navigation", () => {
     click("Menu");
     const mode = (name: string) =>
       must(document.querySelector<HTMLSelectElement>(`select[aria-label="${name}"]`));
+    expect(button("Stop all effects")).toBeTruthy();
+    expect(document.querySelector('[aria-label^="Tap the show tempo"]')).not.toBeNull();
     select(mode("Freeze"), "Auto");
     select(mode("Blackout"), "Hidden");
     click("Live");
@@ -920,12 +922,55 @@ describe("compact navigation", () => {
     expect(controls()).toEqual(expect.arrayContaining(["Blackout", "Freeze", "Grand master"]));
   });
 
+  // @req US-911, FR-1635
+  it("remembers individual control settings across reload without changing the output", async () => {
+    await app(390, 844);
+    click("Menu");
+    const mode = (name: string) =>
+      must(document.querySelector<HTMLSelectElement>(`select[aria-label="${name}"]`));
+    const sent = FakeSocket.last.sent.slice();
+    select(mode("Grand master"), "Auto");
+    select(mode("Freeze"), "Hidden");
+    click("Live");
+    await settle(5100);
+    expect(document.querySelector('input[aria-label="Grand master"]')).toBeNull();
+    expect(document.querySelector('button[aria-label="Freeze"]')).toBeNull();
+    expect(button("Blackout")).toBeTruthy();
+    click("Show all controls");
+    expect(FakeSocket.last.sent).toEqual(sent);
+    await unmount(must(mounted.pop()));
+    await app(390, 844);
+    click("Menu");
+    expect(text(mode("Grand master").selectedOptions[0])).toMatch(/^Auto/);
+    expect(text(mode("Freeze").selectedOptions[0])).toBe("Hidden");
+    expect(text(mode("Blackout").selectedOptions[0])).toBe("Always");
+  });
+
+  // @req US-911, FR-1635, FR-1636
+  it.each(["Blackout", "Freeze"])("warns about %s even with its button hidden", async (name) => {
+    await app(390, 844);
+    click("Menu");
+    select(
+      must(document.querySelector<HTMLSelectElement>(`select[aria-label="${name}"]`)),
+      "Hidden",
+    );
+    click("Live");
+    await serverState(name === "Blackout" ? { blackout: true } : { frozen: true });
+    expect(bar().hasAttribute("hidden")).toBe(false);
+    expect(text(bar())).toContain(name);
+    expect(document.querySelector(`button[aria-label="${name}"][aria-pressed]`)).toBeNull();
+  });
+
   // @req US-911, FR-1636
   it("opens notification history independently of a passive master indicator", async () => {
     await app(390, 844);
     await receive({ type: "Master", master: true, fallback_in_ms: null });
     messages.hint("Patched successfully");
     flushSync();
+    expect(bar().hasAttribute("hidden")).toBe(true);
+    expect(
+      document.querySelector('[role="img"][aria-label="This device is the master device"]'),
+    ).not.toBeNull();
     click("Notifications");
     expect(text(document.querySelector('[role="dialog"][aria-label="History"]'))).toContain(
       "Patched successfully",
