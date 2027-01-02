@@ -2,12 +2,12 @@
 //! Intensity channel (ADR-0186). It is mixed like any fixture channel and has
 //! no address; the masters stage scales the colours by it.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::time::{Duration, Instant};
 
+use super::light_fades::Key;
 use super::{
-    Attribute, CHANNELS, ChannelDetail, Curve, Engine, Fade, Fixture, FixtureId, Frame, MixMode,
-    Scene, SceneValue, Split, Value, fade_point, split_of,
+    Attribute, CHANNELS, ChannelDetail, Engine, Fixture, FixtureId, Frame, MixMode, Scene, Value,
 };
 use crate::layouts::{Link, RowDrive};
 use crate::shared::KeyMap;
@@ -170,61 +170,10 @@ pub(super) fn scale(
     }
 }
 
-/// What the scenes and unnamed changes send to a channel, or a fader to all
-/// that it drives: `level`, of which the `share` (0 to 1) counts over what the
-/// other sources give.
-///
-/// A channel without a value is at 0, which every fade can start from or end
-/// at. A virtual Intensity without a value is not at any level: the other
-/// sources decide, and 100 % is only what it gives without them. So a fade
-/// between no value and a value moves the share, not the level. The same holds
-/// for a fader that reaches a virtual Intensity. Everywhere else the share is 1.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub(super) struct Point {
-    pub(super) level: f32,
-    pub(super) share: f32,
-}
-
-impl Point {
-    pub(super) const fn full(level: f32) -> Self {
-        Point { level, share: 1.0 }
-    }
-
-    /// The point after `way` (0 to 1) of a fade to `to`; what it adds to the
-    /// light changes evenly.
-    pub(super) fn towards(self, to: Self, way: f32) -> Self {
-        let share = self.share + (to.share - self.share) * way;
-        if share <= 0.0 {
-            return Point { share: 0.0, ..to };
-        }
-        let (from, end) = (self.level * self.share, to.level * to.share);
-        Point {
-            level: (from + (end - from) * way) / share,
-            share,
-        }
-    }
-}
-
-impl Fade {
-    /// The point at `now` of the fade to a value of `to`.
-    pub(super) fn at(&self, to: f32, now: Instant) -> Point {
-        let elapsed = now.saturating_duration_since(self.start);
-        let way = |from, to| fade_point(from, to, self.delay, self.duration, self.curve, elapsed);
-        if self.from.share >= 1.0 && self.share >= 1.0 {
-            return Point::full(way(self.from.level, to));
-        }
-        let end = Point {
-            level: to,
-            share: self.share,
-        };
-        self.from.towards(end, way(0.0, 1.0))
-    }
-}
-
 impl Engine {
     /// Whether the channel is a virtual Intensity.
     // @req FR-1605
-    pub(super) fn is_virtual(&self, (id, attribute): (FixtureId, Attribute)) -> bool {
+    pub(super) fn is_virtual(&self, (id, attribute): Key) -> bool {
         attribute == Attribute::Intensity
             && self
                 .fixtures
@@ -233,176 +182,93 @@ impl Engine {
     }
 
     /// The level that a channel shows while nothing at all sends to it: 100 %
-    /// for a virtual Intensity. It is not a value to store or to fade from;
-    /// see [`Point`].
+    /// for a virtual Intensity. It is not a value to store or to fade from.
     // @req FR-1605
-    pub(super) fn unset_level(&self, key: (FixtureId, Attribute)) -> f32 {
+    pub(super) fn unset_level(&self, key: Key) -> f32 {
         if self.is_virtual(key) { 100.0 } else { 0.0 }
     }
 
-    /// What a channel without a value is sent: 0, or nothing for a virtual
-    /// Intensity.
+    /// Where the fade of a channel to a new value starts at `now`; `None` for
+    /// a virtual Intensity without a value, which is at no level.
     // @req FR-1605
-    pub(super) fn neutral(&self, key: (FixtureId, Attribute)) -> Option<Point> {
-        (!self.is_virtual(key)).then_some(Point::full(0.0))
+    pub(super) fn fade_start(&self, key: Key, now: Instant) -> Option<f32> {
+        let set = self.values.contains_key(&key) || !self.is_virtual(key);
+        set.then(|| self.current(key, now))
     }
 
-    /// What scenes and unnamed changes send to a channel at `now`, with its
-    /// fade, and the order of it; also a value that was taken back and still
-    /// fades out.
-    pub(super) fn sent_point(
-        &self,
-        key: (FixtureId, Attribute),
-        now: Instant,
-    ) -> Option<(Point, u64)> {
-        let fade = self.fades.get(&key);
-        if let Some(value) = self.values.get(&key) {
-            let point = match fade {
-                Some(fade) if fade.order == value.order => fade.at(value.level.0, now),
-                _ => Point::full(value.level.0),
-            };
-            return Some((point, value.order));
-        }
-        let fade = fade.filter(|f| f.share <= 0.0)?;
-        let point = fade.at(fade.from.level, now);
-        (point.share > 0.0).then_some((point, fade.order))
-    }
-
-    /// The same without running fades.
-    pub(super) fn set_point(&self, key: (FixtureId, Attribute)) -> Option<(Point, u64)> {
-        let value = self.values.get(&key)?;
-        let share = match self.fades.get(&key) {
-            Some(fade) if fade.order == value.order => fade.share,
-            _ => 1.0,
-        };
-        let level = value.level.0;
-        Some((Point { level, share }, value.order))
-    }
-
-    /// What a channel is sent at `now`; `None` for a virtual Intensity
-    /// without a value.
-    // @req FR-1605
-    pub(super) fn point(&self, key: (FixtureId, Attribute), now: Instant) -> Option<Point> {
-        self.sent_point(key, now)
-            .map(|(point, _)| point)
-            .or_else(|| self.neutral(key))
-    }
-
-    /// Where a fade of a channel to `level` starts at `now`.
-    // @req FR-1605
-    pub(super) fn fade_start(
-        &self,
-        key: (FixtureId, Attribute),
-        level: f32,
-        now: Instant,
-    ) -> Point {
-        self.point(key, now).unwrap_or(Point { level, share: 0.0 })
-    }
-
-    /// Takes the value of a channel back at `at`; over `fade` it leaves the
-    /// channel to the other sources.
-    // @req FR-1605
-    pub(super) fn fade_out(&mut self, key: (FixtureId, Attribute), fade: Duration, at: Instant) {
-        let split = Split {
-            delay: Duration::ZERO,
-            fade,
-        };
-        self.fade_out_in(key, split, Curve::Linear, at);
-    }
-
-    /// The same after a delay and along a curve.
-    fn fade_out_in(
-        &mut self,
-        key: (FixtureId, Attribute),
-        Split { delay, fade }: Split,
-        curve: Curve,
-        at: Instant,
-    ) {
-        let sent = self.sent_point(key, at);
-        self.values.remove(&key);
-        self.origins.remove(&key);
-        self.fades.remove(&key);
-        if let Some((from, order)) = sent
-            && !(delay + fade).is_zero()
-        {
-            self.fades.insert(
-                key,
-                Fade {
-                    from,
-                    share: 0.0,
-                    start: at,
-                    delay,
-                    duration: fade,
-                    curve,
-                    order,
-                },
-            );
-        }
-    }
-
-    /// The virtual Intensities that `scene` holds as "not set" by the look of
-    /// their fixture, and that have a value from an earlier scene.
+    /// The virtual Intensities whose look `scene` holds, and whether it has a
+    /// value for them or holds them as "not set".
     // @req FR-1633
-    pub(super) fn ended_intensities(&self, scene: &Scene) -> Vec<(FixtureId, Attribute)> {
-        self.fixtures
-            .iter()
-            .filter(|f| f.has_virtual_intensity() && scene.holds_look(f.id))
-            .map(|f| (f.id, Attribute::Intensity))
-            .filter(|key| self.origins.contains_key(key))
-            .filter(|&(id, attribute)| {
-                let mut values = scene.values.iter();
-                !values.any(|v| v.fixture == id && v.attribute == attribute)
-            })
+    pub(super) fn virtual_looks(&self, scene: &Scene) -> Vec<(Key, bool)> {
+        let virtuals = self.fixtures.iter().filter(|f| f.has_virtual_intensity());
+        let mut found = Vec::new();
+        for id in virtuals.map(|f| f.id).filter(|&id| scene.holds_look(id)) {
+            let mut values = scene.values.iter();
+            let set = values.any(|v| v.fixture == id && v.attribute == Attribute::Intensity);
+            found.push(((id, Attribute::Intensity), set));
+        }
+        found
+    }
+
+    /// The virtual Intensities that the looks of `scene` hold as "not set" and
+    /// that have a value, but not one that the operator set since the start.
+    // @req FR-1633
+    pub(super) fn ended_intensities(&self, scene: &Scene) -> Vec<Key> {
+        let looks = self.virtual_looks(scene).into_iter();
+        looks
+            .filter(|&(key, set)| !set && self.values.contains_key(&key))
+            .map(|(key, _)| key)
+            .filter(|key| !self.set_by_operator.contains(key))
             .collect()
     }
 
     /// Ends these values with the recall of `scene`; the time it takes.
     // @req FR-1633, FR-1634
-    pub(super) fn end_intensities(
-        &mut self,
-        scene: &Scene,
-        now: Instant,
-        at_once: bool,
-    ) -> Duration {
+    pub(super) fn end_intensities(&mut self, scene: &Scene, at_once: bool) -> Duration {
         let ended = self.ended_intensities(scene);
         if ended.is_empty() {
             return Duration::ZERO;
         }
-        let fade = at_once.then_some(Duration::ZERO);
-        let split = match fade.or_else(|| self.recall_override()) {
-            Some(fade) => Split {
-                delay: Duration::ZERO,
-                fade,
-            },
-            None => split_of(scene, Attribute::Intensity),
-        };
         for key in ended {
-            self.fade_out_in(key, split, scene.timing.curve, now);
+            self.unset(key);
         }
+        let split = self.look_split(scene, at_once);
         split.delay + split.fade
     }
 
-    /// Holds a value that a crossfader ends at the point `way` (0 to 1) from
-    /// `from` to no value. It keeps its scene and its order, so that it does
-    /// not come before a source that was changed later.
-    // @req FR-1634
-    pub(super) fn fade_share_out(
-        &mut self,
-        key: (FixtureId, Attribute),
-        from: Point,
-        way: f32,
-        now: Instant,
-    ) {
-        let (Some(origin), Some(value)) = (self.origins.get(&key).cloned(), self.values.get(&key))
-        else {
-            return;
-        };
-        let order = value.order;
-        let point = from.towards(Point { share: 0.0, ..from }, way);
-        // At the end of the way the value stays, without effect, until the
-        // recall ends it or the crossfader comes back.
-        let share = point.share.max(f32::MIN_POSITIVE);
-        self.put_share(key, Point { share, ..from }, order, &origin, now);
+    /// Takes the value of a channel back.
+    // @req FR-1605
+    pub(super) fn unset(&mut self, key: Key) {
+        self.values.remove(&key);
+        self.origins.remove(&key);
+        self.fades.remove(&key);
+        self.set_by_operator.remove(&key);
+    }
+
+    /// The channels that the rows of the fader or knob `name` reach.
+    pub(super) fn reached(&self, name: &str) -> BTreeSet<Key> {
+        let mut found = BTreeSet::new();
+        let controls = self
+            .all_controls()
+            .filter(|c| c.name == name && c.is_level());
+        for row in controls.flat_map(|c| &c.rows) {
+            match (&row.drive, &row.target) {
+                (&RowDrive::Attribute { attribute }, target) => {
+                    let fixtures = self.row_fixtures(target).into_iter();
+                    found.extend(fixtures.map(|id| (id, attribute)));
+                }
+                (RowDrive::Value, Link::GroupChannel { group, channel }) => {
+                    let routes = self.send_routes(group, channel);
+                    let routes = routes.iter();
+                    found.extend(routes.filter_map(|r| Some((r.fixture, r.attribute?))));
+                }
+                (RowDrive::Value, &Link::Channel { universe, channel }) => {
+                    found.extend(self.fixture_channel(universe, channel));
+                }
+                _ => {}
+            }
+        }
+        found
     }
 
     /// Whether "not set" is a state of its own for the fader or knob `name`:
@@ -410,100 +276,12 @@ impl Engine {
     /// never moved stand where their channels are.
     // @req FR-1633
     pub(super) fn can_be_unset(&self, name: &str) -> bool {
-        self.all_controls()
-            .filter(|c| c.name == name && c.is_level())
-            .flat_map(|c| &c.rows)
-            .any(|row| match (&row.drive, &row.target) {
-                (&RowDrive::Attribute { attribute }, target) => self
-                    .row_fixtures(target)
-                    .into_iter()
-                    .any(|id| self.is_virtual((id, attribute))),
-                (RowDrive::Value, Link::GroupChannel { group, channel }) => self
-                    .send_routes(group, channel)
-                    .iter()
-                    .any(|r| r.attribute.is_some_and(|a| self.is_virtual((r.fixture, a)))),
-                _ => false,
-            })
+        self.reached(name).into_iter().any(|k| self.is_virtual(k))
     }
 
-    /// The share with which all that the fader or knob `name` sends counts.
-    // @req FR-1634
-    pub(super) fn control_share(&self, name: &str) -> f32 {
-        self.control_points.get(name).map_or(1.0, |p| p.share)
-    }
-
-    /// What the fader or knob `name` sends; `None` if it was never moved.
-    // @req FR-1634
-    pub(super) fn control_point(&self, name: &str) -> Option<Point> {
-        let partly = self.control_points.get(name).copied();
-        partly.or_else(|| self.control_level(name).map(Point::full))
-    }
-
-    /// Forgets the values that have faded out.
-    // @req FR-1605
-    pub(super) fn end_fades_out(&mut self, now: Instant) {
-        let over = |f: &Fade| {
-            f.share <= 0.0 && now.saturating_duration_since(f.start) >= f.delay + f.duration
-        };
-        if self.fades.values().any(over) {
-            self.fades.retain(|_, fade| !over(fade));
-        }
-    }
-
-    /// Holds a virtual Intensity part of the way from no value to the one of
-    /// `scene`, as a crossfader does; without a share it has no value.
-    // @req FR-1605, FR-116
-    pub(super) fn put_share(
-        &mut self,
-        key: (FixtureId, Attribute),
-        point: Point,
-        order: u64,
-        scene: &str,
-        now: Instant,
-    ) {
-        if point.share <= 0.0 {
-            self.fade_out(key, Duration::ZERO, now);
-            return;
-        }
-        let (fixture, attribute) = key;
-        let level = point.level;
-        let value = SceneValue {
-            fixture,
-            attribute,
-            level,
-        };
-        self.put(&value, order, scene);
-        if point.share < 1.0 {
-            self.fades.insert(
-                key,
-                Fade {
-                    from: point,
-                    share: point.share,
-                    start: now,
-                    delay: Duration::ZERO,
-                    duration: Duration::ZERO,
-                    curve: Curve::Linear,
-                    order,
-                },
-            );
-        }
-    }
-
-    /// Whether a crossfader holds the value of a channel part of the way.
-    pub(super) fn partly_set(&self, key: (FixtureId, Attribute)) -> bool {
-        self.set_point(key)
-            .is_some_and(|(point, _)| point.share < 1.0)
-    }
-
-    pub(super) fn any_partly_set(&self) -> bool {
-        self.fades
-            .iter()
-            .any(|(&key, fade)| fade.share < 1.0 && self.partly_set(key))
-    }
-
-    /// The level set on a channel, without fades; for one that is partly set,
-    /// what it gives with the other sources.
-    pub(super) fn set_level(&self, key: (FixtureId, Attribute)) -> Option<f32> {
+    /// The level set on a channel, without fades; for one that a crossfader
+    /// holds part of the way, what it gives with the other sources.
+    pub(super) fn set_level(&self, key: Key) -> Option<f32> {
         if self.partly_set(key) {
             return self.level(key.0, key.1).map(|level| level.0);
         }
@@ -651,7 +429,7 @@ mod tests {
         engine
             .save_scene("Look", &[id], Duration::from_secs(2))
             .unwrap();
-        engine.fade_out((id, Attribute::Intensity), Duration::ZERO, now);
+        engine.unset((id, Attribute::Intensity));
         engine
             .set_group_channel_by_hand("Wash", "Intensity", Percent(20.0), now)
             .unwrap();
@@ -720,7 +498,7 @@ mod tests {
         engine.recall_scene(&name, now).unwrap();
         assert!(!engine.scene_modified());
 
-        engine.fade_out((id, Attribute::Intensity), Duration::ZERO, now);
+        engine.unset((id, Attribute::Intensity));
 
         assert!(engine.scene_modified(), "another source could dim it now");
     }
@@ -804,7 +582,7 @@ mod tests {
             assert_light(&engine, at, expected);
         }
         assert_eq!(engine.control_level("Dim"), None);
-        assert!(engine.sends.is_empty() && engine.control_points.is_empty());
+        assert!(engine.sends.is_empty() && engine.control_sent.is_empty());
     }
 
     // @req FR-1634
@@ -845,5 +623,45 @@ mod tests {
             engine.tick(at);
             assert_light(&engine, at, 20.0);
         }
+    }
+
+    /// Most frames have no such fade, so they may hold nothing of it.
+    // @req FR-1634
+    #[test]
+    fn a_channel_has_an_entry_only_while_it_fades_from_mix_to_mix() {
+        let now = Instant::now();
+        let (mut engine, _) = held_wash(now);
+        assert!(engine.light_fades.is_empty());
+
+        engine.recall_scene("Look", now).unwrap();
+        assert_eq!(engine.light_fades.len(), 1);
+        engine.tick(now + Duration::from_millis(1000));
+        assert_eq!(engine.light_fades.len(), 1);
+
+        engine.tick(now + Duration::from_millis(2000));
+        assert!(engine.light_fades.is_empty());
+        assert_light(&engine, now + Duration::from_millis(2000), 40.0);
+    }
+
+    /// A show that is saved with its Default scene, as each show is.
+    // @req FR-1633, FR-1126
+    #[test]
+    fn the_default_scene_ends_a_level_from_before_a_restart() {
+        let now = Instant::now();
+        let (mut engine, id) = wash();
+        let key = (id, Attribute::Intensity);
+        engine.set(&[id], Attribute::Red, Percent(100.0));
+        engine.load_scene_state(false);
+        engine.set(&[id], Attribute::Intensity, Percent(40.0));
+        // A loaded level knows neither a scene nor the operator.
+        engine.set_by_operator.clear();
+        assert!(!engine.origins.contains_key(&key));
+
+        engine
+            .recall(crate::engine::DEFAULT_SCENE, now, true)
+            .unwrap();
+
+        assert_light(&engine, now, 100.0);
+        assert!(!engine.values.contains_key(&key));
     }
 }

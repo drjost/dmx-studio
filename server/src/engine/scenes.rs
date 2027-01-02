@@ -9,11 +9,10 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use super::{
-    Attribute, Curve, Engine, EngineError, Fade, FixtureId, PaletteChange, Percent, Processing,
-    Scene, SceneColour, SceneValue, Value, fade_point, scene_length, scene_name,
+    Attribute, Curve, Engine, EngineError, FixtureId, PaletteChange, Percent, Processing, Scene,
+    SceneColour, SceneValue, Value, fade_point, scene_length, scene_name,
 };
 use crate::engine::channel_value::ValueChannel;
-use crate::engine::virtual_intensity::Point;
 use crate::layouts::{Control, ControlKind, Link, OutputValue, RowDrive, RowOutput, Shaping};
 
 /// The values of the outputs of one control.
@@ -107,15 +106,15 @@ struct Snapshot {
 /// FR-1634).
 #[derive(Clone, Copy, Debug)]
 struct ControlGlide {
-    fade: Fade,
-    to: f32,
-}
-
-impl ControlGlide {
-    /// The level at its end; none for "not set".
-    fn goal(&self) -> Option<f32> {
-        (self.fade.share > 0.0).then_some(self.to)
-    }
+    from: f32,
+    /// None for "not set".
+    to: Option<f32>,
+    start: Instant,
+    duration: Duration,
+    curve: Curve,
+    /// Only the position moves: to or from "not set" the light fades from mix
+    /// to mix, and what the control sends is at its goal at once.
+    position_only: bool,
 }
 
 /// The way of a group fader to a recalled level.
@@ -369,7 +368,7 @@ impl Engine {
     // @req FR-1633
     fn control_setting(&self, name: &str) -> Option<f32> {
         if let Some(glide) = self.scene_state.glides.get(name) {
-            return glide.goal();
+            return glide.to;
         }
         self.control_level(name).or_else(|| {
             if self.can_be_unset(name) {
@@ -381,14 +380,22 @@ impl Engine {
         })
     }
 
-    /// Where a fade of the control `name` starts: what it sends now if it
-    /// drives a virtual Intensity, else its setting.
+    /// What the fader or knob `name` sends now: its position, unless that is
+    /// part of the way to or from "not set". `None` if it is not set.
+    // @req FR-1634
+    pub(super) fn sent_level(&self, name: &str) -> Option<f32> {
+        let sent = self.control_sent.get(name).copied();
+        sent.unwrap_or_else(|| self.control_level(name))
+    }
+
+    /// Where a fade of the control `name` starts: what it sends now if it can
+    /// be "not set", else its setting.
     // @req FR-1634, FR-1122
-    fn control_start(&self, name: &str) -> Option<Point> {
-        if self.control_points.contains_key(name) || self.can_be_unset(name) {
-            return self.control_point(name);
+    fn control_start(&self, name: &str) -> Option<f32> {
+        if self.control_sent.contains_key(name) || self.can_be_unset(name) {
+            return self.sent_level(name);
         }
-        self.control_setting(name).map(Point::full)
+        self.control_setting(name)
     }
 
     /// The position that devices show for the fader or knob `name`. A hand
@@ -448,28 +455,15 @@ impl Engine {
         self.drive_effects(name, level);
     }
 
-    /// Lets a control count as `point` says. Devices and masters, which know
-    /// one position only, see it between that of "not set" and the level.
-    // @req FR-1634
-    fn place_point(&mut self, name: &str, point: Point) {
-        if point.share >= 1.0 {
-            self.control_points.remove(name);
-            self.place_control(name, point.level);
+    /// Sends what the fader or knob `name` sends at `level`, or nothing for
+    /// "not set"; its position stays.
+    // @req FR-1633, FR-1634
+    fn send_position(&mut self, name: &str, level: Option<f32>, now: Instant) {
+        self.control_sent.insert(name.to_string(), level);
+        if let Some(level) = level {
+            self.drive_control(name, level, now);
             return;
         }
-        let unset = self.unset_position(name);
-        let shown = unset + (point.level - unset) * point.share;
-        self.control_points.insert(name.to_string(), point);
-        self.control_levels.insert(name.to_string(), shown);
-    }
-
-    /// Ends what the fader or knob `name` sends and its position, as if it
-    /// was never moved.
-    // @req FR-1633
-    fn release_control(&mut self, name: &str) {
-        self.scene_state.glides.remove(name);
-        self.control_points.remove(name);
-        self.control_levels.remove(name);
         let rows = self.rows_by_control().remove(name).unwrap_or_default();
         self.release_rows(name, &rows, &[]);
         // What it sent without a row goes too.
@@ -478,12 +472,44 @@ impl Engine {
         }
     }
 
+    /// Ends a way to or from "not set": the position is that of `level`, which
+    /// the control sends already.
+    // @req FR-1633
+    fn arrive(&mut self, name: &str, level: Option<f32>) {
+        self.scene_state.glides.remove(name);
+        self.control_sent.remove(name);
+        match level {
+            Some(level) => self.place_control(name, level),
+            None => {
+                self.control_levels.remove(name);
+            }
+        }
+    }
+
     /// Keeps a fade to or from "not set" of a renamed control.
-    pub(super) fn rename_control_point(&mut self, from: &str, to: &str) {
-        if let Some(point) = self.control_points.remove(from) {
-            self.control_points.insert(to.to_string(), point);
+    pub(super) fn rename_control_fade(&mut self, from: &str, to: &str) {
+        if let Some(sent) = self.control_sent.remove(from) {
+            self.control_sent.insert(to.to_string(), sent);
             if let Some(glide) = self.scene_state.glides.remove(from) {
                 self.scene_state.glides.insert(to.to_string(), glide);
+            }
+        }
+    }
+
+    /// Brings what the recall at `now` moves on its own to its end, to see
+    /// the mix there.
+    pub(super) fn finish_fades(&mut self, now: Instant) {
+        let glides = self.scene_state.glides.iter();
+        let goals: Vec<(String, f32)> = glides
+            .filter(|(_, g)| !g.position_only && g.start == now)
+            .filter_map(|(name, g)| Some((name.clone(), g.to?)))
+            .collect();
+        for (name, level) in goals {
+            self.drive_control(&name, level, now);
+        }
+        for send in self.sends.iter_mut() {
+            if let Some(fade) = send.fade.filter(|f| f.glide.start == now) {
+                send.level = fade.glide.to;
             }
         }
     }
@@ -494,7 +520,8 @@ impl Engine {
     pub fn set_control_level(&mut self, control: &str, level: f32) {
         self.scene_state.glides.remove(control);
         self.scene_state.recalled.remove(control);
-        self.control_points.remove(control);
+        self.control_sent.remove(control);
+        self.free_control(control);
         let level = level.clamp(0.0, 200.0);
         self.place_control(control, level);
         self.drive_control(control, level, Instant::now());
@@ -525,22 +552,28 @@ impl Engine {
             .map(|(n, g)| (n.clone(), *g))
             .collect();
         for (name, glide) in &glides {
-            let fade = &glide.fade;
-            let ended = now.saturating_duration_since(fade.start) >= fade.duration;
-            let point = fade.at(glide.to, now);
-            // On the way to "not set" it sends what it sent, with less share:
-            // sent again it would come before sources changed later.
-            // @req FR-1633, FR-1634
-            if glide.goal().is_none() {
+            let elapsed = now.saturating_duration_since(glide.start);
+            let to = glide.to.unwrap_or_else(|| self.unset_position(name));
+            let duration = glide.duration;
+            let level = fade_point(
+                glide.from,
+                to,
+                Duration::ZERO,
+                duration,
+                glide.curve,
+                elapsed,
+            );
+            let ended = elapsed >= duration;
+            if glide.position_only {
                 if ended {
-                    self.release_control(name);
+                    self.arrive(name, glide.to);
                 } else {
-                    self.place_point(name, point);
+                    self.control_levels.insert(name.clone(), level);
                 }
                 continue;
             }
-            self.place_point(name, point);
-            self.drive_control(name, point.level, now);
+            self.place_control(name, level);
+            self.drive_control(name, level, now);
             if ended {
                 self.scene_state.glides.remove(name);
             }
@@ -795,7 +828,7 @@ impl Engine {
             .keys()
             .map(|&name| {
                 let level = match self.scene_state.glides.get(name) {
-                    Some(glide) => glide.goal(),
+                    Some(glide) => glide.to,
                     None => self.control_level(name),
                 };
                 (name.to_string(), level)
@@ -1568,7 +1601,13 @@ impl Engine {
     /// Sets every part `scene` holds to its stored setting; the time the
     /// faders take.
     // @req FR-1121, FR-1122, FR-1148
-    fn apply_parts(&mut self, scene: &Scene, now: Instant, at_once: bool) -> Duration {
+    pub(super) fn apply_parts(&mut self, scene: &Scene, now: Instant, at_once: bool) -> Duration {
+        self.fade_mix(scene, now, at_once, |engine| {
+            engine.set_parts(scene, now, at_once)
+        })
+    }
+
+    fn set_parts(&mut self, scene: &Scene, now: Instant, at_once: bool) -> Duration {
         // Where the group faders stand before anything of the scene applies.
         let group_from = self.group_positions(scene, now);
         for (effect, setting) in scene.effects.clone() {
@@ -1586,7 +1625,7 @@ impl Engine {
         }
         self.release_holds(scene);
         let look = self.apply_values(scene, |_| true, now, at_once);
-        let ending = self.end_intensities(scene, now, at_once);
+        let ending = self.end_intensities(scene, at_once);
         self.recall_clips(scene, now);
         let fade = self
             .recall_override()
@@ -1598,38 +1637,44 @@ impl Engine {
                 continue;
             }
             let from = self.control_start(control);
-            self.scene_state.glides.remove(control);
             self.scene_state.recalled.insert(control.to_string());
-            // @req FR-1634: one that is not set counts for nothing yet.
-            let (from, level) = match (from, to) {
-                (None, None) => continue,
-                (Some(from), to) => (from, to.unwrap_or(from.level)),
-                (None, Some(level)) => (Point { level, share: 0.0 }, level),
+            let turning = self.control_sent.contains_key(control);
+            let (from, position_only) = match (from, to) {
+                (None, None) if !turning => continue,
+                (Some(from), Some(_)) if !turning => (from, false),
+                _ => {
+                    // @req FR-1634
+                    let shown = self.control_level(control);
+                    let shown = shown.unwrap_or_else(|| self.unset_position(control));
+                    self.send_position(control, to, now);
+                    (shown, true)
+                }
             };
-            let settled = from.share >= 1.0 && close(from.level, level);
-            if to.is_some() && settled {
+            self.scene_state.glides.remove(control);
+            let goal = to.filter(|_| !position_only);
+            if let Some(level) = goal.filter(|&level| close(from, level)) {
                 self.place_control(control, level);
             } else if !fade.is_zero() {
-                self.place_point(control, from);
+                if position_only {
+                    self.control_levels.insert(control.to_string(), from);
+                } else {
+                    self.place_control(control, from);
+                }
                 let glide = ControlGlide {
-                    fade: Fade {
-                        from,
-                        share: if to.is_some() { 1.0 } else { 0.0 },
-                        start: now,
-                        delay: Duration::ZERO,
-                        duration: fade,
-                        curve: scene.timing.curve,
-                        order: 0,
-                    },
-                    to: level,
+                    from,
+                    to,
+                    start: now,
+                    duration: fade,
+                    curve: scene.timing.curve,
+                    position_only,
                 };
                 self.scene_state.glides.insert(control.to_string(), glide);
                 moving = moving.max(fade);
-            } else if to.is_some() {
-                self.place_point(control, Point::full(level));
+            } else if let Some(level) = goal {
+                self.place_control(control, level);
                 self.drive_control(control, level, now);
             } else {
-                self.release_control(control);
+                self.arrive(control, to);
             }
         }
         // @req FR-1521
@@ -1775,6 +1820,7 @@ impl Engine {
         self.values.clear();
         self.origins.clear();
         self.fades.clear();
+        self.set_by_operator.clear();
         self.recall(DEFAULT_SCENE, now, true)
     }
 
@@ -1784,7 +1830,7 @@ impl Engine {
     pub(super) fn crossfade_controls(
         &mut self,
         scene: &Scene,
-        from: &BTreeMap<String, Option<Point>>,
+        from: &BTreeMap<String, Option<f32>>,
         share: f32,
         now: Instant,
     ) {
@@ -1802,34 +1848,35 @@ impl Engine {
             let Some(&start) = from.get(control) else {
                 continue;
             };
-            let unset = |level| Point { level, share: 0.0 };
-            let (start, end) = match (start, to) {
-                (None, None) => continue,
-                (Some(start), Some(to)) => (start, Point::full(to)),
-                (Some(start), None) => (start, unset(start.level)),
-                (None, Some(to)) => (unset(to), Point::full(to)),
-            };
-            let point = if start.share >= 1.0 && end.share >= 1.0 {
-                Point::full(way(start.level, end.level))
-            } else {
-                start.towards(end, way(0.0, 1.0))
-            };
-            let sent = self.control_start(control);
-            if point.share <= 0.0 {
-                if sent.is_some() {
-                    self.release_control(control);
+            if let (Some(start), Some(to)) = (start, to) {
+                let level = way(start, to);
+                let sent = self.control_start(control);
+                if sent.is_none_or(|sent| !close(sent, level)) {
+                    self.scene_state.glides.remove(control);
+                    self.control_sent.remove(control);
+                    self.place_control(control, level);
+                    self.drive_control(control, level, now);
                 }
                 continue;
             }
-            if sent.is_some_and(|s| s.share == point.share && close(s.level, point.level)) {
+            if start.is_none() && to.is_none() {
                 continue;
             }
+            // To or from "not set" only the position moves here; the control
+            // sends what it sent until the scene is recalled.
+            // @req FR-1634
             self.scene_state.glides.remove(control);
-            self.place_point(control, point);
-            // Towards "not set" it goes on with what it sends.
-            if to.is_some() || sent.is_none_or(|s| !close(s.level, point.level)) {
-                self.drive_control(control, point.level, now);
+            if self.sent_level(control) != start {
+                self.send_position(control, start, now);
             }
+            if share <= 0.0 {
+                self.arrive(control, start);
+                continue;
+            }
+            let unset = self.unset_position(control);
+            let level = way(start.unwrap_or(unset), to.unwrap_or(unset));
+            self.control_sent.insert(control.to_string(), start);
+            self.control_levels.insert(control.to_string(), level);
         }
     }
 
@@ -1907,8 +1954,8 @@ impl Engine {
             .collect()
     }
 
-    /// The points that the controls `scene` holds move from.
-    pub(super) fn control_positions(&self, scene: &Scene) -> BTreeMap<String, Option<Point>> {
+    /// The levels that the controls `scene` holds move from.
+    pub(super) fn control_positions(&self, scene: &Scene) -> BTreeMap<String, Option<f32>> {
         scene
             .control_parts()
             .map(|(name, _)| (name.to_string(), self.control_start(name)))
@@ -1979,6 +2026,10 @@ impl Scene {
     fn control_parts(&self) -> impl Iterator<Item = (&str, Option<f32>)> {
         let levels = self.controls.iter().map(|(n, &l)| (n.as_str(), Some(l)));
         levels.chain(self.unset_controls.iter().map(|n| (n.as_str(), None)))
+    }
+
+    pub(super) fn control_names(&self) -> impl Iterator<Item = &str> {
+        self.control_parts().map(|(name, _)| name)
     }
 
     /// Stores a fader or knob with its level or as "not set".

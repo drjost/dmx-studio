@@ -11,10 +11,12 @@ use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use super::light_fades::{Key, Layer, Row as MovedRow, mix_after};
 use super::rows::{ChannelSettings, Connected, default_order};
+use super::source_mute::Muted;
 use super::{
     Attribute, ChannelRule, ChannelType, Engine, EngineError, Fixture, FixtureId, Group, Percent,
-    Point, RowKey, RowKind, is_additive, is_default,
+    RowKey, RowKind, is_additive, is_default,
 };
 use crate::shared::KeyMap;
 
@@ -598,6 +600,69 @@ impl<'a> Contribution<'a> {
         };
         Some((kind, name, self.via.map(|v| (v.group, v.channel))))
     }
+
+    fn is_row(&self, row: &MovedRow) -> bool {
+        match (self.row(), row) {
+            (None, None) => true,
+            (Some((kind, name, via)), Some(row)) => row.is(kind, name, via),
+            _ => false,
+        }
+    }
+}
+
+/// What one source sent to a channel, kept for a fade between two mixes.
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct Kept {
+    pub(super) row: MovedRow,
+    kind: SourceKind,
+    name: String,
+    processing: Processing,
+    sent: f32,
+    level: f32,
+    pub(super) order: u64,
+}
+
+impl Kept {
+    fn of(source: &Contribution<'_>) -> Self {
+        Kept {
+            row: source.row().map(|(k, name, via)| RowKey::new(k, name, via)),
+            kind: source.kind,
+            name: source.name.to_string(),
+            processing: source.via.map(|v| v.processing).unwrap_or_default(),
+            sent: source.sent,
+            level: source.level,
+            order: source.order,
+        }
+    }
+
+    fn contribution(&self, muted: bool) -> Contribution<'_> {
+        let via = self.row.as_ref().and_then(RowKey::via);
+        Contribution {
+            kind: self.kind,
+            name: &self.name,
+            via: via.map(|(group, channel)| Via {
+                group,
+                channel,
+                processing: self.processing,
+            }),
+            sent: self.sent,
+            level: self.level,
+            order: self.order,
+            weight: 1.0,
+            after: false,
+            muted,
+        }
+    }
+
+    /// Keeps the row and the name of a renamed source.
+    pub(super) fn rename(&mut self, change: impl FnOnce(&mut RowKey)) {
+        if let Some(row) = &mut self.row {
+            change(row);
+            if row.kind != RowKind::Scenes {
+                self.name.clone_from(&row.name);
+            }
+        }
+    }
 }
 
 /// The name of a counting source, the group channel it comes through and
@@ -774,6 +839,59 @@ impl<'a> ChannelMix<'a> {
         self.name_rule();
     }
 
+    /// The mix while sources start or end: the light moves from the mix
+    /// before each of the `layers` to the one after it, each mixed by the rule
+    /// of the channel (see [`super::light_fades`]).
+    // @req FR-1634
+    fn blend(&mut self, layers: &'a [Layer], muted: &Muted<'_>, mode: Mode, now: Instant) {
+        let by_hand = |c: &Contribution<'_>| c.kind == SourceKind::ByHand && !c.muted;
+        // A timed fade is no value that was set.
+        let over = mode != Mode::Frame && layers.last().is_some_and(Layer::is_timed);
+        if over || self.attribute.is_stepped() || self.sources.iter().any(by_hand) {
+            self.decide();
+            return;
+        }
+        let present = std::mem::take(&mut self.sources);
+        let ways: Vec<f32> = layers.iter().map(|l| l.way(now)).collect();
+        let first = ways.iter().rposition(|&w| w >= 1.0).map_or(0, |i| i + 1);
+        let mut light = None;
+        let mut shown: Option<Self> = None;
+        for done in first..=layers.len() {
+            let way = if done == first { 1.0 } else { ways[done - 1] };
+            if way <= 0.0 && done < layers.len() {
+                continue;
+            }
+            let mut mix = ChannelMix::new(self.attribute, self.chosen, self.settings);
+            mix.rest = self.rest;
+            let (rows, sent) = mix_after(layers, done);
+            let stays = |c: &&Contribution<'a>| !rows.iter().any(|row| c.is_row(row));
+            mix.sources.extend(present.iter().filter(stays).cloned());
+            for kept in sent {
+                if kept.kind == SourceKind::GroupFader && mode == Mode::Look {
+                    continue;
+                }
+                let via = kept.row.as_ref().and_then(RowKey::via);
+                let mute = match via {
+                    Some((group, channel)) => muted.send(&kept.name, group, channel),
+                    None => muted.control(&kept.name) && kept.kind == SourceKind::Control,
+                };
+                let mute = mute || present.iter().any(|c| c.muted && c.is_row(&kept.row));
+                mix.sources.push(kept.contribution(mute));
+            }
+            mix.decide();
+            let value = mix.value();
+            light = Some(light.map_or(value, |l: f32| l + way * (value - l)));
+            // Without a source after the fade the last ones are shown.
+            if shown.is_none() || !mix.sources.is_empty() {
+                shown = Some(mix);
+            }
+        }
+        if let (Some(mut mix), Some(light)) = (shown, light) {
+            mix.level = mix.level.map(|(_, order)| (light, order));
+            *self = mix;
+        }
+    }
+
     /// Add up and Average, each source with the share of its fade; while the
     /// shares do not make up one whole source, the channel's own value fills
     /// the rest.
@@ -937,6 +1055,8 @@ impl Clone for RoutingCache {
 pub(super) struct Tables<'a> {
     pub(super) routing: Arc<Routing>,
     table: KeyMap<(FixtureId, Attribute), Vec<Contribution<'a>>>,
+    /// What is muted, while the light of a channel fades from mix to mix.
+    muted: Option<Muted<'a>>,
 }
 
 /// The attribute name that is the name of an automatic or added channel.
@@ -1431,6 +1551,7 @@ impl Engine {
     ) -> Result<(), EngineError> {
         self.send("", true, group, channel, level, now)?;
         self.end_group_fade(group, channel);
+        self.free_group_fader(group, channel);
         self.default_takes_group_fader(group, channel, level.0.clamp(0.0, 100.0));
         Ok(())
     }
@@ -1441,6 +1562,7 @@ impl Engine {
     pub fn release_group_channel(&mut self, group: &str, channel: &str) -> Result<(), EngineError> {
         self.group_index(group)?;
         self.end_group_fade(group, channel);
+        self.free_group_fader(group, channel);
         self.sends
             .retain(|s| !(s.fader && s.group == group && s.channel == channel));
         Ok(())
@@ -1889,7 +2011,6 @@ impl Engine {
         let muted = self.source_mute();
         for (source, values) in &self.controls {
             let mute = muted.control(source);
-            let weight = self.control_share(source);
             for (&key, value) in values {
                 add(
                     key,
@@ -1900,7 +2021,7 @@ impl Engine {
                         sent: value.level.0,
                         level: value.level.0,
                         order: value.order,
-                        weight,
+                        weight: 1.0,
                         after: false,
                         muted: mute,
                     },
@@ -1923,7 +2044,7 @@ impl Engine {
                     sent: level,
                     level,
                     order: o.order,
-                    weight: self.control_share(source),
+                    weight: 1.0,
                     after: false,
                     muted: muted.dmx(source, *universe, *channel),
                 },
@@ -1951,11 +2072,6 @@ impl Engine {
                 processing,
             };
             let mute = muted.send(&send.source, &send.group, &send.channel);
-            let weight = if send.fader {
-                1.0
-            } else {
-                self.control_share(&send.source)
-            };
             for route in routes.iter() {
                 let Some(attribute) = route.attribute else {
                     continue;
@@ -1981,7 +2097,7 @@ impl Engine {
                         sent: send.level,
                         level: route.pass(level),
                         order,
-                        weight,
+                        weight: 1.0,
                         after: false,
                         muted: mute,
                     },
@@ -1991,13 +2107,64 @@ impl Engine {
         table
     }
 
+    /// What the scenes and unnamed changes send to a channel at `now`.
+    fn own_contribution(&self, key: Key, mode: Mode, now: Instant) -> Option<Contribution<'_>> {
+        let value = self.values.get(&key)?;
+        let level = match mode {
+            Mode::Frame => self.current(key, now),
+            Mode::Programmed | Mode::Look => value.level.0,
+        };
+        let origin = self.origins.get(&key);
+        Some(Contribution {
+            kind: if origin.is_some() {
+                SourceKind::Scene
+            } else {
+                SourceKind::Programmer
+            },
+            name: origin.map_or(PROGRAMMER, String::as_str),
+            via: None,
+            sent: level,
+            level,
+            order: value.order,
+            weight: 1.0,
+            after: false,
+            muted: false,
+        })
+    }
+
+    /// What every source but the effects sends to the channels `keys`.
+    pub(super) fn rows_at(
+        &self,
+        keys: &BTreeSet<Key>,
+        mode: Mode,
+        now: Instant,
+    ) -> BTreeMap<Key, Vec<Kept>> {
+        if keys.is_empty() {
+            return BTreeMap::new();
+        }
+        let mut table = self.contributions(&self.routing(), mode, now);
+        let kept = |&key| {
+            let own = self.own_contribution(key, mode, now);
+            let sources = own
+                .into_iter()
+                .chain(table.remove(&key).unwrap_or_default());
+            (key, sources.map(|c| Kept::of(&c)).collect())
+        };
+        keys.iter().map(kept).collect()
+    }
+
+    /// What is muted, if a channel fades from mix to mix.
+    fn mute_of_fades(&self) -> Option<Muted<'_>> {
+        (!self.light_fades.is_empty()).then(|| self.source_mute())
+    }
+
     /// The contributions of the sources to every channel of `fixture`, mixed
     /// by the rule of each channel (ADR-0060, steps 1 to 3; ADR-0124).
     // @req FR-371, FR-1037, FR-1038, FR-1586
     fn mix_sources<'a>(
         &'a self,
         fixture: &Fixture,
-        table: &mut KeyMap<(FixtureId, Attribute), Vec<Contribution<'a>>>,
+        tables: &mut Tables<'a>,
         mode: Mode,
         now: Instant,
     ) -> Vec<ChannelMix<'a>> {
@@ -2013,32 +2180,14 @@ impl Engine {
                 .unwrap_or_else(|| self.mix_defaults.of(attribute));
             let mut mix = ChannelMix::new(attribute, chosen, settings);
             mix.rest = self.resting_level(fixture, attribute);
-            let own = match mode {
-                Mode::Frame => self.sent_point(key, now),
-                Mode::Programmed | Mode::Look => self.set_point(key),
-            };
-            if let Some((Point { level, share }, order)) = own {
-                let origin = self.origins.get(&key);
-                mix.sources.push(Contribution {
-                    kind: if origin.is_some() {
-                        SourceKind::Scene
-                    } else {
-                        SourceKind::Programmer
-                    },
-                    name: origin.map_or(PROGRAMMER, String::as_str),
-                    via: None,
-                    sent: level,
-                    level,
-                    order,
-                    weight: share,
-                    after: false,
-                    muted: false,
-                });
-            }
-            if let Some(more) = table.remove(&key) {
+            mix.sources.extend(self.own_contribution(key, mode, now));
+            if let Some(more) = tables.table.remove(&key) {
                 mix.sources.extend(more);
             }
-            mix.decide();
+            match (self.light_layers(key), &tables.muted) {
+                (Some(layers), Some(muted)) => mix.blend(layers, muted, mode, now),
+                _ => mix.decide(),
+            }
             channels.push(mix);
         }
         channels
@@ -2053,7 +2202,7 @@ impl Engine {
         mode: Mode,
         now: Instant,
     ) -> Vec<ChannelMix<'a>> {
-        let mut channels = self.mix_sources(fixture, &mut tables.table, mode, now);
+        let mut channels = self.mix_sources(fixture, tables, mode, now);
         if mode == Mode::Frame {
             // @req FR-816
             self.effect_modify(fixture, &mut channels, &tables.routing, now);
@@ -2065,7 +2214,12 @@ impl Engine {
     pub(super) fn prepare_sources(&self, now: Instant) -> Tables<'_> {
         let routing = self.routing();
         let table = self.contributions(&routing, Mode::Frame, now);
-        Tables { routing, table }
+        let muted = self.mute_of_fades();
+        Tables {
+            routing,
+            table,
+            muted,
+        }
     }
 
     /// The Intensity that the sources of `tables` give `fixture` at `now`.
@@ -2075,7 +2229,7 @@ impl Engine {
         tables: &mut Tables<'a>,
         now: Instant,
     ) -> f32 {
-        self.mix_sources(fixture, &mut tables.table, Mode::Frame, now)
+        self.mix_sources(fixture, tables, Mode::Frame, now)
             .iter()
             .find(|mix| mix.attribute == Attribute::Intensity)
             .map_or(0.0, ChannelMix::value)
@@ -2120,7 +2274,12 @@ impl Engine {
                     });
             });
         }
-        Tables { routing, table }
+        let muted = self.mute_of_fades();
+        Tables {
+            routing,
+            table,
+            muted,
+        }
     }
 
     /// The levels set on every fixture, without fades and effects.
@@ -2141,7 +2300,7 @@ impl Engine {
             .iter()
             .map(|f| {
                 let mut levels: BTreeMap<Attribute, f32> = self
-                    .mix_sources(f, &mut tables.table, mode, now)
+                    .mix_sources(f, &mut tables, mode, now)
                     .into_iter()
                     .filter_map(|c| c.level.map(|l| (c.attribute, l.0)))
                     .collect();

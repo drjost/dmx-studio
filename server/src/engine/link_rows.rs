@@ -487,8 +487,8 @@ impl Engine {
             .collect();
         let now = Instant::now();
         for control in controls {
-            if let Some(sent) = self.control_point(&control.name) {
-                self.drive_rows(&control, sent.level, false, now);
+            if let Some(level) = self.sent_level(&control.name) {
+                self.drive_rows(&control, level, false, now);
             }
         }
     }
@@ -534,6 +534,7 @@ impl Engine {
                 continue;
             }
             self.release_rows(name, was, is);
+            self.free_control(name);
             for row in was {
                 if let Some((instance, input)) = feeding(row)
                     && !is.iter().any(|r| feeds(r, instance, input))
@@ -550,7 +551,8 @@ impl Engine {
             }
             if let Some(level) = self.control_level(name) {
                 self.drive_effects(name, level);
-                let sent = self.control_point(name).map_or(level, |p| p.level);
+            }
+            if let Some(level) = self.sent_level(name) {
                 let controls: Vec<Control> = self
                     .layouts
                     .iter()
@@ -562,7 +564,7 @@ impl Engine {
                 for control in controls {
                     // The shared value of a channel is not the position of
                     // this fader (FR-722).
-                    self.drive_rows(&control, sent, false, Instant::now());
+                    self.drive_rows(&control, level, false, Instant::now());
                 }
             }
         }

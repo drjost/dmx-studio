@@ -552,6 +552,7 @@ impl Engine {
         for settings in self.channel_mix.values_mut() {
             settings.order.iter_mut().for_each(&mut change);
         }
+        self.rename_fading_rows(change);
     }
 
     /// Takes the rows of a deleted source out of every order.
@@ -559,6 +560,7 @@ impl Engine {
         for settings in self.channel_mix.values_mut() {
             settings.order.retain(|r| !gone(r));
         }
+        self.free_rows(|_, row| row.as_ref().is_some_and(&gone));
     }
 
     /// The key of the channel `attribute` of the fixture `fixture`.

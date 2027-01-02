@@ -389,7 +389,7 @@ impl Engine {
         if let Some(level) = self.control_levels.remove(from) {
             self.control_levels.insert(to.to_string(), level);
         }
-        self.rename_control_point(from, to);
+        self.rename_control_fade(from, to);
         let mut moved_send = false;
         if let Some(values) = self.controls.remove(from) {
             self.controls.insert(to.to_string(), values);

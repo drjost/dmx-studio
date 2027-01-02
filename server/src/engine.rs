@@ -37,6 +37,7 @@ use crate::watchdog::{self, Watchdog};
 mod channel_value;
 mod effect_targets;
 mod effects;
+mod light_fades;
 mod link_rows;
 mod masters;
 mod source_mute;
@@ -75,7 +76,7 @@ use rows::ChannelSettings;
 pub use rows::{ChannelMixSetting, ChannelRule, ChannelType, MixDefaults, RowKey, RowKind};
 use session::ColumnRun;
 pub use session::{Cell, ColumnState, Quantise, Queued, Session, SessionState};
-use virtual_intensity::{Dimmed, Dimmers, Mixed, Point, is_additive, scale};
+use virtual_intensity::{Dimmed, Dimmers, Mixed, is_additive, scale};
 
 /// Number of channels in one DMX universe.
 pub const CHANNELS: usize = 512;
@@ -855,9 +856,7 @@ struct Value {
 /// A running fade of one attribute towards the value of the same order.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Fade {
-    from: Point,
-    /// The share of the value where the fade ends (see [`Point`]).
-    share: f32,
+    from: f32,
     start: Instant,
     /// Time before the fade starts (FR-110).
     delay: Duration,
@@ -870,16 +869,18 @@ struct Fade {
 #[derive(Clone, Debug, PartialEq)]
 struct Crossfader {
     next: String,
-    /// What was sent to the attributes of the next scene when it was picked,
-    /// and the virtual Intensities it ends.
-    from: HashMap<(FixtureId, Attribute), Option<Point>>,
+    /// The levels of the attributes of the next scene when it was picked;
+    /// none for a virtual Intensity without a value.
+    from: HashMap<(FixtureId, Attribute), f32>,
     /// The positions of the controls of the next scene then; none for one
     /// that was not set.
-    controls: BTreeMap<String, Option<Point>>,
+    controls: BTreeMap<String, Option<f32>>,
     /// Their outputs then (FR-1521).
     outputs: BTreeMap<String, BTreeMap<RowOutput, f32>>,
     /// The positions of its group faders then (FR-1594).
     group_faders: BTreeMap<scenes::FaderKey, f32>,
+    /// The mix then of the channels whose light may move as a whole.
+    before: BTreeMap<light_fades::Key, Vec<mixing::Kept>>,
 }
 
 /// The attribute types that a scene can time on their own (FR-110).
@@ -1024,9 +1025,9 @@ pub struct Engine {
     sends: Shared<Vec<GroupSend>>,
     /// The last position of each fader and knob, by control name (FR-1588, FR-009).
     control_levels: Shared<BTreeMap<String, f32>>,
-    /// What the faders and knobs send that are part of the way to or from
-    /// "not set" (FR-1634); all others send their position in full.
-    control_points: BTreeMap<String, Point>,
+    /// What the faders and knobs send whose position is part of the way to or
+    /// from "not set" (FR-1634); all others send their position.
+    control_sent: BTreeMap<String, Option<f32>>,
     /// The last values of the outputs of XY pads and colour controls with
     /// link rows, by control name (FR-1520).
     control_outputs: BTreeMap<String, BTreeMap<RowOutput, f32>>,
@@ -1043,6 +1044,11 @@ pub struct Engine {
     /// channel, but not with the values it sends (FR-1596).
     sent_keys: u64,
     fades: KeyMap<(FixtureId, Attribute), Fade>,
+    /// The channels on their way from one mix to another (FR-1634).
+    light_fades: BTreeMap<light_fades::Key, Vec<light_fades::Layer>>,
+    /// The virtual Intensities that the operator set since the start and no
+    /// recall has set since (FR-1633).
+    set_by_operator: BTreeSet<(FixtureId, Attribute)>,
     scenes: Shared<Vec<Scene>>,
     /// Recalled levels on their way, the current scene's baseline (ADR-0127).
     scene_state: scenes::SceneState,
@@ -1491,6 +1497,8 @@ impl Engine {
         self.mute_solo.muted.retain(kept);
         self.mute_solo.soloed.retain(kept);
         self.fades.retain(|(id, _), _| !gone(id));
+        self.light_fades.retain(|(id, _), _| !gone(id));
+        self.set_by_operator.retain(|(id, _)| !gone(id));
         self.details.retain(|id, _| !gone(id));
         self.showing.retain(|id, _| !gone(id));
         self.located.retain(|id| !gone(id));
@@ -1714,6 +1722,11 @@ impl Engine {
         }
         for key in set {
             self.join_scenes(key);
+            self.free_look(key);
+            // @req FR-1633
+            if self.is_virtual(key) {
+                self.set_by_operator.insert(key);
+            }
         }
     }
 
@@ -3045,7 +3058,7 @@ impl Engine {
         let order = self.order;
         for value in scene.values.iter().filter(|v| keep(v.fixture)) {
             let key = (value.fixture, value.attribute);
-            let from = self.fade_start(key, value.level, now);
+            let from = self.fade_start(key, now);
             self.values.insert(
                 key,
                 Value {
@@ -3054,19 +3067,23 @@ impl Engine {
                 },
             );
             self.origins.insert(key, scene.name.clone());
+            self.set_by_operator.remove(&key);
             self.join_scenes(key);
             let split = split_of(scene, value.attribute);
             let stepped = value.attribute.is_stepped();
             let in_black = dark.contains(&value.fixture)
                 && attribute_type(value.attribute) != AttributeType::Intensity;
-            if at_once || in_black || (split.delay.is_zero() && (split.fade.is_zero() || stepped)) {
-                self.fades.remove(&key);
-            } else {
+            let cuts =
+                at_once || in_black || (split.delay.is_zero() && (split.fade.is_zero() || stepped));
+            // A virtual Intensity without a value has no level to fade from.
+            // @req FR-1634
+            if let Some(from) = from
+                && !cuts
+            {
                 self.fades.insert(
                     key,
                     Fade {
                         from,
-                        share: 1.0,
                         start: now,
                         delay: split.delay,
                         duration: if stepped { Duration::ZERO } else { split.fade },
@@ -3074,6 +3091,8 @@ impl Engine {
                         order,
                     },
                 );
+            } else {
+                self.fades.remove(&key);
             }
             if is_colour(value.attribute) {
                 self.showing.remove(&value.fixture);
@@ -3154,7 +3173,7 @@ impl Engine {
                 }
                 let key = (position.fixture, attribute);
                 let level = level.clamp(0.0, 100.0);
-                let from = self.fade_start(key, level, now);
+                let from = self.current(key, now);
                 self.join_scenes(key);
                 self.values.insert(
                     key,
@@ -3170,7 +3189,6 @@ impl Engine {
                         key,
                         Fade {
                             from,
-                            share: 1.0,
                             start: now,
                             delay: Duration::ZERO,
                             duration: fade,
@@ -3220,7 +3238,7 @@ impl Engine {
         self.controls.clear();
         self.sends.clear();
         self.control_levels.clear();
-        self.control_points.clear();
+        self.control_sent.clear();
         self.control_outputs.clear();
         self.channel_values.clear();
         // @req FR-536
@@ -3231,6 +3249,9 @@ impl Engine {
         // @req FR-540
         self.mute_solo = MuteSolo::default();
         self.fades.clear();
+        self.light_fades.clear();
+        // @req FR-1633
+        self.set_by_operator.clear();
         // The percentages a freeze holds are of the fixtures before.
         // @req FR-1608
         self.frozen_virtual.clear();
@@ -3627,6 +3648,24 @@ impl Engine {
         }
     }
 
+    /// The level of an attribute at `now`, following a running fade.
+    fn current(&self, key: (FixtureId, Attribute), now: Instant) -> f32 {
+        let Some(value) = self.values.get(&key) else {
+            return 0.0;
+        };
+        match self.fades.get(&key) {
+            Some(fade) if fade.order == value.order => fade_point(
+                fade.from,
+                value.level.0,
+                fade.delay,
+                fade.duration,
+                fade.curve,
+                now.saturating_duration_since(fade.start),
+            ),
+            _ => value.level.0,
+        }
+    }
+
     fn scene_index(&self, name: &str) -> Result<usize, EngineError> {
         self.scenes
             .iter()
@@ -3779,9 +3818,11 @@ impl Engine {
     ) -> Result<(), EngineError> {
         let Some(name) = scene else {
             self.crossfaders.remove(&crossfader);
+            self.leave_mix(crossfader);
             return Ok(());
         };
         let scene = self.scenes[self.scene_index(name)?].clone();
+        self.leave_mix(crossfader);
         let dark = self.dark_fixtures(&scene, now);
         if !dark.is_empty() {
             self.order += 1;
@@ -3799,20 +3840,15 @@ impl Engine {
         let from = scene
             .values
             .iter()
-            .map(|v| {
+            .filter_map(|v| {
                 let key = (v.fixture, v.attribute);
-                (key, self.point(key, now))
+                Some((key, self.fade_start(key, now)?))
             })
-            // @req FR-1633
-            .chain(
-                self.ended_intensities(&scene)
-                    .into_iter()
-                    .map(|key| (key, self.point(key, now))),
-            )
             .collect();
         let controls = self.control_positions(&scene);
         let group_faders = self.group_positions(&scene, now);
         let outputs = self.output_positions(&scene);
+        let before = self.mix_before(&scene, now);
         self.crossfaders.insert(
             crossfader,
             Crossfader {
@@ -3821,6 +3857,7 @@ impl Engine {
                 controls,
                 outputs,
                 group_faders,
+                before,
             },
         );
         Ok(())
@@ -3863,12 +3900,12 @@ impl Engine {
             return self.recall(&fader.next, now, true);
         }
         let scene = self.scenes[index].clone();
-        let ends = self.ended_intensities(&scene);
-        let length = ends
-            .iter()
-            .map(|key| split_of(&scene, key.1))
-            .map(|split| split.delay + split.fade)
-            .fold(scene_length(&scene), Duration::max);
+        let intensity = split_of(&scene, Attribute::Intensity);
+        let mut length = scene_length(&scene);
+        // @req FR-1633
+        if !self.ended_intensities(&scene).is_empty() {
+            length = length.max(intensity.delay + intensity.fade);
+        }
         let elapsed = length.mul_f32(share);
         self.order += 1;
         self.end_fallback();
@@ -3876,39 +3913,25 @@ impl Engine {
         for value in &scene.values {
             let key = (value.fixture, value.attribute);
             let from = fader.from.get(&key).copied();
-            let from = from.unwrap_or_else(|| self.neutral(key));
+            // One without a value moves with the mix, below.
+            if from.is_none() && self.is_virtual(key) {
+                continue;
+            }
             let split = split_of(&scene, value.attribute);
             let duration = if value.attribute.is_stepped() {
                 Duration::ZERO
             } else {
                 split.fade
             };
-            let share =
-                |from, to| fade_point(from, to, split.delay, duration, scene.timing.curve, elapsed);
-            // @req FR-1605
-            match from {
-                Some(Point { level, share: 1.0 }) => {
-                    let level = share(level, value.level);
-                    self.put(&SceneValue { level, ..*value }, order, &scene.name);
-                }
-                _ => {
-                    let from = from.unwrap_or(Point {
-                        level: value.level,
-                        share: 0.0,
-                    });
-                    let point = from.towards(Point::full(value.level), share(0.0, 1.0));
-                    self.put_share(key, point, order, &scene.name, now);
-                }
-            }
-        }
-        // @req FR-1634
-        for key in ends {
-            let Some(&Some(from)) = fader.from.get(&key) else {
-                continue;
-            };
-            let Split { delay, fade } = split_of(&scene, key.1);
-            let way = fade_point(0.0, 1.0, delay, fade, scene.timing.curve, elapsed);
-            self.fade_share_out(key, from, way, now);
+            let level = fade_point(
+                from.unwrap_or(0.0),
+                value.level,
+                split.delay,
+                duration,
+                scene.timing.curve,
+                elapsed,
+            );
+            self.put(&SceneValue { level, ..*value }, order, &scene.name);
         }
         // @req FR-1145
         self.crossfade_controls(&scene, &fader.controls, share, now);
@@ -3916,6 +3939,22 @@ impl Engine {
         self.crossfade_group_faders(&scene, &fader.group_faders, share, order, now);
         // @req FR-1521
         self.crossfade_outputs(&scene, &fader.outputs, share);
+        // @req FR-1634
+        let curve = scene.timing.curve;
+        let Split { delay, fade } = intensity;
+        let travel = Duration::from_secs(1);
+        let ways = (
+            fade_point(0.0, 1.0, delay, fade, curve, elapsed),
+            fade_point(
+                0.0,
+                1.0,
+                Duration::ZERO,
+                travel,
+                curve,
+                travel.mul_f32(share),
+            ),
+        );
+        self.hold_mix(crossfader, fader.before, &scene, ways, now);
         Ok(())
     }
 
@@ -3930,6 +3969,7 @@ impl Engine {
             },
         );
         self.origins.insert(key, scene.to_string());
+        self.set_by_operator.remove(&key);
         self.join_scenes(key);
         self.fades.remove(&key);
         if is_colour(value.attribute) {
@@ -3959,9 +3999,7 @@ impl Engine {
                     return self.sent_intensity(fixture, sent, now) <= 0.0;
                 }
                 fixture.has(Attribute::Intensity)
-                    && self
-                        .point((id, Attribute::Intensity), now)
-                        .is_some_and(|p| p.level <= 0.0)
+                    && self.current((id, Attribute::Intensity), now) <= 0.0
             })
             .collect()
     }
