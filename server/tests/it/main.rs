@@ -128,6 +128,7 @@ mod state_slot;
 mod store;
 mod version;
 mod virtual_intensity;
+mod virtual_intensity_fades;
 mod virtual_intensity_timing;
 mod watchdog;
 mod web;

@@ -118,7 +118,8 @@
 |<<FR-012,FR-012>> |Save a scene |obsolete |<<NEED-003,NEED-003>> |– |<<ADR-0013,ADR-0013>>, <<ADR-0026,ADR-0026>> |– |–
 |<<FR-013,FR-013>> |Recall a scene |implemented |<<NEED-003,NEED-003>> |<<US-007,US-007>>, <<US-044,US-044>> |– |`+client/tests/scenes.test.ts+` +
 `+server/tests/it/scene_devices.rs+` +
-`+server/tests/it/scenes.rs+` |`+client/src/Scenes.svelte+` +
+`+server/tests/it/scenes.rs+` +
+`+server/tests/it/virtual_intensity_fades.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
@@ -485,14 +486,16 @@
 `+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+` +
 `+server/src/fade.rs+`
-|<<FR-112,FR-112>> |Move in black |implemented |<<NEED-003,NEED-003>>, <<NEED-014,NEED-014>> |<<US-045,US-045>> |<<ADR-0049,ADR-0049>> |`+server/tests/it/move_in_black.rs+` |`+client/src/SceneTiming.svelte+` +
+|<<FR-112,FR-112>> |Move in black |implemented |<<NEED-003,NEED-003>>, <<NEED-014,NEED-014>> |<<US-045,US-045>> |<<ADR-0049,ADR-0049>> |`+server/tests/it/move_in_black.rs+` +
+`+server/tests/it/virtual_intensity_fades.rs+` |`+client/src/SceneTiming.svelte+` +
 `+client/src/Scenes.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-113,FR-113>> |Fade an animation in and out |obsolete |<<NEED-004,NEED-004>> |<<US-046,US-046>> (obsolete) |<<ADR-0048,ADR-0048>> |– |–
 |<<FR-114,FR-114>> |Start from a preset |obsolete |<<NEED-004,NEED-004>> |<<US-047,US-047>> (obsolete) |<<ADR-0048,ADR-0048>> |– |–
 |<<FR-115,FR-115>> |Preview changes while editing |obsolete |<<NEED-004,NEED-004>> |<<US-047,US-047>> (obsolete) |<<ADR-0048,ADR-0048>> |<<TC-041,TC-041>> (obsolete) |–
-|<<FR-116,FR-116>> |Crossfade to the next scene |implemented |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-048,US-048>> |<<ADR-0049,ADR-0049>> |`+server/tests/it/crossfader.rs+` |`+client/src/components/LiveControl.svelte+` +
+|<<FR-116,FR-116>> |Crossfade to the next scene |implemented |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-048,US-048>> |<<ADR-0049,ADR-0049>> |`+server/tests/it/crossfader.rs+` +
+`+server/tests/it/virtual_intensity_fades.rs+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controlpages.ts+` +
 `+server/src/engine.rs+`
 |<<FR-117,FR-117>> |Complete a crossfade |implemented |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-048,US-048>> |<<ADR-0049,ADR-0049>> |`+server/tests/it/crossfader.rs+` |`+client/src/components/LiveControl.svelte+` +
@@ -1296,7 +1299,8 @@
 |<<FR-442,FR-442>> |Clips in the cells of the session grid |obsolete |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-199,US-199>> (obsolete) |<<ADR-0061,ADR-0061>>, <<ADR-0077,ADR-0077>> |<<TC-113,TC-113>> (obsolete) +
 `+server/tests/it/projects.rs+` +
 `+server/tests/it/session.rs+` |–
-|<<FR-443,FR-443>> |One clip plays per column |implemented |<<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |`+server/tests/it/session.rs+` |`+server/src/engine/session.rs+`
+|<<FR-443,FR-443>> |One clip plays per column |implemented |<<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |`+server/tests/it/session.rs+` +
+`+server/tests/it/virtual_intensity_fades.rs+` |`+server/src/engine/session.rs+`
 |<<FR-444,FR-444>> |Choose the launch quantisation |implemented |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |– |`+client/tests/session-hidden.test.ts+` +
 `+client/tests/session.test.ts+` +
 `+server/tests/it/session.rs+` |`+client/src/Session.svelte+` +
@@ -1359,7 +1363,8 @@
 |<<FR-457,FR-457>> |Show the chain of a column |obsolete |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-193,US-193>> (obsolete) |– |– |–
 |<<FR-458,FR-458>> |Launch and stop clips from other control pages |implemented |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-177,US-177>>, <<US-194,US-194>> |– |`+client/tests/session.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/controls.ts+`
-|<<FR-459,FR-459>> |Release the values of a stopped clip |implemented |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-175,US-175>> |– |`+server/tests/it/session.rs+` |`+server/src/engine/session.rs+`
+|<<FR-459,FR-459>> |Release the values of a stopped clip |implemented |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-175,US-175>> |– |`+server/tests/it/session.rs+` +
+`+server/tests/it/virtual_intensity_fades.rs+` |`+server/src/engine/session.rs+`
 |<<FR-460,FR-460>> |One device chain per Session column |obsolete |<<NEED-004,NEED-004>>, <<NEED-018,NEED-018>>, <<NEED-052,NEED-052>> |<<US-183,US-183>> (obsolete) |<<ADR-0061,ADR-0061>> |<<TC-112,TC-112>> (obsolete) |–
 |<<FR-461,FR-461>> |Order of the device chain |obsolete |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-183,US-183>> (obsolete) |<<ADR-0061,ADR-0061>> |– |–
 |<<FR-462,FR-462>> |Add a device from the device browser |obsolete |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-184,US-184>> (obsolete) |– |<<TC-112,TC-112>> (obsolete) |–
@@ -2574,7 +2579,8 @@
 `+client/src/SignalFlowByFixture.svelte+` +
 `+client/src/components/FlowHelp.svelte+` +
 `+client/src/lib/flowboard.ts+`
-|<<FR-1120,FR-1120>> |The parts of a scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/scene_parts.rs+` |`+server/src/engine.rs+` +
+|<<FR-1120,FR-1120>> |The parts of a scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/scene_parts.rs+` +
+`+server/tests/it/virtual_intensity_fades.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-1121,FR-1121>> |A recall sets only the parts of the scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/effects_scheduling.rs+` +
@@ -2582,7 +2588,8 @@
 `+server/tests/it/session.rs+` |`+server/src/engine/scenes.rs+` +
 `+server/src/engine/session.rs+`
 |<<FR-1122,FR-1122>> |Faders fade to their recalled level |implemented |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |– |`+server/tests/it/group_faders.rs+` +
-`+server/tests/it/scene_parts.rs+` |`+client/src/lib/controls.ts+` +
+`+server/tests/it/scene_parts.rs+` +
+`+server/tests/it/virtual_intensity_fades.rs+` |`+client/src/lib/controls.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+` +
 `+server/src/engine/session.rs+`
@@ -2598,7 +2605,8 @@
 `+server/src/engine/scenes.rs+`
 |<<FR-1126,FR-1126>> |A Default scene in every show |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-653,US-653>> |<<ADR-0127,ADR-0127>> |`+client/tests/scenes-live.test.ts+` +
 `+server/tests/it/group_faders.rs+` +
-`+server/tests/it/scene_parts.rs+` |`+client/src/lib/scenes.ts+` +
+`+server/tests/it/scene_parts.rs+` +
+`+server/tests/it/virtual_intensity_fades.rs+` |`+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/scenes.rs+`
@@ -2664,7 +2672,8 @@
 |<<FR-1144,FR-1144>> |Flash and fallback use the look of a scene |implemented |<<NEED-023,NEED-023>>, <<NEED-036,NEED-036>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |– |`+server/tests/it/scene_parts.rs+` |`+server/src/engine.rs+`
 |<<FR-1145,FR-1145>> |Crossfade to a scene with parts |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |– |`+server/tests/it/group_faders.rs+` +
 `+server/tests/it/scene_outputs.rs+` +
-`+server/tests/it/scene_parts.rs+` |`+server/src/engine.rs+` +
+`+server/tests/it/scene_parts.rs+` +
+`+server/tests/it/virtual_intensity_fades.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-1146,FR-1146>> |Status display names the current scene |implemented |<<NEED-075,NEED-075>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |– |`+client/tests/scenes-live.test.ts+` |`+client/src/lib/displays.ts+`
 |<<FR-1147,FR-1147>> |Keep only the selected fixtures in a scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/scene_devices.rs+` +
@@ -3516,7 +3525,8 @@
 `+client/tests/unit/masters-choices.test.ts+` +
 `+client/tests/virtual-intensity.test.ts+` +
 `+server/tests/it/demo_show.rs+` +
-`+server/tests/it/masters.rs+` |`+client/src/components/FlowMasters.svelte+` +
+`+server/tests/it/masters.rs+` +
+`+server/tests/it/virtual_intensity_fades.rs+` |`+client/src/components/FlowMasters.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
 `+client/src/components/MasterChooser.svelte+` +
 `+client/src/lib/livecard.ts+` +
@@ -3541,6 +3551,7 @@
 |<<FR-1605,FR-1605>> |Virtual Intensity for fixtures without Intensity |implemented |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |`+client/tests/virtual-intensity.test.ts+` +
 `+server/tests/it/golden.rs+` +
 `+server/tests/it/virtual_intensity.rs+` +
+`+server/tests/it/virtual_intensity_fades.rs+` +
 `+server/tests/it/virtual_intensity_timing.rs+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/lib/fixtureattributes.ts+` +
 `+server/src/engine.rs+` +
@@ -3555,12 +3566,14 @@
 `+server/src/engine/virtual_intensity.rs+`
 |<<FR-1607,FR-1607>> |Use virtual Intensity like Intensity |implemented |<<NEED-003,NEED-003>>, <<NEED-018,NEED-018>>, <<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |`+client/tests/virtual-intensity.test.ts+` +
 `+server/tests/it/group_faders.rs+` +
-`+server/tests/it/virtual_intensity.rs+` |`+client/src/FixtureProperties.svelte+` +
+`+server/tests/it/virtual_intensity.rs+` +
+`+server/tests/it/virtual_intensity_fades.rs+` |`+client/src/FixtureProperties.svelte+` +
 `+client/src/lib/fixtureattributes.ts+` +
 `+client/src/lib/linking.ts+` +
 `+server/src/engine/virtual_intensity.rs+`
 |<<FR-1608,FR-1608>> |Show virtual Intensity |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-897,US-897>> |<<ADR-0186,ADR-0186>> |`+client/tests/virtual-intensity.test.ts+` +
-`+server/tests/it/virtual_intensity.rs+` |`+client/src/SignalFlowByFixture.svelte+` +
+`+server/tests/it/virtual_intensity.rs+` +
+`+server/tests/it/virtual_intensity_fades.rs+` |`+client/src/SignalFlowByFixture.svelte+` +
 `+client/src/WhySheet.svelte+` +
 `+client/src/components/FlowChannelCard.svelte+` +
 `+client/src/lib/bycontrol.ts+` +
