@@ -199,3 +199,5 @@ include::0187-one-message-bar-at-the-bottom-of-the-shell.adoc[leveloffset=+1]
 include::0188-the-grid-size-belongs-to-each-page.adoc[leveloffset=+1]
 
 include::0189-live-edit-controls.adoc[leveloffset=+1]
+
+include::0190-compact-phone-toolbar.adoc[leveloffset=+1]
