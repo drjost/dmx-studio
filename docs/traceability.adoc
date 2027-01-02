@@ -1644,7 +1644,8 @@
 `+server/src/engine/link_rows.rs+`
 |<<FR-711,FR-711>> |Import fixtures with pixels as flat channels |implemented |<<NEED-057,NEED-057>> |<<US-368,US-368>> |– |`+server/tests/it/fixture_imports.rs+` |`+server/src/import.rs+`
 |<<FR-712,FR-712>> |Duplicate fixtures in Setup |implemented |<<NEED-038,NEED-038>>, <<NEED-040,NEED-040>> |– |– |`+client/tests/duplicate.test.ts+` +
-`+server/tests/it/duplicate_fixtures.rs+` |`+client/src/lib/setup.ts+` +
+`+server/tests/it/duplicate_fixtures.rs+` +
+`+server/tests/it/virtual_intensity_unset.rs+` |`+client/src/lib/setup.ts+` +
 `+client/src/phone/PhoneSetup.svelte+` +
 `+client/src/screens/SetupScreen.svelte+` +
 `+client/src/screens/setup/PatchTree.svelte+` +
@@ -2390,7 +2391,8 @@
 `+server/src/engine/rows.rs+`
 |<<FR-1045,FR-1045>> |Signal flow of controls: one card per control, palettes included in their users |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-638,US-638>> |– |`+client/tests/bycontrol-view.test.ts+` +
 `+client/tests/bycontrol.test.ts+` +
-`+client/tests/mixing.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
+`+client/tests/mixing.test.ts+` +
+`+client/tests/virtual-intensity.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
 `+client/src/lib/bycontrol.ts+` +
 `+client/src/lib/mixing.ts+`
 |<<FR-1046,FR-1046>> |Signal flow by fixture: hide channels without a source |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-636,US-636>> |– |`+client/tests/flowbyfixture.test.ts+` |`+client/src/SignalFlowByFixture.svelte+` +
@@ -2581,16 +2583,19 @@
 `+client/src/components/FlowHelp.svelte+` +
 `+client/src/lib/flowboard.ts+`
 |<<FR-1120,FR-1120>> |The parts of a scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/scene_parts.rs+` +
-`+server/tests/it/virtual_intensity_fades.rs+` |`+server/src/engine.rs+` +
+`+server/tests/it/virtual_intensity_fades.rs+` +
+`+server/tests/it/virtual_intensity_unset.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-1121,FR-1121>> |A recall sets only the parts of the scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/effects_scheduling.rs+` +
 `+server/tests/it/scene_parts.rs+` +
-`+server/tests/it/session.rs+` |`+server/src/engine/scenes.rs+` +
+`+server/tests/it/session.rs+` +
+`+server/tests/it/virtual_intensity_unset.rs+` |`+server/src/engine/scenes.rs+` +
 `+server/src/engine/session.rs+`
 |<<FR-1122,FR-1122>> |Faders fade to their recalled level |implemented |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |– |`+server/tests/it/group_faders.rs+` +
 `+server/tests/it/scene_parts.rs+` +
-`+server/tests/it/virtual_intensity_fades.rs+` |`+client/src/lib/controls.ts+` +
+`+server/tests/it/virtual_intensity_fades.rs+` +
+`+server/tests/it/virtual_intensity_unset.rs+` |`+client/src/lib/controls.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+` +
 `+server/src/engine/session.rs+` +
@@ -2602,14 +2607,16 @@
 `+server/src/engine/session.rs+`
 |<<FR-1124,FR-1124>> |MIDI faders without motor pick up the recalled level |implemented |<<NEED-012,NEED-012>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |– |`+client/tests/scenes-live.test.ts+` |`+client/src/lib/midi.ts+`
 |<<FR-1125,FR-1125>> |Current scene and modified marker |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-651,US-651>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/group_faders.rs+` +
-`+server/tests/it/scene_parts.rs+` |`+client/src/lib/scenes.ts+` +
+`+server/tests/it/scene_parts.rs+` +
+`+server/tests/it/virtual_intensity_unset.rs+` |`+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+` +
 `+server/src/engine/virtual_intensity.rs+`
 |<<FR-1126,FR-1126>> |A Default scene in every show |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-653,US-653>> |<<ADR-0127,ADR-0127>> |`+client/tests/scenes-live.test.ts+` +
 `+server/tests/it/group_faders.rs+` +
 `+server/tests/it/scene_parts.rs+` +
-`+server/tests/it/virtual_intensity_fades.rs+` |`+client/src/lib/scenes.ts+` +
+`+server/tests/it/virtual_intensity_fades.rs+` +
+`+server/tests/it/virtual_intensity_unset.rs+` |`+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/scenes.rs+`
@@ -2624,7 +2631,8 @@
 `+server/src/engine/session.rs+`
 |<<FR-1129,FR-1129>> |Save into the current scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-006,US-006>>, <<US-651,US-651>> |<<ADR-0127,ADR-0127>> |`+client/tests/scenes-live.test.ts+` +
 `+server/tests/it/group_faders.rs+` +
-`+server/tests/it/scene_parts.rs+` |`+server/src/engine.rs+` +
+`+server/tests/it/scene_parts.rs+` +
+`+server/tests/it/virtual_intensity_unset.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-1130,FR-1130>> |Offer changed controls that are not in the scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-651,US-651>> |– |`+client/tests/groupfaders.test.ts+` +
 `+client/tests/scenes-live.test.ts+` +
@@ -2641,8 +2649,10 @@
 |<<FR-1134,FR-1134>> |Contents of the selected scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |`+client/tests/groupfaders.test.ts+` +
 `+client/tests/scene-outputs.test.ts+` +
 `+client/tests/scenes-live.test.ts+` +
+`+client/tests/virtual-intensity.test.ts+` +
 `+server/tests/it/group_faders.rs+` +
-`+server/tests/it/scene_parts.rs+` |`+client/src/Scenes.svelte+` +
+`+server/tests/it/scene_parts.rs+` +
+`+server/tests/it/virtual_intensity_unset.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
@@ -2676,12 +2686,14 @@
 |<<FR-1145,FR-1145>> |Crossfade to a scene with parts |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |– |`+server/tests/it/group_faders.rs+` +
 `+server/tests/it/scene_outputs.rs+` +
 `+server/tests/it/scene_parts.rs+` +
-`+server/tests/it/virtual_intensity_fades.rs+` |`+server/src/engine.rs+` +
+`+server/tests/it/virtual_intensity_fades.rs+` +
+`+server/tests/it/virtual_intensity_unset.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-1146,FR-1146>> |Status display names the current scene |implemented |<<NEED-075,NEED-075>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |– |`+client/tests/scenes-live.test.ts+` |`+client/src/lib/displays.ts+`
 |<<FR-1147,FR-1147>> |Keep only the selected fixtures in a scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/scene_devices.rs+` +
 `+server/tests/it/scene_parts.rs+` +
-`+server/tests/it/scenes.rs+` |`+client/src/Scenes.svelte+` +
+`+server/tests/it/scenes.rs+` +
+`+server/tests/it/virtual_intensity_unset.rs+` |`+client/src/Scenes.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-1148,FR-1148>> |A recall releases the hand-set hold on the channels of its look |implemented |<<NEED-020,NEED-020>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/mixing.rs+` +
@@ -3056,7 +3068,8 @@
 `+client/src/components/GhostMark.svelte+` +
 `+client/src/lib/channelsview.ts+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-1407,FR-1407>> |Save the state into the state slot |implemented |<<NEED-079,NEED-079>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |`+server/tests/it/state_slot.rs+` |`+server/src/engine.rs+` +
+|<<FR-1407,FR-1407>> |Save the state into the state slot |implemented |<<NEED-079,NEED-079>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |`+server/tests/it/state_slot.rs+` +
+`+server/tests/it/virtual_intensity_unset.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-1408,FR-1408>> |Recall the state slot |implemented |<<NEED-012,NEED-012>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |`+server/tests/it/scene_outputs.rs+` +
 `+server/tests/it/state_slot.rs+` |`+server/src/engine.rs+` +
@@ -3543,7 +3556,8 @@
 |<<FR-1603,FR-1603>> |Master connections follow their ends |implemented |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-895,US-895>> |– |`+client/tests/group-delete-users.test.ts+` +
 `+client/tests/masters-review.test.ts+` +
 `+server/tests/it/masters.rs+` +
-`+server/tests/it/masters_restart.rs+` |`+client/src/lib/groups.ts+` +
+`+server/tests/it/masters_restart.rs+` +
+`+server/tests/it/virtual_intensity_unset.rs+` |`+client/src/lib/groups.ts+` +
 `+client/src/lib/setup.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/masters.rs+`
@@ -3563,7 +3577,8 @@
 `+server/src/engine/virtual_intensity.rs+`
 |<<FR-1606,FR-1606>> |Virtual Intensity scales the colours |implemented |<<NEED-001,NEED-001>>, <<NEED-035,NEED-035>> |<<US-090,US-090>>, <<US-897,US-897>> |<<ADR-0186,ADR-0186>> |`+server/tests/it/grand_master.rs+` +
 `+server/tests/it/virtual_intensity.rs+` +
-`+server/tests/it/virtual_intensity_timing.rs+` |`+client/src/lib/fixtureattributes.ts+` +
+`+server/tests/it/virtual_intensity_timing.rs+` +
+`+server/tests/it/virtual_intensity_unset.rs+` |`+client/src/lib/fixtureattributes.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/masters.rs+` +
 `+server/src/engine/mixing.rs+` +
@@ -3718,8 +3733,10 @@
 `+server/src/projects.rs+` +
 `+server/src/sender.rs+` +
 `+server/src/startup.rs+`
-|<<FR-1633,FR-1633>> |A scene keeps an Intensity that is not set as not set |approved |<<NEED-003,NEED-003>>, <<NEED-018,NEED-018>>, <<NEED-081,NEED-081>> |<<US-897,US-897>> |– |– |–
-|<<FR-1634,FR-1634>> |Fades to and from an Intensity that is not set |approved |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-897,US-897>> |– |– |–
+|<<FR-1633,FR-1633>> |A scene keeps an Intensity that is not set as not set |approved |<<NEED-003,NEED-003>>, <<NEED-018,NEED-018>>, <<NEED-081,NEED-081>> |<<US-897,US-897>> |– |`+client/tests/virtual-intensity.test.ts+` +
+`+server/tests/it/virtual_intensity_fades.rs+` +
+`+server/tests/it/virtual_intensity_unset.rs+` |–
+|<<FR-1634,FR-1634>> |Fades to and from an Intensity that is not set |approved |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-897,US-897>> |– |`+server/tests/it/virtual_intensity_unset.rs+` |–
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/it/large_patch.rs+` +
 `+server/tests/it/masters_timing.rs+` +

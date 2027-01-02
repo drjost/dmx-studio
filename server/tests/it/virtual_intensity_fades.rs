@@ -436,9 +436,15 @@ fn a_fade_without_another_source_starts_at_full() {
 
 // --- A Live fader that was never moved ---
 
-// @req US-897, FR-1605, FR-1607, FR-1120
+/// Whether the scene holds the fader "Dim" as not set, and no level for it.
+fn holds_as_not_set(scene: &Scene) -> bool {
+    let json = serde_json::to_value(scene).unwrap();
+    json["unset_controls"] == serde_json::json!(["Dim"]) && !scene.controls.contains_key("Dim")
+}
+
+// @req US-897, FR-1633, FR-1605, FR-1120
 #[test]
-fn a_scene_stores_a_fader_that_was_never_moved_at_full() {
+fn a_scene_stores_a_fader_that_was_never_moved_as_not_set() {
     for to_fixture in [false, true] {
         let (mut engine, ids) = wash(&VIRTUAL, ChannelRule::Highest);
         let target = if to_fixture {
@@ -452,13 +458,13 @@ fn a_scene_stores_a_fader_that_was_never_moved_at_full() {
         let scene = engine.save_scene_as_new(now).unwrap();
         engine.save_state(now);
         let found = engine.scenes().iter().find(|s| s.name == scene).unwrap();
-        assert_eq!(found.controls.get("Dim"), Some(&100.0), "{what}: stored");
+        assert!(holds_as_not_set(found), "{what}: {found:?}");
 
         engine.set_control_level("Dim", 60.0);
         assert!((light(&mut engine, now) - 60.0).abs() <= 1.0, "{what}");
         engine.set_scene_fade(&scene, Duration::ZERO).unwrap();
         engine.recall_scene(&scene, now).unwrap();
-        assert_eq!(engine.control_level("Dim"), Some(100.0), "{what}");
+        assert_eq!(engine.control_level("Dim"), None, "{what}");
         let lit = light(&mut engine, now);
         assert!((lit - 100.0).abs() <= 1.0, "{what}, recalled: {lit}");
 
@@ -466,12 +472,13 @@ fn a_scene_stores_a_fader_that_was_never_moved_at_full() {
         engine.recall_state(now);
         let lit = light(&mut engine, now);
         assert!((lit - 100.0).abs() <= 1.0, "{what}, the state slot: {lit}");
+        assert_eq!(engine.control_level("Dim"), None, "{what}, the slot");
     }
 }
 
-// @req US-897, FR-1605, FR-1126
+// @req US-897, FR-1633, FR-1605, FR-1126
 #[test]
-fn the_default_scene_takes_a_new_fader_at_full() {
+fn the_default_scene_takes_a_new_fader_as_not_set() {
     let (mut engine, ids) = wash(&VIRTUAL, ChannelRule::Highest);
     let mut scenes = engine.scenes().to_vec();
     scenes.push(Scene {
@@ -484,7 +491,7 @@ fn the_default_scene_takes_a_new_fader_at_full() {
     engine.set_layout(dim(group())).unwrap();
 
     let default = engine.scenes().iter().find(|s| s.name == "Default");
-    assert_eq!(default.unwrap().controls.get("Dim"), Some(&100.0));
+    assert!(holds_as_not_set(default.unwrap()), "{default:?}");
 }
 
 /// "Look" holds the fader "Dim" at 40 % in place of values.
