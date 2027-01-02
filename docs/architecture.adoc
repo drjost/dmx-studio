@@ -342,21 +342,25 @@ the virtual channels, and a `FlowChannel` without addresses is virtual
 (<<FR-1608>>). The patch, the fixture state and the show file do not hold it.
 
 Without a value a virtual Intensity is at no level: the other sources decide,
-and 100% is only the result when nothing sends. So a recall, a crossfader or a
-stopped clip that fades between no value and a value moves the share with which
-the value counts over the other sources, not its level (`Point` in
-`engine/virtual_intensity`); at share 0 there is no value left.
+and 100% is only the result when nothing sends. No level of one source can
+express a fade from there. So where a recall, a crossfader or a clip starts or
+ends a source of a virtual Intensity, the sources go to their goal at once and
+the channel fades from the mix before to the mix after (`engine/light_fades`;
+<<FR-1634>>). The light stays between both for each mix rule and for any number
+of sources. A recall during such a fade holds it where it is and fades on from
+there. The engine keeps an entry only for channels with such a fade, so other
+frames do no extra work. Real Intensity channels fade by the levels of their
+sources, as before.
 
 A fader or knob that reaches a virtual Intensity works the same way, for all
-that it sends: each fixture then moves from its own light, which one start
-position of the fader cannot express (<<FR-1634>>). The engine keeps the share
-only while such a fade runs, so other frames do no extra work. Until it is
+that it sends. Only the position it shows moves during the fade. Until it is
 moved the fader is "not set". A scene stores that as its name in
 `unset_controls`, an optional field that is left out while empty, so files of
 0.2.0 open unchanged; a recall then releases the fader (<<FR-1633>>). A look
-without an Intensity ends only the value that an earlier scene gave it, not one
-set by hand. Faders that reach only real Intensity channels are stored and
-faded by their position, as before.
+without an Intensity ends each value of it but one that the operator set since
+the start and no recall has set since; the engine remembers these, the show
+file does not. Faders that reach only real Intensity channels are stored and
+faded by their position.
 
 Live values on a Live page (<<US-600>>, <<US-601>>, <<ADR-0120>>): the
 state goes out only after a command, so it does not follow running effects.

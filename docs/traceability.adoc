@@ -1358,7 +1358,8 @@
 `+client/src/lib/controls.ts+`
 |<<FR-459,FR-459>> |Release the values of a stopped clip |implemented |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-175,US-175>> |– |`+server/tests/it/session.rs+` +
 `+server/tests/it/virtual_intensity_fades.rs+` +
-`+server/tests/it/virtual_intensity_sources.rs+` |`+server/src/engine/session.rs+`
+`+server/tests/it/virtual_intensity_sources.rs+` |`+server/src/engine/light_fades.rs+` +
+`+server/src/engine/session.rs+`
 |<<FR-460,FR-460>> |One device chain per Session column |obsolete |<<NEED-004,NEED-004>>, <<NEED-018,NEED-018>>, <<NEED-052,NEED-052>> |<<US-183,US-183>> (obsolete) |<<ADR-0061,ADR-0061>> |<<TC-112,TC-112>> (obsolete) |–
 |<<FR-461,FR-461>> |Order of the device chain |obsolete |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-183,US-183>> (obsolete) |<<ADR-0061,ADR-0061>> |– |–
 |<<FR-462,FR-462>> |Add a device from the device browser |obsolete |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-184,US-184>> (obsolete) |– |<<TC-112,TC-112>> (obsolete) |–
@@ -2591,6 +2592,7 @@
 `+server/tests/it/virtual_intensity_sources.rs+` +
 `+server/tests/it/virtual_intensity_unset.rs+` |`+client/src/lib/controls.ts+` +
 `+server/src/engine.rs+` +
+`+server/src/engine/light_fades.rs+` +
 `+server/src/engine/scenes.rs+` +
 `+server/src/engine/session.rs+` +
 `+server/src/engine/virtual_intensity.rs+`
@@ -2613,7 +2615,8 @@
 `+server/tests/it/virtual_intensity_unset.rs+` |`+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/effects.rs+` +
-`+server/src/engine/scenes.rs+`
+`+server/src/engine/scenes.rs+` +
+`+server/src/engine/virtual_intensity.rs+`
 |<<FR-1127,FR-1127>> |Opening a show recalls the Default scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-653,US-653>> |– |`+server/tests/it/masters_restart.rs+` +
 `+server/tests/it/scene_parts.rs+` +
 `+server/tests/it/virtual_intensity_sources.rs+` |`+server/src/engine.rs+` +
@@ -2684,6 +2687,7 @@
 `+server/tests/it/virtual_intensity_fades.rs+` +
 `+server/tests/it/virtual_intensity_sources.rs+` +
 `+server/tests/it/virtual_intensity_unset.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/light_fades.rs+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-1146,FR-1146>> |Status display names the current scene |implemented |<<NEED-075,NEED-075>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |– |`+client/tests/scenes-live.test.ts+` |`+client/src/lib/displays.ts+`
 |<<FR-1147,FR-1147>> |Keep only the selected fixtures in a scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/scene_devices.rs+` +
@@ -3573,6 +3577,7 @@
 `+server/tests/it/virtual_intensity_fades.rs+` +
 `+server/tests/it/virtual_intensity_sources.rs+` +
 `+server/tests/it/virtual_intensity_timing.rs+` |`+client/src/lib/channelsview.ts+` +
+`+client/src/lib/controls.ts+` +
 `+client/src/lib/fixtureattributes.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/mixing.rs+` +
@@ -3761,7 +3766,10 @@
 `+server/src/projects.rs+`
 |<<FR-1634,FR-1634>> |Fades to and from an Intensity that is not set |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-897,US-897>> |– |`+server/tests/it/virtual_intensity_sources.rs+` +
 `+server/tests/it/virtual_intensity_unset.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/light_fades.rs+` +
+`+server/src/engine/mixing.rs+` +
 `+server/src/engine/scenes.rs+` +
+`+server/src/engine/session.rs+` +
 `+server/src/engine/virtual_intensity.rs+`
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/it/large_patch.rs+` +

@@ -10,7 +10,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 === Added
 
 * Fixtures with colours but no dimmer channel, such as simple RGB spots, now have a virtual Intensity. Group faders, Live controls, scenes, effects and masters dim them like all other fixtures, and their colour stays. Channels, Signal flow and the phone show it first, marked "virtual" and without an address, and name it as a factor on each colour (US-897: FR-1605, FR-1606, FR-1607, FR-1608; replaces FR-201).
-* Scenes keep an Intensity fader or knob that was never moved as "not set" when it reaches fixtures without a dimmer. Recalling the scene ends what the fader sends, and a scene without an Intensity for such a fixture ends the one of an earlier scene; the light of the other sources is left, 100% without any. Recalls and crossfaders to and from "not set" fade each fixture from the light it has, without a jump. Version 0.2.0 cannot open a project with such a scene (US-897: FR-1633, FR-1634).
+* Scenes keep an Intensity fader or knob that was never moved as "not set" when it reaches fixtures without a dimmer. Recalling the scene ends what the fader sends, and a scene without an Intensity for such a fixture ends any value of it that you did not set yourself since the start; the light of the other sources is left, 100% without any. Recalls and crossfaders to and from "not set" fade each fixture from the light it has to its new light, without a jump, also when several faders change together. (US-897: FR-1633, FR-1634).
 * In Live edit mode, change each page under Page → Size from 3 × 3 to 16 × 12. New pages start at 8 × 6. If a smaller grid would hide a control, the message bar names it and the size stays unchanged (US-903, FR-1622, FR-1623).
 
 === Changed
