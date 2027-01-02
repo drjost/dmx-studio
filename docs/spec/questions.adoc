@@ -4523,10 +4523,13 @@ Applied in:: <<FR-1570>>
 
 [#Q-842]
 == Q-842: Which other views show the DMX value under the percent?
-Status:: open
+Status:: answered
 Traces to:: <<Q-700>>
 Asked:: 2026-12-29, agent (FR-1560 implementation status)
 Recommended:: Live faders and knobs and the Why-sheet source rows yes; fixture properties yes; masters no, because a master has no single DMX value.
+Answer:: Show the DMX value for Live faders and knobs, Why source rows and fixture quick attributes. Masters stay in percent. Speed remains excepted.
+Answered by:: drjost, 2027-01-01
+Applied in:: <<FR-1560>>, <<US-910>>
 
 [#Q-843]
 == Q-843: Where should the group channel kind "own" become "manual"?

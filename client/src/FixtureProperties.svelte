@@ -10,7 +10,7 @@
   import type { Attribute } from "./protocol/Attribute";
   import type { ClientMessage } from "./protocol/ClientMessage";
   import type { State } from "./protocol/State";
-  import { releaseFixtureMessages } from "./lib/channelsview";
+  import { attributeMax, levelDmx, releaseFixtureMessages } from "./lib/channelsview";
   import { SWATCHES, addressRange } from "./lib/channelsboard";
   import { propertyMessage } from "./lib/mixing";
   import { locateMessage } from "./lib/phonesetup";
@@ -90,6 +90,18 @@
   }
 </script>
 
+<!-- @req FR-1560 -->
+{#snippet reading(attribute: Attribute, name: string)}
+  {#if fixture}
+    <span class="reading">
+      {name} <span class="mono amber">{Math.round(shown(attribute))}%</span>
+      <small class="mono">
+        {levelDmx(shown(attribute), attributeMax(show, fixture, attribute))}
+      </small>
+    </span>
+  {/if}
+{/snippet}
+
 {#snippet content()}
   {#if fixture}
     <div class="grid">
@@ -116,7 +128,7 @@
       <span class="k">Quick attributes</span>
       {#if has("Intensity")}
         <label class="field">
-          Intensity <span class="mono amber">{intensity}%</span>
+          {@render reading("Intensity", "Intensity")}
           <input
             type="range"
             min="0"
@@ -131,6 +143,11 @@
       {#if has("Red") && has("Green") && has("Blue")}
         <div class="field">
           <span>Colour</span>
+          <div class="readings">
+            {@render reading("Red", "R")}
+            {@render reading("Green", "G")}
+            {@render reading("Blue", "B")}
+          </div>
           <div class="swatches">
             {#each SWATCHES as s (s.name)}
               <button
@@ -147,6 +164,10 @@
       {#if has("Pan") && has("Tilt")}
         <div class="field">
           <span>Position</span>
+          <div class="readings">
+            {@render reading("Pan", "Pan")}
+            {@render reading("Tilt", "Tilt")}
+          </div>
           <div
             class="pad"
             role="slider"
@@ -302,6 +323,17 @@
     flex-direction: column;
     gap: 6px;
     font-size: 13px;
+  }
+  .readings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .reading {
+    white-space: nowrap;
+  }
+  .reading small {
+    color: var(--b-muted);
   }
   .amber {
     color: var(--b-amber);

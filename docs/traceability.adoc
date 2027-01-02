@@ -3300,9 +3300,13 @@
 |<<FR-1552,FR-1552>> |Tempo and launch on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-004,NEED-004>>, <<NEED-009,NEED-009>> |<<US-876,US-876>> |– |`+client/tests/session-hidden.test.ts+` |`+client/src/phone/PhoneLive.svelte+`
 |<<FR-1553,FR-1553>> |An action that goes to the Session page does nothing |implemented |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-876,US-876>> |– |`+client/tests/session-hidden.test.ts+` |`+client/src/lib/buttonactions.ts+` +
 `+client/src/lib/controls.ts+`
-|<<FR-1560,FR-1560>> |Percent first, DMX value small |approved |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |– |– |`+client/tests/output-percent.test.ts+` |`+client/src/GroupMixer.svelte+` +
+|<<FR-1560,FR-1560>> |Percent first, DMX value small |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-910,US-910>> |– |`+client/tests/output-percent.test.ts+` |`+client/src/FixtureProperties.svelte+` +
+`+client/src/GroupMixer.svelte+` +
+`+client/src/WhySheet.svelte+` +
+`+client/src/components/LiveCard.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/channelsview.ts+` +
+`+client/src/lib/controls.ts+` +
 `+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-1570,FR-1570>> |A container image in every release |implemented |<<NEED-002,NEED-002>> |<<US-880,US-880>> |<<ADR-0180,ADR-0180>> |<<TC-360,TC-360>> +
@@ -4270,7 +4274,7 @@
 |<<Q-834,Q-834>> |May the operator set "dmx-studio" as hotspot password again? |answered |<<FR-1551,FR-1551>> |<<FR-1551,FR-1551>> |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-840,Q-840>> |Which user runs the server in the container? |answered |<<FR-1572,FR-1572>>, <<ADR-0180,ADR-0180>> |<<FR-1572,FR-1572>> |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-841,Q-841>> |Does the GitHub release wait for the container image? |answered |<<FR-1570,FR-1570>>, <<FR-1579,FR-1579>>, <<ADR-0180,ADR-0180>> |<<FR-1570,FR-1570>> |drjost, 2026-12-28 (in chat with the coordinator)
-|<<Q-842,Q-842>> |Which other views show the DMX value under the percent? |open |<<Q-700,Q-700>> |– |–
+|<<Q-842,Q-842>> |Which other views show the DMX value under the percent? |answered |<<Q-700,Q-700>> |<<FR-1560,FR-1560>>, <<US-910,US-910>> |drjost, 2027-01-01
 |<<Q-843,Q-843>> |Where should the group channel kind "own" become "manual"? |answered |<<FR-354,FR-354>> |<<ADR-0184,ADR-0184>> |drjost, 2026-12-29
 |<<Q-844,Q-844>> |What happens when the last fixture leaves a group? |answered |<<FR-318,FR-318>> |<<ADR-0184,ADR-0184>> |drjost, 2026-12-29
 |<<Q-845,Q-845>> |Which drop target comes first in the Setup patch list? |answered |<<FR-317,FR-317>> |<<ADR-0184,ADR-0184>> |drjost, 2026-12-29

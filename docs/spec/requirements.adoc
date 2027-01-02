@@ -14036,7 +14036,7 @@ Source:: drjost, 2026-12-28 (PR #162: "Do nothing, marked", in chat with the coo
 
 [#FR-1560]
 === FR-1560: Percent first, DMX value small
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Priority:: should
@@ -14048,7 +14048,9 @@ reworked.
 
 Refines FR-330 and FR-1404.
 
-Built so far:: Channels (wide and phone), group strips, the group mixer "Set by hand" fader, and the Live colour mixer. Open: Live faders and knobs, Why-sheet source rows, fixture properties (Quick attributes), and masters (Q-842).
+Scope:: Include Live faders and knobs, source rows in "Why this value?"
+and fixture quick attributes. Masters stay in percent because they have no
+single DMX value (Q-842, drjost, 2027-01-01).
 
 Source:: drjost, 2026-12-28 (remark 14, in chat with the coordinator)
 

@@ -2,6 +2,7 @@
 // mark of the group channel faders (US-801; ADR-0150).
 import { flushSync, mount, unmount, type Component } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
+import FixtureProperties from "../src/FixtureProperties.svelte";
 import GroupMixer from "../src/GroupMixer.svelte";
 import LiveControl from "../src/components/LiveControl.svelte";
 import SignalFlow from "../src/SignalFlow.svelte";
@@ -454,5 +455,216 @@ describe("percent first, DMX value small", () => {
     const label = must(input.parentElement);
     expect(text(one(".pctvalue", label))).toBe("50%");
     expect(text(one(".dmxsub", label))).toBe("128");
+  });
+});
+
+describe("percent and subordinate DMX values", () => {
+  const meter: Control = { name: "Wash", kind: "Fader", x: 1, y: 1, w: 1, h: 3 };
+  const live = (control: Control, state: State, selection: number[] = []) => {
+    render(LiveControl, { control, show: state, selection, send: () => {} });
+    return one(".cardfoot .val");
+  };
+  const secondary = (row: Element) =>
+    [...row.querySelectorAll("small, .dmxsub")].map((e) => text(e).replace(/^DMX\s*/, ""));
+
+  // @req US-910, FR-1560
+  it.each(["Fader", "Knob"] as const)(
+    "shows the Live %s position as percent with a smaller byte",
+    (kind) => {
+      const control: Control = {
+        ...meter,
+        kind,
+        rows: [
+          {
+            target: { type: "Fixture", fixture: 1 },
+            drive: { to: "Attribute", attribute: "Intensity" },
+          },
+        ],
+      };
+      const value = live(control, show({ control_levels: [{ control: "Wash", level: 61.2 }] }));
+      expect(text(value)).toContain("61%");
+      expect(secondary(must(value.closest(".cardfoot")))).toEqual(["156"]);
+    },
+  );
+
+  function mixedWidths(level = 50) {
+    const narrow = fixture(1, "Narrow", ["Intensity", "Pan"], 1);
+    const wide = fixture(2, "Wide", ["Intensity", "Intensity", "Pan", "Pan"], 3);
+    wide.mode = "Fine";
+    const state = show({
+      fixtures: [narrow, wide],
+      groups: [{ name: "Heads", fixtures: [2] }],
+      group_channels: [
+        {
+          group: "Heads",
+          offered: [],
+          channels: [
+            {
+              name: "Pan",
+              kind: "Automatic",
+              changed: false,
+              attribute: "Pan",
+              routes: [{ fixture: 2, attribute: "Pan", scale: 100, invert: false }],
+              processing: { limit: 100, curve: "Linear", strength: 0, smooth_ms: 0 },
+            },
+          ],
+        },
+      ],
+      control_levels: [{ control: "Wash", level }],
+    });
+    must(state.fixture_types[0]).modes = [narrow, wide].map((head) => ({
+      name: head.mode,
+      channels: head.channels,
+      details: head.channels.map((_, i) => ({
+        default: 0,
+        fine_of: head === wide && i % 2 === 1 ? i - 1 : null,
+        ranges: [],
+      })),
+    }));
+    return state;
+  }
+
+  // @req US-910, FR-1560
+  it("keeps a single DMX channel at one byte even with a 16-bit fixture selected", () => {
+    const value = live(
+      {
+        ...meter,
+        rows: [{ target: { type: "Channel", universe: 1, channel: 20 }, drive: { to: "Value" } }],
+      },
+      mixedWidths(),
+      [2],
+    );
+    expect(text(value)).toBe("50%");
+    expect(secondary(must(value.closest(".cardfoot")))).toEqual(["128"]);
+  });
+
+  // @req US-910, FR-1560
+  it("reads the Pan width from the fixture in the linked group channel", () => {
+    const value = live(
+      {
+        ...meter,
+        rows: [
+          {
+            target: { type: "GroupChannel", group: "Heads", channel: "Pan" },
+            drive: { to: "Value" },
+          },
+        ],
+      },
+      mixedWidths(),
+    );
+    expect(text(value)).toBe("50%");
+    expect(secondary(must(value.closest(".cardfoot")))).toEqual(["128/0"]);
+  });
+
+  // @req US-910, FR-1560
+  it("uses the first linked fixture's Pan width even when it comes last in the patch", () => {
+    const value = live(
+      {
+        ...meter,
+        rows: [2, 1].map((id) => ({
+          target: { type: "Fixture", fixture: id },
+          drive: { to: "Attribute", attribute: "Pan" },
+        })),
+      },
+      // The engine rounds this f32 half-step to 3118, the double would give 3117.
+      mixedWidths(4.757),
+    );
+    expect(text(value)).toBe("5%");
+    expect(secondary(must(value.closest(".cardfoot")))).toEqual(["12/46"]);
+  });
+
+  // @req US-910, FR-1560
+  it("keeps a master-only fader in percent without a DMX value", () => {
+    const value = live(
+      meter,
+      show({
+        control_levels: [{ control: "Wash", level: 61 }],
+        masters: [
+          {
+            input: { from: "Control", control: "Wash" },
+            target: { type: "Fixture", fixture: 1 },
+            attribute: "Intensity",
+          },
+        ],
+      }),
+    );
+    expect(text(value)).toBe("61%");
+    expect(secondary(must(value.closest(".cardfoot")))).toEqual([]);
+  });
+
+  // @req US-910, FR-1560
+  it("keeps Speed above 100% without a DMX value", () => {
+    const value = live(
+      { ...meter, behaviour: "Speed", targets: [{ type: "Effect", name: "Strobe" }] },
+      show({ control_levels: [{ control: "Wash", level: 150 }] }),
+    );
+    expect(text(value)).toBe("150%");
+    expect(secondary(must(value.closest(".cardfoot")))).toEqual([]);
+  });
+
+  // @req US-910, FR-1560
+  it("shows each 16-bit Why source before masters, independently of the final output", () => {
+    const flow = why(0);
+    must(flow.fixtures[0]).channels = [
+      channel(
+        "Intensity",
+        21,
+        50,
+        [source("Front", "Counts", 50, { sent: 90 }), source("Side", "Older", 25)],
+        { addresses: [21, 22], dmx: [64, 0] },
+      ),
+    ];
+    render(WhySheet, {
+      show: flowShow(),
+      universe: 1,
+      fader: { ...fader, addresses: [21, 22], max: 65535 as const },
+      flow,
+      report: undefined,
+      mode: "side" as const,
+      send: () => {},
+      onsignalflow: () => {},
+      onclose: () => {},
+    });
+    const rows = [...document.querySelectorAll(".sources li")];
+    expect(text(rows[0])).toContain("50%");
+    expect(text(rows[1])).toContain("25%");
+    expect(rows.map(secondary)).toEqual([["128/0"], ["64/0"]]);
+    expect(text(one(".outputline small"))).toBe("DMX 64/0");
+  });
+
+  // @req US-910, FR-1560
+  it("shows Quick attributes with coarse/fine for Pan and individual bytes for the other attributes", () => {
+    const head = fixture(
+      1,
+      "Head",
+      ["Intensity", "Red", "Green", "Blue", "Pan", "Pan", "Tilt"],
+      1,
+      { Intensity: 27, Red: 100, Green: 20, Blue: 40, Pan: 50, Tilt: 75 },
+    );
+    const state = show({ fixtures: [head] });
+    const mode = must(state.fixture_types[0]?.modes[0]);
+    mode.channels = head.channels;
+    mode.details = head.channels.map((_, i) => ({
+      default: 0,
+      fine_of: i === 5 ? 4 : null,
+      ranges: [],
+    }));
+    render(FixtureProperties, {
+      show: state,
+      id: 1,
+      mode: "side" as const,
+      send: () => {},
+      onsetup: () => {},
+      onclose: () => {},
+    });
+    const intensity = must(one('input[type="range"]').closest(".field"));
+    expect(text(intensity)).toContain("27%");
+    expect(secondary(intensity)).toEqual(["69"]);
+    const colour = must(one(".swatches").closest(".field"));
+    expect(text(colour)).toMatch(/100%.*20%.*40%/);
+    expect(secondary(colour)).toEqual(["255", "51", "102"]);
+    const position = must(one('[aria-label="Position"]').closest(".field"));
+    expect(text(position)).toMatch(/50%.*75%/);
+    expect(secondary(position)).toEqual(["128/0", "191"]);
   });
 });

@@ -311,6 +311,7 @@ export function description(control: Control, show: State): Description {
 /** A value of a card, in its full and its short form. */
 export interface Value {
   full: string;
+  dmx?: string;
   /** Without "%" and with parts cut to a letter; absent where there is none. */
   short?: string;
   /** A colour shown before the value. */
