@@ -9,6 +9,8 @@
 // `virtual_intensity`. These fields are new, so the reports are cast.
 import { flushSync, mount, unmount, type Component } from "svelte";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import LiveControl from "../src/components/LiveControl.svelte";
+import FixtureProperties from "../src/FixtureProperties.svelte";
 import WhySheet from "../src/WhySheet.svelte";
 import PhoneChannels from "../src/phone/PhoneChannels.svelte";
 import ChannelsScreen from "../src/screens/ChannelsScreen.svelte";
@@ -34,6 +36,7 @@ import type { Control } from "../src/protocol/Control";
 import type { EffectInstance } from "../src/protocol/EffectInstance";
 import type { FlowChannel } from "../src/protocol/FlowChannel";
 import type { FlowReport } from "../src/protocol/FlowReport";
+import type { LinkRow } from "../src/protocol/LinkRow";
 import type { Scene } from "../src/protocol/Scene";
 import type { State } from "../src/protocol/State";
 import { all, must, text } from "./fixtures/dom";
@@ -735,5 +738,201 @@ describe("a scene that holds a fader as not set", () => {
   it("shows no level for it", () => {
     expect(storedText(scene, part)).not.toBe("");
     expect(storedText(scene, part)).not.toMatch(/\d/);
+  });
+});
+
+// FR-1560 puts a small DMX value beside the percent. A virtual Intensity has
+// no address, so it has none; neither an empty label may stay.
+describe("a virtual Intensity shows no DMX value", () => {
+  const SPOT = 11;
+  /** The small text beside a percent; an empty element counts too. */
+  const small = (within: Element) =>
+    all("small, .dmxsub", within).map((e) => text(e).replace(/^DMX\s*/, ""));
+
+  /** As `rig`, with a spot whose Intensity has 16 bits, and "Dim" at 50%. */
+  function wide(members: number[], patch: Partial<State> = {}): State {
+    const spot = {
+      ...fixture(SPOT, "Spot", ["Intensity", "Intensity"], 80),
+      type_name: "Spot",
+      mode: "Fine",
+    };
+    const details = [null, 0].map((fine_of) => ({ default: 0, fine_of, ranges: [] }));
+    const routes = members.map((id) => ({
+      fixture: id,
+      attribute: "Intensity",
+      scale: 100,
+      invert: false,
+    }));
+    return rig({
+      fixtures: [...rig().fixtures, spot],
+      fixture_types: [
+        { name: "Spot", modes: [{ name: "Fine", channels: spot.channels, details }] },
+      ] as unknown as State["fixture_types"],
+      groups: [{ name: "Front", fixtures: members }],
+      group_channels: [
+        {
+          group: "Front",
+          offered: [],
+          channels: [
+            {
+              name: "Intensity",
+              kind: "Automatic",
+              changed: false,
+              attribute: "Intensity",
+              routes,
+              processing: { limit: 100, curve: "Linear", strength: 0, smooth_ms: 0 },
+            },
+          ],
+        },
+      ] as State["group_channels"],
+      control_levels: [{ control: "Dim", level: 50 }],
+      ...patch,
+    });
+  }
+
+  const toFixture = (id: number): LinkRow => ({
+    target: { type: "Fixture", fixture: id },
+    drive: intensity,
+  });
+  const toGroup: LinkRow = { target: front, drive: intensity };
+  const toGroupChannel: LinkRow = {
+    target: { type: "GroupChannel", group: "Front", channel: "Intensity" },
+    drive: { to: "Value" },
+  };
+  const toSelection: LinkRow = {
+    target: { type: "Attribute", attribute: "Intensity" },
+    drive: { to: "Value" },
+  };
+
+  /** The foot of the card "Dim" on a Live page. */
+  function foot(kind: "Fader" | "Knob", rows: LinkRow[], state: State, selection: number[] = []) {
+    const control: Control = { ...dim, kind, rows };
+    mounted.push(
+      mount(LiveControl, {
+        target: document.body,
+        props: { control, show: state, selection, send: () => {} },
+      }),
+    );
+    flushSync();
+    return must(document.querySelector(".cardfoot"));
+  }
+
+  describe.each(["Fader", "Knob"] as const)("Live %s", (kind) => {
+    // @req US-897, FR-1605, FR-1560
+    it.each<[string, LinkRow[], number[]]>([
+      ["a fixture", [toFixture(BATTEN)], []],
+      ["a group", [toGroup], []],
+      ["a group channel", [toGroupChannel], []],
+      ["the selection", [toSelection], [BATTEN]],
+    ])("shows only the percent for %s", (_target, rows, selection) => {
+      const card = foot(kind, rows, wide([BATTEN]), selection);
+      expect(text(card.querySelector(".val"))).toBe("50%");
+      expect(small(card)).toEqual([]);
+    });
+
+    // @req US-897, FR-1605, FR-1560
+    it.each<[string, LinkRow[], number[], number[]]>([
+      ["a group", [toGroup], [BATTEN, SPOT, PAR], []],
+      ["a group channel", [toGroupChannel], [BATTEN, SPOT, PAR], []],
+      ["the selection", [toSelection], [], [BATTEN, SPOT, PAR]],
+      ["rows to fixtures", [BATTEN, SPOT, PAR].map(toFixture), [], []],
+      ["a group channel, then a fixture", [toGroupChannel, toFixture(SPOT)], [BATTEN], []],
+    ])(
+      "shows the value of the first real Intensity of %s, the virtual one first",
+      (_target, rows, members, selection) => {
+        // The spot comes before the par in the patch too: 16 bits, not one byte.
+        const state = wide(members);
+        state.fixtures = [BATTEN, SPOT, PAR, WHEELS].map((id) =>
+          must(state.fixtures.find((f) => f.id === id)),
+        );
+        const card = foot(kind, rows, state, selection);
+        expect(text(card.querySelector(".val"))).toBe("50%");
+        expect(small(card)).toEqual(["128/0"]);
+      },
+    );
+
+    // @req US-897, FR-1605, FR-1560
+    it("keeps the value of a group whose real Intensity comes first", () => {
+      expect(small(foot(kind, [toGroup], wide([PAR, BATTEN])))).toEqual(["128"]);
+    });
+  });
+
+  /** The rows under "Sources" of the wide sheet for the first fader of a fixture. */
+  function sourceRows(id: number, from = report()) {
+    const real = id === PAR;
+    mounted.push(
+      mount(WhySheet, {
+        target: document.body,
+        props: {
+          show: rig(),
+          universe: 1,
+          fader: {
+            addresses: real ? [1] : [],
+            attribute: "Intensity",
+            max: 255,
+            fixtures: [id],
+          },
+          flow: from,
+          report: channels(),
+          mode: "side",
+          send: () => {},
+          onsignalflow: () => {},
+          onclose: () => {},
+        },
+      }),
+    );
+    flushSync();
+    return all(".sources li .value");
+  }
+
+  // @req US-897, FR-1605, FR-1560
+  it('in the source rows of "Why this value?"', () => {
+    const from = report();
+    must(from.fixtures.find((f) => f.fixture === BATTEN)?.channels[0]).sources = [
+      source("Dim", "Counts", 80),
+      source("Side", "Older", 25),
+    ];
+    const rows = sourceRows(BATTEN, from);
+    expect(rows.map(text)).toEqual(["80%", "25%"]);
+    expect(rows.map(small)).toEqual([[], []]);
+    expect(text(document.body)).not.toContain("DMX");
+  });
+
+  // @req US-897, FR-1560
+  it('but a real one still does in "Why this value?"', () => {
+    expect(sourceRows(PAR).map(small)).toEqual([["204"]]);
+  });
+
+  /** The quick attribute Intensity of a fixture at 40%. */
+  function quickIntensity(id: number, mode: "sheet" | "side") {
+    const state = rig();
+    must(state.fixtures.find((f) => f.id === id)).levels = { Intensity: 40, Red: 100 };
+    mounted.push(
+      mount(FixtureProperties, {
+        target: document.body,
+        props: {
+          show: state,
+          id,
+          mode,
+          send: () => {},
+          onsetup: () => {},
+          onclose: () => {},
+        },
+      }),
+    );
+    flushSync();
+    return must(document.querySelector('label.field input[type="range"]')?.closest(".field"));
+  }
+
+  // @req US-897, FR-1605, FR-1560
+  it.each(["sheet", "side"] as const)("in the quick attributes of a fixture (%s)", (mode) => {
+    const field = quickIntensity(BATTEN, mode);
+    expect(text(field)).toBe("Intensity 40%");
+    expect(small(field)).toEqual([]);
+  });
+
+  // @req US-897, FR-1560
+  it.each(["sheet", "side"] as const)("but a real one does there (%s)", (mode) => {
+    expect(small(quickIntensity(PAR, mode))).toEqual(["102"]);
   });
 });
