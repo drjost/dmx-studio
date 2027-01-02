@@ -4355,4 +4355,5 @@
 |<<Q-858,Q-858>> |Does the own grid size of a page go into the program before v0.2.0? |answered |<<FR-1622,FR-1622>> |<<FR-1622,FR-1622>>, <<FR-1623,FR-1623>> |drjost, 2026-12-31
 |<<Q-859,Q-859>> |Does a scene that stores only colours end the dimming of an earlier scene? |open |<<FR-1605,FR-1605>>, <<FR-1607,FR-1607>> |– |–
 |<<Q-860,Q-860>> |What happens with Intensity values that 0.2.0 stored for fixtures without a dimmer? |open |<<FR-1607,FR-1607>> |– |–
+|<<Q-861,Q-861>> |What does a scene store for an Intensity fader that was never moved? |open |<<FR-1605,FR-1605>>, <<FR-1607,FR-1607>> |– |–
 |===

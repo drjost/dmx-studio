@@ -4651,3 +4651,10 @@ Status:: open
 Traces to:: <<FR-1607>>
 Asked:: 2027-01-02, sdd-tests (US-897)
 Recommended:: They act as stored, with a warning in the release notes. A fader that was never moved is stored at 0% there, so the Default scene or a scene with it makes these fixtures dark until it is saved again. 0.2.0 files have format 5 too, so the program cannot tell them apart without a new mark in the file, and there is no conversion.
+
+[#Q-861]
+== Q-861: What does a scene store for an Intensity fader that was never moved?
+Status:: open
+Traces to:: <<FR-1605>>, <<FR-1607>>
+Asked:: 2027-01-02, sdd-review (US-897)
+Recommended:: "Not set", for a fader that reaches at least one fixture with a virtual Intensity. A recall then ends what the fader sends, so these fixtures get the light of the other sources, and a fade blends between "not set" and a value. Stored as 100% the fader makes the light flash to full, and no single position is right for a group that also holds fixtures with a real Intensity. This changes what a scene holds (FR-1120, FR-1126); the effect on the project format is still to be checked. All other faders stay as they are.
