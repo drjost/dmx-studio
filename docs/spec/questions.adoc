@@ -4637,3 +4637,17 @@ Recommended:: Yes. The project file then stays at format 5 and every project of 
 Answer:: Later. Page size is postponed; FR-1622, FR-1623, US-903 and ADR-0188 stay drafts. When they are taken up after v0.2.0, the format number and the projects made with v0.2.0 need a decision.
 Answered by:: drjost, 2026-12-31
 Applied in:: <<FR-1622>>, <<FR-1623>> (postponed)
+
+[#Q-859]
+== Q-859: Does a scene that stores only colours end the dimming of an earlier scene?
+Status:: open
+Traces to:: <<FR-1605>>, <<FR-1607>>
+Asked:: 2027-01-02, sdd-review (US-897)
+Recommended:: Yes, on fixtures with a virtual Intensity: a recall that sets a colour and stores no Intensity ends the value of the earlier scene. Scenes of 0.2.0 never hold this Intensity and then look as they were saved. Without it the light stays dimmed, as with a real Intensity, and colour and dimmer scenes can be combined.
+
+[#Q-860]
+== Q-860: What happens with Intensity values that 0.2.0 stored for fixtures without a dimmer?
+Status:: open
+Traces to:: <<FR-1607>>
+Asked:: 2027-01-02, sdd-tests (US-897)
+Recommended:: They act as stored, with a warning in the release notes. A fader that was never moved is stored at 0% there, so the Default scene or a scene with it makes these fixtures dark until it is saved again. 0.2.0 files have format 5 too, so the program cannot tell them apart without a new mark in the file, and there is no conversion.

@@ -4347,4 +4347,6 @@
 |<<Q-856,Q-856>> |Does the flash warning cover effect outputs used as masters? |answered |<<FR-838,FR-838>>, <<FR-1596,FR-1596>> |<<FR-838,FR-838>> |drjost, 2026-12-31
 |<<Q-857,Q-857>> |How does a MIDI fader dim a group without the group master? |answered |<<FR-032,FR-032>>, <<FR-1588,FR-1588>>, <<FR-1596,FR-1596>> |<<FR-1588,FR-1588>> |drjost, 2026-12-31
 |<<Q-858,Q-858>> |Does the own grid size of a page go into the program before v0.2.0? |answered |<<FR-1622,FR-1622>> |<<FR-1622,FR-1622>>, <<FR-1623,FR-1623>> |drjost, 2026-12-31
+|<<Q-859,Q-859>> |Does a scene that stores only colours end the dimming of an earlier scene? |open |<<FR-1605,FR-1605>>, <<FR-1607,FR-1607>> |– |–
+|<<Q-860,Q-860>> |What happens with Intensity values that 0.2.0 stored for fixtures without a dimmer? |open |<<FR-1607,FR-1607>> |– |–
 |===
