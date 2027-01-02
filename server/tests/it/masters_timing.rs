@@ -65,6 +65,8 @@ fn rig(per_group: usize, faders: usize) -> (Engine, Layout) {
         rows: ROWS,
         pages: (0..faders.div_ceil(8))
             .map(|page| Page {
+                columns: None,
+                rows: None,
                 name: format!("P{}", page + 1),
                 controls: (page * 8..faders.min(page * 8 + 8))
                     .map(|n| {

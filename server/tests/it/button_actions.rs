@@ -25,6 +25,8 @@ fn layout(controls: Vec<Control>) -> Layout {
         columns: COLUMNS,
         rows: ROWS,
         pages: vec![Page {
+            columns: None,
+            rows: None,
             name: "Show".into(),
             controls,
             left_out: Vec::new(),

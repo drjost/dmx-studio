@@ -370,3 +370,24 @@ describe("flash buttons", () => {
     expect(pressMessage(strobe, show({ scenes: [] }))).toBeNull();
   });
 });
+
+// @req US-903, FR-1622, FR-504
+it("offers the extra wide cells on a 12 × 8 page and packs its controls into four phone columns", () => {
+  const desk = phone();
+  const page = {
+    name: "Show",
+    columns: 12,
+    rows: 8,
+    controls: [1, 2, 3, 4, 12].map((x) => ({ ...button, name: String(x), x, y: 8 })),
+  };
+  desk.pages[0] = page;
+  expect(phoneGrid(page.controls).map(({ x, y }) => [x, y])).toEqual([
+    [1, 1],
+    [2, 1],
+    [3, 1],
+    [4, 1],
+    [1, 2],
+  ]);
+  expect(emptyCells(desk, 0)).toHaveLength(12 * 8 - 5);
+  expect(addControl(desk, 0, "Button", 11, 8).error).toBeNull();
+});

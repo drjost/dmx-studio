@@ -974,6 +974,8 @@ mod tests {
                 columns: COLUMNS,
                 rows: ROWS,
                 pages: vec![Page {
+                    columns: None,
+                    rows: None,
                     name: "Show".into(),
                     controls,
                     left_out: Vec::new(),

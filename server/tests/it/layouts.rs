@@ -28,6 +28,8 @@ fn phone() -> Layout {
         columns: COLUMNS,
         rows: ROWS,
         pages: vec![Page {
+            columns: None,
+            rows: None,
             name: "Show".into(),
             controls: vec![button, control("Front", ControlKind::Fader, 2, 1, 1, 4)],
             left_out: Vec::new(),
@@ -83,7 +85,7 @@ fn a_moved_and_resized_control_replaces_the_layout_of_the_same_name() {
     assert_eq!(engine.layouts(), &[changed]);
 }
 
-// @req US-014, US-156, FR-039, FR-382
+// @req US-014, US-156, FR-039, FR-1622
 #[test]
 fn a_control_beyond_the_columns_or_rows_of_the_page_is_refused() {
     let mut engine = Engine::new();
@@ -120,7 +122,7 @@ fn overlapping_controls_are_refused_and_named() {
     assert!(engine.layouts().is_empty());
 }
 
-// @req US-014, US-156, FR-039, FR-382
+// @req US-014, US-156, FR-039, FR-1622
 #[test]
 fn a_layout_needs_a_name() {
     let mut engine = Engine::new();
@@ -134,7 +136,7 @@ fn a_layout_needs_a_name() {
     assert!(engine.layouts().is_empty());
 }
 
-// @req US-156, FR-382
+// @req US-156, FR-1622
 #[test]
 fn every_page_has_8_columns_and_6_rows() {
     assert_eq!((COLUMNS, ROWS), (8, 6));
@@ -153,6 +155,8 @@ fn old_laptop(controls: Vec<Control>) -> Layout {
         columns: 12,
         rows: 0,
         pages: vec![Page {
+            columns: None,
+            rows: None,
             name: "Show".into(),
             controls,
             left_out: Vec::new(),
@@ -404,4 +408,116 @@ fn switching_projects_brings_the_layouts_of_the_other_project() {
         .unwrap();
 
     assert_eq!(engine.layouts(), &[laptop]);
+}
+
+// Read the same layout document a device sends, including optional page dimensions.
+fn sized_layout(columns: u8, rows: u8, x: u8, y: u8) -> Layout {
+    let mut layout = with_controls(vec![control("Mixer", ControlKind::Button, x, y, 1, 1)]);
+    layout.pages.push(phone().pages.remove(0));
+    layout.pages[1].name = "Second".into();
+    let mut value = serde_json::to_value(layout).unwrap();
+    value["pages"][0]["columns"] = columns.into();
+    value["pages"][0]["rows"] = rows.into();
+    serde_json::from_value(value).unwrap()
+}
+
+// @req US-903, FR-1622, FR-1623
+#[test]
+fn one_more_row_is_shared_with_every_device_and_saved_only_on_the_edited_page() {
+    let running = engine::spawn(Engine::new(), Output::new().unwrap());
+    let state = running.handle().state();
+    running.send(Command::SetLayout {
+        layout: sized_layout(8, 7, 8, 7),
+    });
+    let shared = wait_for(&state, |s| !s.layouts.is_empty());
+    running.stop();
+    assert_eq!(shared.layouts.len(), 1);
+    let project = Project::from_state("Gala", &shared);
+    let file = projects::to_file(&project).unwrap();
+    let imported = projects::from_file(&file).unwrap();
+    assert_eq!(imported.layouts, shared.layouts);
+    let pages = serde_json::to_value(&imported.layouts[0].pages).unwrap();
+    assert_eq!(pages[0]["rows"], 7);
+    assert_eq!(pages[0]["controls"][0]["y"], 7);
+    assert_eq!(
+        pages[1],
+        serde_json::to_value(&sized_layout(8, 6, 8, 6).pages[1]).unwrap()
+    );
+}
+
+// @req US-903, FR-1622, FR-1623
+#[test]
+fn the_server_checks_each_page_size_and_control_before_replacing_the_layout() {
+    let mut engine = Engine::new();
+    for (columns, rows) in [(3, 3), (16, 12)] {
+        engine
+            .set_layout(sized_layout(columns, rows, columns, rows))
+            .unwrap();
+    }
+    let before = engine.layouts().to_vec();
+    for (columns, rows, x, y) in [
+        (2, 3, 1, 1),
+        (3, 2, 1, 1),
+        (17, 12, 1, 1),
+        (16, 13, 1, 1),
+        (7, 6, 8, 6),
+        (8, 5, 8, 6),
+    ] {
+        assert!(
+            engine
+                .set_layout(sized_layout(columns, rows, x, y))
+                .is_err()
+        );
+        assert_eq!(engine.layouts(), before);
+    }
+}
+
+// @req US-903, FR-1622
+#[test]
+fn a_format_five_page_without_dimensions_keeps_the_controls_on_export_as_six() {
+    let old = with_controls(vec![control("Mixer", ControlKind::Button, 8, 6, 1, 1)]);
+    let state = State {
+        layouts: vec![old.clone()],
+        ..State::default()
+    };
+    let project = Project::from_state("Gala", &state);
+    let mut file: serde_json::Value =
+        serde_json::from_slice(&projects::to_file(&project).unwrap()).unwrap();
+    file["version"] = 5.into();
+    let page = file["layouts"][0]["pages"][0].as_object_mut().unwrap();
+    page.remove("columns");
+    page.remove("rows");
+    let opened = projects::from_file(file.to_string().as_bytes()).unwrap();
+    assert_eq!(opened.layouts, vec![old]);
+    let saved: serde_json::Value =
+        serde_json::from_slice(&projects::to_file(&opened).unwrap()).unwrap();
+    assert_eq!(saved["version"], 6);
+    assert_eq!(saved["layouts"][0]["pages"], file["layouts"][0]["pages"]);
+}
+
+// @req US-903, FR-1622
+#[test]
+fn importing_a_project_refuses_an_invalid_page_size_or_a_control_past_its_edge() {
+    let state = State {
+        layouts: vec![with_controls(vec![control(
+            "Mixer",
+            ControlKind::Button,
+            8,
+            6,
+            1,
+            1,
+        )])],
+        ..State::default()
+    };
+    let project = Project::from_state("Gala", &state);
+    let mut file: serde_json::Value =
+        serde_json::from_slice(&projects::to_file(&project).unwrap()).unwrap();
+    for (columns, rows) in [(17, 6), (8, 13), (7, 6), (8, 5)] {
+        file["layouts"][0]["pages"][0]["columns"] = columns.into();
+        file["layouts"][0]["pages"][0]["rows"] = rows.into();
+        assert!(
+            projects::from_file(file.to_string().as_bytes()).is_err(),
+            "{columns} × {rows}"
+        );
+    }
 }

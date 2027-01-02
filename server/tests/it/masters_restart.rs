@@ -59,6 +59,8 @@ fn rig() -> (Engine, Vec<FixtureId>) {
             columns: COLUMNS,
             rows: ROWS,
             pages: vec![Page {
+                columns: None,
+                rows: None,
                 name: "Show".into(),
                 controls: vec![
                     Control::new("Front dim", ControlKind::Fader, 1, 1, 1, 3),

@@ -1,6 +1,6 @@
 [#US-903]
 = US-903: Choose the size of a page
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1622>>, <<FR-1623>>
 
 As a lighting operator, I want to set the columns and rows of a page, so that

@@ -6,4 +6,4 @@ export type Page = { name: string, controls: Array<Control>,
  * The controls that did not fit when the page was converted to the
  * 8 × 6 grid (FR-544), by label.
  */
-left_out?: Array<string>, };
+left_out?: Array<string>, columns?: number, rows?: number, };

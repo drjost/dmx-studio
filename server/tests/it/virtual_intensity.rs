@@ -1141,7 +1141,7 @@ fn a_saved_project_opens_with_the_same_light_in_format_5() {
     let bytes = projects::to_file(&Project::from_state("Gala", &state)).unwrap();
 
     let file: Value = serde_json::from_slice(&bytes).unwrap();
-    assert_eq!((&file["version"], FORMAT_VERSION), (&Value::from(5), 5));
+    assert_eq!((&file["version"], FORMAT_VERSION), (&Value::from(6), 6));
     for fixture in file["fixtures"].as_array().unwrap() {
         assert!(
             !fixture.to_string().contains("Intensity"),

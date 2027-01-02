@@ -537,8 +537,8 @@ describe("Why this value?", () => {
     expect(why.function).toBe("Intensity");
     expect(why.address).toBe("U1 · 1");
     expect(why.sources).toEqual([
-      { text: "Look", value: "80%", route: "direct", wins: true },
-      { text: "Fader 1", value: "30%", route: "via Front › Intensity", wins: false },
+      { text: "Look", value: "80%", dmx: "204", route: "direct", wins: true },
+      { text: "Fader 1", value: "30%", dmx: "77", route: "via Front › Intensity", wins: false },
     ]);
     expect(why.rule).toBe("highest value");
     expect(why.masters).toEqual(["grand master 50%"]);

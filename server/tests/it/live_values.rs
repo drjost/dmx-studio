@@ -177,6 +177,8 @@ fn page_with(indicators: &[Option<Indicator>]) -> Layout {
         columns: 8,
         rows: 6,
         pages: vec![Page {
+            columns: None,
+            rows: None,
             name: "One".into(),
             controls,
             left_out: Vec::new(),

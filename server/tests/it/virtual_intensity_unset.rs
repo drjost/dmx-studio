@@ -985,7 +985,7 @@ fn opened(bytes: &[u8], lamps: &[Lamp]) -> Rig {
 
 // @req US-897, FR-1633, FR-1634
 #[test]
-fn a_project_keeps_not_set_in_format_5() {
+fn a_project_keeps_not_set_in_format_6() {
     let lamps = [Par(None), Spot];
     let mut rig = rig(&lamps, ChannelRule::Highest);
     let name = rig.engine.save_scene_as_new(Instant::now()).unwrap();
@@ -993,7 +993,7 @@ fn a_project_keeps_not_set_in_format_5() {
     let bytes = file_of(rig);
 
     let file: Value = serde_json::from_slice(&bytes).unwrap();
-    assert_eq!((&file["version"], FORMAT_VERSION), (&json!(5), 5));
+    assert_eq!((&file["version"], FORMAT_VERSION), (&json!(6), 6));
     let in_file = |name: &str| {
         let scenes = file["scenes"].as_array().unwrap();
         scenes.iter().find(|s| s["name"] == name).unwrap()

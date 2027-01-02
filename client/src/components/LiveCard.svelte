@@ -62,7 +62,15 @@
   let width = $state(0);
   let fullWidth = $state(0);
   let shortWidth = $state(0);
-  const fitted = $derived(value ? fitValue(value, width, fullWidth, shortWidth) : undefined);
+  let dmxWidth = $state(0);
+  const extra = $derived(value?.dmx ? dmxWidth + 4 : 0);
+  const fitted = $derived(
+    value ? fitValue(value, width, fullWidth + extra, shortWidth + extra) : undefined,
+  );
+  const usedWidth = $derived((fitted?.text === value?.full ? fullWidth : shortWidth) + extra);
+  const hideDescription = $derived(
+    fitted?.alone || (extra > 0 && width > 0 && usedWidth + 6 > width),
+  );
   const labelOnly = $derived(kind === "Label");
 
   /** Reports the width of an element now and whenever it changes. */
@@ -142,10 +150,18 @@
       <span class="cardfoot" {@attach measured((w) => (width = w))}>
         {#if onerow}
           {@render heading()}
-        {:else if !fitted?.alone}
+        {:else if !hideDescription}
           <span class={["desc", { default: !description?.own }]}>{description?.text ?? ""}</span>
         {/if}
-        {@render shown()}
+        <!-- @req FR-1560 -->
+        {#if value?.dmx}
+          <span class="reading">
+            {@render shown()}
+            <small class="mono" {@attach measured((w) => (dmxWidth = w))}>{value.dmx}</small>
+          </span>
+        {:else}
+          {@render shown()}
+        {/if}
         {#if value}
           <span class="measure mono" aria-hidden="true">
             <span {@attach measured((w) => (fullWidth = w))}>{value.full}</span>
@@ -304,6 +320,20 @@
   .desc.default {
     font-style: italic;
     color: var(--muted);
+  }
+  .reading {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    column-gap: 4px;
+    flex: none;
+    max-width: 100%;
+    margin-left: auto;
+  }
+  .reading small {
+    font-size: 0.78em;
+    color: var(--muted);
+    white-space: nowrap;
   }
   .val {
     flex: none;

@@ -124,11 +124,15 @@ function virtualFader(fixtures: FixtureState[]): Fader[] {
     : [{ addresses: [], attribute: "Intensity", name: null, max: 100, fixtures: ids }];
 }
 
+function channelDetails(show: State, fixture: FixtureState) {
+  const type = show.fixture_types.find((t) => t.name === fixture.type_name);
+  return type?.modes.find((m) => m.name === fixture.mode)?.details ?? [];
+}
+
 /** The faders of a fixture: a fine channel joins its coarse channel (FR-336). */
 // @req FR-336
 function fadersOf(show: State, fixture: FixtureState, ids: number[]): Fader[] {
-  const type = show.fixture_types.find((t) => t.name === fixture.type_name);
-  const details = type?.modes.find((m) => m.name === fixture.mode)?.details ?? [];
+  const details = channelDetails(show, fixture);
   const fineOf = (offset: number) => details[offset]?.fine_of ?? null;
   const faders: Fader[] = [];
   fixture.channels.forEach((attribute, offset) => {
@@ -263,6 +267,27 @@ export function dmxText(value: number, max: number): string {
 export function factorText(report: ChannelsReport | undefined, fader: Fader): string | undefined {
   const found = isAdditive(fader.attribute) ? virtualOf(report, fader.fixtures) : undefined;
   return found && masterLabel({ kind: "Intensity", percent: found.output });
+}
+
+/** Convert the original level before rounding its percentage for display. */
+// @req FR-1560
+export function levelDmx(level: number, max: Fader["max"] = 255): string {
+  // Mirror the engine's f32 operations, including rounding at half a fine step.
+  const share = Math.fround(Math.fround(Math.min(100, Math.max(0, level))) / 100);
+  return dmxText(Math.round(Math.fround(share * max)), max);
+}
+
+// @req FR-1560
+export function attributeMax(
+  show: State,
+  fixture: FixtureState,
+  attribute: Attribute,
+): 255 | 65535 {
+  const details = channelDetails(show, fixture);
+  const coarse = fixture.channels.findIndex(
+    (a, i) => a === attribute && details[i]?.fine_of == null,
+  );
+  return coarse >= 0 && details.some((d) => d.fine_of === coarse) ? 65535 : 255;
 }
 
 /**
@@ -574,7 +599,7 @@ export function groupGhost(
 export interface Why {
   function: string;
   address: string;
-  sources: { text: string; value: string; route: string; wins: boolean }[];
+  sources: { text: string; value: string; dmx: string; route: string; wins: boolean }[];
   rule: string;
   masters: string[];
   /** Whole percent of full (FR-1403). */
@@ -601,7 +626,8 @@ export function explain(channel: FlowChannel, show?: State): Why {
               : s.kind === "Control"
                 ? shownNameOf(show, s.name)
                 : s.name,
-        value: `${percentText(s.level)}`,
+        value: percentText(s.level),
+        dmx: levelDmx(s.level, channel.addresses.length > 1 ? 65535 : 255),
         route: s.group && s.channel ? `via ${s.group} › ${s.channel}` : "direct",
         wins: s.counts,
       })),

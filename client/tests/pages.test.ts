@@ -31,7 +31,7 @@ import { at, layout, show } from "./fixtures/show";
 const controls = (l: Layout, page = 0) => at(l.pages, page).controls;
 
 describe("the 8 × 6 grid", () => {
-  // @req US-156, FR-382
+  // @req US-156, FR-1622
   it("places controls on 8 columns and 6 rows, each cell held by one control at most", () => {
     const page = at(layout().pages, 0);
     expect([COLUMNS, ROWS]).toEqual([8, 6]);
@@ -264,7 +264,7 @@ describe("moving and resizing controls", () => {
     }
   });
 
-  // @req US-158, FR-395
+  // @req US-158, FR-1622
   it("resizes a control by one cell only if it stays at least 1 × 1, inside and off other controls", () => {
     expect(controls(resizeControlBy(layout(), 0, 1, 1, 0).layout)[1]).toMatchObject({ w: 2, h: 3 });
     expect(controls(resizeControlBy(layout(), 0, 1, 0, -1).layout)[1]).toMatchObject({
@@ -314,5 +314,43 @@ describe("styling, copying and deleting controls", () => {
     expect(edit.error).toBeNull();
     expect(controls(edit.layout)).toHaveLength(1);
     expect(fits(at(edit.layout.pages, 0), { x: 2, y: 1, w: 1, h: 3 })).toBe(true);
+  });
+});
+
+describe("page-specific grid sizes", () => {
+  // @req US-903, FR-1622
+  it("copies the size, gives a new page 8 × 6 and edits inside the correct grid", () => {
+    const desk = layout(2);
+    Object.assign(at(desk.pages, 0), { columns: 12, rows: 8 });
+    const copied = duplicatePage(desk, 0).layout;
+    expect(at(copied.pages, 1)).toMatchObject({ columns: 12, rows: 8 });
+    const added = addPage(copied);
+    expect(added.page).toBe(3);
+    for (const index of [2, 3]) {
+      const page = at(added.layout.pages, index);
+      expect(fits(page, { x: 8, y: 6, w: 1, h: 1 })).toBe(true);
+      expect(fits(page, { x: 9, y: 6, w: 1, h: 1 })).toBe(false);
+      expect(fits(page, { x: 8, y: 7, w: 1, h: 1 })).toBe(false);
+    }
+    const moved = moveControlTo(copied, 1, 0, 12, 8);
+    expect(moved.error).toBeNull();
+    expect(controls(moved.layout, 1)[0]).toMatchObject({ x: 12, y: 8 });
+    expect(controls(moved.layout, 0)[0]).toMatchObject({ x: 1, y: 1 });
+  });
+
+  // @req US-903, FR-1622
+  it("keeps a control at the edge of a small page when dragged or widened past it", () => {
+    const desk = layout();
+    Object.assign(at(desk.pages, 0), { columns: 3, rows: 3 });
+    Object.assign(at(controls(desk), 0), { x: 3, y: 3 });
+    for (const edit of [
+      moveControlTo(desk, 0, 0, 4, 3),
+      moveControlTo(desk, 0, 0, 3, 4),
+      resizeControlBy(desk, 0, 0, 1, 0),
+      resizeControlBy(desk, 0, 0, 0, 1),
+    ]) {
+      expect(edit.error).not.toBeNull();
+      expect(controls(edit.layout)[0]).toMatchObject({ x: 3, y: 3, w: 1, h: 1 });
+    }
   });
 });

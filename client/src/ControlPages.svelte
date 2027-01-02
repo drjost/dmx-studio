@@ -1,6 +1,6 @@
 <script lang="ts">
   import Confirm from "./components/Confirm.svelte";
-  // Control pages on the fixed 8 × 6 grid (ADR-0064), reflowed to 4 columns
+  // Control pages with individual grids (ADR-0188), reflowed to 4 columns
   // on the phone (FR-504). Edit mode starts only by holding the lock
   // (FR-545); then the Controls library offers control kinds and project items to drag
   // onto the page (FR-1620), and controls move and resize by dragging.
@@ -18,8 +18,10 @@
     stepPage,
   } from "./lib/controlpages";
   import {
-    COLUMNS,
-    ROWS,
+    MIN_SIZE,
+    MAX_SIZE,
+    pageSize,
+    resizePage,
     addPage,
     canDeletePage,
     colourOf,
@@ -162,7 +164,13 @@
   const placed = $derived(
     shownPage ? (compact ? phoneGrid(shownPage.controls) : shownPage.controls) : [],
   );
-  const rows = $derived(compact ? Math.max(2, ...placed.map((c) => c.y + c.h - 1)) : ROWS);
+  const dimensions = [
+    { key: "columns", label: "Columns", unit: "column" },
+    { key: "rows", label: "Rows", unit: "row" },
+  ] as const;
+  const size = $derived(pageSize(shownPage));
+  const columns = $derived(compact ? 4 : size.columns);
+  const rows = $derived(compact ? Math.max(2, ...placed.map((c) => c.y + c.h - 1)) : size.rows);
   const leftOut = $derived(leftOutText(shownPage));
   // @req FR-544, FR-1613: while editing, the bar says what did not fit the page.
   $effect(() => {
@@ -345,7 +353,7 @@
     else apply(deletePage(layout, current));
   }
 
-  // ---- Dragging (FR-390 to FR-395) ----
+  // ---- Dragging (FR-390 to FR-394, FR-1622) ----
   let grid: HTMLDivElement | undefined = $state();
   type Drag =
     | ({ type: "item" } & Picked)
@@ -364,8 +372,8 @@
     if (clientX < box.left || clientX > box.right || clientY < box.top || clientY > box.bottom) {
       return undefined;
     }
-    const x = Math.min(COLUMNS, Math.floor(((clientX - box.left) / box.width) * COLUMNS) + 1);
-    const y = Math.min(ROWS, Math.floor(((clientY - box.top) / box.height) * ROWS) + 1);
+    const x = Math.min(columns, Math.floor(((clientX - box.left) / box.width) * columns) + 1);
+    const y = Math.min(rows, Math.floor(((clientY - box.top) / box.height) * rows) + 1);
     return { x, y };
   }
 
@@ -585,8 +593,8 @@
         <section class="empty">
           <h2>Live</h2>
           <p>
-            No layout yet. A layout holds pages of buttons, faders and pickers on a grid of 8 × 6
-            cells.
+            No layout yet. Each page starts with 8 columns and 6 rows. Change its size in the Page
+            panel.
           </p>
           <button type="button" class="primary" onclick={createLayout}>+ New layout</button>
         </section>
@@ -594,11 +602,13 @@
         <div class="area">
           <div class="center">
             <div class={["stage", { editing }]}>
-              <!-- @req FR-382, FR-504 -->
+              <!-- @req FR-1622, FR-504 -->
               <div
                 bind:this={grid}
                 class={["grid", { compact }]}
-                style:grid-template-columns={`repeat(${compact ? 4 : COLUMNS}, minmax(0, 1fr))`}
+                style:--columns={columns}
+                style:--rows={rows}
+                style:grid-template-columns={`repeat(${columns}, minmax(0, 1fr))`}
                 style:grid-template-rows={`repeat(${rows}, minmax(var(--cell-h), 1fr))`}
               >
                 {#if editing && shownPage}
@@ -643,7 +653,7 @@
                           {labelOf(control, show)} · {kindInfo(control.kind).name} · {control.w} × {control.h}
                         </span>
                       </button>
-                      <!-- @req FR-395 -->
+                      <!-- @req FR-1622 -->
                       <span
                         class="resize"
                         role="presentation"
@@ -698,6 +708,32 @@
                         apply(renamePage(layout!, current, (e.target as HTMLInputElement).value))}
                     />
                   </label>
+                  <!-- @req FR-1622, FR-1623 -->
+                  <div class="field">
+                    <span>Size</span>
+                    {#each dimensions as { key, label, unit }}
+                      <div class="size-row">
+                        <span>{label}</span>
+                        <button
+                          type="button"
+                          aria-label={`Remove ${unit}`}
+                          disabled={size[key] <= MIN_SIZE}
+                          onclick={() => apply(resizePage(layout!, current, key, -1))}
+                        >
+                          −
+                        </button>
+                        <span>{size[key]}</span>
+                        <button
+                          type="button"
+                          aria-label={`Add ${unit}`}
+                          disabled={size[key] >= MAX_SIZE[key]}
+                          onclick={() => apply(resizePage(layout!, current, key, 1))}
+                        >
+                          +
+                        </button>
+                      </div>
+                    {/each}
+                  </div>
                   <!-- @req FR-386 -->
                   <div class="field">
                     <span>Order</span>
@@ -887,6 +923,10 @@
     display: grid;
     gap: 8px;
   }
+  .grid:not(.compact) {
+    min-width: calc(var(--columns) * (44px + 8px) - 8px);
+    min-height: calc(var(--rows) * (var(--cell-h) + 8px) - 8px);
+  }
   .cell {
     height: 100%;
     min-height: var(--cell-h);
@@ -1008,6 +1048,19 @@
   .help {
     font-weight: 400;
     line-height: 1.45;
+  }
+  .size-row {
+    display: grid;
+    grid-template-columns: 1fr 44px 2em 44px;
+    align-items: center;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .size-row button {
+    min-height: 44px;
+  }
+  .size-row > span:first-child {
+    text-align: left;
   }
   .two {
     display: flex;

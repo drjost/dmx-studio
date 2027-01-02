@@ -1,4 +1,4 @@
-// Control pages on the fixed 8 × 6 grid and their edit mode (ADR-0064):
+// Control pages and their individual grids (ADR-0188):
 // pages, the drawer, dropping items, moving, resizing and styling controls.
 // Free of the DOM so that it can be tested; every function returns the new
 // layout, which the page sends with SetLayout while in edit mode.
@@ -18,9 +18,16 @@ import { groupChannelLabel } from "./mixing";
 import { actionLink, actionTargets, hasActions, toActions, withTargets } from "./actions";
 import type { Action } from "../protocol/Action";
 
-/** Columns and rows of every page on the wide layout (FR-382). */
+/** Default grid on the wide layout. */
 export const COLUMNS = 8;
 export const ROWS = 6;
+export const MIN_SIZE = 3;
+export const MAX_SIZE = { columns: 16, rows: 12 };
+
+// @req FR-1622
+export function pageSize(page?: Page) {
+  return { columns: page?.columns ?? COLUMNS, rows: page?.rows ?? ROWS };
+}
 
 /** A layout after an edit; with `error`, the layout is the one before it. */
 export interface Edit {
@@ -319,25 +326,26 @@ function overlaps(
   return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 }
 
-function inside(r: { x: number; y: number; w: number; h: number }): boolean {
+export function inside(page: Page, r: { x: number; y: number; w: number; h: number }): boolean {
+  const { columns, rows } = pageSize(page);
   return (
     r.x >= 1 &&
     r.y >= 1 &&
     r.w >= 1 &&
     r.h >= 1 &&
-    r.x + r.w - 1 <= COLUMNS &&
-    r.y + r.h - 1 <= ROWS
+    r.x + r.w - 1 <= columns &&
+    r.y + r.h - 1 <= rows
   );
 }
 
 /** Whether a rectangle lies whole on free cells of the page, ignoring control `skip`. */
-// @req FR-382
+// @req FR-1622
 export function fits(
   page: Page,
   rect: { x: number; y: number; w: number; h: number },
   skip = -1,
 ): boolean {
-  return inside(rect) && !page.controls.some((c, i) => i !== skip && overlaps(rect, c));
+  return inside(page, rect) && !page.controls.some((c, i) => i !== skip && overlaps(rect, c));
 }
 
 /** The index of the control that covers a cell, or -1. */
@@ -348,8 +356,9 @@ export function controlAt(page: Page, x: number, y: number): number {
 /** The cells of a page that no control covers. */
 export function freeCells(page: Page): { x: number; y: number }[] {
   const cells: { x: number; y: number }[] = [];
-  for (let y = 1; y <= ROWS; y++) {
-    for (let x = 1; x <= COLUMNS; x++) if (controlAt(page, x, y) < 0) cells.push({ x, y });
+  const { columns, rows } = pageSize(page);
+  for (let y = 1; y <= rows; y++) {
+    for (let x = 1; x <= columns; x++) if (controlAt(page, x, y) < 0) cells.push({ x, y });
   }
   return cells;
 }
@@ -398,6 +407,34 @@ function refuse(layout: Layout, error: string): Edit {
 
 // ---- Pages (FR-383 to FR-387) ----
 
+// @req FR-1622, FR-1623
+export function resizePage(
+  layout: Layout,
+  index: number,
+  axis: keyof typeof MAX_SIZE,
+  delta: -1 | 1,
+): Edit {
+  const page = layout.pages[index];
+  if (!page) return refuse(layout, "There is no such page.");
+  const size = pageSize(page);
+  size[axis] += delta;
+  if (size[axis] < MIN_SIZE || size[axis] > MAX_SIZE[axis]) {
+    return refuse(layout, `Choose between ${MIN_SIZE} and ${MAX_SIZE[axis]} ${axis}.`);
+  }
+  const resized = { ...page, ...size };
+  const blocked = page.controls.find((control) => !inside(resized, control));
+  if (blocked) {
+    const label = labelOf(blocked);
+    const name =
+      label === blocked.name || blocked.label?.trim() ? label : `${label} (${blocked.name})`;
+    return refuse(
+      layout,
+      `“${name}” does not fit on ${size.columns} × ${size.rows}. Move or delete it first.`,
+    );
+  }
+  return { layout: withPage(layout, index, resized), error: null, page: index };
+}
+
 /** Adds an empty page "Page n" after the last page and shows it. */
 // @req FR-383
 export function addPage(layout: Layout): Edit {
@@ -427,7 +464,7 @@ export function duplicatePage(layout: Layout, index: number): Edit {
     return copy;
   });
   const pages = [...layout.pages];
-  pages.splice(index + 1, 0, { name, controls });
+  pages.splice(index + 1, 0, { name, controls, ...pageSize(page) });
   return { layout: { ...layout, pages }, error: null, page: index + 1 };
 }
 
@@ -689,8 +726,8 @@ export function moveControlTo(
   return replaceControl(layout, index, at, { ...control, x, y });
 }
 
-/** Makes a control one cell wider/narrower (dw) or higher/lower (dh) if it stays on free cells of the grid (FR-395). */
-// @req FR-395
+/** Makes a control one cell wider/narrower (dw) or higher/lower (dh) if it stays on free cells of the grid (FR-1622). */
+// @req FR-1622
 export function resizeControlBy(
   layout: Layout,
   index: number,
@@ -785,8 +822,9 @@ export function duplicateControl(layout: Layout, index: number, at: number): Edi
   const page = layout.pages[index];
   const control = page?.controls[at];
   if (!page || !control) return refuse(layout, "There is no such control.");
-  for (let y = 1; y <= ROWS; y++) {
-    for (let x = 1; x <= COLUMNS; x++) {
+  const { columns, rows } = pageSize(page);
+  for (let y = 1; y <= rows; y++) {
+    for (let x = 1; x <= columns; x++) {
       const rect = { x, y, w: control.w, h: control.h };
       if (!fits(page, rect)) continue;
       const copy: Control = {
