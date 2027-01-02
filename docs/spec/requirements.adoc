@@ -14034,7 +14034,7 @@ Source:: drjost, 2026-12-28 (PR #162: "Do nothing, marked", in chat with the coo
 
 [#FR-1560]
 === FR-1560: Percent first, DMX value small
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Priority:: should

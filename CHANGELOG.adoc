@@ -7,6 +7,10 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 == [Unreleased]
 
+=== Changed
+
+* Live faders and knobs, sources in “Why this value?” and fixture quick attributes show a smaller DMX value beside the percentage. For 16-bit channels the two numbers are coarse and fine. Masters and Speed keep their percent display (US-910, FR-1560).
+
 == [0.2.0] - 2027-01-01
 
 === Added

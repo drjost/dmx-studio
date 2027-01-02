@@ -1,6 +1,6 @@
 [#US-910]
 = US-910: Read levels in percent and DMX
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1560>>
 
 As a lighting operator, I want to compare a level with the DMX value it
