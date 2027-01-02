@@ -8,11 +8,13 @@
   import type { FlowReport } from "./protocol/FlowReport";
   import type { State } from "./protocol/State";
   import {
+    addressText,
     channelKind,
     explain,
     faderOutput,
     faderValue,
     isByHand,
+    isVirtualFader,
     setByHandMessages,
     whyWatch,
     type Fader,
@@ -69,7 +71,7 @@
   <p class="outputline">
     <strong>Output:</strong>
     <span class="pctvalue">{out.percent}%</span>
-    <small>DMX {out.dmx}</small>
+    {#if out.dmx}<small>DMX {out.dmx}</small>{/if}
   </p>
 {/snippet}
 
@@ -84,7 +86,8 @@
     <dt>Function</dt>
     <dd>{channelKind(fader.attribute).name}</dd>
     <dt>Address</dt>
-    <dd>U{universe} · {fader.addresses.join("+")}</dd>
+    <!-- @req FR-1608 -->
+    <dd>{isVirtualFader(fader) ? "" : `U${universe} · `}{addressText(fader)}</dd>
   </dl>
 
   {#if fixture && !why}

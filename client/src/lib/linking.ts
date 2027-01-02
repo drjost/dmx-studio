@@ -3,6 +3,7 @@
 // target, what a control reaches per fixture, and the connection matrix.
 // Free of the DOM.
 import { addressText } from "./format";
+import { attributeLevel, hasVirtualIntensity, VIRTUAL } from "./fixtureattributes";
 import { mixRule } from "./flowfixture";
 import type { ChannelRule } from "../protocol/ChannelRule";
 import { actionSends, hasActions } from "./actions";
@@ -239,9 +240,14 @@ export function fixedAttribute(control: Control): string | null {
   }
 }
 
+/** The address of a virtual Intensity among reached channels: DMX counts from 1. */
+// @req FR-1608
+export const NO_ADDRESS = 0;
+
 /** One channel a control drives. */
 export interface ReachChannel {
   universe: number;
+  /** `NO_ADDRESS` for a virtual Intensity. */
   address: number;
   function: string;
   /** The send amount of the row that drives it, on a control with rows. */
@@ -267,10 +273,19 @@ export interface Reach {
   perRow?: boolean;
 }
 
+/** The address of a reached channel in words. */
+// @req FR-1608
+export const reachedAddress = (universe: number, address: number) =>
+  address === NO_ADDRESS ? VIRTUAL : addressText(universe, address);
+
 function channelsOf(f: FixtureState, attributes: Attribute[]): ReachChannel[] {
-  return f.channels.flatMap((a, i) =>
+  const patched = f.channels.flatMap((a, i) =>
     attributes.includes(a) ? [{ universe: f.universe, address: f.address + i, function: a }] : [],
   );
+  // @req FR-1607
+  return attributes.includes("Intensity") && hasVirtualIntensity(f)
+    ? [{ universe: f.universe, address: NO_ADDRESS, function: "Intensity" }, ...patched]
+    : patched;
 }
 
 /** What a colour mixer derives from its parts beside its rows. */
@@ -486,8 +501,8 @@ export function linkRows(
         name: r.fixture.name,
         channels: r.channels.map((c) => {
           const offset = c.address - r.fixture.address;
-          const attribute = r.fixture.channels[offset];
-          const out = (attribute && r.fixture.levels[attribute]) ?? 0;
+          const attribute = c.address === NO_ADDRESS ? "Intensity" : r.fixture.channels[offset];
+          const out = attribute ? attributeLevel(r.fixture, attribute) : 0;
           const { send: _send, ...channel } = c;
           void _send;
           return { ...channel, out: Math.round(out * 100) / 100, unit: "%" as const };
@@ -868,7 +883,7 @@ export function conflicts(
       const rule = mixRule(ruleOf(v.channel.universe, v.channel.address));
       return {
         function: v.channel.function,
-        address: addressText(v.channel.universe, v.channel.address),
+        address: reachedAddress(v.channel.universe, v.channel.address),
         controls: v.controls,
         rule: rule ? `${v.channel.function} uses ${rule.label}: ${rule.why}` : "",
       };

@@ -2,6 +2,7 @@
 import type { Attribute } from "../protocol/Attribute";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { State } from "../protocol/State";
+import { attributeLevel, fixtureAttributes, hasAttribute } from "./fixtureattributes";
 
 /** The selection with `id` added, or removed if it was selected. */
 export function toggle(selection: number[], id: number): number[] {
@@ -14,7 +15,7 @@ export function attributesOf(state: State, selection: number[]): Attribute[] {
   const result: Attribute[] = [];
   for (const fixture of state.fixtures) {
     if (!selection.includes(fixture.id)) continue;
-    for (const attribute of fixture.channels) {
+    for (const attribute of fixtureAttributes(fixture)) {
       if (!result.includes(attribute)) result.push(attribute);
     }
   }
@@ -25,9 +26,7 @@ export function attributesOf(state: State, selection: number[]): Attribute[] {
 export function levelOf(state: State, selection: number[], attribute: Attribute): number {
   for (const id of selection) {
     const fixture = state.fixtures.find((f) => f.id === id);
-    if (fixture?.channels.includes(attribute)) {
-      return fixture.levels[attribute] ?? 0;
-    }
+    if (fixture && hasAttribute(fixture, attribute)) return attributeLevel(fixture, attribute);
   }
   return 0;
 }

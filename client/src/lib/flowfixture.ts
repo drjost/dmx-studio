@@ -23,7 +23,7 @@ import { CHANNEL_VALUE, channelSourceName } from "./channelvalue";
 import { inputControlNames, shownNameOf } from "./controlname";
 import { kindColour } from "./flowboard";
 import { muteOfControl, muteOfEffect, type SourceMute } from "./mute";
-import { groupChannelLabel, masterInputName } from "./mixing";
+import { addressLabel, groupChannelLabel, isVirtual, masterInputName } from "./mixing";
 import { pageNames } from "./placements";
 
 /** The six mix rules, as offered, with a line that explains each. */
@@ -71,8 +71,10 @@ export function channelNumbers(fixture: FixtureState, attribute: Attribute): num
   return fixture.channels.flatMap((a, i) => (a === attribute ? [i + 1] : []));
 }
 
-/** "Ch 2 · U1 · 42", both numbers and addresses for a 16-bit channel. */
+/** "Ch 2 · U1 · 42", both numbers and addresses for a 16-bit channel; "virtual" without one. */
+// @req FR-1608
 export function channelAddress(fixture: FixtureState, channel: FlowChannel): string {
+  if (isVirtual(channel)) return addressLabel(channel);
   const numbers = channelNumbers(fixture, channel.attribute).join("+");
   return `Ch ${numbers} · U${channel.universe} · ${channel.addresses.join("+")}`;
 }
@@ -165,13 +167,18 @@ function named(show: State, channel: FlowChannel, source: FlowSource) {
   };
 }
 
-/** The sources of a channel as rows, in the order of the report (top = higher). */
+/**
+ * The sources of a channel as rows, in the order of the report (top = higher).
+ * Its fixture `id` is found by its address if not given; a virtual Intensity
+ * has none.
+ */
 // @req FR-1016
-export function sourceRows(show: State, channel: FlowChannel): SourceRow[] {
-  const fixture = show.fixtures.find(
-    (f) =>
-      f.universe === channel.universe &&
-      channel.addresses.some((a) => a >= f.address && a < f.address + f.channels.length),
+export function sourceRows(show: State, channel: FlowChannel, id?: number): SourceRow[] {
+  const fixture = show.fixtures.find((f) =>
+    id === undefined
+      ? f.universe === channel.universe &&
+        channel.addresses.some((a) => a >= f.address && a < f.address + f.channels.length)
+      : f.id === id,
   );
   return channel.sources.map((source, i) => {
     // @req FR-1229: the rows that drive this channel.
@@ -252,8 +259,11 @@ export const isAssigned = (channel: FlowChannel) => channel.sources.length > 0;
 export const hiddenLine = (hidden: number) =>
   `${hidden === 1 ? "1 channel" : `${hidden} channels`} without a source hidden`;
 
-/** The channels in the order stored for the fixture type, unlisted ones last. */
-// @req FR-1020
+/**
+ * The channels in the order stored for the fixture type, unlisted ones last;
+ * a virtual Intensity stands before all of them.
+ */
+// @req FR-1020, FR-1608
 export function orderedChannels(
   show: State,
   fixture: FixtureState,
@@ -261,6 +271,7 @@ export function orderedChannels(
 ): FlowChannel[] {
   const order = show.channel_orders?.[fixture.type_name] ?? [];
   const place = (c: FlowChannel) => {
+    if (isVirtual(c)) return -1;
     const i = order.indexOf(c.attribute);
     return i < 0 ? order.length : i;
   };
@@ -306,8 +317,8 @@ export interface ChannelSummary {
 
 /** A channel folded to the source that counts. */
 // @req FR-1018
-export function channelSummary(show: State, channel: FlowChannel): ChannelSummary {
-  const rows = sourceRows(show, channel);
+export function channelSummary(show: State, channel: FlowChannel, id?: number): ChannelSummary {
+  const rows = sourceRows(show, channel, id);
   const counting = rows.filter((r) => r.counts);
   // An effect after the mix gives the value where it acts.
   const after = counting.find((r) => !r.key && !r.pinned);
@@ -332,7 +343,7 @@ export function channelSummary(show: State, channel: FlowChannel): ChannelSummar
 export function fixtureSummary(show: State, fixture: number, channels: FlowChannel[]): string {
   return channels
     .map((c) => {
-      const s = channelSummary(show, c);
+      const s = channelSummary(show, c, fixture);
       const title = channelTitle(show, fixture, c.attribute);
       const from = s.short === "nothing sends" ? ", nothing sends" : ` from ${s.short}`;
       return `${title} ${s.value}${from}`;
@@ -396,7 +407,7 @@ export function searchFlow(
     const all = flows.find((f) => f.fixture === fixture.id)?.channels ?? [];
     for (const channel of all) {
       const address = isAddress(needle, fixture, channel);
-      const source = sourceRows(show, channel).some(
+      const source = sourceRows(show, channel, fixture.id).some(
         (r) => contains(r.name, needle) || contains(r.via, needle),
       );
       const name = contains(channelTitle(show, fixture.id, channel.attribute), needle);

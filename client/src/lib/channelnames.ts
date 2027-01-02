@@ -2,6 +2,7 @@
 // Only the text changes: stored and sent values stay the attribute.
 import type { Attribute } from "../protocol/Attribute";
 import type { State } from "../protocol/State";
+import { fixtureAttributes } from "./fixtureattributes";
 
 /**
  * The name of the channel `attribute` of a fixture: for a raw channel
@@ -29,8 +30,8 @@ export function channelName(show: State, fixture: number, attribute: string): st
 /** The choices of the "Drives channel" dropdown of a fixture's route. */
 // @req FR-357, FR-714
 export function routeOptions(show: State, fixture: number): { value: Attribute; label: string }[] {
-  const channels = show.fixtures.find((f) => f.id === fixture)?.channels ?? [];
-  return [...new Set(channels)].map((value) => ({
+  const found = show.fixtures.find((f) => f.id === fixture);
+  return [...new Set(found ? fixtureAttributes(found) : [])].map((value) => ({
     value,
     label: channelName(show, fixture, value),
   }));

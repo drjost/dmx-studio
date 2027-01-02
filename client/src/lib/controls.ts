@@ -2,6 +2,7 @@
 // kind and behaviour sends for all of its targets. Free of the DOM.
 import { attributeOf, drivenByRows, hasOutputRows, rowBehaviour } from "./rows";
 import { DEFAULT_SCENE } from "./scenes";
+import { attributeLevel, hasAttribute } from "./fixtureattributes";
 import { releaseAllMessages } from "./channelsview";
 import type { Attribute } from "../protocol/Attribute";
 import type { Behaviour } from "../protocol/Behaviour";
@@ -899,7 +900,7 @@ export function derivedLevel(
     const attribute =
       behaviour === "Attribute" ? (attributeOf(control) ?? "Intensity") : "Intensity";
     for (const f of fixtureStates(show, fixturesOf(control, show, selection))) {
-      if (f.channels.includes(attribute)) return f.levels[attribute] ?? 0;
+      if (hasAttribute(f, attribute)) return attributeLevel(f, attribute);
     }
   }
   return undefined;
@@ -959,7 +960,7 @@ export function attributeChoices(
       ? KNOB_ATTRIBUTES
       : ATTRIBUTE_ORDER;
   return offered.flatMap((attribute) => {
-    const count = fixtures.filter((f) => f.channels.includes(attribute)).length;
+    const count = fixtures.filter((f) => hasAttribute(f, attribute)).length;
     if (count === 0) return [];
     return [
       {
@@ -981,7 +982,7 @@ export function leftAlone(
   const wanted = attribute ?? control.attribute;
   if (!wanted) return [];
   return fixtureStates(show, fixturesOf(control, show, selection))
-    .filter((f) => !f.channels.includes(wanted))
+    .filter((f) => !hasAttribute(f, wanted))
     .map((f) => f.name);
 }
 

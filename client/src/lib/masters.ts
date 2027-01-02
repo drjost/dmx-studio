@@ -14,6 +14,7 @@ import type { OutputLevel } from "../protocol/OutputLevel";
 import type { State } from "../protocol/State";
 import { channelName } from "./channelnames";
 import { inputControlNames } from "./controlname";
+import { fixtureAttributes, hasAttribute } from "./fixtureattributes";
 import { levelOf } from "./controls";
 import { groupChannelLabel, groupMembers, instanceChannels, masterInputName } from "./mixing";
 
@@ -108,7 +109,7 @@ function lightOf(show: State, target: MasterTarget, attribute: Attribute): Fixtu
   const members = new Set(
     target.type === "Group" ? groupMembers(show, target.group) : [target.fixture],
   );
-  return show.fixtures.filter((f) => members.has(f.id) && f.channels.includes(attribute));
+  return show.fixtures.filter((f) => members.has(f.id) && hasAttribute(f, attribute));
 }
 
 /** One input the chooser offers. */
@@ -148,11 +149,11 @@ function groupFaders(show: State, group: string): GroupFader[] {
   if (listed) return listed.channels;
   const ids = new Set(groupMembers(show, group));
   const members = show.fixtures.filter((f) => ids.has(f.id));
-  return [...new Set(members.flatMap((f) => f.channels))].map((attribute) => ({
+  return [...new Set(members.flatMap(fixtureAttributes))].map((attribute) => ({
     name: attribute,
     routes: members.map((f) => ({
       fixture: f.id,
-      attribute: f.channels.includes(attribute) ? attribute : null,
+      attribute: hasAttribute(f, attribute) ? attribute : null,
     })),
   }));
 }

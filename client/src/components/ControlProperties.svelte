@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { addressText } from "../lib/format";
   // The properties of the control selected in edit mode (FR-389): label,
   // link rows of a fader or knob, the targets or the actions of other
   // controls, colour and size, and the settings of each kind.
@@ -56,6 +55,7 @@
     fixedAttribute,
     keepSendsFor,
     linkRows,
+    reachedAddress,
     sendOf,
     setSend,
     setShape,
@@ -521,7 +521,7 @@
                   {#each r.channels as c (c.address)}
                     <tr>
                       <th scope="row">{r.name}</th>
-                      <td class="mono">{addressText(c.universe, c.address)}</td>
+                      <td class="mono">{reachedAddress(c.universe, c.address)}</td>
                       <td>{c.function}</td>
                       <td class="mono out">{c.out}{c.unit === "%" ? "%" : ""}</td>
                     </tr>

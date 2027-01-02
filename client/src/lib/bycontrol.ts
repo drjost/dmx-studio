@@ -16,7 +16,7 @@ import { channelKind } from "./channelsview";
 import { CHANNEL_VALUE, channelSourceName, feedsChannel, isChannelRemote } from "./channelvalue";
 import { shownName, shownNameOf } from "./controlname";
 import { flowOutput, kindColour, SOURCE_COLOURS } from "./flowboard";
-import { fedInstances, groupChannelLabel } from "./mixing";
+import { addressLabel, fedInstances, groupChannelLabel, isVirtual } from "./mixing";
 import { rowLine, rowLines, sourceLines } from "./linkpanel";
 import { masterRows } from "./masters";
 import { kindInfo } from "./pages";
@@ -44,11 +44,11 @@ export interface Output {
   name: string;
   /** "via group · channel" or "direct". */
   via: string;
-  /** The channel number on the fixture, from 1. */
+  /** The channel number on the fixture, from 1; 0 for a virtual Intensity. */
   number: number;
   universe: number;
   addresses: number[];
-  /** "Ch 1 · U1 · 21". */
+  /** "Ch 1 · U1 · 21", or "virtual". */
   label: string;
   drives: boolean;
   reason: string;
@@ -377,7 +377,10 @@ function output(
     number,
     universe: channel.universe,
     addresses: channel.addresses,
-    label: `Ch ${number} · U${channel.universe} · ${channel.addresses.join("+")}`,
+    // @req FR-1608
+    label: isVirtual(channel)
+      ? addressLabel(channel)
+      : `Ch ${number} · U${channel.universe} · ${channel.addresses.join("+")}`,
     ...judged,
     sends: other || !sending(mine) ? "–" : percentText(mine.sent),
     value: out.value,

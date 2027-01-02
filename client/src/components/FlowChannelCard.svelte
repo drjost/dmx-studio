@@ -18,7 +18,7 @@
     type ChannelHit,
   } from "../lib/flowfixture";
   import { takesMasters } from "../lib/masters";
-  import { groupChannelLabel } from "../lib/mixing";
+  import { groupChannelLabel, isVirtual } from "../lib/mixing";
   import type { ChannelRule } from "../protocol/ChannelRule";
   import type { ClientMessage } from "../protocol/ClientMessage";
   import type { FixtureState } from "../protocol/FixtureState";
@@ -65,8 +65,8 @@
 
   const name = $derived(channelTitle(show, fixture.id, channel.attribute));
   const label = $derived(`${fixture.name} · ${name}`);
-  const rows = $derived(sourceRows(show, channel));
-  const sum = $derived(channelSummary(show, channel));
+  const rows = $derived(sourceRows(show, channel, fixture.id));
+  const sum = $derived(channelSummary(show, channel, fixture.id));
   const open = $derived(!folded || (hit?.source ?? false));
   const out = $derived(flowOutput(channel));
   const chain = $derived(flowChain(channel, false, (g, n) => groupChannelLabel(show, g, n)));
@@ -109,37 +109,39 @@
     >
       {open ? "▾" : "▸"}
     </button>
-    <!-- @req FR-1020 -->
-    <span
-      class="handle"
-      title="Drag to reorder channels"
-      aria-hidden="true"
-      draggable="true"
-      ondragstart={(e) => {
-        e.dataTransfer?.setData("text/plain", label);
-        ondraghandle();
-      }}
-    >
-      ⠿
-    </span>
-    <button
-      type="button"
-      class="step"
-      aria-label={`Move ${name} up`}
-      disabled={place === 0}
-      onclick={() => onmove(place - 1)}
-    >
-      ▲
-    </button>
-    <button
-      type="button"
-      class="step"
-      aria-label={`Move ${name} down`}
-      disabled={place === count - 1}
-      onclick={() => onmove(place + 1)}
-    >
-      ▼
-    </button>
+    <!-- @req FR-1020, FR-1608: a virtual Intensity always stands first. -->
+    {#if !isVirtual(channel)}
+      <span
+        class="handle"
+        title="Drag to reorder channels"
+        aria-hidden="true"
+        draggable="true"
+        ondragstart={(e) => {
+          e.dataTransfer?.setData("text/plain", label);
+          ondraghandle();
+        }}
+      >
+        ⠿
+      </span>
+      <button
+        type="button"
+        class="step"
+        aria-label={`Move ${name} up`}
+        disabled={place === 0}
+        onclick={() => onmove(place - 1)}
+      >
+        ▲
+      </button>
+      <button
+        type="button"
+        class="step"
+        aria-label={`Move ${name} down`}
+        disabled={place === count - 1}
+        onclick={() => onmove(place + 1)}
+      >
+        ▼
+      </button>
+    {/if}
   </div>
 
   <div class="sources">

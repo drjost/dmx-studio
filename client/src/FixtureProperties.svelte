@@ -14,6 +14,7 @@
   import { SWATCHES, addressRange } from "./lib/channelsboard";
   import { propertyMessage } from "./lib/mixing";
   import { locateMessage } from "./lib/phonesetup";
+  import { hasAttribute } from "./lib/fixtureattributes";
   import { levelOf } from "./lib/show";
   import { createHold } from "./lib/hold.svelte";
 
@@ -34,7 +35,8 @@
   } = $props();
 
   const fixture = $derived(show.fixtures.find((f) => f.id === id));
-  const has = (a: Attribute) => fixture?.channels.includes(a) ?? false;
+  // @req FR-1607
+  const has = (a: Attribute) => fixture !== undefined && hasAttribute(fixture, a);
   const handSet = $derived(releaseFixtureMessages(show, id).length > 0);
   // @req FR-1506
   const hold = createHold();

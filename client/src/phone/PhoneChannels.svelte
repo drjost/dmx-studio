@@ -5,10 +5,13 @@
   import type { ClientMessage } from "../protocol/ClientMessage";
   import { fullOnDouble } from "../lib/doubletap";
   import {
+    addressText,
     bands,
     channelKind,
     channelsWatchMessage,
     explain,
+    factorText,
+    faderKey,
     faderMessages,
     faderOutput,
     faderValue,
@@ -16,6 +19,7 @@
     handCount,
     isByHand,
     isLive,
+    isVirtualFader,
     parseFilter,
     percent,
     dmxText,
@@ -62,6 +66,7 @@
   });
   const report = $derived(ctx.channels?.universe === watched ? ctx.channels : undefined);
 
+  const reportOf = (universe: number) => (universe === watched ? report : undefined);
   function valuesOf(universe: number): number[] {
     if (universe === watched && report) return report.before;
     return (
@@ -81,14 +86,15 @@
           universe,
           band,
           colour: fixtureColour(ctx.show, band.fixtures[0]?.id ?? -1),
-          light: swatch(band, values),
+          light: swatch(band, values, reportOf(universe)),
           picker: pickerHex(band, values),
           rows: band.faders.map((fader) => {
             const kind = channelKind(fader.attribute, fader.name ?? null);
             return {
               fader,
               kind,
-              value: faderValue(values, fader),
+              value: faderValue(values, fader, reportOf(universe)),
+              factor: factorText(reportOf(universe), fader),
               hand: isByHand(ctx.show, universe, fader),
               sendsLive: isLive(ctx.show, fader),
               colour: functionColour(fader.attribute, kind.light),
@@ -107,12 +113,15 @@
   function move(universe: number, fader: Fader, event: Event) {
     const value = Number((event.target as HTMLInputElement).value);
     // @req FR-1506
-    hold.move(faderKey(universe, fader), value, () => faderValue(valuesOf(universe), fader));
+    hold.move(
+      faderKey(universe, fader),
+      value,
+      () => faderValue(valuesOf(universe), fader, reportOf(universe)) ?? undefined,
+    );
     sendAll(faderMessages(universe, fader, value));
   }
 
   const hold = createHold();
-  const faderKey = (universe: number, fader: Fader) => `${universe}/${fader.addresses.join("/")}`;
 
   // The sheet: the Signal flow report of the fixture of the channel (FR-347).
   $effect(() => {
@@ -197,18 +206,25 @@
         </span>
       {/if}
     </div>
-    {#each rows as { fader, kind, value: live, hand, sendsLive, colour: fn } (fader.addresses.join("/"))}
-      {const value = $derived(hold.show(faderKey(universe, fader), live))}
+    {#each rows as { fader, kind, value: live, factor, hand, sendsLive, colour: fn } (fader.addresses.join("/"))}
+      {const value = $derived(hold.show(faderKey(universe, fader), live ?? undefined))}
+      <!-- @req FR-1608 -->
+      {const numbers = $derived(isVirtualFader(fader) ? "" : ` ${addressText(fader)}`)}
       <div class="row">
-        <span class="mono addr">{fader.addresses[0]}</span>
-        <span class="fn" style:color={fn}>{kind.name}</span>
+        <span class={["mono", "addr", { virtual: isVirtualFader(fader) }]}>
+          {fader.addresses[0] ?? addressText(fader)}
+        </span>
+        <span class="fn">
+          <span style:color={fn}>{kind.name}</span>
+          {#if factor}<small>{factor}</small>{/if}
+        </span>
         <!-- @req FR-330, FR-336 -->
         <input
           type="range"
           min="0"
           max={fader.max}
           step="1"
-          {value}
+          value={value ?? 0}
           aria-label={`${band.fixtures[0]?.name ?? "Channel"} ${kind.name}`}
           style:accent-color={hand ? "var(--warn-text)" : fn}
           style:--fader-fill={hand ? "var(--warn-text)" : fn}
@@ -217,8 +233,10 @@
         />
         <!-- @req FR-1404, FR-1560 -->
         <span class={["mono", "val", { hand }]}>
-          <span class="pctvalue">{percent(value, fader.max)}%</span>
-          <small>{dmxText(value, fader.max)}</small>
+          <span class="pctvalue">
+            {value === undefined ? "–" : `${percent(value, fader.max)}%`}
+          </span>
+          <small>{dmxText(value ?? 0, fader.max)}</small>
         </span>
         {#if hand || sendsLive}
           <!-- @req FR-341, FR-1612 -->
@@ -226,7 +244,7 @@
             type="button"
             class="handbtn"
             title={hand ? "Set by hand · Release" : "Sent live · Release"}
-            aria-label={`Release ${kind.name} ${fader.addresses.join("+")}`}
+            aria-label={`Release ${kind.name}${numbers}`}
             onclick={() => sendAll(releaseMessages(universe, fader))}
           >
             {hand ? "HAND" : "LIVE"}
@@ -236,7 +254,7 @@
           <button
             type="button"
             class="whybtn"
-            aria-label={`Why does ${kind.name} ${fader.addresses.join("+")} have this value?`}
+            aria-label={`Why does ${kind.name}${numbers} have this value?`}
             onclick={() => (why = { fader, universe })}
           >
             Why
@@ -251,7 +269,7 @@
   <!-- @req FR-347, FR-348 -->
   <PhoneSheet
     title={`Why ${sent ? `${sent.percent}%` : ""}?`}
-    sub={`${fixture?.name ?? "Free channel"} · ${channelKind(why.fader.attribute, why.fader.name ?? null).name} · address ${why.fader.addresses.join("+")}`}
+    sub={`${fixture?.name ?? "Free channel"} · ${channelKind(why.fader.attribute, why.fader.name ?? null).name} · ${isVirtualFader(why.fader) ? "" : "address "}${addressText(why.fader)}`}
     onclose={() => (why = undefined)}
   >
     {#if explained}
@@ -259,6 +277,7 @@
       {#if channel}
         <FlowPhoneChannel
           show={ctx.show}
+          fixture={why.fader.fixtures[0]}
           {channel}
           name={channelKind(channel.attribute, why.fader.name ?? null).name}
         />
@@ -270,7 +289,8 @@
             : "Masters do not change it"}
         </span>
         <span class="mono dmx">
-          {explained.percent}% <small>DMX {explained.dmx}</small>
+          {explained.percent}%
+          {#if explained.dmx}<small>DMX {explained.dmx}</small>{/if}
         </span>
       </div>
     {:else}
@@ -348,7 +368,7 @@
   }
   .row {
     display: grid;
-    grid-template-columns: 40px 64px 1fr 36px 44px;
+    grid-template-columns: 47px 64px 1fr 36px 44px;
     align-items: center;
     gap: 6px;
     height: 48px;
@@ -356,6 +376,17 @@
   }
   .addr {
     font-size: 12px;
+    color: var(--muted);
+  }
+  .addr.virtual {
+    font-size: 11px;
+  }
+  .fn small {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.1;
+    white-space: normal;
     color: var(--muted);
   }
   .fn {

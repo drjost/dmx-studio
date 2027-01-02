@@ -14,6 +14,7 @@ import {
   type BuiltInChoice,
 } from "./effects";
 import { inputControlNames } from "./controlname";
+import { fixtureAttributes, hasAttribute } from "./fixtureattributes";
 import { channelChoice, drivesGroupChannel, groupMembers, instanceLanes } from "./mixing";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { Control } from "../protocol/Control";
@@ -52,7 +53,7 @@ type ChannelTarget = EffectTarget & { type: "GroupChannel" };
 const isChannel = (t: EffectTarget): t is ChannelTarget => t.type === "GroupChannel";
 
 /** The attributes of a fixture, each once; a fine channel repeats one. */
-const attributesOf = (f: FixtureState) => [...new Set(f.channels)];
+const attributesOf = (f: FixtureState) => [...new Set(fixtureAttributes(f))];
 
 const fixtureById = (show: State, id: number) => show.fixtures.find((f) => f.id === id);
 export const fixtureName = (show: State, id: number) =>
@@ -568,7 +569,7 @@ export function channelItems(
 ): Choice[] {
   const { fixtures, channels } = covered(show, i, target);
   const found = fixtures.flatMap((f) => fixtureById(show, f) ?? []);
-  const attributes = [...new Set(found.flatMap((f) => f.channels))];
+  const attributes = [...new Set(found.flatMap(fixtureAttributes))];
   const offered: EffectChannel[] = [
     ...attributes.map((attribute): EffectChannel => ({ to: "Attribute", attribute })),
     ...[...new Set(channels.map((c) => c.channel))].map((channel): EffectChannel => ({
@@ -633,7 +634,7 @@ export function channelItems(
             : channelLabel(show, channels.find((t) => t.channel === c.channel) as ChannelTarget),
         note:
           c.to === "Attribute" && many
-            ? `${found.filter((f) => f.channels.includes(c.attribute)).length} of ${found.length}`
+            ? `${found.filter((f) => hasAttribute(f, c.attribute)).length} of ${found.length}`
             : "",
         on,
         messages: set(next),

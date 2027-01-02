@@ -12,6 +12,7 @@
 
   let {
     show,
+    fixture,
     channel,
     name,
     needle = "",
@@ -19,6 +20,8 @@
     send,
   }: {
     show: State;
+    /** The fixture of the channel. */
+    fixture?: number | undefined;
     channel: FlowChannel;
     name: string;
     needle?: string;
@@ -29,7 +32,7 @@
 
   let tapped = $state(false);
   const open = $derived(tapped || found);
-  const sum = $derived(channelSummary(show, channel));
+  const sum = $derived(channelSummary(show, channel, fixture));
 </script>
 
 <!-- @req FR-1031 -->
@@ -56,7 +59,7 @@
   <!-- @req US-895: the masters, read-only. -->
   <FlowMasters {show} {channel} {needle} attribute={channel.attribute} />
   {#if open}
-    <FlowSourceRows rows={sourceRows(show, channel)} {needle} {send} />
+    <FlowSourceRows rows={sourceRows(show, channel, fixture)} {needle} {send} />
   {/if}
 </div>
 

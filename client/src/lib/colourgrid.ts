@@ -6,6 +6,7 @@ import type { Control } from "../protocol/Control";
 import type { GridColour } from "../protocol/GridColour";
 import type { State } from "../protocol/State";
 import { fixturesOf } from "./controls";
+import { hasAttribute } from "./fixtureattributes";
 
 export type GridValue = Exclude<keyof GridColour, "name">;
 
@@ -74,7 +75,7 @@ export function gridPressMessages(
   ]);
   if (control.grid_intensity !== undefined) values.push(["Intensity", control.grid_intensity]);
   return values.flatMap(([attribute, level]): ClientMessage[] => {
-    const fixtures = states.filter((f) => f.channels.includes(attribute)).map((f) => f.id);
+    const fixtures = states.filter((f) => hasAttribute(f, attribute)).map((f) => f.id);
     return fixtures.length === 0
       ? []
       : [{ type: "Set", fixtures, attribute, level, source: control.name }];
