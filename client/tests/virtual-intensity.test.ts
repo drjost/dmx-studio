@@ -13,15 +13,17 @@ import WhySheet from "../src/WhySheet.svelte";
 import PhoneChannels from "../src/phone/PhoneChannels.svelte";
 import ChannelsScreen from "../src/screens/ChannelsScreen.svelte";
 import SignalFlow from "../src/SignalFlow.svelte";
+import SignalFlowByControl from "../src/SignalFlowByControl.svelte";
 import { controlCards } from "../src/lib/bycontrol";
 import { bands, bandTitle } from "../src/lib/channelsview";
 import { gridPressMessages } from "../src/lib/colourgrid";
 import { attributeChoices, derivedLevel, leftAlone } from "../src/lib/controls";
 import { channelItems } from "../src/lib/effectscreen";
-import { linkRows, reaches } from "../src/lib/linking";
+import { currentLevel, linkRows, reaches } from "../src/lib/linking";
 import { leftAloneText } from "../src/lib/linkpanel";
 import { masterChoices, masterFixtures } from "../src/lib/masters";
 import { instanceChannels } from "../src/lib/mixing";
+import { holds, partCount, storedText } from "../src/lib/scenes";
 import { attributesOf, levelOf } from "../src/lib/show";
 import { buildTree } from "../src/lib/targetpicker";
 import { forgetSearches } from "../src/lib/viewbar";
@@ -32,6 +34,7 @@ import type { Control } from "../src/protocol/Control";
 import type { EffectInstance } from "../src/protocol/EffectInstance";
 import type { FlowChannel } from "../src/protocol/FlowChannel";
 import type { FlowReport } from "../src/protocol/FlowReport";
+import type { Scene } from "../src/protocol/Scene";
 import type { State } from "../src/protocol/State";
 import { all, must, text } from "./fixtures/dom";
 import { channel, source } from "./fixtures/flow";
@@ -637,5 +640,100 @@ describe("masters", () => {
       expect(choices.find((c) => c.label === label)?.disabled, label).toMatch(/source/);
     }
     expect(choices.find((c) => c.label === "Front › Red")?.disabled).toBeUndefined();
+  });
+});
+
+// The server shows such a fader at the level of the first fixture of its
+// target that has an Intensity: 100% for a virtual one.
+describe("a fader that was never moved", () => {
+  const { rows: _, ...bare } = dim;
+  void _;
+  /** The fader with a row, and in the short form with a target. */
+  const forms: [string, Control][] = [
+    ["a row", dim],
+    ["a group as its target", { ...bare, targets: [front] }],
+  ];
+  const first = (id: number, control: Control, patch: Partial<State> = {}) =>
+    rig({
+      groups: [{ name: "Front", fixtures: id === PAR ? [PAR, BATTEN] : [BATTEN, PAR] }],
+      layouts: [
+        { name: "Desk", columns: 8, rows: 6, pages: [{ name: "Main", controls: [control] }] },
+      ] as State["layouts"],
+      ...patch,
+    });
+  const levels = [
+    [BATTEN, 100],
+    [PAR, 0],
+  ] as const;
+
+  describe.each(forms)("with %s", (_form, control) => {
+    // @req US-897, FR-1633, FR-1607
+    it.each(levels)("links at the level of fixture %i (%i)", (id, level) => {
+      expect(currentLevel(control, first(id, control), [])).toBe(level);
+    });
+
+    // @req US-897, FR-1633, FR-1602
+    it.each(levels)("is a master at the level of fixture %i (%i)", (id, level) => {
+      const choices = masterChoices(first(id, control), WHEELS, "Cyan", {
+        target: { type: "Fixture", fixture: WHEELS },
+      });
+      expect(choices.find((c) => c.label === "Dim")?.level).toBe(level);
+    });
+
+    // @req US-897, FR-1633, FR-1045
+    it.each(levels)("stands in By control at the level of fixture %i (%i)", (id, level) => {
+      const sent = [source("Dim", "Counts", 80)];
+      const fixtures = [PAR, BATTEN].map((fixture) => ({
+        fixture,
+        name: fixture === PAR ? "Par" : "Batten",
+        channels: [channel("Intensity", 1, 80, sent)],
+      }));
+      const props = {
+        show: first(id, control),
+        send: () => {},
+        connected: true,
+        report: { query: { Fixtures: { fixtures: [PAR, BATTEN, WHEELS] } }, fixtures },
+        onopenfixture: () => {},
+      };
+      mounted.push(
+        mount(SignalFlowByControl as Component<never>, {
+          target: document.body,
+          props: props as never,
+        }),
+      );
+      flushSync();
+      const slider = must(document.querySelector<HTMLInputElement>('[aria-label="Level of Dim"]'));
+      expect(Number(slider.value)).toBe(level);
+    });
+  });
+
+  // @req US-897, FR-1633
+  it("is at 100% too after the recall of a scene that holds it as not set", () => {
+    const state = first(BATTEN, dim, { recalled_controls: ["Dim"], control_levels: [] });
+    expect(currentLevel(dim, state, [])).toBe(100);
+  });
+});
+
+describe("a scene that holds a fader as not set", () => {
+  const scene = {
+    name: "Off",
+    fade_ms: 2000,
+    values: [],
+    controls: { Front: 40 },
+    unset_controls: ["Dim"],
+  } as Scene;
+  const part = { type: "Control", name: "Dim" } as const;
+
+  // @req US-897, FR-1633, FR-1134
+  it("lists it as a part like one with a level", () => {
+    expect(holds(scene, part)).toBe(true);
+    expect(partCount(scene)).toBe(2);
+    expect(holds(scene, { type: "Control", name: "Haze" })).toBe(false);
+  });
+
+  // @req US-897, FR-1633, FR-1134
+  it("shows no level for it", () => {
+    expect(storedText(scene, part)).not.toBe("");
+    expect(storedText(scene, part)).not.toMatch(/\d/);
   });
 });
