@@ -2,7 +2,7 @@
 // kind and behaviour sends for all of its targets. Free of the DOM.
 import { attributeOf, drivenByRows, hasOutputRows, rowBehaviour } from "./rows";
 import { DEFAULT_SCENE } from "./scenes";
-import { attributeLevel, hasAttribute } from "./fixtureattributes";
+import { attributeLevel, hasAttribute, hasVirtualIntensity } from "./fixtureattributes";
 import { releaseAllMessages } from "./channelsview";
 import type { Attribute } from "../protocol/Attribute";
 import type { Behaviour } from "../protocol/Behaviour";
@@ -876,10 +876,29 @@ export function rememberedLevel(control: Control, show: State): number | undefin
  */
 export function levelOf(control: Control, show: State, selection: number[]): number | undefined {
   // A control with rows is a source of its own: it shows its own position.
-  if (drivenByRows(control)) {
-    return rememberedLevel(control, show) ?? derivedLevel(control, show, selection);
-  }
-  return derivedLevel(control, show, selection) ?? rememberedLevel(control, show);
+  const level = drivenByRows(control)
+    ? (rememberedLevel(control, show) ?? derivedLevel(control, show, selection))
+    : (derivedLevel(control, show, selection) ?? rememberedLevel(control, show));
+  return level ?? unsetLevel(control, show);
+}
+
+/**
+ * The level of a fader or knob that is not set and reaches a virtual
+ * Intensity: that of its first fixture with an Intensity while nothing sends
+ * to it, as the server shows it. Others have none.
+ */
+// @req FR-1633, FR-1607
+function unsetLevel(control: Control, show: State): number | undefined {
+  const behaviour = behaviourOf(control);
+  const intensity =
+    behaviour === "Level" ||
+    (behaviour === "Attribute" && (attributeOf(control) ?? "Intensity") === "Intensity");
+  if (!intensity || !hasNewFixtureTargets(control)) return undefined;
+  const reached = fixtureStates(show, fixturesOf(control, show, [])).filter((f) =>
+    hasAttribute(f, "Intensity"),
+  );
+  if (!reached.some(hasVirtualIntensity)) return undefined;
+  return reached[0] && hasVirtualIntensity(reached[0]) ? 100 : 0;
 }
 
 /** The position that follows from the fixtures a control drives, if it has one. */
