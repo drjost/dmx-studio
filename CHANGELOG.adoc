@@ -7,6 +7,14 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 == [Unreleased]
 
+=== Added
+
+* In Live edit mode, change each page under Page → Size from 3 × 3 to 16 × 12. New pages start at 8 × 6. If a smaller grid would hide a control, the message bar names it and the size stays unchanged (US-903, FR-1622, FR-1623).
+
+=== Changed
+
+* Projects now save in format 6. Format 5 opens with 8 × 6 pages. Keep a backup before upgrading if you need to open a show in v0.2.0 again (FR-1622, FR-1075).
+
 == [0.2.0] - 2027-01-01
 
 === Added

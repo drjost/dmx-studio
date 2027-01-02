@@ -29,12 +29,10 @@ use crate::stageplan::Placement;
 /// Value of the `format` field of every project file.
 pub const FORMAT: &str = "dmx-studio-project";
 
-/// The format version this server writes and the only one it reads: files of
-/// an older version are refused, not converted (FR-1075, FR-1142), and files of a
-/// newer one are refused too (FR-157).
-// @req FR-1246
-// @req FR-1604
-pub const FORMAT_VERSION: u32 = 5;
+/// Format 5 pages have the default grid. Only format 6 can store other sizes.
+// @req FR-1246, FR-1604, FR-1622
+pub const FORMAT_VERSION: u32 = 6;
+const FIRST_READABLE_VERSION: u32 = 5;
 
 /// Whether the stored project file `data` states another format version than
 /// this server reads; such a file must not be written over.
@@ -44,7 +42,8 @@ pub(crate) fn of_other_version(data: &str) -> bool {
     struct Head {
         version: u32,
     }
-    serde_json::from_str::<Head>(data).is_ok_and(|head| head.version != FORMAT_VERSION)
+    serde_json::from_str::<Head>(data)
+        .is_ok_and(|head| !(FIRST_READABLE_VERSION..=FORMAT_VERSION).contains(&head.version))
 }
 
 /// Largest project file the server accepts (NFR-011).
@@ -381,7 +380,7 @@ impl std::fmt::Display for ProjectError {
             ProjectError::OlderVersion { file, server } => write!(
                 f,
                 "the project file has format version {file}, this server reads format \
-                 version {server} only; the file is left unchanged"
+                 version {FIRST_READABLE_VERSION} through version {server}; the file is left unchanged"
             ),
             ProjectError::Unreadable {
                 file: Some(file),
@@ -590,6 +589,10 @@ mod v1 {
     #[derive(Debug, Serialize, Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct Page {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub columns: Option<u8>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub rows: Option<u8>,
         pub name: String,
         pub controls: Vec<Control>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -853,6 +856,8 @@ fn from_v1_layout(layout: v1::Layout) -> Layout {
             .into_iter()
             .map(|p| Page {
                 name: p.name,
+                columns: p.columns,
+                rows: p.rows,
                 left_out: p.left_out,
                 controls: p
                     .controls
@@ -1120,6 +1125,8 @@ fn to_v1(project: &Project) -> v1::File {
                     .iter()
                     .map(|p| v1::Page {
                         name: p.name.clone(),
+                        columns: p.columns,
+                        rows: p.rows,
                         left_out: p.left_out.clone(),
                         controls: p
                             .controls
@@ -1372,8 +1379,8 @@ pub fn to_file(project: &Project) -> Result<Vec<u8>, ProjectError> {
     serde_json::to_vec_pretty(&to_v1(project)).map_err(|e| ProjectError::Io(e.to_string()))
 }
 
-/// Reads a project file of the current format version: checks the size, the
-/// format and the version, refuses older and newer versions and unknown
+/// Reads format 5 and 6 projects. Checks the size and format and refuses
+/// unsupported versions and unknown
 /// fields (ADR-0036).
 // @req FR-153, FR-157, FR-158, FR-1075, NFR-011, NFR-025
 pub fn from_file(bytes: &[u8]) -> Result<Project, ProjectError> {
@@ -1398,7 +1405,7 @@ pub fn from_file(bytes: &[u8]) -> Result<Project, ProjectError> {
         });
     }
     // Older versions are refused, not converted (FR-1075).
-    if version < FORMAT_VERSION {
+    if version < FIRST_READABLE_VERSION {
         return Err(ProjectError::OlderVersion {
             file: version,
             server: FORMAT_VERSION,
@@ -1408,6 +1415,18 @@ pub fn from_file(bytes: &[u8]) -> Result<Project, ProjectError> {
     group_to_targets(&mut file);
     let file: v1::File = serde_json::from_value(file).map_err(|e| unreadable(e.to_string()))?;
     let mut project = from_v1(file)?;
+    // @req FR-1622: legacy layout conversion still runs when the engine opens it.
+    for layout in &mut project.layouts {
+        if version == 5 {
+            for page in &mut layout.pages {
+                page.columns = None;
+                page.rows = None;
+            }
+        }
+        if !crate::layouts::legacy_grid(layout) {
+            crate::layouts::check(layout).map_err(|error| unreadable(error.0))?;
+        }
+    }
     project.load_messages.splice(0..0, load_messages);
     Ok(project)
 }

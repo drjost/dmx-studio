@@ -195,6 +195,52 @@ describe("Live page", () => {
     vi.useRealTimers();
   };
 
+  // @req US-903, FR-1622, FR-1623
+  it("adds a bottom row to the shown page alone and sends that layout", () => {
+    const desk = layout(2);
+    const send = vi.fn();
+    open(LiveScreen, { show: show({ layouts: [desk] }), send });
+    editMode();
+    click("Add row");
+    expect(send).toHaveBeenCalledWith({
+      type: "SetLayout",
+      layout: {
+        ...desk,
+        pages: [expect.objectContaining({ name: "Show", rows: 7 }), desk.pages[1]],
+      },
+    });
+  });
+
+  // @req US-903, FR-1623
+  it("names the control occupying the last column and sends no smaller layout", () => {
+    const desk = layout();
+    must(desk.pages[0]).controls = [{ name: "Mixer", kind: "Button", x: 7, y: 1, w: 2, h: 1 }];
+    const send = vi.fn();
+    open(LiveScreen, { show: show({ layouts: [desk] }), send });
+    editMode();
+    click("Remove column");
+    inBarOnly("error", /Mixer.*7 × 6/);
+    expect(send).not.toHaveBeenCalledWith(expect.objectContaining({ type: "SetLayout" }));
+  });
+
+  // @req US-903, FR-1622, FR-1623
+  it.each([
+    [3, 3, "Remove", "Add"],
+    [16, 12, "Add", "Remove"],
+  ] as const)(
+    "disables only the size buttons at the %i × %i limit",
+    (columns, rows, blocked, allowed) => {
+      const desk = layout();
+      Object.assign(must(desk.pages[0]), { columns, rows });
+      live([desk]);
+      editMode();
+      for (const axis of ["column", "row"]) {
+        expect(button(`${blocked} ${axis}`).disabled).toBe(true);
+        expect(button(`${allowed} ${axis}`).disabled).toBe(false);
+      }
+    },
+  );
+
   // @req US-899, FR-1613
   it("gives a refused edit to the bar", () => {
     live([layout(2)]);

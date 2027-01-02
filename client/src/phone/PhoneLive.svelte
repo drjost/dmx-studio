@@ -170,7 +170,7 @@
         No layout yet. Make one in the Page editor under More; the controls then show here.
       </p>
     {:else}
-      <!-- @req FR-382, FR-504 -->
+      <!-- @req FR-1622, FR-504 -->
       <div class="grid">
         {#each placed as control (`${control.name}:${control.x}:${control.y}`)}
           <div

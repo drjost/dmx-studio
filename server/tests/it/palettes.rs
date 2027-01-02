@@ -262,6 +262,8 @@ fn renaming_a_palette_renames_it_in_every_control_linked_to_it() {
             columns: 8,
             rows: 6,
             pages: vec![Page {
+                columns: None,
+                rows: None,
                 name: "Show".into(),
                 left_out: Vec::new(),
                 controls: vec![Control {

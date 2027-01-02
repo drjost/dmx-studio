@@ -437,7 +437,7 @@ fn a_file_of_an_older_version_is_refused_naming_both_versions() {
 
 // @req US-896, FR-1604
 #[test]
-fn format_four_is_refused_for_format_five_and_keeps_the_open_show() {
+fn format_four_is_refused_for_format_six_and_keeps_the_open_show() {
     let mut engine = Engine::new();
     let before = gala();
     engine
@@ -455,18 +455,18 @@ fn format_four_is_refused_for_format_five_and_keeps_the_open_show() {
             .unwrap();
     }
     let error = result.unwrap_err();
-    assert_eq!(error, ProjectError::OlderVersion { file: 4, server: 5 });
+    assert_eq!(error, ProjectError::OlderVersion { file: 4, server: 6 });
     let message = error.to_string();
     assert!(message.contains("version 4"), "{message}");
-    assert!(message.contains("version 5"), "{message}");
+    assert!(message.contains("version 6"), "{message}");
     assert_eq!(engine.scenes(), open_scenes.as_slice());
 }
 
 // @req US-896, FR-1604
 #[test]
-fn new_show_exports_as_format_five() {
-    assert_eq!(FORMAT_VERSION, 5);
-    assert_eq!(exported(&gala())["version"], 5);
+fn new_show_exports_as_format_six() {
+    assert_eq!(FORMAT_VERSION, 6);
+    assert_eq!(exported(&gala())["version"], 6);
 }
 
 // A file of a project with the output on reads as before (show format 5).
@@ -792,4 +792,39 @@ fn the_list_holds_the_projects_of_the_server_and_the_files_of_the_folder() {
             ("Rehearsal", true, false, None)
         ]
     );
+}
+
+// @req US-903, FR-1622, FR-1075
+#[test]
+fn saving_a_stored_format_five_project_writes_six_and_protects_four_and_seven() {
+    let path = temp_dir("page-size-store").join("show.db");
+    let mut store = ProjectStore::open(&path).unwrap();
+    store.import(gala(), Outputs::FromFile, None).unwrap();
+    store.set_active("Gala").unwrap();
+    let database = rusqlite::Connection::open(&path).unwrap();
+    for version in [4, 7, 5] {
+        let mut file = exported(&gala());
+        file["version"] = json!(version);
+        let before = file.to_string();
+        database
+            .execute(
+                "UPDATE projects SET data = ?1 WHERE name = 'Gala'",
+                [&before],
+            )
+            .unwrap();
+        assert_eq!(store.load("Gala").is_ok(), version == 5);
+        store
+            .save_state(&dmx_studio::engine::State::default())
+            .unwrap();
+        let after: String = database
+            .query_row("SELECT data FROM projects WHERE name = 'Gala'", [], |row| {
+                row.get(0)
+            })
+            .unwrap();
+        if version == 5 {
+            assert_eq!(serde_json::from_str::<Value>(&after).unwrap()["version"], 6);
+        } else {
+            assert_eq!(after, before);
+        }
+    }
 }
