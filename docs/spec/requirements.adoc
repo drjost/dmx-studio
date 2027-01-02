@@ -16239,9 +16239,10 @@ Source:: drjost, 2026-12-31 (review of the demo venue: "a normal project but wit
 
 [#FR-1633]
 === FR-1633: Reach the five main screens by symbol
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2027-01-02
 Traces to:: <<NEED-002>>, <<NEED-016>>, <<NEED-023>>
+Priority:: should
 
 While showing the main navigation, the system shall use the same symbols for
 Live, Channels, Setup, Signal flow and Effects on both layouts, with accessible
@@ -16257,9 +16258,10 @@ Source:: Q-859, mobile-222 V5
 
 [#FR-1634]
 === FR-1634: Choose a Live page and save a scene on the phone
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2027-01-02
 Traces to:: <<NEED-002>>, <<NEED-015>>, <<NEED-081>>
+Priority:: should
 
 While Live is open on a phone, the system shall offer page selection from
 the Live icon and a compact scene strip above the grid with recall, status,
@@ -16276,9 +16278,10 @@ Source:: Q-859, mobile-222 V5
 
 [#FR-1635]
 === FR-1635: Choose which phone controls stay visible
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2027-01-02
 Traces to:: <<NEED-002>>, <<NEED-006>>, <<NEED-035>>
+Priority:: should
 
 While using the phone layout, the system shall let the operator set the
 visibility of Grand Master, Blackout and Freeze independently for this browser
@@ -16293,9 +16296,10 @@ Source:: Q-859, mobile-222 V5
 
 [#FR-1636]
 === FR-1636: Read phone notifications from the bell
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2027-01-02
 Traces to:: <<NEED-002>>, <<NEED-006>>, <<NEED-023>>
+Priority:: should
 
 While the phone layout is shown, the system shall give access to message
 history through a bell with an unread indication and reserve persistent

@@ -13,6 +13,9 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Changed
 
+* Phone and desktop share navigation icons. On a phone, tap Live again to choose a page. Recall or save scenes above the controls and rotate for the original scrollable grid (US-911, FR-1633, FR-1634).
+* Choose when to show each phone master control in the menu, where Stop and Tap now live. The bell opens notifications. Blackout and Freeze warnings remain visible even with hidden controls (US-911, FR-1635, FR-1636).
+
 * Projects now save in format 6. Format 5 opens with 8 × 6 pages. Keep a backup before upgrading if you need to open a show in v0.2.0 again (FR-1622, FR-1075).
 * Live faders and knobs, sources in “Why this value?” and fixture quick attributes show a smaller DMX value beside the percentage. For 16-bit channels the two numbers are coarse and fine. Masters and Speed keep their percent display (US-910, FR-1560).
 

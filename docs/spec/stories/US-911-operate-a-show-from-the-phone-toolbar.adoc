@@ -1,11 +1,10 @@
 [#US-911]
 = US-911: Operate a show from the phone toolbar
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2027-01-02
 Traces to:: <<FR-1633>>, <<FR-1634>>, <<FR-1635>>, <<FR-1636>>
 
-As a lighting operator I want to switch screens, recall and save scenes and
-notice emergencies without covering the controls I am playing.
+As a lighting operator, I want to switch screens, recall and save scenes and see emergency warnings, so that I can operate the show without covering the controls I am playing.
 
 == Acceptance criteria
 

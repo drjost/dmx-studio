@@ -3649,21 +3649,25 @@
 `+server/src/projects.rs+` +
 `+server/src/sender.rs+` +
 `+server/src/startup.rs+`
-|<<FR-1633,FR-1633>> |Reach the five main screens by symbol |approved |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>>, <<NEED-023,NEED-023>> |<<US-911,US-911>> |<<ADR-0190,ADR-0190>> |`+client/tests/messages-screens.test.ts+` +
-`+client/tests/shell.test.ts+` |`+client/src/App.svelte+` +
+|<<FR-1633,FR-1633>> |Reach the five main screens by symbol |implemented |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>>, <<NEED-023,NEED-023>> |<<US-911,US-911>> |<<ADR-0190,ADR-0190>> |`+client/tests/messages-screens.test.ts+` +
+`+client/tests/phone-settings.test.ts+` +
+`+client/tests/shell.test.ts+` +
+`+client/tests/state-slot.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/components/ScreenIcon.svelte+` +
 `+client/src/lib/shell.ts+`
-|<<FR-1634,FR-1634>> |Choose a Live page and save a scene on the phone |approved |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-911,US-911>> |<<ADR-0190,ADR-0190>> |`+client/tests/messages-screens.test.ts+` +
+|<<FR-1634,FR-1634>> |Choose a Live page and save a scene on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-911,US-911>> |<<ADR-0190,ADR-0190>> |`+client/tests/messages-screens.test.ts+` +
 `+client/tests/page-step.test.ts+` +
 `+client/tests/phone-touch.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/phone/PhoneLive.svelte+`
-|<<FR-1635,FR-1635>> |Choose which phone controls stay visible |approved |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>>, <<NEED-035,NEED-035>> |<<US-911,US-911>> |<<ADR-0190,ADR-0190>> |`+client/tests/messages-screens.test.ts+` +
+|<<FR-1635,FR-1635>> |Choose which phone controls stay visible |implemented |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>>, <<NEED-035,NEED-035>> |<<US-911,US-911>> |<<ADR-0190,ADR-0190>> |`+client/tests/messages-screens.test.ts+` +
 `+client/tests/phone-touch.test.ts+` +
 `+client/tests/phone.test.ts+` +
 `+client/tests/shell.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/Masters.svelte+` +
 `+client/src/lib/phoneBar.svelte.ts+`
-|<<FR-1636,FR-1636>> |Read phone notifications from the bell |approved |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>>, <<NEED-023,NEED-023>> |<<US-911,US-911>> |<<ADR-0190,ADR-0190>> |`+client/tests/messages-screens.test.ts+` +
+|<<FR-1636,FR-1636>> |Read phone notifications from the bell |implemented |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>>, <<NEED-023,NEED-023>> |<<US-911,US-911>> |<<ADR-0190,ADR-0190>> |`+client/tests/effects-warnings.test.ts+` +
+`+client/tests/messages-narrow.test.ts+` +
+`+client/tests/messages-screens.test.ts+` +
 `+client/tests/messages.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/components/MessageBar.svelte+` +
 `+client/src/lib/messages.svelte.ts+`
