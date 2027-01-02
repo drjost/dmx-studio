@@ -1,0 +1,38 @@
+[#ADR-0190]
+= ADR-0190: Share navigation symbols and move phone actions out of the grid
+:status: accepted
+:date: 2027-01-02
+:decision-makers: drjost
+
+Status:: {status}
+Traces to:: <<FR-1633>>, <<FR-1634>>, <<FR-1635>>, <<FR-1636>>, <<Q-859>>, <<ADR-0063>>, <<ADR-0090>>, <<ADR-0187>>
+Affects existing items:: <<FR-500>>, <<FR-503>>, <<FR-504>>, <<FR-505>>, <<FR-552>>, <<FR-660>>, <<FR-1139>>, <<FR-1203>>, <<FR-1208>>, <<FR-1269>>, <<FR-1417>>, <<FR-1619>>
+
+== Context and problem statement
+
+On the phone, fixed bars and routine messages leave little room for Live.
+Combining the master and message actions made history hard to reach.
+
+== Considered options
+
+. Keep the existing tabs, rails and message bar.
+. Share screen symbols and put page selection, notifications and secondary actions behind separate controls.
+
+== Decision outcome
+
+Use option 2 as approved in mobile-222 V5. The new requirements take precedence
+over earlier phone presentation clauses. Preserve wide navigation order, page
+actions, scene commands and message history. The phone uses the existing scene
+save actions. Only control visibility preferences belong to the browser.
+
+=== Consequences
+
+The operator gains grid space but some actions require opening the menu.
+A hidden control can still be active. Emergency signs stay visible independently
+of the bar, including during a sheet. The passive crown never opens history.
+
+=== Confirmation
+
+US-911 covers both orientations, screen selection, scene saving, control
+visibility and emergency states. Check the names of icon buttons with touch
+and keyboard navigation.

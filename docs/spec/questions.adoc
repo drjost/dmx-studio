@@ -4640,3 +4640,13 @@ Recommended:: Yes. The project file then stays at format 5 and every project of 
 Answer:: Later. Page size is postponed; FR-1622, FR-1623, US-903 and ADR-0188 stay drafts. When they are taken up after v0.2.0, the format number and the projects made with v0.2.0 need a decision.
 Answered by:: drjost, 2026-12-31
 Applied in:: <<FR-1622>>, <<FR-1623>>, <<ADR-0188>> (drjost, 2027-01-01: after v0.2.0 write format 6 and read format 5 with 8 × 6 pages)
+
+[#Q-859]
+== Q-859: Which phone shell and desktop symbols replace the old tabs?
+Status:: answered
+Traces to:: <<FR-500>>, <<FR-503>>, <<FR-1617>>
+Asked:: 2027-01-02, sdd-change
+Recommended:: Adopt mobile-222 V5 with desktop icons alongside labels where they fit. Keep emergency signs visible independently of hidden controls. Move Stop and Tap into the menu. Store control visibility on each browser.
+Answer:: Adopt V5 as proposed, including scene saving on phones. Always show compact critical warnings including Blackout and Freeze even when their controls are hidden.
+Answered by:: drjost, 2027-01-02
+Applied in:: <<FR-1633>>, <<FR-1634>>, <<FR-1635>>, <<FR-1636>>, <<US-911>>, <<ADR-0190>>

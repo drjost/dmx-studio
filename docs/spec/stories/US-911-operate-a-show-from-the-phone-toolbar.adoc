@@ -1,0 +1,17 @@
+[#US-911]
+= US-911: Operate a show from the phone toolbar
+Status:: approved
+Approved by:: drjost, 2027-01-02
+Traces to:: <<FR-1633>>, <<FR-1634>>, <<FR-1635>>, <<FR-1636>>
+
+As a lighting operator I want to switch screens, recall and save scenes and
+notice emergencies without covering the controls I am playing.
+
+== Acceptance criteria
+
+* Given a phone, when I visit the five main screens, then I see their selection in the top row and can open the other destinations from the menu. At 1024 CSS pixels and above the same symbols identify the screens with labels where they fit.
+* Given two Live pages, when I choose one from the active Live icon and return from Channels, then the chosen page remains selected. Rotating to landscape shows its original scrollable grid instead of the four portrait columns.
+* Given a modified scene, when I save it or save a new one from the row above the grid and recall it, then the saved look returns as on the wide layout.
+* Given an automatically hidden Grand Master, a hidden Freeze and a visible Blackout, when I leave the phone idle for five seconds, then only Blackout remains in the bar. I can restore all three together and the browser remembers the preferences on reload. Stop all and Tap are in the menu.
+* Given a routine notification on the master device, when I tap the bell, then I can read it in history without switching master or expanding the footer. The crown only indicates the master role.
+* Given hidden controls, when Blackout or Freeze becomes active, then its warning remains visible even with a sheet open.

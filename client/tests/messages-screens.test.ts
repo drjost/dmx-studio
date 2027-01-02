@@ -849,3 +849,89 @@ describe("no message band outside the bar", () => {
     expect([...new Set(unexpected)]).toEqual([]);
   });
 });
+
+describe("compact navigation", () => {
+  const page = () =>
+    must(document.querySelector<HTMLSelectElement>('select[aria-label="Live pages"]'));
+  const select = (el: HTMLSelectElement, value: string) => {
+    el.value = must([...el.options].find((o) => text(o).startsWith(value))).value;
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+    flushSync();
+  };
+
+  // @req US-911, FR-1633
+  it.each([390, 1440])(
+    "uses named icons for the same five destinations at %i px",
+    async (width) => {
+      await app(width);
+      const nav = must(document.querySelector("nav"));
+      for (const label of ["Live", "Channels", "Setup", "Signal flow", "Effects"]) {
+        expect(button(label, nav).querySelector("svg"), label).not.toBeNull();
+      }
+    },
+  );
+
+  // @req US-911, FR-1634
+  it("chooses a Live page directly and returns to it after Channels", async () => {
+    await app(390, 844, { layouts: [layout(2)] });
+    click("Live");
+    select(page(), "Page 2");
+    expect(document.querySelector('[aria-label="Previous page"]')).toBeNull();
+    expect(document.querySelector('[aria-label="Next page"]')).toBeNull();
+    click("Channels");
+    click("Live");
+    click("Live");
+    expect(text(page().selectedOptions[0])).toBe("Page 2");
+  });
+
+  // @req US-911, FR-1634
+  it("recalls, saves the changed scene and stores a new scene from phone Live", async () => {
+    await app(390, 844, { layouts: [layout()], current_scene: "Intro", scene_modified: true });
+    const scene = must(document.querySelector('[aria-label="Scene"]'));
+    click("Save", scene);
+    click("Save as new", scene);
+    select(must(scene.querySelector("select")), "Chorus");
+    expect(FakeSocket.last.sent).toEqual(
+      expect.arrayContaining([
+        { type: "SaveCurrentScene", include: [] },
+        { type: "SaveSceneAsNew" },
+        { type: "RecallScene", name: "Chorus" },
+      ]),
+    );
+  });
+
+  // @req US-911, FR-1635
+  it("hides controls independently after five idle seconds and recalls all three", async () => {
+    await app(390, 844);
+    click("Menu");
+    const mode = (name: string) =>
+      must(document.querySelector<HTMLSelectElement>(`select[aria-label="${name}"]`));
+    select(mode("Freeze"), "Auto");
+    select(mode("Blackout"), "Hidden");
+    click("Live");
+    const controls = () =>
+      all('[aria-label="Masters"] [aria-label]').map((e) => e.getAttribute("aria-label"));
+    await settle(4900);
+    expect(controls()).toContain("Freeze");
+    expect(controls()).not.toContain("Blackout");
+    await settle(101);
+    expect(controls()).not.toContain("Freeze");
+    click("Show all controls");
+    expect(controls()).toEqual(expect.arrayContaining(["Blackout", "Freeze", "Grand master"]));
+  });
+
+  // @req US-911, FR-1636
+  it("opens notification history independently of a passive master indicator", async () => {
+    await app(390, 844);
+    await receive({ type: "Master", master: true, fallback_in_ms: null });
+    messages.hint("Patched successfully");
+    flushSync();
+    click("Notifications");
+    expect(text(document.querySelector('[role="dialog"][aria-label="History"]'))).toContain(
+      "Patched successfully",
+    );
+    expect(
+      document.querySelector('button[aria-label="This device is the master device"]'),
+    ).toBeNull();
+  });
+});

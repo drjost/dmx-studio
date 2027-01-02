@@ -16224,3 +16224,75 @@ Until now the switch belonged to the server, stayed as it was when another
 project was opened and was on after every restart.
 
 Source:: drjost, 2026-12-31 (review of the demo venue: "a normal project but with DMX output disabled at start")
+
+== Compact phone controls and shared navigation symbols (issue #222)
+
+[#FR-1633]
+=== FR-1633: Reach the five main screens by symbol
+Status:: approved
+Approved by:: drjost, 2027-01-02
+Traces to:: <<NEED-002>>, <<NEED-016>>, <<NEED-023>>
+
+While showing the main navigation, the system shall use the same symbols for
+Live, Channels, Setup, Signal flow and Effects on both layouts, with accessible
+names, a visible current selection and text beside the symbols where it fits
+on the wide layout.
+
+Below 1024 CSS pixels, one top row in either orientation replaces the bottom
+tabs, side rail and title. The menu keeps access to tools, projects and
+settings. The phone crown appears only on the master device and only as an
+indicator. Choose the master device in Settings. The bell is independent.
+
+Source:: Q-859, mobile-222 V5
+
+[#FR-1634]
+=== FR-1634: Choose a Live page and save a scene on the phone
+Status:: approved
+Approved by:: drjost, 2027-01-02
+Traces to:: <<NEED-002>>, <<NEED-015>>, <<NEED-081>>
+
+While Live is open on a phone, the system shall offer page selection from
+the Live icon and a compact scene strip above the grid with recall, status,
+Save and Save as new as on the wide layout.
+
+Returning to Live restores the last available page. Choosing a page uses
+the page order without Previous and Next buttons. The Effects page of a
+layout is distinct from the Effects screen. Portrait keeps four columns.
+Landscape scrolls the original page grid at its own dimensions. Scene buttons
+and lists still recall scenes. Scene editing beyond the two save actions stays
+on the wide layout.
+
+Source:: Q-859, mobile-222 V5
+
+[#FR-1635]
+=== FR-1635: Choose which phone controls stay visible
+Status:: approved
+Approved by:: drjost, 2027-01-02
+Traces to:: <<NEED-002>>, <<NEED-006>>, <<NEED-035>>
+
+While using the phone layout, the system shall let the operator set the
+visibility of Grand Master, Blackout and Freeze independently for this browser
+to always (default), auto (hide after five seconds of inactivity) or hidden.
+
+Keep the bar at the bottom in both orientations. One action brings all three
+controls back temporarily without changing the saved preferences or output.
+Stop all and Tap remain available from the menu. Hiding controls does not
+hide emergency signs.
+
+Source:: Q-859, mobile-222 V5
+
+[#FR-1636]
+=== FR-1636: Read phone notifications from the bell
+Status:: approved
+Approved by:: drjost, 2027-01-02
+Traces to:: <<NEED-002>>, <<NEED-006>>, <<NEED-023>>
+
+While the phone layout is shown, the system shall give access to message
+history through a bell with an unread indication and reserve persistent
+warning space for critical states including Blackout and Freeze.
+
+Routine notifications take no row away from the screen. Emergency signs
+remain visible even with a sheet open or the corresponding controls hidden.
+Opening history does not change the master device or the footer preferences.
+
+Source:: Q-859, mobile-222 V5
