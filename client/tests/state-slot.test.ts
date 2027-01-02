@@ -18,7 +18,8 @@ import type { ClientMessage } from "../src/protocol/ClientMessage";
 import type { Control } from "../src/protocol/Control";
 import type { State } from "../src/protocol/State";
 import { show } from "./fixtures/show";
-import { all, button, click, must, text } from "./fixtures/dom";
+import { button, click, must, text } from "./fixtures/dom";
+import { choose, marked, openPicker, options, picker } from "./fixtures/picker";
 
 const rig = (patch: Partial<State> = {}): State =>
   show({ scenes: [{ name: "Default", fade_ms: 2000, values: [] }], ...patch });
@@ -117,9 +118,11 @@ describe("No scene", () => {
   // @req US-805, FR-1419, FR-1420
   it("is the first choice of the scene picker and shown while no scene is current", () => {
     render(SceneBlock, { show: rig(), send, editable: true });
-    const select = must(document.querySelector("select"));
-    expect(all("option", select).map((o) => text(o))).toEqual(["No scene", "Default"]);
-    expect(select.value).toBe("");
+    expect(text(picker())).toContain("No scene");
+    openPicker();
+    expect(options().map((o) => text(o))).toEqual(["No scene", "Default"]);
+    // @req US-912, FR-1637
+    expect(marked()).not.toContain("Default");
     expect(text(document.querySelector("[role=status]"))).toBe("No scene");
     expect(button("Save").disabled).toBe(true);
     expect(button("Save as new").disabled).toBe(false);
@@ -128,9 +131,7 @@ describe("No scene", () => {
   // @req US-805, FR-1419
   it("is sent when it is chosen in the picker", () => {
     render(SceneBlock, { show: rig({ current_scene: "Default" }), send, editable: true });
-    const select = must(document.querySelector("select"));
-    select.value = "";
-    select.dispatchEvent(new Event("change", { bubbles: true }));
+    choose("No scene");
     expect(sent).toEqual([{ type: "LeaveScene" }]);
   });
 

@@ -1,0 +1,17 @@
+[#US-912]
+= US-912: Reset the current scene
+Status:: draft
+Traces to:: <<FR-1637>>, <<FR-1122>>
+
+As a lighting operator, I want to choose the current scene again in the scene
+switcher, so that my changes to it are undone at once.
+
+== Acceptance criteria
+
+* Given Verse is current with a fade time of 3 s and holds Front wash at 80 %, when I move Front wash to 20 % and choose Verse again in the scene picker, then Front wash and its light are at 80 % at once and the status is "as saved".
+* Given Verse does not hold Haze, when I move Haze and choose Verse again, then Haze stays where I moved it.
+* Given Verse is current and not modified, when I choose Verse again, then it is recalled again.
+* Given Verse is still fading in, when I choose Verse again, then its faders and the light are at their stored levels at once.
+* Given Verse is still fading in, when its scene button recalls it again with its fade, then its faders and the light reach their stored levels at the end of the fade and do not stop halfway.
+* Given Verse is current, when I choose Chorus in the picker, then Chorus is recalled with its fade time.
+* Given the open picker, in the wide layout or on the phone, then the current scene is marked, and the arrow keys, Enter and Escape work.

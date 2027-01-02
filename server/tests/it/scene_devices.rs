@@ -25,7 +25,7 @@ fn engine_with_full_dimmer() -> (Engine, FixtureId) {
     (engine, id)
 }
 
-fn start(engine: Engine, output: Output) -> (WebServer, Running) {
+pub(crate) fn start(engine: Engine, output: Output) -> (WebServer, Running) {
     let running = engine::spawn(engine, output);
     let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/client");
     let server = WebServer::start(
@@ -37,7 +37,7 @@ fn start(engine: Engine, output: Output) -> (WebServer, Running) {
     (server, running)
 }
 
-async fn connect(server: &WebServer) -> Socket {
+pub(crate) async fn connect(server: &WebServer) -> Socket {
     let addr = server.local_addr();
     let mut request = format!("ws://{addr}/ws").into_client_request().unwrap();
     request
@@ -46,7 +46,7 @@ async fn connect(server: &WebServer) -> Socket {
     tokio_tungstenite::connect_async(request).await.unwrap().0
 }
 
-async fn send(socket: &mut Socket, message: Value) {
+pub(crate) async fn send(socket: &mut Socket, message: Value) {
     socket
         .send(Message::Text(message.to_string().into()))
         .await

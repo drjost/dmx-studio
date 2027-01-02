@@ -113,6 +113,7 @@ mod scene_devices;
 mod scene_fade_shape;
 mod scene_outputs;
 mod scene_parts;
+mod scene_reset;
 mod scenes;
 mod session;
 mod settings;

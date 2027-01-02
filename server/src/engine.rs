@@ -3001,6 +3001,11 @@ impl Engine {
         Ok(())
     }
 
+    /// Recalls the current scene `name` again without any fade (FR-1637).
+    pub fn reset_scene(&mut self, _name: &str, _now: Instant) -> Result<(), EngineError> {
+        Err(EngineError("not built yet".into()))
+    }
+
     /// The fade that replaces the fade times of a recall, if one does.
     fn recall_override(&self) -> Option<Duration> {
         if self.next_instant {
@@ -4229,6 +4234,9 @@ pub enum Command {
         name: String,
     },
     RecallScene {
+        name: String,
+    },
+    ResetScene {
         name: String,
     },
     SaveGroup {
@@ -5536,6 +5544,7 @@ impl Worker {
             Command::RenameScene { from, to } => self.engine.rename_scene(&from, &to),
             Command::DeleteScene { name } => self.engine.delete_scene(&name),
             Command::RecallScene { name } => self.engine.recall_scene(&name, Instant::now()),
+            Command::ResetScene { name } => self.engine.reset_scene(&name, Instant::now()),
             Command::SaveGroup { name, fixtures } => self.engine.save_group(&name, &fixtures),
             Command::SetGroupFixtures { name, fixtures } => {
                 self.engine.set_group_fixtures(&name, &fixtures)

@@ -170,6 +170,9 @@ pub enum ClientMessage {
     RecallScene {
         name: String,
     },
+    ResetScene {
+        name: String,
+    },
     /// Asks for the project list (FR-152).
     ListProjects,
     /// Switches to another project; the device has asked for confirmation.
@@ -1002,6 +1005,7 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::RenameScene { from, to } => Command::RenameScene { from, to },
             ClientMessage::DeleteScene { name } => Command::DeleteScene { name },
             ClientMessage::RecallScene { name } => Command::RecallScene { name },
+            ClientMessage::ResetScene { name } => Command::ResetScene { name },
             ClientMessage::ListProjects
             | ClientMessage::SwitchProject { .. }
             | ClientMessage::ImportProject { .. }
