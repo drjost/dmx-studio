@@ -3001,9 +3001,17 @@ impl Engine {
         Ok(())
     }
 
-    /// Recalls the current scene `name` again without any fade (FR-1637).
-    pub fn reset_scene(&mut self, _name: &str, _now: Instant) -> Result<(), EngineError> {
-        Err(EngineError("not built yet".into()))
+    /// Recalls the current scene `name` again without any fade; if it is no
+    /// longer the current one, this is an ordinary recall with its fade.
+    // @req FR-1637
+    pub fn reset_scene(&mut self, name: &str, now: Instant) -> Result<(), EngineError> {
+        if self.current_scene() != Some(name) {
+            return self.recall_scene(name, now);
+        }
+        self.recall(name, now, true)?;
+        // @req FR-1061
+        self.next_instant = false;
+        Ok(())
     }
 
     /// The fade that replaces the fade times of a recall, if one does.

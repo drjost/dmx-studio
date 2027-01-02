@@ -1622,6 +1622,11 @@ impl Engine {
             };
             // A palette that is gone leaves the master as it is.
             let _ = self.switch_master(&palette, at_once.then_some(cut), now);
+            // The master that is already on keeps fading in otherwise.
+            // @req FR-1637
+            if at_once {
+                self.end_master_blend(now);
+            }
         }
         self.release_holds(scene);
         let look = self.apply_values(scene, |_| true, now, at_once);

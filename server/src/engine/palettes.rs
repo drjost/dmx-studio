@@ -601,6 +601,14 @@ impl Engine {
         Ok(())
     }
 
+    /// Takes the change to the master palette that is still fading to its end.
+    // @req FR-1637
+    pub(super) fn end_master_blend(&mut self, now: Instant) {
+        if self.palettes.blend.is_some() {
+            self.follow_master(Duration::ZERO, now);
+        }
+    }
+
     /// Lets every name show the colour of the master palette; a name it
     /// lacks keeps its colour (FR-935).
     // @req FR-933, FR-935
@@ -981,5 +989,54 @@ impl Engine {
     ) -> Result<(), EngineError> {
         let fixtures = self.groups[self.group_index(group)?].fixtures.clone();
         self.apply_palette_colour(&fixtures, palette, colour)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeMap;
+    use std::time::{Duration, Instant};
+
+    use super::*;
+
+    fn engine_with_two_palettes() -> Engine {
+        let mut engine = Engine::new();
+        for (name, red) in [("Warm", 100.0), ("Cold", 0.0)] {
+            let colour = PaletteColour {
+                name: "Primary 1".into(),
+                colour: Rgb {
+                    red,
+                    green: 0.0,
+                    blue: 100.0 - red,
+                },
+            };
+            engine.save_palette(name, &[colour]).unwrap();
+        }
+        engine
+    }
+
+    // @req FR-1637
+    #[test]
+    fn a_change_of_the_master_still_fading_can_be_taken_to_its_end() {
+        let mut engine = engine_with_two_palettes();
+        let now = Instant::now();
+        let slow = PaletteChange {
+            fade: true,
+            fade_ms: 10_000,
+        };
+        engine.switch_master("Cold", Some(slow), now).unwrap();
+        let shown = |engine: &Engine, at: Instant| {
+            engine
+                .table(Some(at))
+                .into_iter()
+                .map(|c| (c.name, c.colour.red))
+                .collect::<BTreeMap<_, _>>()
+        };
+        let mid = now + Duration::from_secs(5);
+        assert!(shown(&engine, mid)["Primary 1"] > 0.0, "still fading");
+
+        engine.end_master_blend(mid);
+
+        assert_eq!(shown(&engine, mid)["Primary 1"], 0.0);
     }
 }
