@@ -11,7 +11,9 @@ Buttons simulate local state only. There is no DMX output or mixing engine.
 
 == Navigation revision
 
-The menu opens Live at its last page. Use the arrows to cycle between pages or tap the page name to choose directly. Effects in the menu opens the definitions screen, separate from the Live page of the same name.
+The menu opens Live at its last page. Tap the active Live grid icon to choose a page directly. From another screen, tap it to return to the last Live page. Effects in the menu opens the definitions screen, separate from the Live page of the same name.
 The channel faders icon opens Channels. The crown recalls master controls.
 
 Live and Channels retain the original interactive mock data. Setup, Signal flow, Effects definitions, Page editor, Fixture library, Projects and Settings use embedded static captures from the local Demo Venue phone client. The two wide tools scroll sideways. Navigation, status and master controls remain interactive throughout.
+
+The toolbar shows Menu, Live, Channels, Setup, Signal flow, Effects definitions, master controls and status. Toggle Live-Seitenname in the design settings to show the last Live page name. On narrow screens the menu retains access to shortcuts that no longer fit.

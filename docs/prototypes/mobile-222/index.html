@@ -411,27 +411,30 @@
       phone.classList.toggle("wide");
     }
     function options() {
-      return names
-        .map(
-          (n, i) =>
-            "<label>" +
-            n +
-            '<select onchange="configure(' +
-            i +
-            ',this.selectedIndex)">' +
-            ["Immer", "Auto · 5 s", "Aus"]
-              .map(
-                (m, j) =>
-                  "<option " +
-                  (modes[i] === j ? "selected" : "") +
-                  ">" +
-                  m +
-                  "</option>",
-              )
-              .join("") +
-            "</select></label>",
-        )
-        .join("");
+      return (
+        toolbarOption() +
+        names
+          .map(
+            (n, i) =>
+              "<label>" +
+              n +
+              '<select onchange="configure(' +
+              i +
+              ',this.selectedIndex)">' +
+              ["Immer", "Auto · 5 s", "Aus"]
+                .map(
+                  (m, j) =>
+                    "<option " +
+                    (modes[i] === j ? "selected" : "") +
+                    ">" +
+                    m +
+                    "</option>",
+                )
+                .join("") +
+              "</select></label>",
+          )
+          .join("")
+      );
     }
     function configure(i, v) {
       modes[i] = v;
@@ -542,9 +545,17 @@
       render();
       work.scrollTo(0, 0);
     }
-    function step(n) {
-      const pages = Object.keys(layout);
-      go(pages[(pages.indexOf(lastLive) + n + pages.length) % pages.length]);
+    let namedLive = false;
+    const symbols = {
+      Live: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+      Channels: "M6 4v16M12 4v16M18 4v16M4 14h4M10 8h4M16 12h4",
+      Setup: "M4 4h16v6H4zM4 14h16v6H4zM7 7h1M7 17h1M16 7h1M16 17h1",
+      "Signal flow":
+        "M2 9h6v6H2zM16 3h6v6h-6zM16 15h6v6h-6zM8 12h4V6h4M12 12v6h4",
+      Editor: "M2 12h4l3-9 5 18 3-9h5",
+    };
+    function toolbarOption() {
+      return `<label>Live-Seitenname <input type="checkbox" ${namedLive ? "checked" : ""} onchange="namedLive=this.checked;render();$('#options').innerHTML=options()"></label>`;
     }
     function icon(label, path, action, on = false, id = "") {
       return `<button id="${id}" title="${label}" aria-label="${label}" class="${on ? "on" : ""}" onclick="${action}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${path}"/></svg></button>`;
@@ -556,9 +567,9 @@
     function render() {
       if (panel === "Status") unread = 0;
       const live = layout[page];
-      const center = live
-        ? `<div class="switcher"><button aria-label="Previous Live page" onclick="step(-1)">‹</button><button class="on" aria-label="Live pages" aria-expanded="${panel === "Live pages"}" onclick="openPanel('Live pages')">${page} ▾</button><button aria-label="Next Live page" onclick="step(1)">›</button></div>`
-        : `<div class="switcher"><button onclick="go('Live')" aria-label="Return to Live">‹ Live</button><b>${page === "Editor" ? "Effects" : page}</b></div>`;
+      const liveLabel = live ? "Live pages" : "Return to Live";
+      const center = `<button id="live" class="${live && (!panel || panel === "Live pages") ? "on" : ""}" title="Live · ${lastLive}" aria-label="${liveLabel}" aria-expanded="${panel === "Live pages"}" onclick="${live ? "openPanel('Live pages')" : "go('Live')"}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${symbols.Live}"/></svg><span>${lastLive}</span><small>▾</small></button>`;
+      $("nav").classList.toggle("named", namedLive);
       $("nav").innerHTML =
         icon(
           "Menu",
@@ -567,12 +578,17 @@
           panel === "Menu",
         ) +
         center +
-        icon(
-          "Channels",
-          "M6 4v16M12 4v16M18 4v16M4 14h4M10 8h4M16 12h4",
-          "go('Channels')",
-          page === "Channels" && !panel,
-        ) +
+        ["Channels", "Setup", "Signal flow", "Editor"]
+          .map((key) =>
+            icon(
+              key === "Editor" ? "Effects" : key,
+              symbols[key],
+              "go('" + key + "')",
+              page === key && !panel,
+              key === "Signal flow" ? "flow" : key,
+            ),
+          )
+          .join("") +
         icon(
           "Master controls",
           "M3 6l5 4 4-6 4 6 5-4-2 11H5zM6 20h12",
@@ -580,7 +596,7 @@
           false,
           "controls",
         ) +
-        `<button id=status aria-label="Status" onclick="openPanel('Status')">●${unread ? " " + unread : ""}</button>`;
+        `<button id=status title="Status" aria-label="Status" onclick="openPanel('Status')">●${unread ? " " + unread : ""}</button>`;
       dock();
       if (panel) {
         work.innerHTML =
@@ -894,33 +910,68 @@
       min-height: 44px;
       padding: 0 4px;
     }
-    .switcher {
+    nav {
+      justify-content: space-between;
+    }
+    nav button {
+      flex: 1;
       display: flex;
-      flex: 1;
       align-items: center;
-      min-width: 0;
       justify-content: center;
-      gap: 2px;
+      gap: 3px;
     }
-    .switcher b {
-      flex: 1;
-      text-align: center;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    nav svg {
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
     }
-    .switcher button.on {
-      flex: 1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    #live span {
+      display: none;
     }
-    .switcher button:not(.on) {
-      font-size: 20px;
+    #live small {
+      color: inherit;
+      font-size: 10px;
     }
-    .switcher button[aria-label="Return to Live"] {
-      font-size: 13px;
-      color: #8ab8ff;
+    nav.named #live {
+      flex: 0 0 108px;
+    }
+    nav.named #live span {
+      display: inline;
+    }
+    @container (width < 424px) {
+      nav.named #flow {
+        display: none;
+      }
+    }
+    @container (width < 380px) {
+      nav.named #live {
+        flex-basis: 88px;
+      }
+      nav.named #live svg {
+        display: none;
+      }
+    }
+    @container (width < 360px) {
+      #flow,
+      nav.named #Setup {
+        display: none;
+      }
+    }
+    @container (width < 316px) {
+      #Setup,
+      nav.named #Editor {
+        display: none;
+      }
+    }
+    @container (width < 296px) {
+      #Editor {
+        display: none;
+      }
+    }
+    label input[type="checkbox"] {
+      width: 21px;
+      height: 21px;
+      accent-color: #4c9aff;
     }
     .menu h4 {
       margin: 14px 0 4px;
@@ -956,17 +1007,6 @@
     .snapshot.desktop {
       width: 1000px;
       max-width: none;
-    }
-    @container (width<355px) {
-      nav button {
-        min-width: 38px;
-      }
-      .switcher button:not(.on) {
-        min-width: 32px;
-      }
-      .switcher {
-        gap: 0;
-      }
     }
   </style>
 </html>
