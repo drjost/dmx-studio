@@ -2691,6 +2691,7 @@
 |<<FR-1145,FR-1145>> |Crossfade to a scene with parts |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |– |`+server/tests/it/group_faders.rs+` +
 `+server/tests/it/scene_outputs.rs+` +
 `+server/tests/it/scene_parts.rs+` +
+`+server/tests/it/scene_reset.rs+` +
 `+server/tests/it/virtual_intensity_fades.rs+` +
 `+server/tests/it/virtual_intensity_sources.rs+` +
 `+server/tests/it/virtual_intensity_unset.rs+` |`+server/src/engine.rs+` +
@@ -3656,6 +3657,7 @@
 `+client/tests/scene-picker-messages.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/ControlPages.svelte+` +
 `+client/src/components/MessageBar.svelte+` +
+`+client/src/components/SceneBlock.svelte+` +
 `+client/src/effects/InstanceList.svelte+` +
 `+client/src/effects/InstancePopup.svelte+` +
 `+client/src/lib/messages.svelte.ts+` +
@@ -3789,6 +3791,7 @@
 `+server/tests/it/scene_reset.rs+` |`+client/src/components/SceneBlock.svelte+` +
 `+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+` +
+`+server/src/engine/effects.rs+` +
 `+server/src/engine/palettes.rs+` +
 `+server/src/engine/scenes.rs+`
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
