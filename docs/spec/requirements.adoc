@@ -16302,6 +16302,11 @@ or a "Fade time" set for recalls.
 "as saved". What the scene does not hold stays as it is (FR-1121).
 * This also happens while the scene is not modified.
 * While the scene is still fading in, the reset takes it to the end of the fade.
+* An effect the scene holds starts or stops at once, also when its start or stop
+was waiting for the next beat or bar; the fade-in of the effect itself stays
+(FR-1123).
+* A value set by hand on a channel that the scene does not hold stays, as on
+every recall (FR-1148).
 * The picker shows all choices, marks the current scene and also works with the
 keyboard, in the wide layout and on the phone (FR-1139).
 * Choosing another scene, a scene button, a scene list and the Scenes panel
@@ -16309,4 +16314,4 @@ recall with the fade as before.
 
 Refines FR-1128, FR-1139.
 
-Source:: drjost, 2027-01-02 (issue #229: "selecting the same scene in the scene switcher resets it"; "1. jump 2. ok"; "implement 229")
+Source:: drjost, 2027-01-02 (issue #229: "selecting the same scene in the scene switcher resets it"; "1. jump 2. ok"; "implement 229"; "Leave hand value in place")
