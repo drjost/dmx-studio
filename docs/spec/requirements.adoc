@@ -15692,6 +15692,48 @@ channel it scales.
 
 Source:: drjost, 2026-12-30 (chat: Intensity for fixtures without it, as a second step; ADR-0186).
 
+[#FR-1633]
+=== FR-1633: A scene keeps an Intensity that is not set as not set
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-081>>, <<NEED-003>>, <<NEED-018>>
+Priority:: should
+
+When the operator recalls a scene that was saved while a virtual Intensity
+it covers was not set, the system shall end the value that an earlier scene
+or the fader of that part gives this Intensity.
+
+A scene covers a virtual Intensity by the look of its fixture and by each
+fader or knob that drives it. Such a fader is not set until it is moved for
+the first time; the scene then stores "not set" for it in place of a level,
+also in the Default scene and also if the fader reaches fixtures with an
+Intensity channel as well. After the recall it sends nothing, and the
+fixtures get the light of the other sources, 100% if there are none. Parts
+the scene does not hold stay as they are (FR-1121). Faders that reach only
+fixtures with an Intensity channel are stored as before.
+
+Projects of 0.2.0 open unchanged and keep their stored levels (Q-860).
+
+Source:: drjost, 2027-01-02 (Q-859, Q-861); refines FR-1120, FR-1121 and FR-1126
+
+[#FR-1634]
+=== FR-1634: Fades to and from an Intensity that is not set
+Status:: draft
+Process:: extended
+Traces to:: <<NEED-081>>, <<NEED-015>>
+Priority:: should
+
+While a recall or a crossfader moves a virtual Intensity, or a fader that
+drives one, between "not set" and a level, the system shall move the light
+of each reached fixture from the light it has to the light it ends with,
+without leaving the range between the two.
+
+For example, RGB pars held at 20% by a group fader and a dark spot with a
+dimmer go to a fader level of 40%: the pars rise from 20% and the spot from
+0%. This holds while the other sources stay the same.
+
+Source:: drjost, 2027-01-02 (Q-861); refines FR-1122 and FR-1145
+
 == Small changes of Setup and solo (review 2026-12-30)
 
 [#FR-1609]

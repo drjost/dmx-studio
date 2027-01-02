@@ -4640,21 +4640,40 @@ Applied in:: <<FR-1622>>, <<FR-1623>> (postponed)
 
 [#Q-859]
 == Q-859: Does a scene that stores only colours end the dimming of an earlier scene?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1605>>, <<FR-1607>>
 Asked:: 2027-01-02, sdd-review (US-897)
 Recommended:: Yes, on fixtures with a virtual Intensity: a recall that sets a colour and stores no Intensity ends the value of the earlier scene. Scenes of 0.2.0 never hold this Intensity and then look as they were saved. Without it the light stays dimmed, as with a real Intensity, and colour and dimmer scenes can be combined.
+Answer:: Yes.
+Answered by:: drjost, 2027-01-02
+Applied in:: <<FR-1633>>
 
 [#Q-860]
 == Q-860: What happens with Intensity values that 0.2.0 stored for fixtures without a dimmer?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1607>>
 Asked:: 2027-01-02, sdd-tests (US-897)
 Recommended:: They act as stored, with a warning in the release notes. A fader that was never moved is stored at 0% there, so the Default scene or a scene with it makes these fixtures dark until it is saved again. 0.2.0 files have format 5 too, so the program cannot tell them apart without a new mark in the file, and there is no conversion.
+Answer:: They act as stored, with a warning in the changelog and the release notes. No conversion.
+Answered by:: drjost, 2027-01-02
+Applied in:: <<FR-1607>>
 
 [#Q-861]
 == Q-861: What does a scene store for an Intensity fader that was never moved?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1605>>, <<FR-1607>>
 Asked:: 2027-01-02, sdd-review (US-897)
 Recommended:: "Not set", for a fader that reaches at least one fixture with a virtual Intensity. A recall then ends what the fader sends, so these fixtures get the light of the other sources, and a fade blends between "not set" and a value. Stored as 100% the fader makes the light flash to full, and no single position is right for a group that also holds fixtures with a real Intensity. This changes what a scene holds (FR-1120, FR-1126); the effect on the project format is still to be checked. All other faders stay as they are.
+Answer:: "Not set", as recommended.
+Answered by:: drjost, 2027-01-02
+Applied in:: <<FR-1633>>, <<FR-1634>>
+
+[#Q-862]
+== Q-862: What does flashing a scene without a stored Intensity show on fixtures without a dimmer?
+Status:: answered
+Traces to:: <<FR-1605>>, <<FR-1607>>
+Asked:: 2027-01-02, sdd-implement (US-897)
+Recommended:: The fixtures of the scene at full while the flash is held, also while a group fader holds them at 20%.
+Answer:: Full, as recommended.
+Answered by:: drjost, 2027-01-02
+Applied in:: <<FR-1607>>
