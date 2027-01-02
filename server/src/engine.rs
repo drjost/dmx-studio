@@ -3008,6 +3008,10 @@ impl Engine {
         if self.current_scene() != Some(name) {
             return self.recall_scene(name, now);
         }
+        // The master that is already on would keep fading in otherwise.
+        if self.scenes[self.scene_index(name)?].palette.is_some() {
+            self.end_master_blend(now);
+        }
         self.recall(name, now, true)?;
         // @req FR-1061
         self.next_instant = false;

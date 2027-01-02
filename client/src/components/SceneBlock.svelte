@@ -59,21 +59,31 @@
 
   const entries = () => [...(list?.querySelectorAll<HTMLElement>('[role="option"]') ?? [])];
 
+  const messageBar = () => document.querySelector<HTMLElement>(".messages");
+
   /**
    * Puts the list beside the button, fixed to the window, so that no bar or
    * strip cuts it off: below, or above where there is more room, as on the
-   * bottom bar of the phone; moved left where the window ends.
+   * bottom bar of the phone; moved left where the window ends. It stays clear
+   * of the message bar, which is at the end of the window or, on the upright
+   * phone, above the masters bar.
    */
   function position() {
     if (!list || !button) return;
     const anchor = button.getBoundingClientRect();
     const edge = 8;
     list.style.minWidth = `${anchor.width}px`;
-    const below = window.innerHeight - anchor.bottom - edge - 4;
-    const above = anchor.top - edge - 4;
+    // @req FR-1613
+    const bar = messageBar()?.getBoundingClientRect();
+    const message = bar?.height ? bar : undefined;
+    const over = message !== undefined && message.bottom <= anchor.top;
+    const floor = message && !over ? message.top : window.innerHeight;
+    const ceiling = Math.min(anchor.top, message?.top ?? anchor.top);
+    const below = floor - anchor.bottom - edge - 4;
+    const above = ceiling - edge - 4;
     const up = list.scrollHeight + 2 > below && above > below;
     list.style.top = up ? "auto" : `${anchor.bottom + 4}px`;
-    list.style.bottom = up ? `${window.innerHeight - anchor.top + 4}px` : "auto";
+    list.style.bottom = up ? `${window.innerHeight - ceiling + 4}px` : "auto";
     list.style.maxHeight = `${Math.max(0, up ? above : below)}px`;
     const room = window.innerWidth - list.offsetWidth - edge;
     list.style.left = `${Math.max(edge, Math.min(anchor.left, room))}px`;
@@ -84,15 +94,47 @@
     if (event.target !== list) position();
   }
 
-  function openList() {
-    open = true;
-    flushSync();
-    position();
+  // The open list follows the message bar as it grows and shrinks.
+  $effect(() => {
+    const bar = open ? messageBar() : null;
+    if (!bar || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => position());
+    observer.observe(bar);
+    return () => observer.disconnect();
+  });
+
+  function focusMarked() {
     const marked = entries()[Math.max(0, names.indexOf(current))];
     marked?.focus();
     // The focus alone leaves an entry that is half in view where it is.
     marked?.scrollIntoView?.({ block: "nearest" });
   }
+
+  function openList() {
+    open = true;
+    flushSync();
+    position();
+    focusMarked();
+  }
+
+  // An entry that has the focus can be deleted or renamed on another device.
+  let focused: HTMLElement | undefined;
+  $effect.pre(() => {
+    void names;
+    focused = entries().find((e) => e === document.activeElement);
+  });
+  $effect(() => {
+    void names;
+    untrack(() => {
+      if (!focused || !open || document.activeElement === focused) return;
+      if (focused.isConnected) focused.focus();
+      else focusMarked();
+    });
+  });
+
+  /** A key that chooses and is held down; it must not act again. */
+  const held = (event: KeyboardEvent) =>
+    event.repeat && (event.key === "Enter" || event.key === " ");
 
   function close() {
     open = false;
@@ -107,6 +149,10 @@
   }
 
   function keys(event: KeyboardEvent) {
+    if (held(event)) {
+      event.preventDefault();
+      return;
+    }
     const all = entries();
     const at = all.indexOf(document.activeElement as HTMLElement);
     const to = {
@@ -116,8 +162,10 @@
       End: all.length - 1,
     }[event.key];
     if (to !== undefined) all[to]?.focus();
-    else if (event.key === "Enter" || event.key === " ") choose(names[at] ?? current);
-    else if (event.key === "Escape") close();
+    else if (event.key === "Enter" || event.key === " ") {
+      const name = names[at];
+      if (name !== undefined) choose(name);
+    } else if (event.key === "Escape") close();
     else {
       // Tab goes on from the button.
       if (event.key === "Tab") close();
@@ -152,6 +200,7 @@
       aria-haspopup="listbox"
       aria-expanded={open}
       onclick={() => (open ? close() : openList())}
+      onkeydown={(event) => held(event) && event.preventDefault()}
     >
       <span class="name">{current || NO_SCENE}</span>
       <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true">
