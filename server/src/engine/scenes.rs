@@ -318,9 +318,14 @@ impl Engine {
         })
     }
 
-    /// Feeds the rows of a control with `values`, as a move of it does.
+    /// Feeds the rows of a control with `values` and what its other outputs
+    /// are at, as a move of it does: a colour mixer mixes white and amber
+    /// from the outputs of one call.
+    // @req FR-1521
     fn feed_outputs(&mut self, name: &str, values: &Outputs) {
-        let values: Vec<OutputValue> = values
+        let mut all = self.present_outputs(name);
+        all.extend(values.iter().map(|(&output, &level)| (output, level)));
+        let values: Vec<OutputValue> = all
             .iter()
             .map(|(&output, &level)| OutputValue { output, level })
             .collect();
@@ -331,6 +336,22 @@ impl Engine {
     /// Ends the fade of the outputs of a control the operator moved.
     pub(super) fn end_output_fade(&mut self, name: &str) {
         self.scene_state.output_glides.remove(name);
+    }
+
+    /// Ends the fades of the outputs `driven` of a control; its other outputs
+    /// go on.
+    // @req FR-1122, FR-1521
+    fn end_output_fades_of(&mut self, name: &str, driven: &Outputs) {
+        let Some(glides) = self.scene_state.output_glides.get_mut(name) else {
+            return;
+        };
+        for glide in glides.iter_mut() {
+            glide.to.retain(|output, _| !driven.contains_key(output));
+        }
+        glides.retain(|glide| !glide.to.is_empty());
+        if glides.is_empty() {
+            self.scene_state.output_glides.remove(name);
+        }
     }
 
     /// The last position of the fader or knob `name`, if it has one.
@@ -1983,7 +2004,7 @@ impl Engine {
                 .iter()
                 .any(|(o, &level)| present.get(o).is_none_or(|&p| !close(p, level)))
             {
-                self.scene_state.output_glides.remove(control);
+                self.end_output_fades_of(control, to);
                 self.feed_outputs(control, &values);
             }
         }
