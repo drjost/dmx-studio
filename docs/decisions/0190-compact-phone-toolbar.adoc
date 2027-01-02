@@ -6,7 +6,7 @@
 
 Status:: {status}
 Traces to:: <<FR-1633>>, <<FR-1634>>, <<FR-1635>>, <<FR-1636>>, <<Q-859>>, <<ADR-0063>>, <<ADR-0090>>, <<ADR-0187>>
-Affects existing items:: <<FR-500>>, <<FR-503>>, <<FR-504>>, <<FR-505>>, <<FR-552>>, <<FR-660>>, <<FR-1139>>, <<FR-1203>>, <<FR-1208>>, <<FR-1269>>, <<FR-1417>>, <<FR-1619>>
+Affects existing items:: <<FR-500>>, <<FR-503>>, <<FR-504>>, <<FR-505>>, <<FR-552>>, <<FR-660>>, <<FR-914>>, <<FR-1139>>, <<FR-1203>>, <<FR-1208>>, <<FR-1269>>, <<FR-1417>>, <<FR-1619>>
 
 == Context and problem statement
 

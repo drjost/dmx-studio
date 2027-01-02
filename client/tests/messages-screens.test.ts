@@ -937,7 +937,9 @@ describe("compact navigation", () => {
     expect(document.querySelector('button[aria-label="Freeze"]')).toBeNull();
     expect(button("Blackout")).toBeTruthy();
     click("Show all controls");
-    expect(FakeSocket.last.sent).toEqual(sent);
+    expect(FakeSocket.last.sent.filter((m) => (m as { type: string }).type !== "Ping")).toEqual(
+      sent,
+    );
     await unmount(must(mounted.pop()));
     await app(390, 844);
     click("Menu");
@@ -980,3 +982,31 @@ describe("compact navigation", () => {
     ).toBeNull();
   });
 });
+
+// @req US-911, FR-1636
+it("marks new hints received in the same millisecond as reading history", async () => {
+  await app(390, 844);
+  click("Notifications");
+  click("Notifications");
+  const bell = () => button("Notifications").classList.contains("unread");
+  expect(bell()).toBe(false);
+  messages.hint("A second cue");
+  flushSync();
+  expect(bell()).toBe(true);
+  click("Notifications");
+  expect(bell()).toBe(false);
+});
+
+// @req US-911, FR-1633
+it.each([390, 1440])(
+  "marks only the selected destination after navigation at %i px",
+  async (width) => {
+    await app(width);
+    const nav = must(document.querySelector("nav"));
+    for (const screen of ["Channels", "Signal flow", "Effects", "Setup", "Live"]) {
+      click(screen, nav);
+      await settle();
+      expect(all('[aria-current="page"]', nav)).toEqual([button(screen, nav)]);
+    }
+  },
+);

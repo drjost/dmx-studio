@@ -8088,6 +8088,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>, <<NEED-002>>
 Priority:: should
+Refined by:: FR-1634 (on pages with Status the beat and tempo stay above the Live scene strip, Q-859)
 
 When the phone layout shows a control page with displays, the system shall
 show a Fixture colours display across the full width as a grid of 6 tiles

@@ -1053,3 +1053,17 @@ describe("storage that throws", () => {
     set.mockRestore();
   });
 });
+
+// @req US-911, FR-1636
+it("keeps the text but retires the action of a withdrawn phone hint", () => {
+  render("phone");
+  const withdraw = messages.hint("Check the fixture", { label: "Open fixture", run: () => {} });
+  withdraw();
+  messages.hint("Check output", { label: "Open output", run: () => {} });
+  messages.openHistory();
+  flushSync();
+  const history = must(dialog());
+  expect(text(history)).toContain("Check the fixture");
+  expect(text(history)).not.toContain("Open fixture");
+  expect(button("Open output", history)).toBeTruthy();
+});
