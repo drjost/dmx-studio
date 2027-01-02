@@ -10,10 +10,11 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 === Added
 
 * Fixtures with colours but no dimmer channel, such as simple RGB spots, now have a virtual Intensity. Group faders, Live controls, scenes, effects and masters dim them like all other fixtures, and their colour stays. Channels, Signal flow and the phone show it first, marked "virtual" and without an address, and name it as a factor on each colour (US-897: FR-1605, FR-1606, FR-1607, FR-1608; replaces FR-201).
+* Scenes keep an Intensity fader or knob that was never moved as "not set" when it reaches fixtures without a dimmer. Recalling the scene ends what the fader sends, and a scene without an Intensity for such a fixture ends the one of an earlier scene; the light of the other sources is left, 100% without any. Recalls and crossfaders to and from "not set" fade each fixture from the light it has, without a jump. Version 0.2.0 cannot open a project with such a scene (US-897: FR-1633, FR-1634).
 
 === Changed
 
-* WARNING, check your existing shows: a control, effect or scene that already sends Intensity to fixtures without a dimmer had no effect on them until now, and now dims them. A fader for Intensity that stands at 0% makes them dark. Version 0.2.0 stored an Intensity fader that was never moved at 0%, so the Default scene, or any other scene that holds such a fader, makes these fixtures dark: set the fader to 100% and save the scene again. Without such a source their light stays as it was (US-897: FR-1605, FR-1607).
+* WARNING, check your existing shows: a control, effect or scene that already sends Intensity to fixtures without a dimmer had no effect on them until now, and now dims them. A fader for Intensity that stands at 0% makes them dark. Version 0.2.0 stored an Intensity fader that was never moved at 0%, and its projects keep that level. So the Default scene of such a project, or any other scene saved with that fader, makes these fixtures dark: set the fader to 100% and save the scene again. Scenes saved from now on keep a fader that was never moved as "not set". Without such a source their light stays as it was (US-897: FR-1605, FR-1607).
 * The grand master, blackout, mute and solo now also dim amber, lime and UV of fixtures without a dimmer; until now these colours stayed on (US-897: FR-1606).
 
 == [0.2.0] - 2027-01-01

@@ -15694,7 +15694,7 @@ Source:: drjost, 2026-12-30 (chat: Intensity for fixtures without it, as a secon
 
 [#FR-1633]
 === FR-1633: A scene keeps an Intensity that is not set as not set
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2027-01-02
 Process:: extended
 Traces to:: <<NEED-081>>, <<NEED-003>>, <<NEED-018>>
@@ -15719,7 +15719,7 @@ Source:: drjost, 2027-01-02 (Q-859, Q-861); refines FR-1120, FR-1121 and FR-1126
 
 [#FR-1634]
 === FR-1634: Fades to and from an Intensity that is not set
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2027-01-02
 Process:: extended
 Traces to:: <<NEED-081>>, <<NEED-015>>

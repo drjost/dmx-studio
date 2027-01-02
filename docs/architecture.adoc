@@ -347,6 +347,17 @@ stopped clip that fades between no value and a value moves the share with which
 the value counts over the other sources, not its level (`Point` in
 `engine/virtual_intensity`); at share 0 there is no value left.
 
+A fader or knob that reaches a virtual Intensity works the same way, for all
+that it sends: each fixture then moves from its own light, which one start
+position of the fader cannot express (<<FR-1634>>). The engine keeps the share
+only while such a fade runs, so other frames do no extra work. Until it is
+moved the fader is "not set". A scene stores that as its name in
+`unset_controls`, an optional field that is left out while empty, so files of
+0.2.0 open unchanged; a recall then releases the fader (<<FR-1633>>). A look
+without an Intensity ends only the value that an earlier scene gave it, not one
+set by hand. Faders that reach only real Intensity channels are stored and
+faded by their position, as before.
+
 Live values on a Live page (<<US-600>>, <<US-601>>, <<ADR-0120>>): the
 state goes out only after a command, so it does not follow running effects.
 The displays and the knob stripes of the shown page say what they need, and
@@ -533,7 +544,7 @@ thread) and <<ADR-0017>> (trusted network).
 |R-51 |A released group fader leaves a row or keeps sending, so a light stays on without a visible reason |medium |medium |<<FR-1584>>, <<FR-1593>>, <<FR-1594>>, <<FR-1595>>, <<US-893>> check release, order and the filter |Engine and client
 |R-52 |Shows look brighter because the group multiplier is gone, or an input connected for group and fixture counts twice |medium |high |<<FR-1586>>, <<FR-1588>>, <<FR-1597>>, <<FR-1599>>, <<FR-1604>>, <<US-894>> check group plus fixture connections, all six rules and the golden output |Engine
 |R-53 |A fader at 0% or forgotten as a master keeps a light dark, also when a server restart loses its position |medium |high |<<FR-1585>>, <<FR-1596>>, <<FR-1598>>, <<FR-1600>>, <<FR-1601>>, <<FR-1602>>, <<FR-1603>>, <<US-895>>: value shown in the list before connecting, in MASTERS and in Link; <<FR-1611>>: positions restored at a server start; <<FR-1612>>: releasing ends a live send, so that no paused master stays behind unnoticed, and the view bar counts live sends |Client and engine
-|R-54 |Virtual Intensity changes the output of existing RGB looks or slows the frame |medium |high |<<FR-1605>>, <<FR-1606>>, <<FR-1607>>, <<FR-1608>>: 100% without a source; golden output and the frame time of <<NFR-001>> and <<NFR-100>> before the second step merges |Engine
+|R-54 |Virtual Intensity changes the output of existing RGB looks or slows the frame |medium |high |<<FR-1605>>, <<FR-1606>>, <<FR-1607>>, <<FR-1608>>: 100% without a source; <<FR-1633>>, <<FR-1634>>: a scene keeps "not set" and fades to and from it without a jump; golden output and the frame time of <<NFR-001>> and <<NFR-100>> before the second step merges |Engine
 |R-55 |The old choice Group master stays selectable or mute acts on the wrong rows |low |medium |<<FR-1587>>, <<FR-1589>>, <<FR-1590>>, <<FR-1591>>, <<FR-1592>>, <<US-887>>, <<US-889>>, <<US-890>> check the Link panel and mute |Client and engine
 |R-28 |On a universe sent as sACN, receivers keep the silent stream of the hung engine for 2.5 s; with the watchdog's stream at the same priority they merge both or switch between them, so the fallback look flickers or comes late |medium |high |<<FR-093>>: the watchdog sends one priority level higher; a test reads the priority of its packets |drjost
 |===
